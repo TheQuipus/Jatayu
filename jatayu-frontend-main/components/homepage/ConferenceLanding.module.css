@@ -583,12 +583,12 @@
 
   /* When sliding face pills are active (ENABLE_PHONE_FACE_PILLS = true) */
   .section[data-phone-pills="true"] {
-    gap: 20px;
-    padding-bottom: 24px;
+    gap: clamp(32px, 4.5vh, 44px);
+    padding-bottom: clamp(56px, 8.5vh, 76px);
   }
 
   .section[data-phone-pills="true"] .heroContent {
-    margin-top: clamp(14px, 2vh, 20px);
+    margin-top: clamp(32px, 5vh, 44px);
     padding: 0 16px;
   }
 
