@@ -401,3 +401,15 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .paymentContainerCard {
+    padding: clamp(14px, 3vw, 24px);
+  }
+
+  .codeEntryRow {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}

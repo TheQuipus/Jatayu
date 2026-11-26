@@ -473,3 +473,20 @@
 
 
 }
+
+/* ===== MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .toolbar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .weekView {
+    overflow-x: auto;
+  }
+
+  .weekSlot,
+  .monthTimeGrid .weekSlot {
+    min-height: 44px;
+  }
+}
