@@ -786,3 +786,28 @@
     max-height: none;
   }
 }
+
+/* ===== MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .splitLayout {
+    grid-template-columns: 1fr;
+  }
+
+  .detailPanel {
+    position: static;
+    max-height: none;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .detailPanel input,
+  .detailPanel textarea,
+  .detailPanel select {
+    font-size: 16px;
+    max-width: 100%;
+  }
+
+  .detailPanel button {
+    min-height: 44px;
+  }
+}
