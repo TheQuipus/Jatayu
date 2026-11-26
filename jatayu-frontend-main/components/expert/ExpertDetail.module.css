@@ -863,3 +863,131 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   Desktop Responsive Styles (min-width: 1024px) — Seeker Expert Profile
+   ========================================================================== */
+@media (min-width: 1024px) {
+  .detailSeeker {
+    padding-top: 25px;
+    padding-bottom: 80px;
+  }
+
+  .detailSeeker .mainGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .detailSeeker .leftCol {
+    grid-column: 1 / span 1;
+    grid-row: 1;
+  }
+
+  .detailSeeker .centerCol {
+    grid-column: 2 / span 2;
+    grid-row: 1;
+    min-width: 0;
+  }
+
+  .detailSeeker .rightCol {
+    grid-column: 4 / span 1;
+    grid-row: 1 / span 4;
+    align-self: stretch;
+    min-width: 0;
+  }
+
+  .detailSeeker .rightColInner {
+    position: sticky;
+    top: 76px;
+  }
+
+  .detailSeeker .portraitCard {
+    max-width: 340px;
+    margin: 0 0 20px;
+  }
+
+  .detailSeeker .tagListBelow {
+    grid-column: 1 / span 2;
+    grid-row: 2;
+    justify-content: flex-start;
+    max-width: none;
+    margin-top: 30px;
+  }
+
+  .detailSeeker .displayName {
+    text-align: left;
+    align-items: flex-start;
+  }
+
+  .detailSeeker .roleSub,
+  .detailSeeker .ratingsRow,
+  .detailSeeker .metaRow {
+    justify-content: flex-start;
+  }
+
+  .detailSeeker .bioText {
+    text-align: left;
+    max-width: none;
+    margin: 0 0 24px;
+  }
+
+  .detailSeeker .sampleAnswersTitle {
+    text-align: left;
+  }
+
+  .detailSeeker .sampleAnswerCard {
+    max-width: none;
+    margin: 0;
+  }
+
+  .detailSeeker .bookingBox {
+    max-width: none;
+    margin: 0 0 20px;
+  }
+
+  .detailSeeker .ctaButtonRow {
+    max-width: none;
+    margin: 0;
+  }
+
+  .detailSeeker .bookingHeaderDots {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 8px;
+    max-width: 116px;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .detailSeeker .centerCol {
+    padding: 0 clamp(16px, calc(16px + (100vw - 1024px) * 138 / 416), 154px) 0 clamp(16px, calc(16px + (100vw - 1024px) * 29 / 416), 45px);
+  }
+
+  .detailSeeker .displayName {
+    font-size: clamp(32px, calc(32px + (100vw - 1024px) * 16 / 416), 48px);
+    letter-spacing: clamp(-4.2px, calc(-2px - (100vw - 1024px) * 2.2 / 416), -2px);
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .detailSeeker .mainGrid {
+    grid-template-columns: minmax(180px, 1fr) minmax(0, 1.5fr) minmax(250px, 1.1fr);
+    column-gap: 20px;
+  }
+
+  .detailSeeker .leftCol {
+    grid-column: 1 / 2;
+  }
+
+  .detailSeeker .centerCol {
+    grid-column: 2 / 3;
+    padding: 0 12px;
+  }
+
+  .detailSeeker .rightCol {
+    grid-column: 3 / 4;
+  }
+
+  .detailSeeker .bookingHeader {
+    padding: 16px 18px;
+  }
+}
