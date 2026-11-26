@@ -1144,3 +1144,20 @@
 .reportLink:hover {
   color: var(--thunderbird);
 }
+
+/* ==========================================================================
+   Desktop Responsive Styles (min-width: 1024px)
+   ========================================================================== */
+@media (min-width: 1024px) {
+  .calendarToolbar {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 52px;
+    gap: 10px;
+  }
+
+  .weekBoard {
+    min-width: 0;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
