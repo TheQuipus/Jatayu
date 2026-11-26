@@ -245,3 +245,14 @@
   0% { transform: scaleY(0.3); }
   100% { transform: scaleY(1.2); }
 }
+
+/* ===== MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .slideCard {
+    padding: clamp(14px, 3vw, 24px);
+  }
+
+  .slideMetricGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  }
+}
