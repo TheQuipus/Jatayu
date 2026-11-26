@@ -50,7 +50,7 @@
   margin-bottom: 48px;
 }
 
-.statsGrid > * {
+.statsGrid>* {
   grid-column: span 1;
   min-width: 0;
 }
@@ -386,4 +386,43 @@
 .recommendedRetryBtn:hover {
   background: var(--pomegranate);
   color: var(--white);
+}
+
+/* ==========================================================================
+   Desktop Responsive Styles (min-width: 1024px)
+   ========================================================================== */
+@media (min-width: 1024px) {
+  .sectionHeaderRow,
+  .featuredHeaderRow {
+    flex-wrap: wrap;
+  }
+
+  .panelTitle,
+  .activityLabel,
+  .activityValue {
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .welcomeBlock {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+  }
+
+  .pageTitle {
+    grid-column: 1 / 2;
+  }
+
+  .pageSubtitle {
+    grid-column: 2 / 3;
+  }
+
+  .statsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .recommendedGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
