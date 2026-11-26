@@ -3758,4 +3758,30 @@
       margin-inline: auto;
     }
   }
+
+  @media (max-width: 600px) {
+    .videoFeedContainer {
+      min-height: 220px;
+    }
+
+    .videoControls {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      max-width: calc(100% - 16px);
+      bottom: 8px;
+      gap: 6px;
+      padding: 4px 8px;
+      scrollbar-width: none;
+    }
+
+    .videoControls::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pipContainer {
+      width: clamp(64px, 18vw, 88px);
+      bottom: 62px;
+      right: 8px;
+    }
+  }
 }
