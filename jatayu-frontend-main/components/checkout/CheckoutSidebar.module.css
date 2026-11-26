@@ -354,3 +354,24 @@
     position: static;
   }
 }
+
+/* ==========================================================================
+   Desktop Responsive Styles (min-width: 1024px)
+   ========================================================================== */
+@media (min-width: 1024px) {
+  .bookingHeaderDots {
+    flex-shrink: 1;
+    min-width: 6px;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .bookingHeader {
+    padding: 16px 14px;
+  }
+
+  .confirmPayBtn {
+    white-space: normal;
+    text-align: center;
+  }
+}
