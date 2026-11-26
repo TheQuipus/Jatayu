@@ -3705,3 +3705,57 @@
   min-height: 38px !important;
   font-size: 12px !important;
 }
+
+/* ===== MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .roomGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .roomSidebarInner {
+    position: static;
+  }
+
+  .expertChatInterface {
+    height: min(720px, calc(100vh - 110px));
+    height: min(720px, calc(100dvh - 110px));
+    min-height: 480px;
+  }
+
+  .pipContainer {
+    width: clamp(88px, 24vw, 120px);
+  }
+
+  .videoControls {
+    flex-wrap: wrap;
+    max-width: calc(100% - 16px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .controlBtn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .controlBtnEndCall {
+    min-width: 52px;
+    min-height: 44px;
+  }
+
+  .bottomPackChip,
+  .bottomContinuePayBtn {
+    min-height: 44px;
+  }
+
+  .bottomContinueActionRow {
+    flex-wrap: wrap;
+  }
+
+  @media (orientation: landscape) and (max-height: 500px) {
+    .videoFeedContainer {
+      max-height: 75dvh;
+      width: auto;
+      margin-inline: auto;
+    }
+  }
+}

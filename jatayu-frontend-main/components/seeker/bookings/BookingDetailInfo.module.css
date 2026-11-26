@@ -2190,3 +2190,26 @@
     opacity: 1;
   }
 }
+
+/* ===== MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .displayName {
+    font-size: clamp(26px, 7vw, 44px);
+    letter-spacing: -0.03em;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .videoGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  }
+
+  .reviewModalOverlay {
+    padding: clamp(10px, 3vw, 20px);
+  }
+
+  .reviewModalCloseBtnFloating {
+    width: 44px;
+    height: 44px;
+  }
+}
