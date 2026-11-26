@@ -62,3 +62,14 @@
     gap: 10px;
   }
 }
+
+/* ===== MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .languageCluster {
+    gap: clamp(8px, 2vw, 12px);
+  }
+
+  .languagePill {
+    min-height: 44px;
+  }
+}

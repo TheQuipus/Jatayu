@@ -113,3 +113,25 @@
     gap: 10px;
   }
 }
+
+/* ===== MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .topicsCluster {
+    width: 100%;
+    max-width: 100%;
+    gap: clamp(8px, 2vw, 12px);
+  }
+
+  .topicPill {
+    height: auto;
+    min-height: 48px;
+    max-width: 100%;
+    padding: clamp(10px, 2.5vw, 14px) clamp(14px, 4vw, 24px);
+    font-size: clamp(14px, 3.8vw, 16px);
+  }
+
+  .customInputBtn {
+    width: 44px;
+    height: 44px;
+  }
+}
