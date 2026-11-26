@@ -1061,3 +1061,68 @@
   text-align: center;
   margin-top: 12px;
 }
+
+/* ===== MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .servicesSeeker {
+    padding: clamp(16px, 3vw, 25px) 0 clamp(48px, 8vw, 80px);
+  }
+
+  .speaksTitle {
+    font-size: clamp(32px, 7.5vw, 60px);
+  }
+
+  .speaksCards {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: clamp(12px, 2vw, 16px);
+  }
+
+  .topBar {
+    position: static;
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 8px 0;
+  }
+
+  .topBar::before,
+  .topBarLine1,
+  .topBarLine2 {
+    display: none;
+  }
+
+  .sortWrapper {
+    grid-column: 1;
+    justify-content: space-between;
+  }
+
+  .searchField {
+    min-height: 44px;
+    padding: 8px 14px;
+  }
+
+  .searchInput {
+    font-size: 16px;
+  }
+
+  .customSelectTrigger,
+  .customSelectItem,
+  .suggestionItem,
+  .filterSectionHeader,
+  .filterOptionItem,
+  .clearAllBtn,
+  .appliedFilterChip,
+  .dashboardLink,
+  .bookmarkBadge {
+    min-height: 44px;
+  }
+
+  .bookmarkBtn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .filterBookmarkRow {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
