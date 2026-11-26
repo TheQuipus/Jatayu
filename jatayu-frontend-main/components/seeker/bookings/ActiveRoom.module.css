@@ -3761,8 +3761,16 @@
 
   @media (max-width: 600px) {
     .videoFeedContainer {
-      min-height: 230px;
+      min-height: 240px;
       margin-bottom: 64px;
+    }
+
+    .videoTopRightBar {
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      justify-content: space-between;
+      gap: 6px;
     }
 
     .videoControls {
