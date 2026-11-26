@@ -357,3 +357,20 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .servicesSeeker {
+    padding: clamp(16px, 3vw, 25px) 0 clamp(48px, 8vw, 80px);
+  }
+
+  .speaksTitle {
+    font-size: clamp(32px, 7.5vw, 60px);
+    overflow-wrap: anywhere;
+  }
+
+  .speaksCards {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: clamp(12px, 2vw, 16px);
+  }
+}
