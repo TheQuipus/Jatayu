@@ -357,3 +357,56 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   Desktop Responsive Styles (min-width: 1024px)
+   ========================================================================== */
+@media (min-width: 1024px) {
+  .speaks {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .speaksTitle {
+    grid-column: 1 / 3;
+    grid-row: 1;
+    min-width: 0;
+  }
+
+  .speaksRight {
+    grid-column: 4;
+    grid-row: 1;
+    align-self: start;
+    position: sticky;
+  }
+
+  .speaksDesc {
+    grid-column: 4;
+    grid-row: 2;
+    margin-top: -30px;
+    min-width: 0;
+  }
+
+  .speaksRule {
+    display: block;
+    grid-column: 3;
+    grid-row: 2;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .speaksTitle {
+    font-size: clamp(36px, calc(36px + (100vw - 1024px) * 34 / 416), 70px);
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .speaksCards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) and (max-width: 1439px) {
+  .speaksCards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
