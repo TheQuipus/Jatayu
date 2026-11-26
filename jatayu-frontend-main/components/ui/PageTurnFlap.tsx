@@ -78,40 +78,58 @@ export default function PageTurnFlap({ isOpen, onPeelChange }: PageTurnFlapProps
     }
   }, [isOpen]);
 
-  // Smooth global pointer tracking when peeled open
+  // Unified cursor proximity hover tracking across all screens (phone, tablet, desktop)
   useEffect(() => {
-    if (!isHovered) return;
+    if (!isOpen) return;
 
-    const handlePointerMove = (e: PointerEvent) => {
+    const handlePointerMove = (e: PointerEvent | MouseEvent) => {
       const container = containerRef.current;
       if (!container) return;
       const rect = container.getBoundingClientRect();
       const x = e.clientX;
       const y = e.clientY;
 
-      // Lower active region boundary (bottom 54% of drawerContent)
-      const isInsideLower =
+      // Check if cursor is inside drawer bounds
+      const isInsideDrawer =
+        x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+      if (!isInsideDrawer) {
+        setIsHovered(false);
+        return;
+      }
+
+      // 1. When resting (flap down): cursor near bottom-left corner lifts it up
+      const isNearFlapCorner =
+        x >= rect.left &&
+        x <= rect.left + rect.width * 0.72 &&
+        y >= rect.bottom - rect.height * 0.48 &&
+        y <= rect.bottom;
+
+      // 2. When open (flap up): active region is the lower 54% of the drawer
+      const isInsideLowerRegion =
         x >= rect.left - 15 &&
         x <= rect.right + 15 &&
         y >= rect.bottom - rect.height * 0.54 &&
         y <= rect.bottom + 15;
 
-      if (!isInsideLower) {
+      if (!isHovered && isNearFlapCorner) {
+        setIsHovered(true);
+      } else if (isHovered && !isInsideLowerRegion) {
         setIsHovered(false);
       }
     };
 
     window.addEventListener("pointermove", handlePointerMove);
-    return () => window.removeEventListener("pointermove", handlePointerMove);
-  }, [isHovered]);
+    window.addEventListener("mousemove", handlePointerMove);
+    return () => {
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("mousemove", handlePointerMove);
+    };
+  }, [isOpen, isHovered]);
 
-  // Handle mobile / touch toggle
+  // Handle touch tap toggle
   const handleTouchToggle = useCallback((e: React.MouseEvent | React.TouchEvent) => {
-    // Only toggle on touch/small devices or when explicitly tapped
-    if (window.matchMedia("(max-width: 768px), (hover: none)").matches) {
-      e.stopPropagation();
-      setIsMobileToggled((prev) => !prev);
-    }
+    e.stopPropagation();
+    setIsHovered((prev) => !prev);
   }, []);
 
   useEffect(() => {
@@ -639,6 +657,7 @@ export default function PageTurnFlap({ isOpen, onPeelChange }: PageTurnFlapProps
           type="button"
           className={styles.restingHitZone}
           onMouseEnter={() => setIsHovered(true)}
+          onPointerEnter={() => setIsHovered(true)}
           onClick={handleTouchToggle}
           aria-label="Peel corner to reveal join options"
         />
