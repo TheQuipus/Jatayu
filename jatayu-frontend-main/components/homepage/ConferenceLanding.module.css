@@ -450,6 +450,35 @@
   color: rgba(255, 255, 255, 0.45);
 }
 
+/* ── Base Phone Sliding Pills Elements (hidden on tablet/desktop) ── */
+.pillsViewport {
+  display: none;
+}
+
+.marqueeRowLeft {
+  display: none;
+}
+
+.marqueeRowRight {
+  display: none;
+}
+
+.facePill {
+  display: none;
+}
+
+.pillAvatarWrapper {
+  display: none;
+}
+
+.pillAvatarImg {
+  display: none;
+}
+
+.pillText {
+  display: none;
+}
+
 /* ── Responsive ───────────────────────────────────────────── */
 @media (max-width: 768px) {
   .section {
@@ -550,6 +579,158 @@
     min-height: 44px;
     width: 100%;
     justify-content: center;
+  }
+
+  /* When sliding face pills are active (ENABLE_PHONE_FACE_PILLS = true) */
+  .section[data-phone-pills="true"] {
+    gap: 20px;
+    padding-bottom: 24px;
+  }
+
+  .section[data-phone-pills="true"] .heroContent {
+    margin-top: clamp(14px, 2vh, 20px);
+    padding: 0 16px;
+  }
+
+  .section[data-phone-pills="true"] .scrollWrap {
+    display: none;
+  }
+
+  /* Keyframe animations for continuous sliding */
+  @keyframes marqueeLeft {
+    0% {
+      transform: translateX(0%);
+    }
+    100% {
+      transform: translateX(-50%);
+    }
+  }
+
+  @keyframes marqueeRight {
+    0% {
+      transform: translateX(-50%);
+    }
+    100% {
+      transform: translateX(0%);
+    }
+  }
+
+  .section[data-phone-pills="true"] .pillsViewport {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    overflow: hidden;
+    position: relative;
+    padding: 4px 0 6px 0;
+    pointer-events: auto;
+    z-index: 5;
+  }
+
+  .section[data-phone-pills="true"] .marqueeRowLeft {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: max-content;
+    will-change: transform;
+    animation: marqueeLeft 20s linear infinite;
+  }
+
+  .section[data-phone-pills="true"] .marqueeRowRight {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: max-content;
+    will-change: transform;
+    animation: marqueeRight 20s linear infinite;
+    /* Staggered visual offset matching hamburger menu */
+    margin-left: -60px;
+  }
+
+  .section[data-phone-pills="true"] .pillsViewport:hover .marqueeRowLeft,
+  .section[data-phone-pills="true"] .pillsViewport:hover .marqueeRowRight {
+    animation-play-state: paused;
+  }
+
+  /* Pill Card */
+  .section[data-phone-pills="true"] .facePill {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 48px;
+    padding: 4px 16px 4px 6px;
+    border-radius: 9999px;
+    background: #E2E4E8;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    text-decoration: none;
+    user-select: none;
+    flex-shrink: 0;
+    box-sizing: border-box;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .section[data-phone-pills="true"] .facePill:hover,
+  .section[data-phone-pills="true"] .facePill:active {
+    transform: translateY(-2px) scale(1.02);
+    background: #FFFFFF;
+    border-color: #FF5C01;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), 0 0 10px rgba(255, 92, 1, 0.2);
+  }
+
+  /* Circular Avatar Wrapper */
+  .section[data-phone-pills="true"] .pillAvatarWrapper {
+    display: block;
+    position: relative;
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    border-radius: 9999px;
+    overflow: hidden;
+    border: 1.5px solid #18181B;
+    background-color: #D1D5DB;
+    flex-shrink: 0;
+  }
+
+  .section[data-phone-pills="true"] .pillAvatarImg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Pill Text */
+  .section[data-phone-pills="true"] .pillText {
+    display: block;
+    font-family: var(--font-sora, 'Sora', sans-serif);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #111827;
+    text-transform: uppercase;
+    white-space: nowrap;
+    line-height: 1;
+  }
+
+  /* Reduced Motion Support */
+  @media (prefers-reduced-motion: reduce) {
+    .section[data-phone-pills="true"] .marqueeRowLeft,
+    .section[data-phone-pills="true"] .marqueeRowRight {
+      animation: none !important;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x mandatory;
+      width: 100%;
+      padding: 0 16px;
+      box-sizing: border-box;
+      margin-left: 0;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+    }
+
+    .section[data-phone-pills="true"] .facePill {
+      scroll-snap-align: start;
+    }
   }
 }
 
