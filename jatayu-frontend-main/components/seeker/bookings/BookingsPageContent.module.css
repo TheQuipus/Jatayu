@@ -60,3 +60,27 @@
     transform: translateY(0);
   }
 }
+
+/* ===== MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .tabHeader {
+    margin-bottom: clamp(16px, 3vw, 24px);
+  }
+
+  .tabGroup {
+    gap: clamp(14px, 4vw, 24px);
+    overflow-x: auto;
+    max-width: 100%;
+    scrollbar-width: none;
+  }
+
+  .tabGroup::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tabBtn {
+    min-height: 44px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+}

@@ -1144,3 +1144,48 @@
 .reportLink:hover {
   color: var(--thunderbird);
 }
+
+/* ===== MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .calendarShell {
+    min-height: auto;
+    overflow-x: auto;
+    overflow-y: visible;
+  }
+
+  .calendarToolbar {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .teamsTodayBtn {
+    min-height: 44px;
+  }
+
+  .weekBoard {
+    min-width: 720px;
+    min-height: 460px;
+    overflow-x: visible;
+  }
+
+  .dayContent {
+    min-height: 360px;
+  }
+
+  .emptyDay {
+    min-height: 180px;
+  }
+
+  .reportLink {
+    min-height: 44px;
+  }
+}
+
+/* ===== 1024x1366 PORTRAIT RULE ===== */
+@media (min-width: 1024px) and (max-width: 1100px) and (orientation: portrait) {
+  .calendarShell {
+    overflow-x: auto;
+  }
+}
