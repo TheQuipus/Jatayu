@@ -863,3 +863,50 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .detailSeeker {
+    padding: clamp(16px, 3vw, 25px) 0 clamp(40px, 7vw, 60px);
+  }
+
+  .portraitCard {
+    width: 100%;
+    max-width: min(100%, 400px);
+    height: auto;
+    aspect-ratio: 340 / 396;
+  }
+
+  .tagListBelow {
+    max-width: min(100%, 400px);
+    gap: clamp(6px, 1.5vw, 10px);
+  }
+
+  .topicTag {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .displayName {
+    font-size: clamp(28px, 7vw, 48px);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .ratingsRow,
+  .metaRow {
+    flex-wrap: wrap;
+    gap: 8px 14px;
+  }
+
+  .reviewsHeader {
+    flex-wrap: wrap;
+    gap: 10px 16px;
+  }
+
+  .relatedCards {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: clamp(12px, 2vw, 16px);
+  }
+}
