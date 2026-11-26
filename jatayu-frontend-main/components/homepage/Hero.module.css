@@ -403,11 +403,11 @@
 
   .heroInner {
     margin-top: clamp(8px, 2vh, 28px);
-    row-gap: clamp(8px, 1.8vh, 20px);
+    row-gap: clamp(16px, 2.8vh, 24px);
   }
 
   .heroLeft {
-    gap: clamp(4px, 1.1vh, 16px);
+    gap: clamp(12px, 2vh, 18px);
     width: 100%;
     max-width: 100%;
   }
@@ -432,7 +432,7 @@
   }
 
   .heroAside {
-    gap: clamp(8px, 1.6vh, 20px);
+    gap: clamp(14px, 2.2vh, 20px);
     max-width: 100%;
   }
 
@@ -443,7 +443,7 @@
 
   .heroStats {
     grid-template-columns: 1fr 1fr;
-    gap: clamp(6px, 1.3vh, 16px) 12px;
+    gap: clamp(10px, 1.8vh, 18px) 12px;
   }
 
   .statNum {
@@ -455,9 +455,13 @@
     letter-spacing: -0.02em;
   }
 
-  .heroJoinCta,
+  .heroJoinCta {
+    margin-top: clamp(16px, 2.5vh, 24px);
+    width: 100%;
+  }
+
   .heroCta {
-    margin-top: clamp(4px, 0.8vh, 12px);
+    margin-top: clamp(14px, 2.2vh, 20px);
     width: 100%;
   }
 
