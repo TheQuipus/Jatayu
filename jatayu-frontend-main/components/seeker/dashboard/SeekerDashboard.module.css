@@ -349,6 +349,7 @@
   }
 }
 
+<<<<<<< HEAD
 .recommendedStatePanel {
   display: flex;
   align-items: center;
@@ -386,4 +387,72 @@
 .recommendedRetryBtn:hover {
   background: var(--pomegranate);
   color: var(--white);
+=======
+/* ===== MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .dashboard {
+    padding: clamp(16px, 3vw, 24px) 0 clamp(48px, 8vw, 80px);
+  }
+
+  .welcomeBlock {
+    gap: clamp(10px, 2vw, 16px);
+    margin-bottom: clamp(24px, 4vw, 36px);
+  }
+
+  .pageTitle {
+    font-size: clamp(24px, 5vw, 36px);
+    letter-spacing: -0.03em;
+  }
+
+  .pageSubtitle {
+    font-size: clamp(15px, 2.2vw, 18px);
+  }
+
+  .statsGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: clamp(12px, 2vw, 16px);
+    margin-bottom: clamp(28px, 5vw, 48px);
+  }
+
+  .recommendedGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: clamp(12px, 2vw, 16px);
+  }
+
+  .contentSection,
+  .featuredSection {
+    margin-bottom: clamp(28px, 5vw, 48px);
+  }
+
+  .sectionHeaderRow,
+  .featuredHeaderRow {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  .categoryPill {
+    min-height: 44px;
+  }
+
+  .panelRow {
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    padding: clamp(12px, 2.5vw, 14px) clamp(12px, 2.5vw, 16px);
+  }
+
+  .panelTop {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+  }
+
+  .panelTitle {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .panelAction {
+    min-height: 44px;
+    padding: 0 14px;
+  }
+>>>>>>> af237084 (fix(seeker): mobile and tablet responsiveness for Dashboard (/seeker/dashboard))
 }
