@@ -2198,7 +2198,48 @@
   }
 
   .mainCol {
+    container-type: inline-size;
+    container-name: detail-main;
+    display: grid;
+    grid-template-columns: minmax(clamp(220px, 20vw, 330px), 0.36fr) minmax(0, 1fr);
+    align-items: start;
     gap: var(--seeker-space-md, 20px);
+  }
+
+  .mainCol > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .mainCol > .badgeFloatAnchor {
+    grid-column: 1 / 2;
+    position: static;
+    width: 100%;
+  }
+
+  .mainCol > .sessionCard {
+    grid-column: 2 / 3;
+    margin-left: 0;
+  }
+
+  .completedBadgeWrap,
+  .cancelledBadgeWrapCol1 {
+    position: static;
+    top: auto;
+    left: auto;
+    width: 100%;
+    padding-right: 0;
+  }
+
+  @container detail-main (max-width: 660px) {
+    .mainCol {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .mainCol > .badgeFloatAnchor,
+    .mainCol > .sessionCard {
+      grid-column: 1 / -1;
+    }
   }
 
   .bookingBox {
