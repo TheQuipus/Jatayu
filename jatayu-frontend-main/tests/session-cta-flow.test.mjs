@@ -94,12 +94,15 @@ test("Seeker BookingDetail keeps detail/Join Session on early exit and completes
   assert.match(source, /onRefreshBooking\?\.\(\)/);
 });
 
-test("Seeker BookingDetailInfo embeds coin on right inside orange review button and removes duplicate line", () => {
+test("Seeker BookingDetailInfo embeds coin on right inside orange review button and updates copy after review submission", () => {
   const source = readComponent("components/seeker/bookings/BookingDetailInfo.tsx");
   assert.match(source, /reviewBtnTrailing/);
   assert.match(source, /<ArrowRight size=\{14\}/);
   assert.doesNotMatch(source, /submittedReview \? 'Thank you for your review' : 'Review now and earn 15 credits'/);
   assert.match(source, /if \(closesAtMs !== null && currentTime >= closesAtMs\) return "completed"/);
+  assert.ok(source.includes("Feedback Submitted"));
+  assert.ok(source.includes("Your review helps other seekers choose the right expert."));
+  assert.ok(source.includes("We&apos;d love to hear about your recent session."));
 });
 
 test("ExpertRequestDetail completes immediately after expiry without manual refresh", () => {
@@ -109,21 +112,27 @@ test("ExpertRequestDetail completes immediately after expiry without manual refr
   assert.match(source, /await loadRequestDetail\(\)/);
 });
 
-test("Finish Consultation modal copy clarifies participants can rejoin before duration ends", () => {
+test("Finish Consultation modal copy uses session-agnostic bullet points across all rooms", () => {
   const seekerVideo = readComponent("components/seeker/bookings/ActiveVideoRoom.tsx");
   const expertVideo = readComponent("components/expert/requests/ExpertActiveVideoRoom.tsx");
   const demoVideo = readComponent("components/demo/DemoActiveVideoRoom.tsx");
   const seekerChat = readComponent("components/seeker/bookings/ActiveChatRoom.tsx");
   const expertChat = readComponent("components/expert/requests/ExpertActiveChatRoom.tsx");
 
-  const expectedVideoMsg = "Are you sure you want to leave this video session? You can rejoin anytime before the scheduled session duration ends.";
-  const expectedChatMsg = "Are you sure you want to leave this text consultation? You can rejoin anytime before the scheduled session duration ends.";
+  const bulletOne = "Are you sure you want to leave this session?";
+  const bulletTwo = "You can rejoin anytime before the session ends.";
 
-  assert.ok(seekerVideo.includes(expectedVideoMsg), "ActiveVideoRoom should include rejoin-aware copy");
-  assert.ok(expertVideo.includes(expectedVideoMsg), "ExpertActiveVideoRoom should include rejoin-aware copy");
-  assert.ok(demoVideo.includes(expectedVideoMsg), "DemoActiveVideoRoom should include rejoin-aware copy");
-  assert.ok(seekerChat.includes(expectedChatMsg), "ActiveChatRoom should include rejoin-aware copy");
-  assert.ok(expertChat.includes(expectedChatMsg), "ExpertActiveChatRoom should include rejoin-aware copy");
+  for (const [name, src] of [
+    ["ActiveVideoRoom", seekerVideo],
+    ["ExpertActiveVideoRoom", expertVideo],
+    ["DemoActiveVideoRoom", demoVideo],
+    ["ActiveChatRoom", seekerChat],
+    ["ExpertActiveChatRoom", expertChat],
+  ]) {
+    assert.ok(src.includes(bulletOne), `${name} should include session-agnostic bullet 1`);
+    assert.ok(src.includes(bulletTwo), `${name} should include rejoin-aware bullet 2`);
+    assert.ok(src.includes("<li>"), `${name} should render bullet list items`);
+  }
 
   const componentsRoot = path.join(import.meta.dirname, "..", "components");
   const stack = [componentsRoot];
@@ -142,8 +151,8 @@ test("Finish Consultation modal copy clarifies participants can rejoin before du
         );
         if (/Finish Consultation\?/i.test(content) || /Keep Call Active/i.test(content)) {
           assert.ok(
-            content.includes("You can rejoin anytime before the scheduled session duration ends."),
-            `Expected rejoin-aware modal copy in ${fullPath}`,
+            content.includes(bulletTwo),
+            `Expected rejoin-aware bullet copy in ${fullPath}`,
           );
         }
       }

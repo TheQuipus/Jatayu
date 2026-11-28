@@ -609,6 +609,17 @@
   border-color: color-mix(in srgb, var(--pomegranate) 20%, var(--mercury));
 }
 
+.panelRowLink {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.panelRowLink:focus-visible {
+  outline: 2px solid var(--pomegranate);
+  outline-offset: 2px;
+}
+
 .panelAvatar {
   flex-shrink: 0;
   width: 40px;

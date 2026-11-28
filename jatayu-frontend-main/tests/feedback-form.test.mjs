@@ -123,6 +123,10 @@ test("ReviewScreen renders updated header, expert name position, section heading
 
   const npsSection = source.slice(source.indexOf("RECOMMENDATION_SCORES.map"));
   assert.equal(npsSection.includes("pillRadioCircle"), false, "NPS 0-10 pills should not render radio circles");
+
+  assert.ok(source.includes('<ul className={styles.submittedDesc}>'));
+  assert.ok(source.includes('Thank you for sharing your experience with <strong>{booking.expert.name}</strong>.'));
+  assert.ok(source.includes('You have earned ${creditsAwarded} credits for your feedback!'));
 });
 
 test("BookingDetail and BookingDetailInfo forward ReviewFeedbackDetails", () => {
@@ -150,6 +154,7 @@ test("Modal dimensions and JDS #E53B17 pill radio styles are configured", () => 
   assert.match(reviewCss, /\.charCounter[\s\S]*position:\s*absolute[\s\S]*right:\s*12px[\s\S]*bottom:\s*10px[\s\S]*IBM Plex Mono/);
   assert.match(reviewCss, /\.questionLabel[\s\S]*IBM Plex Mono[\s\S]*font-size:\s*16px/);
   assert.match(reviewCss, /\.submittedTitle[\s\S]*IBM Plex Mono/);
+  assert.match(reviewCss, /\.submittedDesc[\s\S]*list-style:\s*disc[\s\S]*text-align:\s*left[\s\S]*padding-left:\s*20px[\s\S]*width:\s*fit-content[\s\S]*max-width:\s*100%[\s\S]*margin:\s*0 auto 20px/);
   assert.match(reviewCss, /\.npsPillRow[\s\S]*grid-template-columns:\s*repeat\(11,\s*minmax\(0,\s*1fr\)\)/);
   assert.match(reviewCss, /\.npsPillOption\.pillRadioOptionActive[\s\S]*color:\s*#E53B17/);
 });

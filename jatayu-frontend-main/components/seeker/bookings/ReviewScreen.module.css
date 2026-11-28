@@ -627,8 +627,16 @@
   font-size: 14px;
   line-height: 1.5;
   color: var(--dove-gray);
-  max-width: 440px;
-  margin: 0 0 24px;
+  list-style: disc;
+  text-align: left;
+  padding-left: 20px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto 20px;
+}
+
+.submittedDesc li + li {
+  margin-top: 6px;
 }
 
 .submittedDesc strong {

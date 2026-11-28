@@ -182,11 +182,14 @@ export default function ReviewScreen({
                 />
                 <span>{creditsAwarded > 0 ? `+${creditsAwarded} Credits Earned` : 'Review already submitted'}</span>
               </div>
-              <p className={styles.submittedDesc}>
-                Thank you for sharing your experience with <strong>{booking.expert.name}</strong>.
-                <br />
-                {creditsAwarded > 0 ? `You have earned ${creditsAwarded} credits for your feedback!` : 'Your review has already been saved.'}
-              </p>
+              <ul className={styles.submittedDesc}>
+                <li>
+                  Thank you for sharing your experience with <strong>{booking.expert.name}</strong>.
+                </li>
+                <li>
+                  {creditsAwarded > 0 ? `You have earned ${creditsAwarded} credits for your feedback!` : 'Your review has already been saved.'}
+                </li>
+              </ul>
 
               <div className={styles.submittedSummaryBox}>
                 <div className={styles.submittedStarsRow}>

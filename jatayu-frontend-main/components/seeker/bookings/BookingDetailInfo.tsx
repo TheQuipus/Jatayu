@@ -795,34 +795,42 @@ ${notes || `1. Valuation & Cap Table:
                       </div>
 
                       <div className={styles.chewyBody}>
-                        <h3 className={styles.chewyTitle}>We&apos;d love to hear about your recent session.</h3>
-
-                        <p className={styles.chewyDesc}>
-                          Help other seekers choose <br />the right expert.
-                        </p>
-
                         {!submittedReview ? (
-                          <ContinueButton
-                            label="Review now and earn 15 credits"
-                            disabled={!canReview}
-                            onClick={() => setIsReviewModalOpen(true)}
-                            className={styles.giveReviewBtn}
-                            icon={
-                              <span className={styles.reviewBtnTrailing}>
-                                <span className={styles.coinLottieWrap}>
-                                  <Lottie
-                                    animationData={coinAnimation}
-                                    loop={true}
-                                    autoplay={true}
-                                    style={{ width: 20, height: 20 }}
-                                  />
+                          <>
+                            <h3 className={styles.chewyTitle}>We&apos;d love to hear about your recent session.</h3>
+
+                            <p className={styles.chewyDesc}>
+                              Help other seekers choose <br />the right expert.
+                            </p>
+
+                            <ContinueButton
+                              label="Review now and earn 15 credits"
+                              disabled={!canReview}
+                              onClick={() => setIsReviewModalOpen(true)}
+                              className={styles.giveReviewBtn}
+                              icon={
+                                <span className={styles.reviewBtnTrailing}>
+                                  <span className={styles.coinLottieWrap}>
+                                    <Lottie
+                                      animationData={coinAnimation}
+                                      loop={true}
+                                      autoplay={true}
+                                      style={{ width: 20, height: 20 }}
+                                    />
+                                  </span>
+                                  <ArrowRight size={14} aria-hidden="true" />
                                 </span>
-                                <ArrowRight size={14} aria-hidden="true" />
-                              </span>
-                            }
-                          />
+                              }
+                            />
+                          </>
                         ) : (
                           <>
+                            <h3 className={styles.chewyTitle}>Feedback Submitted</h3>
+
+                            <p className={styles.chewyDesc}>
+                              Your review helps other seekers choose the right expert.
+                            </p>
+
                             <div>
                               <span className={styles.chewyReviewedTag}><CheckCircle2 size={14} /> Reviewed · {submittedReview.rating}/5</span>
                               <p>{submittedReview.comment}</p>

@@ -407,7 +407,7 @@ export default function BookingCalendar({ className = "" }: BookingCalendarProps
 
   const allBookingOffsets = useMemo(() => {
     const offsetsWithBookings = Array.from(
-      new Set(upcomingBookings.map((b) => b.dayOffset))
+      new Set(upcomingBookings.map((b) => Math.trunc(b.dayOffset)))
     ).sort((a, b) => a - b);
 
     if (!offsetsWithBookings.includes(0)) {
@@ -417,7 +417,9 @@ export default function BookingCalendar({ className = "" }: BookingCalendarProps
     let lastOffset = offsetsWithBookings[offsetsWithBookings.length - 1] ?? 0;
     while (offsetsWithBookings.length < 7) {
       lastOffset += 1;
-      offsetsWithBookings.push(lastOffset);
+      if (!offsetsWithBookings.includes(lastOffset)) {
+        offsetsWithBookings.push(lastOffset);
+      }
     }
 
     return offsetsWithBookings;
@@ -425,7 +427,17 @@ export default function BookingCalendar({ className = "" }: BookingCalendarProps
 
   const visibleDays = useMemo(() => {
     const currentBatch = allBookingOffsets.slice(pageStart, pageStart + 7);
-    return currentBatch.map((offset) => addDays(today, offset));
+    const seen = new Set<string>();
+    const uniqueDays: Date[] = [];
+    for (const offset of currentBatch) {
+      const candidate = startOfDay(addDays(today, offset));
+      const key = candidate.toISOString();
+      if (!seen.has(key)) {
+        seen.add(key);
+        uniqueDays.push(candidate);
+      }
+    }
+    return uniqueDays;
   }, [today, allBookingOffsets, pageStart]);
 
   const hasFarawayBooking = useMemo(() => {
