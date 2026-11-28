@@ -494,7 +494,15 @@
     .topBar {
       position: relative;
       z-index: 40;
+      width: 100%;
+      max-width: 100%;
       padding: 12px 0 8px;
+    }
+
+    .topBarInner {
+      width: 100%;
+      max-width: 100%;
+      justify-content: space-between;
     }
 
     .topBarLeft {
@@ -502,6 +510,7 @@
       align-items: center;
       gap: 10px;
       flex-shrink: 0;
+      margin-right: auto;
     }
 
     .mobileMenuBtn {
