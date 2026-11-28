@@ -350,6 +350,14 @@
   padding: 10px 0;
 }
 
+.topBarLeft,
+.mobileMenuBtn,
+.mobileBrand,
+.mobileCloseBtn,
+.mobileBackdrop {
+  display: none;
+}
+
 @media (max-width: 900px) {
   .collapseBtn {
     display: none;
@@ -389,28 +397,33 @@
   }
 
   .shell {
-    flex-direction: column;
+    flex-direction: row;
     min-height: 100vh;
     min-height: 100dvh;
   }
 
   .sidebar,
   .sidebarCollapsed {
-    position: relative;
-    width: 100%;
-    height: auto;
-    max-height: none;
-    padding: clamp(12px, 2.5vw, 18px) clamp(12px, 3vw, 20px);
-    border-right: none;
-    border-bottom: 1px solid var(--mercury);
-    overflow-y: visible;
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    width: clamp(200px, 26vw, 260px);
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    flex-shrink: 0;
+    flex-direction: column;
+    padding: clamp(16px, 2.5vw, 24px) clamp(12px, 1.8vw, 16px) calc(20px + env(safe-area-inset-bottom, 0px));
+    border-right: 1px solid var(--mercury);
+    border-bottom: none;
+    overflow-y: auto;
   }
 
   .brandContainer,
   .brandContainerCollapsed {
     flex-direction: row;
     justify-content: space-between;
-    padding: 0 0 clamp(10px, 2vw, 14px);
+    padding: 0 8px 20px;
   }
 
   .brand,
@@ -420,30 +433,30 @@
   }
 
   .navSection {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: clamp(4px, 1vw, 8px);
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 4px;
   }
 
   .navLabel {
-    padding: clamp(10px, 2vw, 14px) 4px 6px;
+    padding: 16px 12px 8px;
   }
 
   .navLink,
   .sidebarCollapsed .navLink {
     justify-content: flex-start;
     min-height: 44px;
-    padding: 10px clamp(10px, 2vw, 14px);
-    font-size: clamp(13px, 1.8vw, 14px);
+    padding: 10px 12px;
+    font-size: 14px;
   }
 
   .userCard,
   .userCardCollapsed {
     flex-direction: row;
     justify-content: space-between;
-    margin-top: clamp(10px, 2vw, 16px);
-    padding: clamp(8px, 1.5vw, 12px) 0 0;
-    border-top: 1px solid var(--mercury);
+    margin-top: auto;
+    padding: 16px 0 0;
+    border-top: none;
   }
 
   .userAvatarLinkCollapsed {
@@ -458,7 +471,7 @@
   }
 
   .topBar {
-    padding: clamp(10px, 2vw, 16px) 0 0;
+    padding: clamp(12px, 2vw, 20px) 0 0;
   }
 
   .topBarInner {
@@ -468,8 +481,113 @@
   }
 
   .main {
-    width: 100%;
+    flex: 1;
     min-width: 0;
     --seeker-sticky-top: 52px;
+  }
+
+  @media (max-width: 767px) {
+    .shell {
+      flex-direction: column;
+    }
+
+    .topBar {
+      position: relative;
+      z-index: 40;
+      padding: 12px 0 8px;
+    }
+
+    .topBarLeft {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .mobileMenuBtn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--mercury);
+      border-radius: 10px;
+      background: var(--white);
+      color: var(--ink);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .mobileBrand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .mobileCloseBtn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--mercury);
+      border-radius: 8px;
+      background: var(--white);
+      color: var(--scorpion);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .mobileBackdrop {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 1090;
+      background: rgba(8, 10, 16, 0.55);
+    }
+
+    .sidebar,
+    .sidebarCollapsed {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 1100;
+      width: min(260px, 85vw);
+      height: 100vh;
+      height: 100dvh;
+      max-height: 100dvh;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(20px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-100%);
+      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 16px 48px rgba(8, 10, 16, 0.24);
+      visibility: hidden;
+    }
+
+    .sidebarOpen {
+      transform: translateX(0);
+      visibility: visible;
+    }
+
+    .breadcrumbsSlot {
+      order: 3;
+      flex-basis: 100%;
+    }
+
+    .main {
+      width: 100%;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sidebar,
+      .sidebarCollapsed {
+        transition: none;
+      }
+    }
   }
 }
