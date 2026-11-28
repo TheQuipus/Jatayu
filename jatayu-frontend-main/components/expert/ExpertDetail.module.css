@@ -870,11 +870,31 @@
     padding: clamp(16px, 3vw, 25px) 0 clamp(40px, 7vw, 60px);
   }
 
+  .mainGrid {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+
+  .leftCol,
+  .centerCol,
+  .rightCol {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    min-width: 0;
+    width: 100%;
+    padding: 0;
+  }
+
   .portraitCard {
     width: 100%;
     max-width: min(100%, 400px);
     height: auto;
     aspect-ratio: 340 / 396;
+    margin-inline: auto;
+  }
+
+  .cardOverlay {
+    padding: clamp(14px, 3.5vw, 24px) clamp(14px, 4vw, 32px) clamp(14px, 3.5vw, 24px) clamp(10px, 2.5vw, 14px);
   }
 
   .tagListBelow {
@@ -889,9 +909,25 @@
   }
 
   .displayName {
-    font-size: clamp(28px, 7vw, 48px);
+    font-size: clamp(1.75rem, 1.1rem + 3.2vw, 3rem);
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+    width: 100%;
+    max-width: 100%;
+    word-break: normal;
+    overflow-wrap: break-word;
+  }
+
+  .displayName > span {
+    max-width: 100%;
     overflow-wrap: anywhere;
-    word-break: break-word;
+  }
+
+  .roleSub,
+  .bioText,
+  .starDivider {
+    min-width: 0;
+    max-width: 100%;
   }
 
   .ratingsRow,
