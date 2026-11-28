@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import {
   ArrowLeft,
+  ArrowRight,
   BadgeCheck,
   Briefcase,
   CalendarClock,
@@ -46,13 +47,15 @@ import { formatCurrency, getPokeState, savePokeState, type BookingDetail } from 
 import type { ConsultationType } from "@/lib/booking";
 import { pokeBookingExpert } from "@/lib/seekerBookingApi";
 import { fetchBookingTranscript, type TranscriptSegment } from "@/lib/agoraTranscriptApi";
+import { getSessionClosesAtMs } from "@/lib/sessionWindowState";
+import type { ReviewFeedbackDetails } from "@/lib/reviewApi";
 import styles from "./BookingDetailInfo.module.css";
 
 type BookingDetailInfoProps = {
   booking: BookingDetail;
   sessionState: "detail" | "active" | "review" | "completed";
   onJoinSession: () => void;
-  onSubmitReview: (rating: number, comment: string) => Promise<number>;
+  onSubmitReview: (rating: number, comment: string, details?: ReviewFeedbackDetails) => Promise<number>;
   canReview?: boolean;
   submittedReview: {
     reply?: string | null;
@@ -354,13 +357,15 @@ ${notes || `1. Valuation & Cap Table:
     ? currentTime >= new Date(booking.pokeNextAllowedAt).getTime() || pokeState.count > 0
     : booking.placedDaysAgo > 0 || booking.placedDaysAgo === undefined;
 
+  const closesAtMs = useMemo(() => getSessionClosesAtMs(booking), [booking]);
+
   const timeStatus = useMemo(() => {
     if (booking.status !== "confirmed") return booking.status;
     if (fastForwarded) return "active";
+    if (closesAtMs !== null && currentTime >= closesAtMs) return "completed";
 
     if (booking.sessionAccess) {
       return currentTime >= new Date(booking.sessionAccess.opensAt).getTime()
-        && currentTime <= new Date(booking.sessionAccess.closesAt).getTime()
         ? "active"
         : "upcoming";
     }
@@ -376,9 +381,16 @@ ${notes || `1. Valuation & Cap Table:
     } else {
       return "active";
     }
-  }, [booking, currentTime, fastForwarded]);
+  }, [booking, closesAtMs, currentTime, fastForwarded]);
 
-  const isCompletedSession = sessionState === "completed" || booking.status === "completed";
+  const isWithinActiveWindow =
+    booking.status === "confirmed" &&
+    closesAtMs !== null &&
+    currentTime < closesAtMs;
+  const isCompletedSession =
+    booking.status === "completed" ||
+    timeStatus === "completed" ||
+    (sessionState === "completed" && !isWithinActiveWindow);
 
   const countdownText = useMemo(() => {
     if (isCompletedSession || timeStatus !== "upcoming" || fastForwarded) {
@@ -790,33 +802,46 @@ ${notes || `1. Valuation & Cap Table:
                         </p>
 
                         {!submittedReview ? (
-                          <>
-                            <ContinueButton
-                              label="Review now and earn 15 credits"
-                              disabled={!canReview}
-                              onClick={() => setIsReviewModalOpen(true)}
-                              className={styles.giveReviewBtn}
-                            />
-                          </>
+                          <ContinueButton
+                            label="Review now and earn 15 credits"
+                            disabled={!canReview}
+                            onClick={() => setIsReviewModalOpen(true)}
+                            className={styles.giveReviewBtn}
+                            icon={
+                              <span className={styles.reviewBtnTrailing}>
+                                <span className={styles.coinLottieWrap}>
+                                  <Lottie
+                                    animationData={coinAnimation}
+                                    loop={true}
+                                    autoplay={true}
+                                    style={{ width: 20, height: 20 }}
+                                  />
+                                </span>
+                                <ArrowRight size={14} aria-hidden="true" />
+                              </span>
+                            }
+                          />
                         ) : (
-                          <div>
-                            <span className={styles.chewyReviewedTag}><CheckCircle2 size={14} /> Reviewed · {submittedReview.rating}/5</span>
-                            <p>{submittedReview.comment}</p>
-                            <small>{submittedReview.date}</small>
-                            {submittedReview.reply && <p><strong>Expert reply:</strong> {submittedReview.reply}</p>}
-                          </div>
+                          <>
+                            <div>
+                              <span className={styles.chewyReviewedTag}><CheckCircle2 size={14} /> Reviewed · {submittedReview.rating}/5</span>
+                              <p>{submittedReview.comment}</p>
+                              <small>{submittedReview.date}</small>
+                              {submittedReview.reply && <p><strong>Expert reply:</strong> {submittedReview.reply}</p>}
+                            </div>
+                            <div className={styles.reviewEarnNotice}>
+                              Thank you for your review
+                              <span className={styles.coinLottieWrap}>
+                                <Lottie
+                                  animationData={coinAnimation}
+                                  loop={true}
+                                  autoplay={true}
+                                  style={{ width: 28, height: 28 }}
+                                />
+                              </span>
+                            </div>
+                          </>
                         )}
-                        <div className={styles.reviewEarnNotice}>
-                          {submittedReview ? 'Thank you for your review' : 'Review now and earn 15 credits'}
-                          <span className={styles.coinLottieWrap}>
-                            <Lottie
-                              animationData={coinAnimation}
-                              loop={true}
-                              autoplay={true}
-                              style={{ width: 28, height: 28 }}
-                            />
-                          </span>
-                        </div>
                       </div>
                     </div>
                   </div>

@@ -62,3 +62,110 @@ test('reading and replying cannot access another user records', async () => {
   await assert.rejects(replyToReview({ ...req, body: { reply: '' } }, res()), { status: 422 });
   mock.restoreAll();
 });
+
+test('reject invalid categoryRatings and out-of-range recommendationScore before accessing storage', async () => {
+  await assert.rejects(submitReview({ ...req, body: { rating: 5, categoryRatings: ['Poor'] } }, res()), { status: 422 });
+  await assert.rejects(submitReview({ ...req, body: { rating: 5, categoryRatings: { unknownKey: 'Good' } } }, res()), { status: 422 });
+  await assert.rejects(submitReview({ ...req, body: { rating: 5, categoryRatings: { expertise: 'Great' } } }, res()), { status: 422 });
+  for (const recommendationScore of [-1, 11, 8.5, '9']) {
+    await assert.rejects(submitReview({ ...req, body: { rating: 5, recommendationScore } }, res()), { status: 422 });
+  }
+});
+
+test('submitReview persists optional categoryRatings and recommendationScore and supports idempotent retries', async () => {
+  const transaction = { LOCK: { UPDATE: 'UPDATE' } };
+  let savedReview = null;
+  let balance = 10;
+  let entries = 0;
+  const payload = {
+    rating: 5,
+    comment: 'Very clear guidance',
+    categoryRatings: {
+      expertise: 'Excellent',
+      communication: 'Good',
+      punctuality: 'Excellent',
+      valueForMoney: 'Good',
+      clarityOfGuidance: 'Excellent',
+      professionalism: null,
+    },
+    recommendationScore: 10,
+  };
+
+  mock.method(seekerDb, 'transaction', async (fn) => fn(transaction));
+  mock.method(Booking, 'findOne', async () => ({ id: 'booking', seekerId: 'owner', expertId: 'expert', status: 'completed' }));
+  mock.method(BookingReview, 'findOne', async () => savedReview);
+  mock.method(BookingReview, 'create', async (data, options) => {
+    assert.equal(options.transaction, transaction);
+    assert.deepEqual(data.categoryRatings, {
+      expertise: 'Excellent',
+      communication: 'Good',
+      punctuality: 'Excellent',
+      valueForMoney: 'Good',
+      clarityOfGuidance: 'Excellent',
+    });
+    assert.equal(data.recommendationScore, 10);
+    savedReview = { id: 'review-2', ...data };
+    return savedReview;
+  });
+  mock.method(Seeker, 'findByPk', async () => ({
+    id: 'owner',
+    credits: balance,
+    update: async (data) => { balance = data.credits; },
+  }));
+  mock.method(SeekerCreditTransaction, 'create', async () => { entries++; });
+  mock.method(Notification, 'findOrCreate', async () => [{ toJSON: () => ({}) }, false]);
+
+  try {
+    const first = res();
+    await submitReview({ ...req, body: payload }, first);
+    assert.equal(first.statusCode, 201);
+    assert.equal(first.body.creditsAwarded, 15);
+    assert.equal(first.body.review.recommendationScore, 10);
+
+    const retry = res();
+    await submitReview({ ...req, body: payload }, retry);
+    assert.equal(retry.statusCode, 200);
+    assert.equal(retry.body.creditsAwarded, 0);
+    assert.equal(entries, 1);
+
+    await assert.rejects(
+      submitReview({ ...req, body: { ...payload, recommendationScore: 0 } }, res()),
+      { status: 409 },
+    );
+  } finally {
+    mock.restoreAll();
+  }
+});
+
+test('submitReview accepts 0 recommendationScore boundary and empty categoryRatings normalized to null', async () => {
+  const transaction = { LOCK: { UPDATE: 'UPDATE' } };
+  let createdData = null;
+
+  mock.method(seekerDb, 'transaction', async (fn) => fn(transaction));
+  mock.method(Booking, 'findOne', async () => ({ id: 'booking-0', seekerId: 'owner', expertId: 'expert', status: 'completed' }));
+  mock.method(BookingReview, 'findOne', async () => null);
+  mock.method(BookingReview, 'create', async (data) => {
+    createdData = data;
+    return { id: 'review-0', ...data };
+  });
+  mock.method(Seeker, 'findByPk', async () => ({
+    id: 'owner',
+    credits: 0,
+    update: async () => {},
+  }));
+  mock.method(SeekerCreditTransaction, 'create', async () => {});
+  mock.method(Notification, 'findOrCreate', async () => [{ toJSON: () => ({}) }, false]);
+
+  try {
+    const out = res();
+    await submitReview({
+      ...req,
+      body: { rating: 2, comment: '', categoryRatings: { expertise: null }, recommendationScore: 0 },
+    }, out);
+    assert.equal(out.statusCode, 201);
+    assert.equal(createdData.categoryRatings, null);
+    assert.equal(createdData.recommendationScore, 0);
+  } finally {
+    mock.restoreAll();
+  }
+});

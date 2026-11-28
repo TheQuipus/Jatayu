@@ -228,7 +228,7 @@ export default function ExpertActiveChatRoom({
     setConfirmModalConfig({
       isOpen: true,
       title: "Finish Consultation?",
-      message: "Are you sure you want to mark this text consultation as completed?",
+      message: "Are you sure you want to leave this text consultation? You can rejoin anytime before the scheduled session duration ends.",
       confirmText: "Yes, Finish Session",
       cancelText: "No, Keep Active",
       variant: "danger",

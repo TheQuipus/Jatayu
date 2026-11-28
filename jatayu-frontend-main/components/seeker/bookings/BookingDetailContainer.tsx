@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { BookingDetail } from "@/lib/seekerDashboard";
 import { getSeekerBookingDetailApi } from "@/lib/seekerBookingApi";
 import BookingDetailView from "./BookingDetail";
@@ -16,6 +16,17 @@ export default function BookingDetailContainer({
 }: BookingDetailContainerProps) {
   const [booking, setBooking] = useState<BookingDetail | undefined>(initialBooking);
   const [loading, setLoading] = useState<boolean>(!initialBooking);
+
+  const refreshBooking = useCallback(async () => {
+    try {
+      const data = await getSeekerBookingDetailApi(bookingId);
+      if (data) {
+        setBooking(data);
+      }
+    } catch {
+      // Keep current booking state if background refresh fails
+    }
+  }, [bookingId]);
 
   useEffect(() => {
     let isSubscribed = true;
@@ -53,5 +64,5 @@ export default function BookingDetailContainer({
     );
   }
 
-  return <BookingDetailView booking={booking} />;
+  return <BookingDetailView booking={booking} onRefreshBooking={refreshBooking} />;
 }

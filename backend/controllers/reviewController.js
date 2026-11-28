@@ -2,7 +2,55 @@ import { Op } from 'sequelize';
 import { Booking, BookingReview, Seeker, SeekerCreditTransaction, seekerDb } from '../models/index.js';
 import { sendNotification } from '../services/notificationService.js';
 
+const ALLOWED_CATEGORY_KEYS = new Set([
+  'expertise',
+  'communication',
+  'punctuality',
+  'valueForMoney',
+  'clarityOfGuidance',
+  'professionalism',
+]);
+const ALLOWED_CATEGORY_LABELS = new Set(['Poor', 'Average', 'Good', 'Excellent']);
+
 const fail = (status, message) => Object.assign(new Error(message), { status });
+
+function normalizeCategoryRatings(raw) {
+  if (raw === undefined || raw === null) return null;
+  if (typeof raw !== 'object' || Array.isArray(raw)) {
+    throw fail(422, 'Category ratings must be an object');
+  }
+  const cleaned = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if (!ALLOWED_CATEGORY_KEYS.has(key)) {
+      throw fail(422, 'Invalid category rating key');
+    }
+    if (value === undefined || value === null || value === '') continue;
+    if (typeof value !== 'string' || !ALLOWED_CATEGORY_LABELS.has(value)) {
+      throw fail(422, 'Category rating must be Poor, Average, Good, or Excellent');
+    }
+    cleaned[key] = value;
+  }
+  return Object.keys(cleaned).length > 0 ? cleaned : null;
+}
+
+function normalizeRecommendationScore(raw) {
+  if (raw === undefined || raw === null || raw === '') return null;
+  if (!Number.isInteger(raw) || raw < 0 || raw > 10) {
+    throw fail(422, 'Recommendation score must be an integer from 0 to 10');
+  }
+  return raw;
+}
+
+function sameCategoryRatings(existingValue, nextValue) {
+  const a = existingValue && typeof existingValue === 'object' ? existingValue : null;
+  const b = nextValue && typeof nextValue === 'object' ? nextValue : null;
+  if (!a && !b) return true;
+  if (!a || !b) return false;
+  const keysA = Object.keys(a).filter((k) => a[k] !== undefined && a[k] !== null);
+  const keysB = Object.keys(b).filter((k) => b[k] !== undefined && b[k] !== null);
+  if (keysA.length !== keysB.length) return false;
+  return keysA.every((key) => a[key] === b[key]);
+}
 export const reviewAction = (handler) => async (req, res) => {
   try { await handler(req, res); }
   catch (error) {
@@ -22,16 +70,33 @@ export async function submitReview(req, res) {
   const { rating, comment = '' } = req.body;
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) throw fail(422, 'Select a rating from 1 to 5');
   if (typeof comment !== 'string' || comment.trim().length > 5000) throw fail(422, 'Review must be at most 5000 characters');
+  const categoryRatings = normalizeCategoryRatings(req.body.categoryRatings);
+  const recommendationScore = normalizeRecommendationScore(req.body.recommendationScore);
   const result = await seekerDb.transaction(async (transaction) => {
     const booking = await Booking.findOne({ where: { id: req.params.bookingId, seekerId: req.user.id }, transaction, lock: transaction.LOCK.UPDATE });
     if (!booking) throw fail(404, 'Booking not found');
     if (booking.status !== 'completed') throw fail(409, 'Only completed sessions can be reviewed');
     const existing = await BookingReview.findOne({ where: { bookingId: booking.id }, transaction });
     if (existing) {
-      if (existing.rating !== rating || existing.comment !== comment.trim()) throw fail(409, 'You have already reviewed this session');
+      if (
+        existing.rating !== rating ||
+        existing.comment !== comment.trim() ||
+        !sameCategoryRatings(existing.categoryRatings ?? null, categoryRatings) ||
+        (existing.recommendationScore ?? null) !== recommendationScore
+      ) {
+        throw fail(409, 'You have already reviewed this session');
+      }
       return { review: existing, created: false, creditsAwarded: 0 };
     }
-    const review = await BookingReview.create({ bookingId: booking.id, seekerId: booking.seekerId, expertId: booking.expertId, rating, comment: comment.trim() }, { transaction });
+    const review = await BookingReview.create({
+      bookingId: booking.id,
+      seekerId: booking.seekerId,
+      expertId: booking.expertId,
+      rating,
+      comment: comment.trim(),
+      categoryRatings,
+      recommendationScore,
+    }, { transaction });
     const seeker = await Seeker.findByPk(booking.seekerId, { transaction, lock: transaction.LOCK.UPDATE });
     if (!seeker) throw fail(404, 'Seeker not found');
     const balanceAfter = Number(seeker.credits || 0) + 15;

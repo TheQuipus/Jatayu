@@ -199,7 +199,7 @@ export default function ActiveVideoRoom({
     setConfirmModalConfig({
       isOpen: true,
       title: "Finish Consultation?",
-      message: "Are you sure you want to end this video session?",
+      message: "Are you sure you want to leave this video session? You can rejoin anytime before the scheduled session duration ends.",
       confirmText: "Yes, Finish Session",
       cancelText: "No, Keep Call Active",
       variant: "danger",

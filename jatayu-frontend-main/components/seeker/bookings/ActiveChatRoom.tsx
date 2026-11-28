@@ -455,7 +455,7 @@ export default function ActiveChatRoom({
     setConfirmModalConfig({
       isOpen: true,
       title: "Finish Consultation?",
-      message: "Are you sure you want to complete this text consultation session?",
+      message: "Are you sure you want to leave this text consultation? You can rejoin anytime before the scheduled session duration ends.",
       confirmText: "Yes, Finish Session",
       cancelText: "No, Keep Chat Active",
       variant: "danger",

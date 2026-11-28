@@ -27,6 +27,7 @@ import {
   type BookingDetail,
 } from "@/lib/seekerDashboard";
 import { fetchSeekerBookings, pokeBookingExpert, toBookingDetail } from "@/lib/seekerBookingApi";
+import { isSessionWindowExpired } from "@/lib/sessionWindowState";
 import styles from "./BookingCalendar.module.css";
 
 const CONSULTATION_ICONS: Record<ConsultationType, typeof MessageSquare> = {
@@ -564,6 +565,7 @@ export default function BookingCalendar({ className = "" }: BookingCalendarProps
                     }
                     if (booking.status === "confirmed") {
                       const countdown = getConfirmedCountdown(booking.id);
+                      const isExpired = isSessionWindowExpired(booking, currentTime);
                       return (
                         <div
                           key={booking.id}
@@ -611,6 +613,22 @@ export default function BookingCalendar({ className = "" }: BookingCalendarProps
                                 <div className={styles.countdownBox}>
                                   <span className={styles.countdownText}>{countdown}</span>
                                 </div>
+                              </div>
+                            </>
+                          ) : isExpired ? (
+                            <>
+                              <div className={styles.confirmedDivider} />
+                              <div className={styles.joinActionBox}>
+                                <ContinueButton
+                                  label="Write Review"
+                                  showArrow={false}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    e.preventDefault();
+                                    router.push(`${getBookingDetailHref(booking.id)}?action=review`);
+                                  }}
+                                  className={styles.joinBtn}
+                                />
                               </div>
                             </>
                           ) : (
