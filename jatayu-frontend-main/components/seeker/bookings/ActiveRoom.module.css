@@ -3203,12 +3203,6 @@
   .roomSidebarInner {
     position: static;
   }
-
-  .videoFeedContainer:has([class*="overlay"]) {
-    aspect-ratio: auto;
-    height: auto;
-    min-height: clamp(350px, 54vw, 430px);
-  }
 }
 
 /* Custom scrollbars for chat log and notepad */
@@ -3735,23 +3729,51 @@
   }
 
   .pipContainer {
-    width: clamp(88px, 24vw, 120px);
+    width: clamp(56px, 16vw, 100px);
+    height: auto;
+    aspect-ratio: 4 / 3;
+    bottom: clamp(8px, 1.5vw, 14px);
+    right: clamp(8px, 1.5vw, 14px);
+  }
+
+  .videoFeedContainer {
+    margin-bottom: clamp(56px, 8vw, 64px);
   }
 
   .videoControls {
-    flex-wrap: wrap;
-    max-width: calc(100% - 16px);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
+    flex-wrap: nowrap;
+    justify-content: center;
+    align-items: center;
+    width: max-content;
+    max-width: calc(100% - clamp(12px, 3vw, 24px));
+    bottom: clamp(-56px, -6vw, -48px);
+    gap: clamp(3px, 1vw, 8px);
+    padding: 4px clamp(6px, 1.5vw, 14px);
   }
 
   .controlBtn {
-    min-width: 44px;
-    min-height: 44px;
+    position: relative;
+    flex: 0 1 auto;
+    width: clamp(34px, 5vw + 14px, 44px);
+    height: clamp(34px, 5vw + 14px, 44px);
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .controlBtn::after {
+    content: "";
+    position: absolute;
+    inset: -5px -1px;
   }
 
   .controlBtnEndCall {
-    min-width: 52px;
-    min-height: 44px;
+    position: relative;
+    flex: 0 1 auto;
+    width: clamp(40px, 6vw + 16px, 52px);
+    height: clamp(34px, 5vw + 14px, 44px);
+    min-width: 0;
+    min-height: 0;
+    margin-left: clamp(2px, 0.5vw, 4px);
   }
 
   .bottomPackChip,
@@ -3783,28 +3805,6 @@
       right: 8px;
       justify-content: space-between;
       gap: 6px;
-    }
-
-    .videoControls {
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      max-width: 100%;
-      bottom: -56px;
-      gap: 6px;
-      padding: 4px 8px;
-      scrollbar-width: none;
-    }
-
-    .videoControls::-webkit-scrollbar {
-      display: none;
-    }
-
-    .pipContainer {
-      width: clamp(56px, 16vw, 76px);
-      height: auto;
-      aspect-ratio: 4 / 3;
-      bottom: 8px;
-      right: 8px;
     }
   }
 }
