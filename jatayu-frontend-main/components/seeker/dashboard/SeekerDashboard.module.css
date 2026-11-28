@@ -349,7 +349,6 @@
   }
 }
 
-<<<<<<< HEAD
 .recommendedStatePanel {
   display: flex;
   align-items: center;
@@ -387,7 +386,8 @@
 .recommendedRetryBtn:hover {
   background: var(--pomegranate);
   color: var(--white);
-=======
+}
+
 /* ===== MOBILE/TABLET (<=1023px) ===== */
 @media (max-width: 1023px) {
   .dashboard {
@@ -454,5 +454,4 @@
     min-height: 44px;
     padding: 0 14px;
   }
->>>>>>> af237084 (fix(seeker): mobile and tablet responsiveness for Dashboard (/seeker/dashboard))
 }
