@@ -354,6 +354,7 @@
 .mobileMenuBtn,
 .mobileBrand,
 .mobileCloseBtn,
+.tabletCollapseBtn,
 .mobileBackdrop {
   display: none;
 }
@@ -417,6 +418,79 @@
     border-right: 1px solid var(--mercury);
     border-bottom: none;
     overflow-y: auto;
+    transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), padding 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+  }
+
+  .sidebarTabletHidden {
+    width: 0;
+    min-width: 0;
+    padding: 0;
+    border-right: none;
+    overflow: hidden;
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  .tabletCollapseBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--mercury);
+    border-radius: 6px;
+    background: var(--white);
+    color: var(--scorpion);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .tabletCollapseBtn:hover {
+    background: var(--seashell);
+    color: var(--ink);
+    border-color: var(--silver-chalice);
+  }
+
+  .topBarLeftTabletVisible {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    margin-right: auto;
+  }
+
+  .topBarLeftTabletVisible .mobileMenuBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--mercury);
+    border-radius: 10px;
+    background: var(--white);
+    color: var(--ink);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .topBarLeftTabletVisible .mobileBrand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sidebar,
+    .sidebarCollapsed {
+      transition: none;
+    }
   }
 
   .brandContainer,
@@ -551,6 +625,10 @@
       color: var(--scorpion);
       cursor: pointer;
       flex-shrink: 0;
+    }
+
+    .tabletCollapseBtn {
+      display: none;
     }
 
     .mobileBackdrop {

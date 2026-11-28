@@ -100,11 +100,14 @@ export default function SeekerShell({ children }: SeekerShellProps) {
   } = useSeekerIdleTimeout();
   const [openPathname, setOpenPathname] = useState<string | null>(null);
   const isMobileOpen = openPathname === pathname;
+  const [isTabletHidden, setIsTabletHidden] = useState(false);
   const [isMobileViewport, setIsMobileViewport] = useState(false);
   const [isCompactViewport, setIsCompactViewport] = useState(false);
+  const isTabletViewport = isCompactViewport && !isMobileViewport;
   const sidebarRef = useRef<HTMLElement>(null);
   const mobileToggleRef = useRef<HTMLButtonElement>(null);
   const mobileCloseRef = useRef<HTMLButtonElement>(null);
+  const tabletCollapseRef = useRef<HTMLButtonElement>(null);
   const shellContext = useMemo(() => ({ setBreadcrumbs }), []);
 
   const effectiveCollapsed = isCompactViewport ? false : isCollapsed;
@@ -116,6 +119,20 @@ export default function SeekerShell({ children }: SeekerShellProps) {
         mobileToggleRef.current?.focus();
       });
     }
+  }, []);
+
+  const handleToggleTabletSidebar = useCallback(() => {
+    setIsTabletHidden((prev) => {
+      const next = !prev;
+      requestAnimationFrame(() => {
+        if (next) {
+          mobileToggleRef.current?.focus();
+        } else {
+          tabletCollapseRef.current?.focus();
+        }
+      });
+      return next;
+    });
   }, []);
 
   useEffect(() => {
@@ -309,10 +326,11 @@ export default function SeekerShell({ children }: SeekerShellProps) {
         <aside
           id="seeker-mobile-sidebar"
           ref={sidebarRef}
-          className={`${styles.sidebar} ${effectiveCollapsed ? styles.sidebarCollapsed : ""} ${isMobileOpen ? styles.sidebarOpen : ""}`.trim()}
+          className={`${styles.sidebar} ${effectiveCollapsed ? styles.sidebarCollapsed : ""} ${isMobileOpen ? styles.sidebarOpen : ""} ${isTabletViewport && isTabletHidden ? styles.sidebarTabletHidden : ""}`.trim()}
           aria-label="Seeker navigation"
           role={isMobileViewport && isMobileOpen ? "dialog" : undefined}
           aria-modal={isMobileViewport && isMobileOpen ? true : undefined}
+          inert={isTabletViewport && isTabletHidden ? true : undefined}
         >
           <div
             className={`${styles.brandContainer} ${
@@ -340,6 +358,18 @@ export default function SeekerShell({ children }: SeekerShellProps) {
               title={effectiveCollapsed ? "Expand sidebar" : "Collapse sidebar"}
             >
               {effectiveCollapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+            </button>
+            <button
+              ref={tabletCollapseRef}
+              type="button"
+              className={styles.tabletCollapseBtn}
+              onClick={handleToggleTabletSidebar}
+              aria-label="Hide navigation sidebar"
+              aria-expanded={!isTabletHidden}
+              aria-controls="seeker-mobile-sidebar"
+              title="Hide sidebar"
+            >
+              <PanelLeftClose size={16} aria-hidden="true" />
             </button>
             <button
               ref={mobileCloseRef}
@@ -482,14 +512,32 @@ export default function SeekerShell({ children }: SeekerShellProps) {
             <div className={styles.topBar}>
               <div className="container">
                 <div className={styles.topBarInner}>
-                  <div className={styles.topBarLeft}>
+                  <div
+                    className={`${styles.topBarLeft} ${
+                      isTabletViewport && isTabletHidden ? styles.topBarLeftTabletVisible : ""
+                    }`.trim()}
+                  >
                     <button
                       ref={mobileToggleRef}
                       type="button"
                       className={styles.mobileMenuBtn}
-                      onClick={() => setOpenPathname(pathname)}
-                      aria-label="Open navigation menu"
-                      aria-expanded={isMobileOpen}
+                      onClick={() => {
+                        if (isMobileViewport) {
+                          setOpenPathname((prev) => (prev === pathname ? null : pathname));
+                        } else {
+                          handleToggleTabletSidebar();
+                        }
+                      }}
+                      aria-label={
+                        isMobileViewport
+                          ? isMobileOpen
+                            ? "Close navigation menu"
+                            : "Open navigation menu"
+                          : isTabletHidden
+                            ? "Show navigation sidebar"
+                            : "Hide navigation sidebar"
+                      }
+                      aria-expanded={isMobileViewport ? isMobileOpen : !isTabletHidden}
                       aria-controls="seeker-mobile-sidebar"
                     >
                       <Menu size={20} aria-hidden="true" />
