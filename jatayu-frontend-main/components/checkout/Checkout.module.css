@@ -204,4 +204,14 @@
   .checkoutSeeker {
     padding: clamp(16px, 3vw, 24px) 0 clamp(48px, 8vw, 80px);
   }
+
+  .layout,
+  .layoutMain,
+  .stepViewport {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-inline: auto;
+    padding-right: 0;
+  }
 }

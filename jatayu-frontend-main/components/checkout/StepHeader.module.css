@@ -85,3 +85,11 @@
     font-size: 16px;
   }
 }
+
+/* ===== MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .stepHead {
+    width: 100%;
+    max-width: 100%;
+  }
+}

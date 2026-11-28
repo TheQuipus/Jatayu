@@ -335,3 +335,26 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .stepContent {
+    width: 100%;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+
+  .consultationGrid {
+    width: 100%;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: clamp(12px, 2.5vw, 20px);
+    justify-content: center;
+    justify-items: stretch;
+  }
+
+  .consultationCard {
+    width: 100%;
+    max-width: min(100%, 460px);
+    margin-inline: auto;
+  }
+}
