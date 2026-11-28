@@ -2308,4 +2308,64 @@
   .bookingHeaderTitle {
     font-size: var(--seeker-text-md, 16px);
   }
+
+  .bookingHero {
+    grid-template-columns: minmax(clamp(220px, 20vw, 360px), 0.36fr) minmax(0, 1fr);
+  }
+
+  .bookingExpertCard {
+    min-height: clamp(320px, 26.5vw, 520px);
+  }
+
+  .displayName {
+    font-size: clamp(30px, 2.9vw, 56px);
+  }
+
+  .bioText {
+    font-size: var(--seeker-text-md, 15px);
+    max-width: 75ch;
+  }
+
+  .summaryTitle {
+    font-size: clamp(20px, 1.8vw, 34px);
+  }
+
+  .summaryMeta {
+    font-size: var(--seeker-text-base, 14px);
+  }
+
+  .sessionLabel,
+  .sessionHint,
+  .policyText,
+  .manageActionCopy span {
+    font-size: var(--seeker-text-sm, 13px);
+  }
+
+  .sessionValue,
+  .manageActionCopy strong,
+  .priceRow,
+  .chewyDesc,
+  .pokeText {
+    font-size: var(--seeker-text-base, 14px);
+  }
+
+  .chewyTitle {
+    font-size: var(--seeker-text-lg, 18px);
+  }
+
+  .pokeBtn,
+  .pokeBtnDisabled,
+  .sidebarInvoiceBtn {
+    min-height: clamp(40px, 2.9vw, 54px);
+    font-size: var(--seeker-text-sm, 13px);
+  }
+
+  .bookingHeader {
+    padding: var(--seeker-space-md, 20px) var(--seeker-space-lg, 24px);
+    min-height: clamp(56px, 4.375vw, 84px);
+  }
+
+  .panelBody {
+    padding: var(--seeker-space-md, 18px) var(--seeker-space-md, 16px) var(--seeker-space-md, 20px);
+  }
 }
