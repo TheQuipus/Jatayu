@@ -213,8 +213,72 @@
 
 /* ===== DESKTOP (>=1024px) FLUID ===== */
 @media (min-width: 1024px) {
+  .page {
+    padding: var(--seeker-space-xl, 32px) 0 clamp(56px, 4.5vw, 96px);
+  }
+
+  .pageInner {
+    max-width: clamp(760px, 60vw, 1180px);
+  }
+
+  .pageHeader {
+    margin-bottom: var(--seeker-space-xl, 32px);
+  }
+
+  .pageTitle {
+    font-size: var(--seeker-text-2xl, 32px);
+  }
+
+  .pageSubtitle {
+    font-size: var(--seeker-text-md, 15px);
+  }
+
+  .logoutBtn {
+    min-height: clamp(40px, 2.9vw, 52px);
+    padding: var(--seeker-space-xs, 8px) var(--seeker-space-md, 16px);
+    font-size: var(--seeker-text-sm, 13px);
+  }
+
+  .card {
+    padding: var(--seeker-space-xl, 32px);
+  }
+
+  .photoUploadContainer {
+    gap: var(--seeker-space-md, 20px);
+    margin-bottom: var(--seeker-space-lg, 28px);
+  }
+
+  .photoAvatarWrap {
+    width: clamp(72px, 5.56vw, 112px);
+    height: clamp(72px, 5.56vw, 112px);
+  }
+
+  .photoPlusBtn {
+    width: clamp(24px, 1.8vw, 36px);
+    height: clamp(24px, 1.8vw, 36px);
+  }
+
+  .photoUploadTitle {
+    font-size: var(--seeker-text-md, 16px);
+  }
+
+  .photoUploadDesc {
+    font-size: var(--seeker-text-sm, 13px);
+  }
+
   .formGrid {
-    gap: var(--seeker-space-md, 16px);
+    gap: var(--seeker-space-md, 20px);
+    margin-bottom: var(--seeker-space-lg, 28px);
+  }
+
+  .fieldLabel {
+    font-size: var(--seeker-text-sm, 13px);
+  }
+
+  .textField {
+    padding: var(--seeker-space-sm, 12px) var(--seeker-space-md, 16px);
+    font-size: var(--seeker-text-base, 14px);
+    min-height: clamp(42px, 3.1vw, 58px);
   }
 
   .actions {
