@@ -335,3 +335,89 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .consultationGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, clamp(210px, 16vw, 280px)), 1fr));
+    gap: var(--seeker-space-md, 16px);
+    grid-auto-rows: 1fr;
+    align-items: stretch;
+  }
+
+  .consultationCard {
+    height: 100%;
+  }
+
+  .consultationCardBody,
+  .consultationCardActive .consultationCardBody {
+    flex: 1;
+    height: 100%;
+    clip-path: polygon(
+      24px 9px,
+      31px 0%,
+      91.177% 0%,
+      96.765% 4.48%,
+      96.765% 53.757%,
+      100% 57.659%,
+      100% 95.376%,
+      95.294% 100%,
+      0% 100%,
+      0% 42px,
+      24px 19px,
+      24px 9px
+    );
+    -webkit-clip-path: polygon(
+      24px 9px,
+      31px 0%,
+      91.177% 0%,
+      96.765% 4.48%,
+      96.765% 53.757%,
+      100% 57.659%,
+      100% 95.376%,
+      95.294% 100%,
+      0% 100%,
+      0% 42px,
+      24px 19px,
+      24px 9px
+    );
+    padding: clamp(16px, 1.25vw, 24px) clamp(18px, 1.5vw, 28px) clamp(20px, 1.5vw, 28px) clamp(34px, 2.5vw, 44px);
+  }
+
+  .consultationLabel {
+    padding: 0 0 12px 0;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    font-size: var(--seeker-text-xs, 12px);
+  }
+
+  .consultationLabel :global(.mark) {
+    flex-shrink: 0;
+    width: clamp(13px, 1vw, 18px);
+    height: clamp(13px, 1vw, 18px);
+  }
+
+  .consultationQuote {
+    font-size: clamp(15px, 1.15vw, 20px);
+    white-space: nowrap;
+  }
+
+  .consultationCardActive .consultationQuote {
+    font-size: clamp(22px, 1.9vw, 32px);
+    white-space: nowrap;
+  }
+
+  .consultationDesc {
+    font-size: var(--seeker-text-sm, 13px);
+  }
+
+  .durationRadioText,
+  .customDurationInput {
+    font-size: var(--seeker-text-sm, 13px);
+  }
+
+  .customDurationSuffix {
+    font-size: var(--seeker-text-xs, 12px);
+  }
+}
