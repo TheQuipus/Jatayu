@@ -991,3 +991,67 @@
     padding: 16px 18px;
   }
 }
+
+/* ===== DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .detailSeeker {
+    padding-top: var(--seeker-space-lg, 28px);
+    padding-bottom: clamp(64px, 5.5vw, 120px);
+  }
+
+  .detailSeeker .mainGrid {
+    grid-template-columns: minmax(clamp(200px, 19vw, 340px), 1fr) minmax(0, 1.7fr) minmax(clamp(250px, 21vw, 390px), 1fr);
+    column-gap: clamp(20px, 2.2vw, 40px);
+  }
+
+  .detailSeeker .leftCol {
+    grid-column: 1 / 2;
+    min-width: 0;
+  }
+
+  .detailSeeker .centerCol {
+    grid-column: 2 / 3;
+    min-width: 0;
+    padding: 0 clamp(12px, 1.5vw, 36px);
+    max-width: 78ch;
+  }
+
+  .detailSeeker .rightCol {
+    grid-column: 3 / 4;
+    min-width: 0;
+  }
+
+  .detailSeeker .portraitCard {
+    max-width: clamp(240px, 22vw, 440px);
+    height: auto;
+    aspect-ratio: 340 / 396;
+    clip-path: polygon(
+      24px 10px,
+      31px 0%,
+      91.177% 0%,
+      96.765% 4.48%,
+      96.765% 53.757%,
+      100% 57.659%,
+      100% 95.376%,
+      95.294% 100%,
+      0% 100%,
+      0% 48px,
+      24px 22px,
+      24px 10px
+    );
+    -webkit-clip-path: polygon(
+      24px 10px,
+      31px 0%,
+      91.177% 0%,
+      96.765% 4.48%,
+      96.765% 53.757%,
+      100% 57.659%,
+      100% 95.376%,
+      95.294% 100%,
+      0% 100%,
+      0% 48px,
+      24px 22px,
+      24px 10px
+    );
+  }
+}

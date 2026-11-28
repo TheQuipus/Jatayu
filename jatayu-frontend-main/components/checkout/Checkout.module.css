@@ -217,3 +217,42 @@
     overflow: visible;
   }
 }
+
+/* ===== DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .checkoutSeeker {
+    padding-top: var(--seeker-space-lg, 24px);
+    padding-bottom: clamp(56px, 5vw, 108px);
+  }
+
+  .checkoutSeeker .inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .checkoutSeeker .layout {
+    grid-template-columns: minmax(0, 1fr) clamp(260px, 22vw, 400px);
+    column-gap: clamp(20px, 2.1vw, 40px);
+    align-items: start;
+  }
+
+  .checkoutSeeker .layoutMain {
+    grid-column: 1 / 2;
+    padding-right: 0;
+    min-width: 0;
+  }
+
+  .checkoutSeeker .layout > aside {
+    grid-column: 2 / 3;
+    grid-row: 1;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .checkoutSeeker .priceRow {
+    font-size: var(--seeker-text-sm, 13px);
+  }
+
+  .checkoutSeeker .sectionDivider {
+    font-size: var(--seeker-text-xs, 12px);
+  }
+}
