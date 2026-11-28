@@ -227,3 +227,18 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* ===== DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .grid {
+    gap: var(--seeker-space-md, 16px);
+  }
+
+  .cardHeader {
+    padding: var(--seeker-space-sm, 12px) var(--seeker-space-md, 20px) var(--seeker-space-md, 16px) clamp(32px, 2.5vw, 44px);
+  }
+
+  .statusText {
+    font-size: var(--seeker-text-xs, 12px);
+  }
+}

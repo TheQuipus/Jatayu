@@ -1055,3 +1055,17 @@
     );
   }
 }
+
+@media (min-width: 1440px) {
+  .detailSeeker .displayName {
+    font-size: clamp(44px, 3.333vw, 64px);
+  }
+
+  .detailSeeker .bookingHeaderTitle {
+    font-size: var(--seeker-text-md, 16px);
+  }
+
+  .detailSeeker .bookingHeader {
+    padding: var(--seeker-space-md, 20px) var(--seeker-space-lg, 24px);
+  }
+}

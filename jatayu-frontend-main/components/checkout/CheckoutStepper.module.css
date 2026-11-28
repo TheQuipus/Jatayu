@@ -125,3 +125,28 @@
     max-width: 72px;
   }
 }
+
+/* ===== DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .stepper {
+    margin-bottom: clamp(36px, 3.5vw, 68px);
+  }
+
+  .stepperCircle {
+    width: clamp(26px, 1.95vw, 38px);
+    height: clamp(26px, 1.95vw, 38px);
+    font-size: var(--seeker-text-xs, 12px);
+  }
+
+  .stepperTrack {
+    top: clamp(12px, 0.92vw, 18px);
+    left: clamp(13px, 0.98vw, 19px);
+    right: clamp(13px, 0.98vw, 19px);
+  }
+
+  .stepperLabel {
+    font-size: var(--seeker-text-xs, 11px);
+    white-space: nowrap;
+    max-width: none;
+  }
+}

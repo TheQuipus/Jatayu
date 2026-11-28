@@ -401,3 +401,23 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .stepContent {
+    gap: var(--seeker-space-md, 20px);
+  }
+
+  .paymentContainerCard {
+    padding: var(--seeker-space-lg, 24px);
+    gap: var(--seeker-space-md, 20px);
+  }
+
+  .sectionHeading {
+    font-size: var(--seeker-text-md, 16px);
+  }
+
+  .upiNoticeText {
+    font-size: var(--seeker-text-sm, 13px);
+  }
+}
