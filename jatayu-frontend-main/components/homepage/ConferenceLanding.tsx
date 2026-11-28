@@ -1,11 +1,14 @@
 "use client";
 
 import styles from "./ConferenceLanding.module.css";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { ALL_EXPERTS, type MenuExpertProfile } from "@/data/menuCategories";
+import { getExpertDetailHref } from "@/lib/experts";
 
 /**
- * Set to `true` to enable the phone sliding face pills (replaces the 3D carousel strip on <= 480px).
+ * Set to `true` to enable the phone sliding expert pills (replaces the 3D carousel strip on <= 480px).
  * Set to `false` to restore the original sideways-scrolling 3D carousel strip on phones.
  */
 export const ENABLE_PHONE_FACE_PILLS = true;
@@ -25,16 +28,6 @@ interface CategoryConfig {
   altText: string;
   href: string;
   icon: (cls?: string) => ReactNode;
-}
-
-interface PillConfig {
-  id: string;
-  title: string;
-  imageSrc: string;
-  altText: string;
-  href: string;
-  cropPos: string;
-  cropScale: number;
 }
 
 const CATEGORIES: Record<string, CategoryConfig> = {
@@ -124,111 +117,50 @@ const CATEGORIES: Record<string, CategoryConfig> = {
   },
 };
 
-const PHONE_PILL_CONFIGS: Record<string, PillConfig> = {
-  legal: {
-    id: CATEGORIES.legal.id,
-    title: CATEGORIES.legal.title,
-    imageSrc: CATEGORIES.legal.imageSrc,
-    altText: CATEGORIES.legal.altText,
-    href: CATEGORIES.legal.href,
-    cropPos: "40% 18%",
-    cropScale: 2.8,
-  },
-  immigration: {
-    id: CATEGORIES.immigration.id,
-    title: CATEGORIES.immigration.title,
-    imageSrc: CATEGORIES.immigration.imageSrc,
-    altText: CATEGORIES.immigration.altText,
-    href: CATEGORIES.immigration.href,
-    cropPos: "53% 18%",
-    cropScale: 2.8,
-  },
-  education: {
-    id: CATEGORIES.education.id,
-    title: CATEGORIES.education.title,
-    imageSrc: CATEGORIES.education.imageSrc,
-    altText: CATEGORIES.education.altText,
-    href: CATEGORIES.education.href,
-    cropPos: "50% 24%",
-    cropScale: 2.6,
-  },
-  business: {
-    id: CATEGORIES.business.id,
-    title: CATEGORIES.business.title,
-    imageSrc: CATEGORIES.business.imageSrc,
-    altText: CATEGORIES.business.altText,
-    href: CATEGORIES.business.href,
-    cropPos: "52% 20%",
-    cropScale: 2.7,
-  },
-  creator: {
-    id: CATEGORIES.creator.id,
-    title: CATEGORIES.creator.title,
-    imageSrc: CATEGORIES.creator.imageSrc,
-    altText: CATEGORIES.creator.altText,
-    href: CATEGORIES.creator.href,
-    cropPos: "50% 18%",
-    cropScale: 2.3,
-  },
-  marketing: {
-    id: CATEGORIES.marketing.id,
-    title: CATEGORIES.marketing.title,
-    imageSrc: CATEGORIES.marketing.imageSrc,
-    altText: CATEGORIES.marketing.altText,
-    href: CATEGORIES.marketing.href,
-    cropPos: "50% 20%",
-    cropScale: 2.5,
-  },
-};
+const PHONE_EXPERT_NUM_ROWS =
+  ALL_EXPERTS.length > 6 ? 3 : ALL_EXPERTS.length > 3 ? 2 : 1;
 
-const ROW_1_ITEMS: PillConfig[] = [
-  PHONE_PILL_CONFIGS.legal,
-  PHONE_PILL_CONFIGS.immigration,
-  PHONE_PILL_CONFIGS.education,
-];
+const PHONE_EXPERT_ROWS: MenuExpertProfile[][] = Array.from(
+  { length: PHONE_EXPERT_NUM_ROWS },
+  () => []
+);
+ALL_EXPERTS.forEach((expert, i) => {
+  PHONE_EXPERT_ROWS[i % PHONE_EXPERT_NUM_ROWS].push(expert);
+});
 
-const ROW_2_ITEMS: PillConfig[] = [
-  PHONE_PILL_CONFIGS.business,
-  PHONE_PILL_CONFIGS.creator,
-  PHONE_PILL_CONFIGS.marketing,
-];
+const PHONE_MARQUEE_DURATION = `${Math.min(
+  Math.max(ALL_EXPERTS.length * 2.8, 14),
+  28
+)}s`;
 
-// Repeat 4x for continuous seamless infinite looping
-const ROW_1_MARQUEE: PillConfig[] = [
-  ...ROW_1_ITEMS,
-  ...ROW_1_ITEMS,
-  ...ROW_1_ITEMS,
-  ...ROW_1_ITEMS,
-];
-
-const ROW_2_MARQUEE: PillConfig[] = [
-  ...ROW_2_ITEMS,
-  ...ROW_2_ITEMS,
-  ...ROW_2_ITEMS,
-  ...ROW_2_ITEMS,
-];
-
-function FacePill({ item }: { item: PillConfig }) {
+function ExpertPill({
+  expert,
+  isDuplicate = false,
+}: {
+  expert: MenuExpertProfile;
+  isDuplicate?: boolean;
+}) {
   return (
     <Link
-      href={item.href}
-      className={styles.facePill}
-      aria-label={`${item.title} Category`}
+      href={getExpertDetailHref(expert.slug || expert.name)}
+      className={`${styles.facePill} ${isDuplicate ? styles.facePillDuplicate : ""}`}
+      aria-label={`View profile for ${expert.name}, ${expert.role}`}
+      aria-hidden={isDuplicate || undefined}
+      tabIndex={isDuplicate ? -1 : undefined}
     >
       <div className={styles.pillAvatarWrapper}>
-        <img
-          src={item.imageSrc}
-          alt={item.altText}
-          loading="eager"
+        <Image
+          src={expert.image}
+          alt={isDuplicate ? "" : expert.name}
+          fill
+          sizes="38px"
           className={styles.pillAvatarImg}
-          style={{
-            objectPosition: item.cropPos,
-            transform: `scale(${item.cropScale})`,
-            transformOrigin: item.cropPos,
-          }}
         />
       </div>
-      <span className={styles.pillText}>{item.title}</span>
+      <div className={styles.pillTextWrapper}>
+        <span className={styles.pillName}>{expert.name}</span>
+        <span className={styles.pillRole}>{expert.role}</span>
+      </div>
     </Link>
   );
 }
@@ -391,19 +323,36 @@ export default function ConferenceLanding() {
         <h1 className={styles.heroTitle}>Expert Conference</h1>
       </div>
 
-      {/* Phone-only sliding face pills marquee (replaces tall 3D carousel on phones) */}
+      {/* Phone-only sliding expert pills marquee (replaces tall 3D carousel on phones) */}
       {ENABLE_PHONE_FACE_PILLS && (
-        <div className={styles.pillsViewport} aria-label="Conference categories">
-          <div className={styles.marqueeRowLeft}>
-            {ROW_1_MARQUEE.map((item, idx) => (
-              <FacePill key={`r1-${item.id}-${idx}`} item={item} />
-            ))}
-          </div>
-          <div className={styles.marqueeRowRight}>
-            {ROW_2_MARQUEE.map((item, idx) => (
-              <FacePill key={`r2-${item.id}-${idx}`} item={item} />
-            ))}
-          </div>
+        <div
+          className={styles.pillsViewport}
+          aria-label="Featured experts"
+          style={{ "--marquee-duration": PHONE_MARQUEE_DURATION } as CSSProperties}
+        >
+          {PHONE_EXPERT_ROWS.map((rowExperts, rowIdx) => {
+            const rowClass =
+              rowIdx % 2 === 1
+                ? styles.marqueeRowRight
+                : rowIdx === 2
+                  ? `${styles.marqueeRowLeft} ${styles.marqueeRowLeftOffset}`
+                  : styles.marqueeRowLeft;
+
+            return (
+              <div key={`expert-row-${rowIdx}`} className={rowClass}>
+                {rowExperts.map((expert) => (
+                  <ExpertPill key={`r${rowIdx}-${expert.id}`} expert={expert} />
+                ))}
+                {rowExperts.map((expert) => (
+                  <ExpertPill
+                    key={`r${rowIdx}-${expert.id}-dup`}
+                    expert={expert}
+                    isDuplicate
+                  />
+                ))}
+              </div>
+            );
+          })}
         </div>
       )}
 
