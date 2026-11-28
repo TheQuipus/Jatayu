@@ -1132,3 +1132,106 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ===== DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .speaksSeeker {
+    grid-template-columns: minmax(clamp(220px, 18vw, 280px), 260px) minmax(0, 1fr);
+    column-gap: clamp(20px, 2vw, 36px);
+    row-gap: clamp(24px, 2.2vw, 40px);
+  }
+
+  .speaksSeeker .speaksTop {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.85fr);
+    column-gap: clamp(20px, 2.5vw, 48px);
+    row-gap: clamp(14px, 1.5vw, 24px);
+    align-items: end;
+  }
+
+  .speaksSeeker .speaksTitle {
+    grid-column: 1 / 2;
+    grid-row: 1;
+    font-size: clamp(34px, 3.2vw, 56px);
+    line-height: 0.98;
+    max-width: 18ch;
+  }
+
+  .speaksSeeker .speaksRight {
+    grid-column: 2 / 3;
+    grid-row: 1;
+    justify-self: end;
+    align-self: start;
+    width: 100%;
+    max-width: 360px;
+  }
+
+  .speaksSeeker .speaksDesc {
+    grid-column: 2 / 3;
+    grid-row: 2;
+    margin-top: 0;
+    justify-self: end;
+    max-width: 360px;
+    font-size: clamp(14px, 1.05vw, 17px);
+    line-height: 1.5;
+  }
+
+  .speaksSeeker .sidebar {
+    grid-column: 1;
+    width: 100%;
+    max-width: none;
+    gap: clamp(14px, 1.2vw, 20px);
+  }
+
+  .speaksSeeker .sidebarTitle {
+    font-size: clamp(20px, 1.5vw, 26px);
+  }
+
+  .speaksSeeker .contentArea {
+    grid-column: 2 / -1;
+    min-width: 0;
+  }
+
+  .speaksSeeker .topBar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: clamp(12px, 1.2vw, 20px);
+    padding: clamp(10px, 0.9vw, 16px) 0;
+    margin-bottom: clamp(16px, 1.5vw, 24px);
+  }
+
+  .speaksSeeker .searchFieldContainer {
+    grid-column: 1 / 2;
+  }
+
+  .speaksSeeker .sortWrapper {
+    grid-column: 2 / 3;
+    justify-self: end;
+  }
+
+  .speaksSeeker .topBarLine1,
+  .speaksSeeker .topBarLine2 {
+    display: none;
+  }
+
+  .speaksSeeker .recommendedBanner {
+    padding: clamp(14px, 1.1vw, 20px) clamp(16px, 1.4vw, 24px);
+    gap: 6px;
+  }
+
+  .speaksSeeker .recommendedBannerTitle {
+    font-size: clamp(15px, 1.05vw, 18px);
+  }
+
+  .speaksSeeker .recommendedBannerSubline {
+    font-size: clamp(13.5px, 0.95vw, 16px);
+  }
+
+  .speaksSeeker .speaksCards {
+    grid-template-columns: repeat(auto-fill, minmax(clamp(260px, 20vw, 330px), 1fr));
+    gap: clamp(16px, 1.4vw, 24px);
+  }
+
+  .speaksSeeker .speaksCards > * {
+    min-width: 0;
+  }
+}
