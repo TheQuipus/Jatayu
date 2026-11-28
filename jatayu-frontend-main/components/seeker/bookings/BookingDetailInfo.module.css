@@ -2194,16 +2194,39 @@
 /* ===== DESKTOP (>=1024px) FLUID ===== */
 @media (min-width: 1024px) {
   .detail {
+    --booking-detail-gap: clamp(16px, 1.5vw, 32px);
     padding: var(--seeker-space-lg, 24px) 0 clamp(64px, 5.5vw, 110px);
   }
 
+  .mainGrid {
+    grid-template-columns: minmax(0, 1fr) clamp(270px, 22vw, 400px);
+    gap: var(--booking-detail-gap);
+  }
+
   .mainCol {
+    grid-column: 1 / 2;
     container-type: inline-size;
     container-name: detail-main;
     display: grid;
     grid-template-columns: minmax(clamp(220px, 20vw, 330px), 0.36fr) minmax(0, 1fr);
     align-items: start;
-    gap: var(--seeker-space-md, 20px);
+    gap: var(--booking-detail-gap);
+  }
+
+  .rightCol {
+    grid-column: 2 / 3;
+    min-width: 0;
+  }
+
+  .rightColInner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--booking-detail-gap);
+    top: var(--seeker-sticky-top, 56px);
+  }
+
+  .bookingHero {
+    gap: var(--booking-detail-gap);
   }
 
   .mainCol > * {
@@ -2243,7 +2266,9 @@
   }
 
   .bookingBox {
-    max-width: clamp(270px, 20.14vw, 390px);
+    max-width: none;
+    width: 100%;
+    margin: 0;
   }
 
   .bookingHeaderTitle {
