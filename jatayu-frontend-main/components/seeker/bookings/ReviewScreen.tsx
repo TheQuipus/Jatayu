@@ -1,8 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import { Star, CheckCircle2, X } from "lucide-react";
 import Lottie from "lottie-react";
@@ -10,11 +8,35 @@ import starAnimation from "@/public/Lottie/Star.json";
 import coinAnimation from "@/public/Lottie/coin_p.json";
 import ContinueButton from "@/components/ui/ContinueButton";
 import type { BookingDetail } from "@/lib/seekerDashboard";
+import type {
+  ExpertCategoryRatings,
+  ExpertQualityKey,
+  ExpertQualityOption,
+  ReviewFeedbackDetails,
+} from "@/lib/reviewApi";
 import styles from "./ReviewScreen.module.css";
+
+const EXPERT_QUALITY_QUESTIONS: ReadonlyArray<{ key: ExpertQualityKey; label: string }> = [
+  { key: "expertise", label: "Expertise" },
+  { key: "communication", label: "Communication" },
+  { key: "punctuality", label: "Punctuality" },
+  { key: "valueForMoney", label: "Value for Money" },
+  { key: "clarityOfGuidance", label: "Clarity of Guidance" },
+  { key: "professionalism", label: "Professionalism" },
+];
+
+const QUALITY_OPTIONS: ReadonlyArray<ExpertQualityOption> = [
+  "Poor",
+  "Average",
+  "Good",
+  "Excellent",
+];
+
+const RECOMMENDATION_SCORES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 
 type ReviewScreenProps = {
   booking: BookingDetail;
-  onSubmit: (rating: number, comment: string) => void | Promise<number>;
+  onSubmit: (rating: number, comment: string, details?: ReviewFeedbackDetails) => void | Promise<number>;
   onCancel?: () => void;
 };
 
@@ -23,11 +45,12 @@ export default function ReviewScreen({
   onSubmit,
   onCancel,
 }: ReviewScreenProps) {
-  const router = useRouter();
   const [rating, setRating] = useState(0);
   const [hoveredRating, setHoveredRating] = useState<number | null>(null);
   const [animatedStar, setAnimatedStar] = useState<number | null>(null);
   const [comment, setComment] = useState("");
+  const [categoryRatings, setCategoryRatings] = useState<ExpertCategoryRatings>({});
+  const [recommendationScore, setRecommendationScore] = useState<number | null>(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [saving, setSaving] = useState(false);
   const [creditsAwarded, setCreditsAwarded] = useState(0);
@@ -48,6 +71,21 @@ export default function ReviewScreen({
     return () => clearTimeout(timer);
   }, [activeTarget]);
 
+  const handleToggleCategory = (key: ExpertQualityKey, option: ExpertQualityOption) => {
+    setCategoryRatings((prev) => {
+      if (prev[key] === option) {
+        const next = { ...prev };
+        delete next[key];
+        return next;
+      }
+      return { ...prev, [key]: option };
+    });
+  };
+
+  const handleToggleRecommendation = (score: number) => {
+    setRecommendationScore((prev) => (prev === score ? null : score));
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (rating === 0) {
@@ -58,9 +96,15 @@ export default function ReviewScreen({
     setSaving(true);
     setError('');
     try {
-    setCreditsAwarded((await onSubmit(rating, comment.trim())) || 0);
-    setSubmittedData({ rating, comment: comment.trim() });
-    setIsSubmitted(true);
+      const normalizedCategories =
+        Object.keys(categoryRatings).length > 0 ? categoryRatings : null;
+      const details: ReviewFeedbackDetails = {
+        categoryRatings: normalizedCategories,
+        recommendationScore,
+      };
+      setCreditsAwarded((await onSubmit(rating, comment.trim(), details)) || 0);
+      setSubmittedData({ rating, comment: comment.trim() });
+      setIsSubmitted(true);
     } catch (error) {
       setError(error instanceof Error ? error.message : 'Unable to save review');
     } finally { setSaving(false); }
@@ -138,11 +182,14 @@ export default function ReviewScreen({
                 />
                 <span>{creditsAwarded > 0 ? `+${creditsAwarded} Credits Earned` : 'Review already submitted'}</span>
               </div>
-              <p className={styles.submittedDesc}>
-                Thank you for sharing your experience with <strong>{booking.expert.name}</strong>.
-                <br />
-                {creditsAwarded > 0 ? `You have earned ${creditsAwarded} credits for your feedback!` : 'Your review has already been saved.'}
-              </p>
+              <ul className={styles.submittedDesc}>
+                <li>
+                  Thank you for sharing your experience with <strong>{booking.expert.name}</strong>.
+                </li>
+                <li>
+                  {creditsAwarded > 0 ? `You have earned ${creditsAwarded} credits for your feedback!` : 'Your review has already been saved.'}
+                </li>
+              </ul>
 
               <div className={styles.submittedSummaryBox}>
                 <div className={styles.submittedStarsRow}>
@@ -181,7 +228,17 @@ export default function ReviewScreen({
       <div className={`container ${styles.reviewContainer}`}>
         <div className={styles.reviewCard}>
           <div className={styles.reviewHeader}>
-            <span className={styles.reviewHeaderTitle}>Session Feedback</span>
+            <div className={styles.reviewHeaderTitle}>
+              <span>Rate your session &amp; earn 15 credits</span>
+              <div className={styles.headerCoinWrap} aria-hidden="true">
+                <Lottie
+                  animationData={coinAnimation}
+                  loop={true}
+                  autoplay={true}
+                  style={{ width: 24, height: 24 }}
+                />
+              </div>
+            </div>
             {onCancel ? (
               <button
                 type="button"
@@ -198,20 +255,7 @@ export default function ReviewScreen({
 
           <div className={styles.reviewBody}>
             <div className={styles.reviewIntro}>
-              <h2>
-                <span className={styles.headingLineOne}>Rate your session</span>
-                <span className={styles.headingLineTwo}>
-                  & earn 15 credits
-                  <span className={styles.coinLottieWrap}>
-                    <Lottie
-                      animationData={coinAnimation}
-                      loop={true}
-                      autoplay={true}
-                      style={{ width: 34, height: 34 }}
-                    />
-                  </span>
-                </span>
-              </h2>
+              <h3 className={styles.expertNameTitle}>{booking.expert.name}</h3>
               <div className={styles.avatarRow}>
                 <div
                   className={`${styles.reviewAvatar} ${activeTarget > 0 ? styles.reviewAvatarShifted : ""
@@ -243,13 +287,23 @@ export default function ReviewScreen({
                   ) : null}
                 </div>
               </div>
-              <h3 className={styles.expertNameTitle}>{booking.expert.name}</h3>
-              <p>Your feedback is vital to help other seekers choose the right expert.</p>
             </div>
 
             <form onSubmit={handleSubmit} className={styles.reviewForm}>
               <div className={styles.ratingFormGroup}>
-                <div className={styles.starRatingSelector}>
+                <div className={styles.starsBlock}>
+                  <div className={styles.sectionPromptWithCoin}>
+                    <span>Give ratings &amp; earn 5 credits</span>
+                    <div className={styles.inlineCoinWrap} aria-hidden="true">
+                      <Lottie
+                        animationData={coinAnimation}
+                        loop={true}
+                        autoplay={true}
+                        style={{ width: 20, height: 20 }}
+                      />
+                    </div>
+                  </div>
+                  <div className={styles.starRatingSelector}>
                   {[1, 2, 3, 4, 5].map((starValue) => {
                     const isSelectedLottie =
                       animatedStar === starValue && activeTarget === starValue;
@@ -299,21 +353,107 @@ export default function ReviewScreen({
                       </button>
                     );
                   })}
+                  </div>
                 </div>
               </div>
 
               <div className={styles.commentFormGroup}>
-                <label className={styles.formLabel} htmlFor="review-comment">
-                  Write a review
-                </label>
-                <textarea
-                  id="review-comment"
-                  value={comment}
-                  onChange={(e) => setComment(e.target.value)}
-                  placeholder="Share details about what advice was helpful, communication quality, or general takeaways (optional)..."
-                  className={styles.commentTextarea}
-                  rows={4}
-                />
+                <div className={styles.sectionHeadingWithCoin}>
+                  <label className={styles.formLabel} htmlFor="review-comment">
+                    Provide a review &amp; earn 5 credits
+                  </label>
+                  <div className={styles.inlineCoinWrap} aria-hidden="true">
+                    <Lottie
+                      animationData={coinAnimation}
+                      loop={true}
+                      autoplay={true}
+                      style={{ width: 20, height: 20 }}
+                    />
+                  </div>
+                </div>
+                <div className={styles.textareaWrap}>
+                  <textarea
+                    id="review-comment"
+                    value={comment}
+                    maxLength={160}
+                    onChange={(e) => setComment(e.target.value.slice(0, 160))}
+                    placeholder="Share details about what advice was helpful, communication quality, or general takeaways (optional)..."
+                    className={styles.commentTextarea}
+                    rows={4}
+                  />
+                  <span className={styles.charCounter}>{comment.length}/160</span>
+                </div>
+              </div>
+
+              <div className={styles.qualitySection}>
+                <div className={styles.sectionHeadingWithCoin}>
+                  <h4 className={styles.formLabel}>
+                    Feedback on Expert Quality &amp; earn 5 credits
+                  </h4>
+                  <div className={styles.inlineCoinWrap} aria-hidden="true">
+                    <Lottie
+                      animationData={coinAnimation}
+                      loop={true}
+                      autoplay={true}
+                      style={{ width: 20, height: 20 }}
+                    />
+                  </div>
+                </div>
+
+                <div className={styles.qualityQuestionsList}>
+                  {EXPERT_QUALITY_QUESTIONS.map((question) => (
+                    <div key={question.key} className={styles.questionGroup}>
+                      <span className={styles.questionLabel}>{question.label}</span>
+                      <div
+                        className={styles.pillRadioRow}
+                        role="radiogroup"
+                        aria-label={question.label}
+                      >
+                        {QUALITY_OPTIONS.map((option) => {
+                          const isSelected = categoryRatings[question.key] === option;
+                          return (
+                            <button
+                              key={option}
+                              type="button"
+                              role="radio"
+                              aria-checked={isSelected}
+                              onClick={() => handleToggleCategory(question.key, option)}
+                              className={`${styles.pillRadioOption} ${isSelected ? styles.pillRadioOptionActive : ""}`}
+                            >
+                              <span className={styles.pillRadioCircle} aria-hidden="true" />
+                              <span>{option}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className={styles.questionGroup}>
+                  <span className={styles.questionLabel}>Would you recommend this expert</span>
+                  <div
+                    className={styles.npsPillRow}
+                    role="radiogroup"
+                    aria-label="Would you recommend this expert"
+                  >
+                    {RECOMMENDATION_SCORES.map((score) => {
+                      const isSelected = recommendationScore === score;
+                      return (
+                        <button
+                          key={score}
+                          type="button"
+                          role="radio"
+                          aria-checked={isSelected}
+                          onClick={() => handleToggleRecommendation(score)}
+                          className={`${styles.pillRadioOption} ${styles.npsPillOption} ${isSelected ? styles.pillRadioOptionActive : ""}`}
+                        >
+                          <span>{score}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
               </div>
 
               <div className={styles.formActions}>

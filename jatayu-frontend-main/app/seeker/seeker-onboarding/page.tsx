@@ -281,6 +281,7 @@ function SeekerOnboardingPageContent() {
   const [selectedFormats, setSelectedFormats] = useState<string[]>([]);
   const [selectedLanguages, setSelectedLanguages] = useState<string[]>([]);
   const [profilePhotoSrc, setProfilePhotoSrc] = useState("/assets/img/manportrait.png");
+  const [professionalTitle, setProfessionalTitle] = useState("");
   const [selectedBudget, setSelectedBudget] = useState<string>("");
   const [location, setLocation] = useState("");
   const [additionalContext, setAdditionalContext] = useState("");
@@ -388,6 +389,15 @@ function SeekerOnboardingPageContent() {
     if (typeof data.additionalContext === "string") setAdditionalContext(data.additionalContext);
     if (typeof data.profilePhotoSrc === "string" && data.profilePhotoSrc) {
       setProfilePhotoSrc(data.profilePhotoSrc);
+    }
+    const savedProfessionalTitle =
+      typeof data.professionalTitle === "string"
+        ? data.professionalTitle
+        : typeof metadata?.professionalTitle === "string"
+          ? metadata.professionalTitle
+          : null;
+    if (typeof savedProfessionalTitle === "string") {
+      setProfessionalTitle(savedProfessionalTitle);
     }
   }
 
@@ -634,6 +644,9 @@ function SeekerOnboardingPageContent() {
         location,
         additionalContext,
         profilePhotoSrc,
+        onboardingMetadata: {
+          professionalTitle: professionalTitle.trim(),
+        },
       },
       "review",
     );
@@ -660,6 +673,7 @@ function SeekerOnboardingPageContent() {
         onboardingMetadata: {
           source: "seeker-onboarding",
           ...(needsSubject.trim() ? { needsSubject: needsSubject.trim() } : {}),
+          ...(professionalTitle.trim() ? { professionalTitle: professionalTitle.trim() } : {}),
         },
       });
       if (response?.seeker && typeof response.seeker === "object") {
@@ -1069,6 +1083,8 @@ function SeekerOnboardingPageContent() {
           needsText={needsText}
           profilePhotoSrc={profilePhotoSrc}
           onProfilePhotoChange={setProfilePhotoSrc}
+          professionalTitle={professionalTitle}
+          onProfessionalTitleChange={setProfessionalTitle}
           selectedLanguages={selectedLanguages}
           onSelectedLanguagesChange={setSelectedLanguages}
           location={location}

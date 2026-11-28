@@ -8,6 +8,7 @@ import MatchingProgress from "./MatchingProgress";
 import type { ProgressCompletion, ProgressStepKey } from "./MatchingProgress";
 import ContinueButton from "@/components/ui/ContinueButton";
 import ExpertCard from "@/components/ui/ExpertCard";
+import OnboardingAvatarTitleField from "@/components/ui/OnboardingAvatarTitleField";
 import { type Expert } from "@/lib/experts";
 import shared from "./onboarding.shared.module.css";
 import styles from "./PersonalisationStep.module.css";
@@ -23,6 +24,8 @@ type PersonalisationStepProps = {
   needsText: string;
   profilePhotoSrc: string;
   onProfilePhotoChange: (src: string) => void;
+  professionalTitle: string;
+  onProfessionalTitleChange: (val: string) => void;
   selectedLanguages: string[];
   onSelectedLanguagesChange: (val: string[]) => void;
   location: string;
@@ -55,6 +58,8 @@ export default function PersonalisationStep({
   needsText,
   profilePhotoSrc,
   onProfilePhotoChange,
+  professionalTitle,
+  onProfessionalTitleChange,
   selectedLanguages,
   onSelectedLanguagesChange,
   location,
@@ -85,7 +90,7 @@ export default function PersonalisationStep({
   });
   const previewExpert: Expert = {
     name: userName.trim() || "Your Name",
-    role: location.trim() || "Seeker",
+    role: professionalTitle.trim() || location.trim() || "Seeker",
     desc:
       needsText.trim() ||
       "Describe your challenge so experts know how to help you best.",
@@ -216,48 +221,18 @@ export default function PersonalisationStep({
         <div className={styles.formContainer}>
           <div className={styles.splitLayout}>
             <div className={styles.formInputsColumn}>
-              <div className={styles.photoUploadContainer}>
-                <label
-                  htmlFor="seeker-profile-photo-upload"
-                  className={styles.photoAvatarWrap}
-                  aria-label="Upload profile photo"
-                >
-                  <span className={styles.photoAvatarInner}>
-                    {isUploadedPhoto ? (
-                      <img
-                        src={profilePhotoSrc}
-                        alt="Seeker profile"
-                        className={styles.photoAvatar}
-                      />
-                    ) : (
-                      <Image
-                        src={profilePhotoSrc}
-                        alt="Seeker profile"
-                        width={80}
-                        height={80}
-                        className={styles.photoAvatar}
-                      />
-                    )}
-                  </span>
-                  <span className={styles.photoPlusBtn} aria-hidden="true">
-                    <Plus size={14} />
-                  </span>
-                </label>
-                <input
-                  ref={fileInputRef}
-                  id="seeker-profile-photo-upload"
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp,image/gif"
-                  className={styles.hiddenFileInput}
-                  onChange={handlePhotoChange}
-                />
-                <div className={styles.photoUploadInfo}>
-                  <h3 className={styles.photoUploadTitle}>Profile Photo</h3>
-                  <p className={`${styles.photoUploadDesc} ${photoError ? styles.photoUploadDescError : ""}`}>
-                    {photoError || "Clear, professional headshot. Max 5MB."}
-                  </p>
-                </div>
-              </div>
+              <OnboardingAvatarTitleField
+                inputId="seeker-profile-photo-upload"
+                fileInputRef={fileInputRef}
+                profilePhotoSrc={profilePhotoSrc}
+                photoAlt="Seeker profile"
+                isRemoteOrUploadedPhoto={isUploadedPhoto}
+                onPhotoChange={handlePhotoChange}
+                photoError={photoError}
+                professionalTitle={professionalTitle}
+                onProfessionalTitleChange={onProfessionalTitleChange}
+                titleInputId="seeker-professional-title-input"
+              />
 
               <div className={styles.fieldGroup}>
                 <label className={styles.fieldLabel}>Languages you speak</label>

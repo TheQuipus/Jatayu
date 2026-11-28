@@ -1,3 +1,5 @@
+import type { ExpertCategoryRatings } from "./reviewApi";
+
 export type ReviewStatus = "Replied" | "Needs Reply";
 
 export type CategoryScore = {
@@ -29,6 +31,8 @@ export type ReviewItem = {
   date: string;
   sessionTitle: string;
   comment: string;
+  categoryRatings?: ExpertCategoryRatings | null;
+  recommendationScore?: number | null;
   tags: string[];
   status: ReviewStatus;
   reply?: {

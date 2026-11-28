@@ -27,7 +27,6 @@ import {
   EXPERT_PROFILE_EDIT_HREF,
   EXPERT_STATS,
   RECENT_SESSIONS,
-  TOP_REVIEWS,
   UPCOMING_SESSIONS,
   formatExpertCurrency,
   type EarningsDataPoint,
@@ -35,6 +34,11 @@ import {
 } from "@/lib/expertDashboard";
 import { getExpertProfile } from "@/lib/expertStore";
 import { fetchExpertDashboardProfile } from "@/lib/expertProfileApi";
+import {
+  getExpertReviews,
+  resolveReviewAvatarUrl,
+  type SessionReview,
+} from "@/lib/reviewApi";
 import styles from "./ExpertDashboard.module.css";
 
 const STAT_ICONS = {
@@ -253,6 +257,12 @@ export default function ExpertDashboard() {
     checklist: Array<{ id: string; label: string; status: "done" | "pending" }>;
   }>({ percentage: 0, checklist: [] });
   const [completionLoading, setCompletionLoading] = useState(true);
+  const [recentReviews, setRecentReviews] = useState<SessionReview[]>([]);
+  const [reviewsSummary, setReviewsSummary] = useState<{
+    overallRating: number;
+    totalReviews: number;
+  }>({ overallRating: 0, totalReviews: 0 });
+  const [reviewsLoading, setReviewsLoading] = useState(true);
 
   useEffect(() => {
     const handleFailure = () => {
@@ -263,20 +273,35 @@ export default function ExpertDashboard() {
       });
     };
 
-    const loadDashboard = () => fetchExpertDashboardProfile()
-      .then(({ profile: saved, reviewStatus: status, reviewerNote: note, completion: currentCompletion }) => {
-        setProfile({
-          name: saved.name || EXPERT_PROFILE.name,
-          greeting: EXPERT_PROFILE.greeting,
-        });
-        setReviewStatus(status);
-        setReviewerNote(note);
-        setCompletion(currentCompletion);
-      })
-      .catch(handleFailure)
-      .finally(() => setCompletionLoading(false));
+    const loadDashboard = () => {
+      fetchExpertDashboardProfile()
+        .then(({ profile: saved, reviewStatus: status, reviewerNote: note, completion: currentCompletion }) => {
+          setProfile({
+            name: saved.name || EXPERT_PROFILE.name,
+            greeting: EXPERT_PROFILE.greeting,
+          });
+          setReviewStatus(status);
+          setReviewerNote(note);
+          setCompletion(currentCompletion);
+        })
+        .catch(handleFailure)
+        .finally(() => setCompletionLoading(false));
 
-    void loadDashboard();
+      getExpertReviews(1, "all", "recent", 3)
+        .then((res) => {
+          setRecentReviews((res.items || []).slice(0, 3));
+          setReviewsSummary({
+            overallRating: res.summary?.overallRating ?? 0,
+            totalReviews: res.summary?.totalReviews ?? 0,
+          });
+        })
+        .catch(() => {
+          setRecentReviews([]);
+        })
+        .finally(() => setReviewsLoading(false));
+    };
+
+    loadDashboard();
 
     if (typeof window !== "undefined") {
       window.addEventListener("expert-profile-updated", loadDashboard);
@@ -536,45 +561,91 @@ export default function ExpertDashboard() {
 
           <section className={styles.contentSection} id="reviews">
             <div className={styles.sectionHeaderRow}>
-              <h2 className={styles.sectionTitle}>Top Reviews</h2>
-              <Link href="/expert/reviews" className={styles.viewAllLink}>
+              <h2 className={styles.sectionTitle}>Recent Reviews</h2>
+              <Link href="/expert/reviews/#client-testimonials" className={styles.viewAllLink}>
                 View All
               </Link>
             </div>
             <p className={styles.unreadHint}>
-              <span className={styles.ratingHintHighlight}>★ 4.9</span> · 34 verified client reviews
+              {reviewsSummary.totalReviews > 0 ? (
+                <>
+                  <span className={styles.ratingHintHighlight}>
+                    ★ {reviewsSummary.overallRating.toFixed(1)}
+                  </span>{" "}
+                  · {reviewsSummary.totalReviews} verified client{" "}
+                  {reviewsSummary.totalReviews === 1 ? "review" : "reviews"}
+                </>
+              ) : (
+                "No verified client reviews yet"
+              )}
             </p>
             <div className={styles.panel}>
-              <ul className={styles.panelList}>
-                {TOP_REVIEWS.map((review) => (
-                  <li key={review.id} className={styles.panelRow}>
-                    <Image
-                      src={review.avatar}
-                      alt={review.client}
-                      width={40}
-                      height={40}
-                      className={styles.panelAvatar}
-                    />
-                    <div className={styles.panelBody}>
-                      <div className={styles.panelTop}>
-                        <div className={styles.reviewClientInfo}>
-                          <span className={styles.panelTitle}>{review.client}</span>
-                          <span className={styles.reviewClientRole}>· {review.role}</span>
-                        </div>
-                        <div className={styles.ratingBadge}>
-                          <span>{review.rating.toFixed(1)}</span>
-                          <Star size={11} fill="currentColor" />
-                        </div>
-                      </div>
-                      <p className={styles.panelCopy}>{review.comment}</p>
-                      <div className={styles.reviewFooterRow}>
-                        <span className={styles.reviewSessionBadge}>{review.sessionTitle}</span>
-                        <span className={styles.panelMeta}>{review.date}</span>
-                      </div>
-                    </div>
-                  </li>
-                ))}
-              </ul>
+              {!reviewsLoading && recentReviews.length === 0 ? (
+                <p className={styles.panelCopy} style={{ padding: "18px 16px" }}>
+                  No client reviews yet.
+                </p>
+              ) : (
+                <ul className={styles.panelList}>
+                  {recentReviews.map((review) => {
+                    const clientName = review.clientName || review.seeker?.fullName || "Seeker";
+                    const clientTitle = (
+                      review.clientProfessionalTitle ??
+                      review.seeker?.professionalTitle ??
+                      ""
+                    ).trim();
+                    const avatarSrc = resolveReviewAvatarUrl(
+                      review.clientAvatar ?? review.seeker?.profilePhotoSrc,
+                    );
+                    const commentText = review.comment?.trim()
+                      ? review.comment.trim()
+                      : "No Feedback Provided";
+                    const dateLabel = new Date(review.createdAt).toLocaleDateString("en-IN", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    });
+
+                    return (
+                      <li key={review.id}>
+                        <Link
+                          href={`/expert/reviews/?reviewId=${encodeURIComponent(review.id)}#client-testimonials`}
+                          className={`${styles.panelRow} ${styles.panelRowLink}`}
+                        >
+                          <Image
+                            src={avatarSrc}
+                            alt={clientName}
+                            width={40}
+                            height={40}
+                            unoptimized
+                            className={styles.panelAvatar}
+                          />
+                          <div className={styles.panelBody}>
+                            <div className={styles.panelTop}>
+                              <div className={styles.reviewClientInfo}>
+                                <span className={styles.panelTitle}>{clientName}</span>
+                                {clientTitle ? (
+                                  <span className={styles.reviewClientRole}>· {clientTitle}</span>
+                                ) : null}
+                              </div>
+                              <div className={styles.ratingBadge}>
+                                <span>{review.rating.toFixed(1)}</span>
+                                <Star size={11} fill="currentColor" />
+                              </div>
+                            </div>
+                            <p className={styles.panelCopy}>{commentText}</p>
+                            <div className={styles.reviewFooterRow}>
+                              <span className={styles.reviewSessionBadge}>
+                                {review.sessionTitle || "Consultation"}
+                              </span>
+                              <span className={styles.panelMeta}>{dateLabel}</span>
+                            </div>
+                          </div>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
             </div>
           </section>
         </div>

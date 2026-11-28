@@ -1573,6 +1573,23 @@
 
 .giveReviewBtn {
   margin-top: 14px;
+  max-width: 100%;
+  padding: 10px 12px;
+  gap: 6px;
+  font-size: clamp(10.5px, 2.8vw, 11.5px);
+  letter-spacing: -0.02em;
+}
+
+.reviewBtnTrailing {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.giveReviewBtn .coinLottieWrap {
+  width: 20px;
+  height: 20px;
 }
 
 .completedReviewWrap {
@@ -2080,7 +2097,7 @@
   z-index: 9999;
   display: grid;
   place-items: center;
-  padding: 20px;
+  padding: 16px;
   background: rgba(8, 10, 16, 0.65);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
@@ -2091,25 +2108,44 @@
 .reviewModalWrapper {
   position: relative;
   width: 100%;
-  max-width: 600px;
+  max-width: 660px;
+  max-height: 92vh;
   margin: auto;
+  display: flex;
+  flex-direction: column;
   animation: scaleUp 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .reviewModalWrapper section {
   padding: 0 !important;
   min-height: auto !important;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
   background: transparent !important;
 }
 
 .reviewModalWrapper div[class*="reviewContainer"] {
   padding: 0 !important;
   max-width: 100% !important;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
 }
 
 .reviewModalWrapper div[class*="reviewCard"] {
   border: none !important;
   box-shadow: none !important;
+  max-width: 100% !important;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.reviewModalWrapper div[class*="reviewBody"] {
+  overflow-y: auto;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
 .reviewModalCloseBtnFloating {
