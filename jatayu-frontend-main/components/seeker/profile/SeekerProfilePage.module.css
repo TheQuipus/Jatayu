@@ -210,3 +210,18 @@
     flex-wrap: wrap;
   }
 }
+
+/* ===== DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .formGrid {
+    gap: var(--seeker-space-md, 16px);
+  }
+
+  .actions {
+    gap: var(--seeker-space-md, 16px);
+  }
+
+  .savedNote {
+    font-size: var(--seeker-text-sm, 13px);
+  }
+}

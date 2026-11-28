@@ -474,4 +474,43 @@
     width: 100%;
     max-width: 100%;
   }
+
+  .dashboard {
+    padding: var(--seeker-space-lg, 24px) 0 var(--seeker-space-xl, 32px);
+  }
+
+  .dashboard .pageTitle {
+    font-size: var(--seeker-text-2xl, 32px);
+  }
+
+  .dashboard .pageSubtitle {
+    font-size: var(--seeker-text-md, 15px);
+  }
+
+  .dashboard .sectionTitle {
+    font-size: var(--seeker-text-xl, 22px);
+  }
+
+  .dashboard .categoryPill {
+    font-size: var(--seeker-text-sm, 13px);
+    padding: var(--seeker-space-xs, 8px) var(--seeker-space-md, 16px);
+  }
+
+  .dashboard .recommendedGrid {
+    gap: var(--seeker-space-md, 16px);
+  }
+
+  .dashboard .bottomGrid {
+    gap: var(--seeker-space-md, 16px);
+  }
+
+  .dashboard .panelRow {
+    padding: var(--seeker-space-sm, 12px) var(--seeker-space-md, 16px);
+    gap: var(--seeker-space-sm, 12px);
+  }
+
+  .dashboard .panelAvatar {
+    width: var(--seeker-avatar, 40px);
+    height: var(--seeker-avatar, 40px);
+  }
 }
