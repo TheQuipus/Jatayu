@@ -3203,6 +3203,12 @@
   .roomSidebarInner {
     position: static;
   }
+
+  .videoFeedContainer:has([class*="overlay"]) {
+    aspect-ratio: auto;
+    height: auto;
+    min-height: clamp(350px, 54vw, 430px);
+  }
 }
 
 /* Custom scrollbars for chat log and notepad */
@@ -3714,6 +3720,12 @@
 
   .roomSidebarInner {
     position: static;
+  }
+
+  .videoFeedContainer:has([class*="overlay"]) {
+    aspect-ratio: auto;
+    height: auto;
+    min-height: clamp(350px, 54vw, 430px);
   }
 
   .expertChatInterface {
