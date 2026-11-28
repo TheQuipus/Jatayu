@@ -1153,4 +1153,35 @@
     min-width: 44px;
     min-height: 44px;
   }
+
+  .filterOptionList {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .filterOptionList > li {
+    flex: 0 1 auto;
+    max-width: 100%;
+  }
+
+  .filterOptionItem {
+    padding: 8px 12px;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 999px;
+    background: var(--white);
+    gap: 8px;
+    max-width: 100%;
+  }
+
+  .filterOptionItem:has(.filterCheckboxInput:checked) {
+    border-color: var(--bunker);
+    background: color-mix(in srgb, var(--bunker) 5%, var(--white));
+  }
+
+  .filterOptionLabel {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+  }
 }
