@@ -1033,3 +1033,19 @@
   font-size: 11px;
   color: #64748b;
 }
+
+/* ===== DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .starRow {
+    gap: clamp(8px, 0.7vw, 14px);
+  }
+
+  .issueForm {
+    max-width: clamp(340px, 26.4vw, 520px);
+  }
+
+  .issueInput,
+  .issueInput::placeholder {
+    font-size: clamp(13px, 0.92vw, 17px);
+  }
+}

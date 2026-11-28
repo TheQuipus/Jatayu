@@ -3730,3 +3730,52 @@
     min-height: min(520px, calc(100vh - 120px));
   }
 }
+
+/* ===== DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .sessionRoom {
+    padding: clamp(20px, 1.667vw, 34px) 0;
+  }
+
+  .sessionRoom :global(.container) {
+    width: 100%;
+    max-width: min(94%, 2000px);
+  }
+
+  .roomGrid {
+    grid-template-columns: minmax(0, 1fr) minmax(clamp(280px, 24vw, 480px), 0.36fr);
+    gap: clamp(16px, 1.667vw, 34px);
+  }
+
+  .roomMain {
+    gap: clamp(16px, 1.667vw, 34px);
+    min-width: 0;
+  }
+
+  .videoFeedContainer {
+    margin-bottom: clamp(48px, 4vw, 76px);
+  }
+
+  .videoFeedLabel {
+    font-size: clamp(11px, 0.8vw, 15px);
+  }
+
+  .videoControls {
+    padding: clamp(6px, 0.5vw, 10px) clamp(12px, 1vw, 22px);
+    gap: clamp(8px, 0.7vw, 14px);
+  }
+
+  .controlBtn {
+    width: clamp(36px, 2.5vw, 52px);
+    height: clamp(36px, 2.5vw, 52px);
+  }
+
+  .bookingHeader {
+    padding: clamp(16px, 1.4vw, 28px) clamp(18px, 1.667vw, 32px);
+    min-height: clamp(56px, 4.375vw, 84px);
+  }
+
+  .bookingHeaderTitle {
+    font-size: clamp(15px, 1.11vw, 22px);
+  }
+}
