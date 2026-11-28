@@ -426,3 +426,52 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ===== DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .dashboard .statsGrid {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+
+  .dashboard .statCard {
+    clip-path: polygon(
+      28px 10px,
+      36px 0%,
+      calc(100% - 28px) 0%,
+      calc(100% - 10px) 14px,
+      calc(100% - 10px) 54%,
+      100% 58%,
+      100% calc(100% - 16px),
+      calc(100% - 16px) 100%,
+      0% 100%,
+      0% 52px,
+      28px 24px,
+      28px 10px
+    );
+    -webkit-clip-path: polygon(
+      28px 10px,
+      36px 0%,
+      calc(100% - 28px) 0%,
+      calc(100% - 10px) 14px,
+      calc(100% - 10px) 54%,
+      100% 58%,
+      100% calc(100% - 16px),
+      calc(100% - 16px) 100%,
+      0% 100%,
+      0% 52px,
+      28px 24px,
+      28px 10px
+    );
+    padding: 20px 26px 24px 40px;
+  }
+
+  .dashboard .statCardLabel {
+    padding: 0 0 12px 0;
+  }
+
+  .dashboard .scardMiniAction {
+    width: 100%;
+    max-width: 100%;
+  }
+}
