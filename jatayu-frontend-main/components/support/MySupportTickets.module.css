@@ -868,4 +868,96 @@
   .paginationButton {
     font-size: var(--seeker-text-sm, 13px);
   }
+
+  .detailPanel {
+    top: var(--seeker-sticky-top, 80px);
+  }
+
+  .detailHeader {
+    padding: var(--seeker-space-md, 18px) var(--seeker-space-lg, 20px);
+    gap: var(--seeker-space-md, 16px);
+  }
+
+  .detailTimestamps {
+    font-size: var(--seeker-text-xs, 12px);
+  }
+
+  .closeBtn {
+    width: clamp(32px, 2.2vw, 44px);
+    height: clamp(32px, 2.2vw, 44px);
+  }
+
+  .detailBody {
+    padding: var(--seeker-space-lg, 20px);
+    gap: var(--seeker-space-lg, 20px);
+  }
+
+  .detailSectionTitle {
+    font-size: var(--seeker-text-md, 16px);
+  }
+
+  .detailDescription {
+    font-size: var(--seeker-text-base, 14px);
+    padding: var(--seeker-space-md, 14px) var(--seeker-space-md, 16px);
+    max-width: 75ch;
+  }
+
+  .openNotice {
+    padding: var(--seeker-space-sm, 12px) var(--seeker-space-md, 16px);
+    font-size: var(--seeker-text-sm, 13px);
+  }
+
+  .repliesHeaderTitle {
+    font-size: var(--seeker-text-md, 15px);
+  }
+
+  .repliesThread,
+  .threadScroll {
+    gap: var(--seeker-space-sm, 12px);
+  }
+
+  .threadScroll {
+    max-height: clamp(340px, 25vw, 520px);
+  }
+
+  .replyItem {
+    padding: var(--seeker-space-sm, 13px) var(--seeker-space-md, 15px);
+    gap: var(--seeker-space-xs, 8px);
+    max-width: min(92%, 75ch);
+    font-size: var(--seeker-text-base, 14px);
+  }
+
+  .requesterBadge {
+    font-size: var(--seeker-text-xs, 10px);
+  }
+
+  .composerForm {
+    gap: var(--seeker-space-sm, 12px);
+    padding-top: var(--seeker-space-md, 14px);
+  }
+
+  .composerLabel {
+    font-size: var(--seeker-text-sm, 13px);
+  }
+
+  .charCount {
+    font-size: var(--seeker-text-xs, 11.5px);
+  }
+
+  .composerTextarea {
+    min-height: clamp(88px, 6.5vw, 135px);
+    padding: var(--seeker-space-sm, 10px) var(--seeker-space-sm, 12px);
+    font-size: var(--seeker-text-base, 14px);
+  }
+
+  .composerError,
+  .composerSuccess {
+    font-size: var(--seeker-text-sm, 13px);
+  }
+
+  .sendReplyBtn {
+    min-height: clamp(40px, 2.9vw, 54px);
+    padding: var(--seeker-space-xs, 9px) var(--seeker-space-md, 18px);
+    font-size: var(--seeker-text-sm, 13.5px);
+  }
 }
