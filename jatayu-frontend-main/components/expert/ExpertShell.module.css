@@ -699,3 +699,168 @@
     width: calc(100vw - 24px);
   }
 }
+
+/* ===== EXPERT DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .shell {
+    --seeker-sidebar-w: clamp(230px, 18.06vw, 350px);
+    --seeker-sidebar-collapsed-w: clamp(68px, 5vw, 96px);
+    --seeker-topbar-pt: clamp(20px, 1.667vw, 34px);
+    --seeker-space-xs: clamp(7px, 0.556vw, 11px);
+    --seeker-space-sm: clamp(10px, 0.833vw, 16px);
+    --seeker-space-md: clamp(14px, 1.111vw, 22px);
+    --seeker-space-lg: clamp(20px, 1.667vw, 32px);
+    --seeker-space-xl: clamp(26px, 2.222vw, 44px);
+    --seeker-text-xs: clamp(11px, 0.833vw, 16px);
+    --seeker-text-sm: clamp(12.5px, 0.903vw, 17.5px);
+    --seeker-text-base: clamp(13.5px, 0.972vw, 19px);
+    --seeker-text-md: clamp(14.5px, 1.042vw, 20px);
+    --seeker-text-lg: clamp(16px, 1.25vw, 24px);
+    --seeker-text-xl: clamp(20px, 1.528vw, 30px);
+    --seeker-text-2xl: clamp(26px, 2.222vw, 44px);
+    --seeker-text-hero: clamp(32px, 3.056vw, 60px);
+    --seeker-icon-sm: clamp(16px, 1.25vw, 24px);
+    --seeker-icon-md: clamp(20px, 1.528vw, 30px);
+    --seeker-avatar: clamp(36px, 2.778vw, 54px);
+  }
+
+  .shell .sidebar {
+    width: var(--seeker-sidebar-w);
+    padding: var(--seeker-space-lg) var(--seeker-space-md) var(--seeker-space-lg);
+  }
+
+  .shell .sidebarCollapsed {
+    width: var(--seeker-sidebar-collapsed-w);
+    padding: var(--seeker-space-lg) var(--seeker-space-sm) var(--seeker-space-lg);
+  }
+
+  .shell .brandRow {
+    padding: 0 4px var(--seeker-space-lg);
+  }
+
+  .shell .brandRowCollapsed {
+    padding: 0 0 var(--seeker-space-lg);
+    gap: var(--seeker-space-sm);
+  }
+
+  .shell .brand {
+    font-size: var(--seeker-text-lg);
+    gap: var(--seeker-space-sm);
+  }
+
+  .shell .brandMark {
+    width: clamp(28px, 2.083vw, 42px);
+    height: clamp(28px, 2.083vw, 42px);
+    font-size: var(--seeker-text-base);
+  }
+
+  .shell .collapseToggleBtn {
+    width: clamp(26px, 1.944vw, 38px);
+    height: clamp(26px, 1.944vw, 38px);
+  }
+
+  .shell .navLabel {
+    padding: var(--seeker-space-md) var(--seeker-space-sm) var(--seeker-space-xs);
+    font-size: clamp(10px, 0.7vw, 13px);
+  }
+
+  .shell .navLink {
+    font-size: var(--seeker-text-base);
+    padding: var(--seeker-space-xs) var(--seeker-space-sm);
+    gap: var(--seeker-space-sm);
+  }
+
+  .shell .sidebarCollapsed .navLink {
+    padding: var(--seeker-space-xs) 0;
+  }
+
+  .shell .navLink svg {
+    width: var(--seeker-icon-sm);
+    height: var(--seeker-icon-sm);
+    flex-shrink: 0;
+  }
+
+  .shell .navBadge {
+    min-width: clamp(18px, 1.389vw, 26px);
+    height: clamp(18px, 1.389vw, 26px);
+    line-height: clamp(18px, 1.389vw, 26px);
+    font-size: var(--seeker-text-xs);
+  }
+
+  .shell .userCard {
+    gap: var(--seeker-space-sm);
+  }
+
+  .shell .userAvatar,
+  .shell .userAvatarInitials,
+  .shell .userAvatarPlaceholder {
+    width: var(--seeker-avatar);
+    height: var(--seeker-avatar);
+  }
+
+  .shell .userAvatarInitials {
+    font-size: var(--seeker-text-sm);
+  }
+
+  .shell .userName {
+    font-size: var(--seeker-text-base);
+  }
+
+  .shell .userRole {
+    font-size: var(--seeker-text-sm);
+  }
+
+  .shell .userMenuBtn {
+    width: clamp(30px, 2.222vw, 44px);
+    height: clamp(30px, 2.222vw, 44px);
+  }
+
+  .shell .main {
+    --expert-sticky-top: clamp(56px, 4.444vw, 88px);
+    --seeker-sticky-top: clamp(56px, 4.444vw, 88px);
+  }
+
+  .shell .topBar {
+    padding-top: var(--seeker-topbar-pt);
+  }
+
+  .shell .topBarInner {
+    min-height: clamp(36px, 2.778vw, 54px);
+    gap: var(--seeker-space-md);
+  }
+
+  .shell .restrictionBanner {
+    padding: var(--seeker-space-sm) var(--seeker-space-md);
+    margin-bottom: var(--seeker-space-lg);
+    font-size: var(--seeker-text-base);
+  }
+
+  .shell .sessionAttention {
+    right: var(--seeker-space-lg);
+    bottom: var(--seeker-space-lg);
+    width: clamp(320px, 25.69vw, 480px);
+    padding: var(--seeker-space-md);
+  }
+
+  .shell .sessionAttentionTitle {
+    font-size: var(--seeker-text-md);
+  }
+
+  .shell .sessionAttentionClient {
+    font-size: var(--seeker-text-sm);
+  }
+
+  .shell .sessionAttentionMeta {
+    font-size: var(--seeker-text-xs);
+  }
+
+  .shell .sessionAttentionAction {
+    min-height: clamp(40px, 2.917vw, 54px);
+    font-size: var(--seeker-text-sm);
+  }
+
+  .shell :global(.container) {
+    width: 100%;
+    max-width: min(94%, 2000px);
+  }
+}
