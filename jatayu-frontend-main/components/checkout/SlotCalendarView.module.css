@@ -473,3 +473,19 @@
 
 
 }
+
+/* ===== DESKTOP (>=1024px) SLOT PICKER ===== */
+@media (min-width: 1024px) {
+  .weekBody {
+    min-height: clamp(220px, 32vh, 300px);
+    max-height: clamp(260px, 48vh, 540px);
+    max-height: clamp(260px, 48dvh, 540px);
+    overscroll-behavior: contain;
+    overscroll-behavior-y: contain;
+  }
+
+  .customSelectList {
+    overscroll-behavior: contain;
+    overscroll-behavior-y: contain;
+  }
+}
