@@ -97,6 +97,10 @@
     font-size: var(--seeker-text-xl, 24px);
   }
 
+  .stepRuleRow {
+    padding-right: clamp(12px, 1vw, 18px);
+  }
+
   .stepSubtitle {
     font-size: var(--seeker-text-md, 16px);
   }
