@@ -936,3 +936,63 @@
     max-width: 90%;
   }
 }
+
+/* ===== EXPERT DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .messagesContainer {
+    height: calc(100dvh - var(--expert-sticky-top, 56px));
+    min-height: 520px;
+  }
+
+  .leftPanel {
+    width: clamp(240px, 23.61vw, 440px);
+    min-width: 0;
+  }
+
+  .leftHeader {
+    padding: var(--seeker-space-md, 20px) var(--seeker-space-md, 20px) var(--seeker-space-sm, 14px);
+    gap: var(--seeker-space-md, 16px);
+  }
+
+  .leftTitle {
+    font-size: var(--seeker-text-xl, 22px);
+  }
+
+  .unreadSubtitle {
+    font-size: var(--seeker-text-xs, 12px);
+  }
+
+  .iconBtn {
+    width: clamp(32px, 2.36vw, 46px);
+    height: clamp(32px, 2.36vw, 46px);
+  }
+
+  .centerPanel {
+    min-width: 0;
+  }
+
+  .rightPanel {
+    width: clamp(270px, 21.5vw, 420px);
+    min-width: 0;
+  }
+
+  .messageRow {
+    max-width: min(72%, 68ch);
+  }
+
+  .messageBubble,
+  .bubble {
+    font-size: var(--seeker-text-base, 14px);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .detailsGrid {
+    padding: var(--seeker-space-sm, 14px);
+    gap: var(--seeker-space-xs, 10px);
+  }
+
+  .detailRow {
+    font-size: var(--seeker-text-xs, 12px);
+  }
+}

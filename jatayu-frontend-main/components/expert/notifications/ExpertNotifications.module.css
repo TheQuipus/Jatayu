@@ -688,3 +688,93 @@
     gap: 10px;
   }
 }
+
+/* ===== EXPERT DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .page {
+    padding: var(--seeker-space-lg, 24px) 0 clamp(64px, 5.5vw, 110px);
+  }
+
+  .inner {
+    container-type: inline-size;
+    container-name: expert-notifications;
+    gap: var(--seeker-space-lg, 24px);
+  }
+
+  .header {
+    gap: var(--seeker-space-md, 20px);
+    flex-wrap: wrap;
+  }
+
+  .pageSubtitle {
+    font-size: var(--seeker-text-md, 16px);
+  }
+
+  .pageTitle {
+    font-size: clamp(28px, 2.5vw, 48px);
+  }
+
+  .markButton,
+  .settingsButton {
+    min-height: clamp(38px, 2.778vw, 52px);
+    padding: 0 var(--seeker-space-md, 16px);
+    font-size: var(--seeker-text-sm, 13px);
+  }
+
+  .summaryGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, clamp(160px, 12.5vw, 240px)), 1fr));
+    gap: var(--seeker-space-sm, 12px);
+    align-items: stretch;
+  }
+
+  .stat {
+    min-width: 0;
+    height: 100%;
+    padding: var(--seeker-space-md, 16px);
+  }
+
+  .layout {
+    grid-template-columns: minmax(0, 1fr) clamp(280px, 22.22vw, 440px);
+    gap: var(--seeker-space-lg, 24px);
+  }
+
+  .rail {
+    position: sticky;
+    top: calc(var(--expert-sticky-top, 56px) + var(--seeker-space-md, 16px));
+    gap: var(--seeker-space-md, 16px);
+  }
+
+  @container expert-notifications (max-width: 840px) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .rail {
+      position: static;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+      gap: var(--seeker-space-md, 16px);
+    }
+
+    .tip {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .notificationCard {
+    grid-template-columns: clamp(38px, 2.917vw, 54px) minmax(0, 1fr) auto;
+    gap: var(--seeker-space-sm, 14px);
+    padding: var(--seeker-space-md, 18px);
+    overflow-wrap: anywhere;
+  }
+
+  .tip p,
+  .empty span {
+    font-size: var(--seeker-text-sm, 13px);
+  }
+
+  .empty strong {
+    font-size: var(--seeker-text-md, 15px);
+  }
+}
