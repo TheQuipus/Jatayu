@@ -859,8 +859,9 @@
     font-size: var(--seeker-text-sm);
   }
 
-  .shell :global(.container) {
+  .shell :global(.container),
+  .shell :global(.section-grid-lines) {
     width: 100%;
-    max-width: min(94%, 2000px);
+    max-width: min(100%, 2000px);
   }
 }
