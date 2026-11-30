@@ -1265,3 +1265,76 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== EXPERT MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .page {
+    padding: clamp(16px, 3vw, 24px) 0 clamp(48px, 8vw, 72px);
+  }
+
+  .pageInner {
+    gap: var(--exp-m-gap, 20px);
+    min-width: 0;
+  }
+
+  .headerRow {
+    flex-wrap: wrap;
+    gap: var(--exp-m-card-gap, 14px);
+  }
+
+  .pageTitle {
+    font-size: var(--exp-m-title, clamp(22px, 5.2vw, 34px));
+    overflow-wrap: anywhere;
+  }
+
+  .pageSubtitle {
+    font-size: var(--exp-m-body, 14px);
+  }
+
+  .selectDropdown,
+  .iconBtn,
+  .cancelBtn,
+  .downloadConfirmBtn,
+  .page button {
+    min-height: var(--exp-m-btn-h, 44px);
+  }
+
+  .iconBtn {
+    min-width: var(--exp-m-btn-h, 44px);
+  }
+
+  .selectDropdown,
+  .page input,
+  .page select {
+    font-size: 16px;
+  }
+
+  .topGridRow1,
+  .middleGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--exp-m-card-gap, 14px);
+  }
+
+  .topGridRow2 {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+    gap: var(--exp-m-card-gap, 14px);
+    align-items: stretch;
+  }
+
+  .card {
+    padding: var(--exp-m-card-pad, 16px);
+    height: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .page table {
+    min-width: 100%;
+  }
+
+  @media (max-width: 480px) {
+    .topGridRow2 {
+      grid-template-columns: 1fr;
+    }
+  }
+}
