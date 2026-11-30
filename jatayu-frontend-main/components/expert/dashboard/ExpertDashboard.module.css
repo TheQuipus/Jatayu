@@ -846,3 +846,212 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== EXPERT DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .dashboard {
+    padding: var(--seeker-space-lg, 24px) 0 clamp(64px, 5.5vw, 110px);
+  }
+
+  .dashboardInner {
+    container-type: inline-size;
+    container-name: expert-dashboard;
+  }
+
+  .welcomeBlock {
+    gap: var(--seeker-space-md, 16px);
+    margin-bottom: var(--seeker-space-xl, 32px);
+  }
+
+  .pageTitle {
+    font-size: clamp(28px, 2.5vw, 48px);
+  }
+
+  .quickAddBtn {
+    width: clamp(40px, 3.056vw, 58px);
+    height: clamp(40px, 3.056vw, 58px);
+  }
+
+  .quickAddBtn svg {
+    width: var(--seeker-icon-md, 22px);
+    height: var(--seeker-icon-md, 22px);
+  }
+
+  .topGrid {
+    grid-template-columns: 1.4fr 1fr;
+    gap: var(--seeker-space-md, 16px);
+    margin-bottom: var(--seeker-space-md, 16px);
+  }
+
+  .middleGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--seeker-space-md, 16px);
+    margin-bottom: clamp(32px, 3.333vw, 64px);
+  }
+
+  .bottomGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--seeker-space-md, 16px);
+  }
+
+  @container expert-dashboard (max-width: 780px) {
+    .topGrid,
+    .middleGrid,
+    .bottomGrid,
+    .checklist {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .card {
+    padding: var(--seeker-space-md, 20px);
+  }
+
+  .cardHeader {
+    gap: var(--seeker-space-sm, 12px);
+    margin-bottom: var(--seeker-space-md, 16px);
+  }
+
+  .cardTitle {
+    font-size: var(--seeker-text-lg, 18px);
+  }
+
+  .strengthBadge {
+    font-size: clamp(10px, 0.7vw, 13px);
+    padding: clamp(4px, 0.28vw, 6px) clamp(10px, 0.7vw, 14px);
+  }
+
+  .timeframeSelect {
+    min-height: clamp(30px, 2.222vw, 42px);
+    font-size: var(--seeker-text-xs, 11px);
+  }
+
+  .progressLabel,
+  .progressValue,
+  .checklistDone,
+  .checklistPending,
+  .cardHint,
+  .reviewNote {
+    font-size: var(--seeker-text-sm, 13px);
+  }
+
+  .reviewStepLabel {
+    font-size: var(--seeker-text-base, 14px);
+  }
+
+  .reviewDot {
+    width: clamp(22px, 1.667vw, 32px);
+    height: clamp(22px, 1.667vw, 32px);
+  }
+
+  .reviewConnector {
+    height: clamp(18px, 1.389vw, 26px);
+    margin-left: clamp(10px, 0.764vw, 15px);
+  }
+
+  .statsGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, clamp(152px, 11.5vw, 220px)), 1fr));
+    gap: var(--seeker-space-sm, 12px);
+    margin-bottom: var(--seeker-space-lg, 24px);
+    align-items: stretch;
+  }
+
+  .statCard {
+    height: 100%;
+    min-height: clamp(118px, 8.61vw, 168px);
+    padding: var(--seeker-space-md, 16px) clamp(14px, 1.05vw, 20px);
+  }
+
+  .statHeader {
+    gap: var(--seeker-space-xs, 8px);
+    margin-bottom: var(--seeker-space-sm, 12px);
+  }
+
+  .statLabel {
+    min-width: 0;
+    flex: 1;
+    font-size: var(--seeker-text-sm, 13px);
+  }
+
+  .statIconBox svg {
+    width: var(--seeker-icon-sm, 20px);
+    height: var(--seeker-icon-sm, 20px);
+  }
+
+  .statValue {
+    font-size: clamp(22px, 1.667vw, 34px);
+  }
+
+  .statDelta {
+    font-size: clamp(10px, 0.7vw, 13px);
+  }
+
+  .earningsTotal {
+    font-size: var(--seeker-text-base, 14px);
+    margin-bottom: var(--seeker-space-md, 16px);
+  }
+
+  .earningsTotal strong {
+    font-size: var(--seeker-text-xl, 22px);
+  }
+
+  .viewAllLink {
+    font-size: var(--seeker-text-xs, 12px);
+  }
+
+  .sessionList {
+    gap: var(--seeker-space-xs, 8px);
+  }
+
+  .sessionRow {
+    padding: var(--seeker-space-sm, 14px) var(--seeker-space-md, 16px);
+  }
+
+  .sessionTitle {
+    font-size: var(--seeker-text-base, 14px);
+  }
+
+  .sessionDay,
+  .panelMeta,
+  .sessionStatusPill,
+  .reviewSessionBadge {
+    font-size: clamp(10px, 0.7vw, 13px);
+  }
+
+  .sessionClient,
+  .unreadHint,
+  .panelCopy {
+    font-size: var(--seeker-text-sm, 13px);
+  }
+
+  .sectionTitle {
+    font-size: var(--seeker-text-xl, 22px);
+  }
+
+  .panelList {
+    gap: var(--seeker-space-xs, 10px);
+  }
+
+  .panelRow {
+    gap: var(--seeker-space-sm, 14px);
+    padding: var(--seeker-space-sm, 14px) var(--seeker-space-md, 16px);
+  }
+
+  .panelAvatar {
+    width: var(--seeker-avatar, 40px);
+    height: var(--seeker-avatar, 40px);
+  }
+
+  .panelTitle {
+    font-size: var(--seeker-text-base, 14px);
+  }
+
+  .sessionMetaRow,
+  .reviewClientRole {
+    font-size: var(--seeker-text-xs, 12px);
+  }
+
+  .ratingBadge {
+    font-size: var(--seeker-text-xs, 11px);
+  }
+}
