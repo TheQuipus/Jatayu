@@ -388,3 +388,52 @@
 .backHomeBtn:hover {
   background: color-mix(in srgb, var(--ink) 85%, var(--white));
 }
+
+/* ===== EXPERT DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .backdrop {
+    padding: clamp(16px, 1.389vw, 28px);
+  }
+
+  .container {
+    max-width: clamp(540px, 40.28vw, 760px);
+  }
+
+  .closeBtn {
+    width: clamp(32px, 2.222vw, 44px);
+    height: clamp(32px, 2.222vw, 44px);
+  }
+
+  .reportHeader {
+    padding: var(--seeker-space-md, 20px) var(--seeker-space-lg, 24px);
+    min-height: clamp(56px, 4.375vw, 84px);
+  }
+
+  .reportHeaderTitle {
+    font-size: var(--seeker-text-md, 16px);
+  }
+
+  .successIcon {
+    width: clamp(64px, 5vw, 96px);
+    height: clamp(64px, 5vw, 96px);
+  }
+
+  .successTitle {
+    font-size: var(--seeker-text-xl, 24px);
+  }
+
+  .successText {
+    font-size: var(--seeker-text-base, 15px);
+    max-width: 75ch;
+  }
+
+  .successSubtitle {
+    font-size: var(--seeker-text-sm, 13px);
+    padding: var(--seeker-space-sm, 12px) var(--seeker-space-md, 16px);
+  }
+
+  .backHomeBtn {
+    min-height: clamp(42px, 3.056vw, 56px);
+    font-size: var(--seeker-text-base, 14px);
+  }
+}
