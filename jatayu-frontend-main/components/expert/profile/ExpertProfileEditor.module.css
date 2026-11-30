@@ -1760,4 +1760,22 @@
   box-shadow: 0 2px 8px rgba(16, 185, 129, 0.05);
 }
 
+/* ===== EXPERT DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .submittedSuccessBanner {
+    padding: var(--seeker-space-md, 16px) var(--seeker-space-lg, 20px);
+    font-size: var(--seeker-text-base, 14px);
+    margin-bottom: var(--seeker-space-lg, 24px);
+  }
+
+  .clarificationBody {
+    padding: var(--seeker-space-lg, 24px);
+  }
+
+  .updateForReviewBtn {
+    min-height: clamp(38px, 2.778vw, 52px);
+    font-size: var(--seeker-text-sm, 13px);
+  }
+}
+
 
