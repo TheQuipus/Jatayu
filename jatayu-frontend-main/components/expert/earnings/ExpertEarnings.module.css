@@ -1265,3 +1265,88 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== EXPERT DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .page {
+    padding: var(--seeker-space-lg, 24px) 0 clamp(64px, 5.5vw, 110px);
+  }
+
+  .pageInner {
+    container-type: inline-size;
+    container-name: expert-earnings;
+    gap: var(--seeker-space-lg, 24px);
+  }
+
+  .headerRow {
+    gap: var(--seeker-space-md, 16px);
+    flex-wrap: wrap;
+  }
+
+  .pageTitle {
+    font-size: clamp(26px, 2.222vw, 44px);
+  }
+
+  .pageSubtitle {
+    font-size: var(--seeker-text-base, 14px);
+  }
+
+  .headerActions {
+    gap: var(--seeker-space-sm, 10px);
+  }
+
+  .selectDropdown {
+    height: clamp(36px, 2.639vw, 50px);
+    font-size: var(--seeker-text-sm, 13px);
+  }
+
+  .iconBtn {
+    width: clamp(36px, 2.639vw, 50px);
+    height: clamp(36px, 2.639vw, 50px);
+  }
+
+  .topGridRow1 {
+    grid-template-columns: 1.25fr 1fr;
+    gap: var(--seeker-space-md, 16px);
+  }
+
+  .topGridRow2 {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, clamp(180px, 14vw, 270px)), 1fr));
+    gap: var(--seeker-space-md, 16px);
+    align-items: stretch;
+  }
+
+  .middleGrid {
+    grid-template-columns: 1.8fr 1fr;
+    gap: var(--seeker-space-md, 16px);
+  }
+
+  @container expert-earnings (max-width: 820px) {
+    .topGridRow1,
+    .middleGrid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  .card {
+    padding: var(--seeker-space-md, 20px);
+    height: 100%;
+    min-width: 0;
+  }
+
+  .metricLabel {
+    font-size: var(--seeker-text-xs, 11px);
+  }
+
+  .iconCircle {
+    width: clamp(34px, 2.5vw, 48px);
+    height: clamp(34px, 2.5vw, 48px);
+    flex-shrink: 0;
+  }
+
+  .cancelBtn,
+  .downloadConfirmBtn {
+    min-height: clamp(36px, 2.639vw, 48px);
+    font-size: var(--seeker-text-sm, 13px);
+  }
+}
