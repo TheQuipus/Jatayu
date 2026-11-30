@@ -887,3 +887,84 @@
     width: 100%;
   }
 }
+
+/* ===== MENU FOOTER vs FLAP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .drawerContent .blackCard {
+    --menu-footer-pad-y: clamp(10px, min(1.31vw, 2vh), 26px);
+    --menu-footer-pad-x: clamp(18px, min(2.04vw, 3.11vh), 36px);
+    --menu-footer-gap: clamp(4px, min(0.8vw, 1.2vh), 14px);
+    padding: var(--menu-footer-pad-y) var(--menu-footer-pad-x);
+    gap: var(--menu-footer-gap);
+    max-width: min(88%, 100%);
+    transition: opacity 0.16s ease, visibility 0.16s ease;
+  }
+
+  .drawerContent .blackCardResting {
+    z-index: 4;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .drawerContent .blackCardPeeled {
+    z-index: 20;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 0.22s ease 0.08s, visibility 0s linear 0s;
+  }
+
+  .drawerContent .joinHeading {
+    font-size: clamp(28px, min(2.918vw, 4.444vh), 50px);
+  }
+
+  .drawerContent .joinDivider {
+    width: clamp(160px, min(16.05vw, 24.44vh), 280px);
+    margin-bottom: clamp(8px, min(1.459vw, 2.222vh), 24px);
+  }
+
+  .drawerContent .joinLinks {
+    gap: clamp(14px, min(1.896vw, 2.889vh), 34px);
+    margin-bottom: clamp(4px, min(0.729vw, 1.111vh), 14px);
+  }
+
+  .drawerContent .joinSubLink {
+    font-size: clamp(13px, min(1.24vw, 1.889vh), 22px);
+  }
+
+  .drawerContent .socialRow {
+    gap: clamp(10px, min(1.313vw, 2vh), 24px);
+    margin-top: clamp(1px, 0.222vh, 4px);
+    margin-bottom: clamp(4px, min(0.729vw, 1.111vh), 14px);
+  }
+
+  .drawerContent .socialIcon {
+    margin-right: clamp(8px, min(1.167vw, 1.778vh), 20px);
+  }
+
+  .drawerContent .socialIcon svg {
+    width: clamp(14px, min(1.313vw, 2vh), 24px);
+    height: clamp(14px, min(1.313vw, 2vh), 24px);
+  }
+
+  .drawerContent .tricolorBar {
+    gap: clamp(8px, min(0.875vw, 1.333vh), 16px);
+    max-width: min(100%, clamp(280px, min(32.46vw, 49.44vh), 540px));
+    margin-top: clamp(2px, 0.667vh, 10px);
+  }
+
+  .drawerContent .barSaffron,
+  .drawerContent .barWhite,
+  .drawerContent .barGreen {
+    height: clamp(3px, min(0.292vw, 0.444vh), 6px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .drawerContent .blackCard,
+    .drawerContent .blackCardResting,
+    .drawerContent .blackCardPeeled {
+      transition: none;
+    }
+  }
+}
