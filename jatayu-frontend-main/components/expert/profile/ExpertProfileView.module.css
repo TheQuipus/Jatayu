@@ -246,3 +246,23 @@
     margin-left: 28px;
   }
 }
+
+/* ===== EXPERT MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .identityCard,
+  .section {
+    padding: var(--exp-m-card-pad, 16px);
+    overflow-wrap: anywhere;
+  }
+
+  .twoColumn {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: var(--exp-m-card-gap, 14px);
+  }
+
+  @media (max-width: 480px) {
+    .twoColumn {
+      grid-template-columns: 1fr;
+    }
+  }
+}

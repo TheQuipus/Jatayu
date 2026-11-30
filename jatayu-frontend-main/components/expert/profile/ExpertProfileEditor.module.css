@@ -1760,4 +1760,29 @@
   box-shadow: 0 2px 8px rgba(16, 185, 129, 0.05);
 }
 
+/* ===== EXPERT MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .editor {
+    max-width: 100%;
+    min-width: 0;
+    gap: var(--exp-m-gap, 20px);
+  }
+
+  .topActionBar {
+    padding: var(--exp-m-card-pad, 14px);
+  }
+
+  .editor input,
+  .editor select,
+  .editor textarea {
+    font-size: 16px;
+    min-height: var(--exp-m-btn-h, 44px);
+    max-width: 100%;
+  }
+
+  .editor button {
+    min-height: var(--exp-m-btn-h, 44px);
+  }
+}
+
 
