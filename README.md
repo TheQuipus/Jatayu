@@ -172,6 +172,7 @@ npm run migrate:agora-transcripts
 npm run migrate:booking-extensions
 npm run migrate:notifications
 npm run migrate:booking-messages
+npm run migrate:admin-sessions
 ```
 
 Back up populated databases before running migrations. In particular, the

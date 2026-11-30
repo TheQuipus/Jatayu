@@ -165,6 +165,43 @@ export type RazorpayCheckoutResult = {
   razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string;
 };
 
+export class BookingApiError extends Error {
+  status: number;
+  code?: string;
+  serverNow?: string;
+  earliestStartAt?: string;
+  minimumLeadTimeMinutes?: number;
+  latestStartAt?: string;
+  advanceBookingWindowDays?: number;
+  nextAllowedAt?: string;
+
+  constructor(
+    message: string,
+    details: {
+      status: number;
+      code?: string;
+      serverNow?: string;
+      earliestStartAt?: string;
+      minimumLeadTimeMinutes?: number;
+      latestStartAt?: string;
+      advanceBookingWindowDays?: number;
+      nextAllowedAt?: string;
+    },
+  ) {
+    super(message);
+    Object.setPrototypeOf(this, new.target.prototype);
+    this.name = "BookingApiError";
+    this.status = details.status;
+    this.code = details.code;
+    this.serverNow = details.serverNow;
+    this.earliestStartAt = details.earliestStartAt;
+    this.minimumLeadTimeMinutes = details.minimumLeadTimeMinutes;
+    this.latestStartAt = details.latestStartAt;
+    this.advanceBookingWindowDays = details.advanceBookingWindowDays;
+    this.nextAllowedAt = details.nextAllowedAt;
+  }
+}
+
 async function bookingFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
   const token = getSeekerToken();
   if (!token) throw new Error("Please sign in as a seeker before booking.");
@@ -176,8 +213,28 @@ async function bookingFetch<T>(path: string, options: RequestInit = {}): Promise
       ...(options.headers as Record<string, string> | undefined),
     },
   });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error((data as { message?: string }).message || "Booking request failed");
+  const data = (await response.json().catch(() => ({}))) as {
+    message?: string;
+    code?: string;
+    serverNow?: string;
+    earliestStartAt?: string;
+    minimumLeadTimeMinutes?: number;
+    latestStartAt?: string;
+    advanceBookingWindowDays?: number;
+    nextAllowedAt?: string;
+  };
+  if (!response.ok) {
+    throw new BookingApiError(data.message || "Booking request failed", {
+      status: response.status,
+      code: data.code,
+      serverNow: data.serverNow,
+      earliestStartAt: data.earliestStartAt,
+      minimumLeadTimeMinutes: data.minimumLeadTimeMinutes,
+      latestStartAt: data.latestStartAt,
+      advanceBookingWindowDays: data.advanceBookingWindowDays,
+      nextAllowedAt: data.nextAllowedAt,
+    });
+  }
   return data as T;
 }
 

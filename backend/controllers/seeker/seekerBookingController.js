@@ -37,6 +37,8 @@ const ERROR_RESPONSES = {
   INVALID_BOOKING_FIELDS: [422, 'Booking fields exceed their allowed length'],
   INVALID_CONSULTATION_TYPE: [422, 'Unsupported consultation type'],
   INVALID_BOOKING_TIME: [422, 'scheduledStartAt must be a valid future ISO date'],
+  BOOKING_TIME_PASSED: [422, 'The selected session start time has already passed. Please select a new slot.'],
+  BOOKING_LEAD_TIME_NOT_MET: [422, 'The selected slot no longer meets the expert minimum notice period. Please select a new slot.'],
   INVALID_BOOKING_DURATION: [422, 'durationMinutes must be a whole number between 1 and 360'],
   INVALID_FROM_DATE: [422, 'from must be a valid date'],
   EXPERT_NOT_FOUND: [404, 'Approved expert not found'],
@@ -62,6 +64,7 @@ function handleBookingError(error, res, operation) {
     message,
     code: error.message,
     ...(error.nextAllowedAt ? { nextAllowedAt: error.nextAllowedAt } : {}),
+    ...(error.serverNow ? { serverNow: error.serverNow } : {}),
     ...(error.minimumLeadTimeMinutes !== undefined
       ? { minimumLeadTimeMinutes: error.minimumLeadTimeMinutes, earliestStartAt: error.earliestStartAt }
       : {}),
