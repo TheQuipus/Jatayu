@@ -465,7 +465,7 @@ export default function AdminSupportList() {
         {/* Table Panel */}
         <div className={baseStyles.tablePanel}>
           <div className={baseStyles.tableScroll}>
-            <table className={baseStyles.table}>
+            <table className={`${baseStyles.table} ${customStyles.supportTable}`}>
               <thead>
                 <tr>
                   <th className={baseStyles.colNum}>#</th>

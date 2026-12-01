@@ -173,10 +173,10 @@
   color: var(--white);
 }
 
-/* ===== ADMIN DESKTOP (>=1024px) FLUID ===== */
+/* Desktop layout */
 @media (min-width: 1024px) {
   .kpiRowFive {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, clamp(140px, 11.5vw, 240px)), 1fr)) !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
     align-items: stretch;
   }
 
@@ -196,17 +196,31 @@
     min-height: var(--admin-btn-h, 36px);
     font-size: var(--admin-text-sm, 13px);
   }
-}
-
-/* ===== ADMIN DESKTOP (>=1024px) FLUID ROUND 3 ===== */
-@media (min-width: 1024px) {
-  .kpiRowFive {
-    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
-  }
 
   .ticketIdPill,
   .roleBadge {
     font-size: var(--admin-text-sm);
     padding: clamp(3px, 0.278vw, 6px) clamp(8px, 0.694vw, 14px);
+  }
+
+  .supportTable {
+    width: 100%;
+    min-width: clamp(1020px, 76.39vw, 1480px);
+  }
+
+  .supportTable th {
+    padding: clamp(8px, 0.694vw, 14px) clamp(10px, 0.972vw, 18px);
+    font-size: clamp(12px, 0.833vw, 15px);
+    white-space: nowrap;
+  }
+
+  .supportTable td {
+    padding: clamp(8px, 0.694vw, 14px) clamp(10px, 0.972vw, 18px);
+    font-size: var(--admin-text-base);
+  }
+
+  .supportTable th select {
+    min-width: clamp(88px, 6.667vw, 128px);
+    font-size: var(--admin-text-base);
   }
 }
