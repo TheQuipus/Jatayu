@@ -4938,4 +4938,8 @@
   .formaFieldBoxLabel {
     font-size: clamp(12px, 0.85vw, 13.5px);
   }
+
+  .formaFieldsRowGrid {
+    column-gap: clamp(12px, 1vw, 18px);
+  }
 }
