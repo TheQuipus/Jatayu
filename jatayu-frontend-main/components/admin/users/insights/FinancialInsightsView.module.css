@@ -873,3 +873,12 @@
     flex-shrink: 0;
   }
 }
+
+/* ===== ADMIN MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .kpiGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+    gap: var(--admin-space-sm, 12px);
+    align-items: stretch;
+  }
+}

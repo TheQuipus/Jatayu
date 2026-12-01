@@ -141,3 +141,39 @@
     grid-column: 2;
   }
 }
+
+/* ===== ADMIN MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .container {
+    max-width: 100%;
+    padding: var(--admin-space-md, 16px) var(--admin-page-px, 16px) var(--admin-space-xl, 36px);
+  }
+
+  .topBar {
+    flex-wrap: wrap;
+    gap: var(--admin-space-sm, 12px);
+    margin-bottom: var(--admin-space-md, 16px);
+  }
+
+  .backLink,
+  .btnPrimary {
+    min-height: var(--admin-btn-h, 44px);
+    font-size: var(--admin-text-base, 14px);
+  }
+
+  .topTitle {
+    font-size: var(--admin-text-xl, 22px);
+    overflow-wrap: anywhere;
+  }
+
+  .layoutGrid,
+  .layoutGridWallet {
+    grid-template-columns: 1fr;
+    gap: var(--admin-space-md, 16px);
+  }
+
+  .mainContent {
+    gap: var(--admin-space-md, 16px);
+    min-width: 0;
+  }
+}

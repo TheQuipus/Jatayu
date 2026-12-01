@@ -1353,3 +1353,12 @@
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   }
 }
+
+/* ===== ADMIN MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .mainGrid,
+  .bookingExpertInfo {
+    grid-template-columns: 1fr;
+    gap: var(--admin-space-md, 16px);
+  }
+}

@@ -949,3 +949,19 @@
   }
 }
 
+/* ===== ADMIN MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .helpLowerGrid {
+    grid-template-columns: 1fr;
+    gap: var(--admin-space-md, 16px);
+  }
+
+  .faqCard {
+    padding: var(--admin-space-md, 16px);
+  }
+
+  .btnTicketFull {
+    min-height: var(--admin-btn-h, 44px);
+    font-size: var(--admin-text-base, 14px);
+  }
+}

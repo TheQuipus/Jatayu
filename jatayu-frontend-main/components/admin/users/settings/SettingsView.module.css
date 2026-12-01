@@ -722,3 +722,16 @@
     font-size: var(--admin-text-sm, 14px);
   }
 }
+
+/* ===== ADMIN MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .settingsGrid {
+    grid-template-columns: 1fr;
+    gap: var(--admin-space-md, 16px);
+  }
+
+  .settingsLeftCol,
+  .settingsRightCol {
+    min-width: 0;
+  }
+}

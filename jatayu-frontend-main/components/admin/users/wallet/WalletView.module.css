@@ -1064,3 +1064,19 @@
     font-size: var(--admin-text-base, 14px);
   }
 }
+
+/* ===== ADMIN MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .walletTopThreeGrid,
+  .walletMidGrid,
+  .walletLowerGrid {
+    grid-template-columns: 1fr;
+    gap: var(--admin-space-md, 16px);
+  }
+
+  .policiesGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: var(--admin-space-sm, 12px);
+    align-items: stretch;
+  }
+}
