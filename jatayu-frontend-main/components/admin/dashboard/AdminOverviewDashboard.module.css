@@ -734,3 +734,50 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ===== DESKTOP (>=1024px) FLUID ROUND 2 ===== */
+@media (min-width: 1024px) {
+  .kpiCard {
+    padding: clamp(14px, 1.2vw, 24px) clamp(16px, 1.4vw, 28px) clamp(14px, 1.2vw, 24px) max(13%, 34px);
+  }
+
+  .kpiTop {
+    padding: 0 0 clamp(6px, 0.55vw, 10px);
+    min-height: clamp(20px, 1.6vw, 28px);
+  }
+
+  .kpiIconWrap {
+    min-width: clamp(16px, 1.25vw, 22px);
+    min-height: clamp(16px, 1.25vw, 22px);
+  }
+
+  .kpiIconWrap svg {
+    width: clamp(16px, 1.25vw, 22px);
+    height: clamp(16px, 1.25vw, 22px);
+  }
+
+  .kpiMetricValue {
+    padding: clamp(4px, 0.4vw, 8px) 0 0;
+    font-size: clamp(20px, 1.667vw, 30px);
+  }
+
+  .kpiLabelBelow {
+    padding: 0 0 clamp(8px, 0.75vw, 14px);
+    font-size: clamp(16px, 1.389vw, 24px);
+  }
+
+  .kpiFooter {
+    font-size: clamp(12px, 0.903vw, 15px);
+  }
+
+  .kpiFooterDot {
+    width: clamp(8px, 0.55vw, 10px);
+    height: clamp(8px, 0.55vw, 10px);
+  }
+
+  .kpiCard .statDelta,
+  .kpiCard .metricTag {
+    font-size: clamp(11px, 0.764vw, 13px);
+    padding: clamp(2px, 0.25vw, 4px) clamp(8px, 0.65vw, 12px);
+  }
+}
