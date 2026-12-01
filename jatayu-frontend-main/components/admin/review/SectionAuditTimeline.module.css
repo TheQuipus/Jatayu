@@ -358,3 +358,67 @@
   color: #94a3b8;
 }
 
+/* ===== DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .timelineCard {
+    padding: clamp(8px, 0.833vw, 16px);
+  }
+
+  .timelineTitleRow {
+    flex-wrap: wrap;
+    gap: clamp(4px, 0.45vw, 8px);
+  }
+
+  .timelineTitle {
+    font-size: clamp(13px, 1.042vw, 16px);
+  }
+
+  .timelineCountBadge {
+    font-size: clamp(10px, 0.72vw, 11px);
+  }
+
+  .timelineSubtitle {
+    font-size: clamp(10.5px, 0.764vw, 12px);
+  }
+
+  .itemCard {
+    margin-left: clamp(16px, 1.389vw, 22px);
+    padding: clamp(8px, 0.75vw, 12px) clamp(8px, 0.85vw, 14px);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .itemHeaderRow {
+    flex-wrap: wrap;
+    gap: clamp(4px, 0.4vw, 8px);
+  }
+
+  .itemTitle {
+    font-size: clamp(11.5px, 0.833vw, 13px);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .itemBadge {
+    font-size: clamp(9px, 0.65vw, 10px);
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .itemMetaRow {
+    flex-wrap: wrap;
+    font-size: clamp(10px, 0.72vw, 11px);
+  }
+
+  .itemActorRow {
+    font-size: clamp(10.5px, 0.764vw, 11.5px);
+    overflow-wrap: anywhere;
+  }
+
+  .itemBody {
+    font-size: clamp(11px, 0.8vw, 12.5px);
+    overflow-wrap: anywhere;
+  }
+}
+
