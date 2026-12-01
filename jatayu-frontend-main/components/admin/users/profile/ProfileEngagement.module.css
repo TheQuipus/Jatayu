@@ -295,3 +295,75 @@
   color: #16a34a;
   font-weight: 700;
 }
+
+/* ===== ADMIN DESKTOP (>=1024px) FLUID ROUND 3 ===== */
+@media (min-width: 1024px) {
+  .engagementWrapper {
+    gap: clamp(20px, 1.944vw, 38px);
+    margin-top: var(--admin-space-lg);
+  }
+
+  .section {
+    padding: clamp(14px, 1.389vw, 26px) var(--admin-space-lg);
+  }
+
+  .sectionHeader {
+    margin-bottom: clamp(14px, 1.25vw, 24px);
+  }
+
+  .sectionTitle {
+    font-size: var(--admin-text-md);
+  }
+
+  .countBadge {
+    min-width: clamp(20px, 1.528vw, 28px);
+    height: clamp(20px, 1.528vw, 28px);
+    font-size: var(--admin-text-base);
+  }
+
+  .cardGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, clamp(200px, 16.67vw, 320px)), 1fr));
+    gap: var(--admin-space-md);
+    align-items: stretch;
+  }
+
+  .expertCard {
+    padding: var(--admin-space-md);
+    gap: var(--admin-space-sm);
+  }
+
+  .expertAvatar {
+    width: clamp(36px, 3.056vw, 58px);
+    height: clamp(36px, 3.056vw, 58px);
+  }
+
+  .expertName,
+  .expertCategory,
+  .expertRating,
+  .expertRate,
+  .savedTime,
+  .triggerTitle,
+  .triggerStatus,
+  .triggerDesc,
+  .triggerTiming,
+  .triggerDiscount,
+  .triggerTarget {
+    font-size: var(--admin-text-base);
+  }
+
+  .bookBtn {
+    font-size: var(--admin-text-base);
+    padding: clamp(5px, 0.417vw, 8px) clamp(11px, 0.972vw, 18px);
+    min-height: var(--admin-btn-h);
+  }
+
+  .triggerCard {
+    gap: var(--admin-space-md);
+    padding: clamp(14px, 1.25vw, 24px) clamp(14px, 1.389vw, 26px);
+  }
+
+  .triggerIconBox {
+    width: var(--admin-avatar);
+    height: var(--admin-avatar);
+  }
+}

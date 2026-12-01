@@ -162,3 +162,64 @@
   background: var(--seashell);
   transform: translateY(-1px);
 }
+
+/* ===== ADMIN DESKTOP (>=1024px) FLUID ROUND 3 ===== */
+@media (min-width: 1024px) {
+  .sidebarLeft {
+    gap: var(--admin-space-md);
+  }
+
+  .navCard {
+    padding: var(--admin-space-md) var(--admin-space-sm);
+  }
+
+  .navCardTitle {
+    font-size: clamp(12px, 0.833vw, 15px);
+    margin-bottom: var(--admin-space-sm);
+    padding-left: var(--admin-space-sm);
+  }
+
+  .navItem {
+    padding: clamp(8px, 0.694vw, 14px) clamp(10px, 0.972vw, 18px);
+    font-size: var(--admin-text-base);
+    min-height: var(--admin-btn-h);
+  }
+
+  .navItemLeft {
+    gap: clamp(8px, 0.694vw, 14px);
+    min-width: 0;
+  }
+
+  .navItemLeft svg {
+    width: var(--admin-icon-sm);
+    height: var(--admin-icon-sm);
+    flex-shrink: 0;
+  }
+
+  .navBadge,
+  .navBadgeGreen {
+    min-width: clamp(18px, 1.389vw, 26px);
+    height: clamp(18px, 1.389vw, 26px);
+    font-size: clamp(12px, 0.833vw, 14px);
+    flex-shrink: 0;
+  }
+
+  .proCard {
+    padding: clamp(14px, 1.389vw, 26px);
+  }
+
+  .proTitle {
+    font-size: var(--admin-text-base);
+  }
+
+  .proDesc {
+    font-size: clamp(12px, 0.833vw, 16px);
+    margin-bottom: var(--admin-space-md);
+  }
+
+  .proBtn {
+    padding: clamp(8px, 0.694vw, 14px) clamp(11px, 0.972vw, 18px);
+    min-height: var(--admin-btn-h);
+    font-size: var(--admin-text-sm);
+  }
+}

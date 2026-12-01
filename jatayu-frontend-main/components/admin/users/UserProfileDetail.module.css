@@ -129,3 +129,23 @@
     font-size: var(--admin-text-sm, 13px);
   }
 }
+
+/* ===== ADMIN DESKTOP (>=1024px) FLUID ROUND 3 ===== */
+@media (min-width: 1024px) {
+  .topBar {
+    flex-wrap: wrap;
+    gap: var(--admin-space-sm);
+  }
+
+  .topTitle {
+    font-size: clamp(20px, 1.667vw, 32px);
+  }
+
+  .layoutGrid {
+    grid-template-columns: clamp(185px, 18.06vw, 340px) minmax(0, 1fr) clamp(215px, 22.22vw, 420px);
+  }
+
+  .layoutGridWallet {
+    grid-template-columns: clamp(185px, 18.06vw, 340px) minmax(0, 1fr) !important;
+  }
+}

@@ -224,3 +224,88 @@
   font-weight: 600;
   color: var(--ink);
 }
+
+/* ===== ADMIN DESKTOP (>=1024px) FLUID ROUND 3 ===== */
+@media (min-width: 1024px) {
+  .coverBanner {
+    height: clamp(108px, 10.417vw, 200px);
+    padding: var(--admin-space-md) clamp(16px, 1.389vw, 28px);
+  }
+
+  .coverBtn {
+    padding: clamp(5px, 0.417vw, 8px) var(--admin-space-sm);
+    font-size: clamp(12px, 0.833vw, 15px);
+  }
+
+  .profileHeroBody {
+    padding: var(--admin-space-lg);
+    gap: var(--admin-space-md);
+  }
+
+  .heroTopRow {
+    gap: clamp(14px, 1.389vw, 28px);
+  }
+
+  .heroAvatar {
+    width: clamp(68px, 6.667vw, 128px);
+    height: clamp(68px, 6.667vw, 128px);
+  }
+
+  .avatarBadge {
+    width: clamp(20px, 1.667vw, 32px);
+    height: clamp(20px, 1.667vw, 32px);
+  }
+
+  .heroDetails {
+    gap: var(--admin-space-sm);
+  }
+
+  .heroNameRow {
+    gap: var(--admin-space-md);
+  }
+
+  .nameGroup {
+    gap: clamp(8px, 0.694vw, 14px);
+  }
+
+  .heroName {
+    font-size: clamp(20px, 1.806vw, 34px);
+  }
+
+  .tagPro {
+    font-size: clamp(12px, 0.833vw, 14px);
+    white-space: nowrap;
+  }
+
+  .metaText {
+    font-size: var(--admin-text-sm);
+    overflow-wrap: anywhere;
+  }
+
+  .heroActionGroup {
+    gap: clamp(8px, 0.694vw, 14px);
+    flex-wrap: wrap;
+  }
+
+  .btnPrimary,
+  .btnSecondary {
+    gap: var(--admin-space-xs);
+    padding: clamp(7px, 0.625vw, 12px) var(--admin-space-md);
+    min-height: var(--admin-btn-h);
+    font-size: var(--admin-text-sm);
+  }
+
+  .bioText {
+    font-size: var(--admin-text-base);
+    max-width: clamp(560px, 52.78vw, 1020px);
+  }
+
+  .chipGroup {
+    gap: var(--admin-space-xs);
+  }
+
+  .chip {
+    padding: clamp(4px, 0.347vw, 7px) var(--admin-space-sm);
+    font-size: clamp(12px, 0.833vw, 15px);
+  }
+}

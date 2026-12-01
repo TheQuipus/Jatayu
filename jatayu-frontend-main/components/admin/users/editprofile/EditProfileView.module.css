@@ -194,3 +194,83 @@
   border-radius: 6px;
   flex-shrink: 0;
 }
+
+/* ===== ADMIN DESKTOP (>=1024px) FLUID ROUND 3 ===== */
+@media (min-width: 1024px) {
+  .profileMgmtView {
+    gap: var(--admin-space-lg);
+  }
+
+  .headerRow {
+    gap: var(--admin-space-md);
+  }
+
+  .pageTitle {
+    font-size: var(--admin-text-xl);
+  }
+
+  .pageSubtitle {
+    font-size: var(--admin-text-base);
+  }
+
+  .sectionsContainer,
+  .card {
+    gap: clamp(14px, 1.389vw, 26px);
+  }
+
+  .card {
+    padding: var(--admin-space-lg);
+  }
+
+  .cardHeader {
+    padding-bottom: var(--admin-space-md);
+  }
+
+  .cardIconWrap {
+    width: var(--admin-avatar);
+    height: var(--admin-avatar);
+  }
+
+  .cardTitle {
+    font-size: clamp(14px, 1.181vw, 22px);
+  }
+
+  .cardSubtitle,
+  .profileIdMeta {
+    font-size: var(--admin-text-sm);
+  }
+
+  .profileIdentityRow {
+    gap: var(--admin-space-md);
+    padding-bottom: clamp(14px, 1.25vw, 24px);
+    flex-wrap: wrap;
+  }
+
+  .profileAvatar {
+    width: clamp(44px, 3.889vw, 76px);
+    height: clamp(44px, 3.889vw, 76px);
+  }
+
+  .profileFullName {
+    font-size: var(--admin-text-lg);
+  }
+
+  .formGrid2Col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(14px, 1.25vw, 24px);
+  }
+
+  .fieldItem {
+    min-width: 0;
+  }
+
+  .fieldLabel,
+  .verifiedTag {
+    font-size: clamp(12px, 0.833vw, 15px);
+  }
+
+  .fieldValue {
+    font-size: var(--admin-text-md);
+    overflow-wrap: anywhere;
+  }
+}

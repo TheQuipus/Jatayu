@@ -250,3 +250,35 @@
     flex-wrap: wrap;
   }
 }
+
+/* ===== ADMIN DESKTOP (>=1024px) FLUID ROUND 3 ===== */
+@media (min-width: 1024px) {
+  .card {
+    padding: var(--admin-space-md) clamp(14px, 1.389vw, 26px);
+  }
+
+  .headerRow {
+    margin-bottom: var(--admin-space-sm);
+    gap: var(--admin-space-sm);
+    flex-wrap: wrap;
+  }
+
+  .completionPill,
+  .statusPill,
+  .stepTitle,
+  .stepSubtitle,
+  .statusTag {
+    font-size: clamp(12px, 0.833vw, 15px);
+  }
+
+  .badge {
+    width: clamp(24px, 2.083vw, 40px);
+    height: clamp(24px, 2.083vw, 40px);
+    font-size: clamp(12px, 0.833vw, 15px);
+  }
+
+  .connectorLine,
+  .connectorLineFilled {
+    top: calc(4px + clamp(24px, 2.083vw, 40px) / 2);
+  }
+}

@@ -615,3 +615,54 @@
     min-width: 800px;
   }
 }
+
+/* ===== ADMIN DESKTOP (>=1024px) FLUID ROUND 3 ===== */
+@media (min-width: 1024px) {
+  .calendarWrapper {
+    gap: clamp(14px, 1.389vw, 26px);
+  }
+
+  .headerRow {
+    gap: var(--admin-space-md);
+  }
+
+  .breadcrumb,
+  .statLabel,
+  .sessionDetailRef {
+    font-size: clamp(12px, 0.833vw, 15px);
+  }
+
+  .pageTitle {
+    font-size: var(--admin-text-xl);
+  }
+
+  .pageSubtitle {
+    font-size: var(--admin-text-sm);
+  }
+
+  .statsRow {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, clamp(150px, 12.5vw, 240px)), 1fr));
+    gap: var(--admin-space-sm);
+    align-items: stretch;
+  }
+
+  .statCard {
+    padding: var(--admin-space-sm) var(--admin-space-md);
+    gap: var(--admin-space-sm);
+    min-width: 0;
+  }
+
+  .statIconWrap {
+    width: clamp(32px, 2.639vw, 50px);
+    height: clamp(32px, 2.639vw, 50px);
+  }
+
+  .statVal {
+    font-size: var(--admin-text-lg);
+  }
+
+  .toolbarCard {
+    gap: var(--admin-space-sm);
+    padding: var(--admin-space-sm) var(--admin-space-md);
+  }
+}

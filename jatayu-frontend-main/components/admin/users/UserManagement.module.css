@@ -872,3 +872,93 @@
     overflow-wrap: anywhere;
   }
 }
+
+/* ===== ADMIN DESKTOP (>=1024px) FLUID ROUND 3 ===== */
+@media (min-width: 1024px) {
+  .title {
+    font-size: clamp(20px, 1.667vw, 32px);
+  }
+
+  .metricsGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, clamp(132px, 13.19vw, 250px)), 1fr));
+  }
+
+  .kpiHeader {
+    gap: var(--admin-space-sm);
+    margin-bottom: clamp(11px, 0.972vw, 20px);
+  }
+
+  .kpiLabel {
+    font-size: clamp(14px, 1.528vw, 30px);
+  }
+
+  .kpiIconBox svg {
+    width: clamp(18px, 1.667vw, 32px);
+    height: clamp(18px, 1.667vw, 32px);
+  }
+
+  .kpiValue {
+    font-size: clamp(28px, 3.056vw, 60px);
+    margin-top: var(--admin-space-sm) !important;
+  }
+
+  .userCell {
+    min-width: clamp(210px, 19.444vw, 360px);
+    gap: var(--admin-space-sm);
+  }
+
+  .avatar {
+    width: clamp(32px, 2.5vw, 48px);
+    height: clamp(32px, 2.5vw, 48px);
+  }
+
+  .userInfo,
+  .userName,
+  .userEmail,
+  .userMeta,
+  .lastActiveText,
+  .closedSlaText,
+  .domainTitle,
+  .sessionsText,
+  .earningsText,
+  .spentText,
+  .rowNum {
+    font-size: var(--admin-text-base);
+  }
+
+  .userName,
+  .userEmail {
+    overflow-wrap: anywhere;
+  }
+
+  .domainSub {
+    font-size: clamp(12px, 0.833vw, 16px);
+  }
+
+  .badgeActive,
+  .badgeHold,
+  .badgeSuspended,
+  .badgeBlacklisted,
+  .badgeDeleted,
+  .badgeFlagged {
+    padding: clamp(3px, 0.278vw, 6px) clamp(8px, 0.694vw, 14px);
+    font-size: var(--admin-text-base);
+    white-space: nowrap;
+  }
+
+  .actionMenu {
+    gap: var(--admin-space-xs);
+  }
+
+  .actionBtn {
+    padding: clamp(5px, 0.417vw, 8px) clamp(8px, 0.694vw, 14px);
+    font-size: var(--admin-text-base);
+    min-height: clamp(30px, 2.222vw, 42px);
+  }
+
+  .loadingState,
+  .emptyStateCell {
+    padding: var(--admin-space-xl);
+    font-size: var(--admin-text-base);
+  }
+}
