@@ -4540,3 +4540,77 @@
   opacity: 1;
   transform: translateY(0);
 }
+
+/* ===== ADMIN DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .dashboard {
+    padding: 0 0 var(--admin-space-xl, 48px);
+    --review-tabs-sticky-top: var(--admin-sticky-top, 56px);
+  }
+
+  .stickyTopSection {
+    padding: var(--admin-space-sm, 12px) 0 var(--admin-space-md, 16px) 0;
+  }
+
+  .breadcrumbs {
+    gap: var(--admin-space-xs, 8px);
+    margin-bottom: var(--admin-space-sm, 12px);
+    font-size: var(--admin-text-sm, 14px);
+  }
+
+  .threeColumnContainer {
+    grid-template-columns: clamp(175px, 14.5vw, 270px) minmax(0, 1fr) clamp(195px, 16vw, 310px);
+    gap: var(--admin-space-md, 16px);
+    padding-top: var(--admin-space-md, 20px);
+  }
+
+  .leftColNav,
+  .centerContentCol,
+  .rightSummaryCol {
+    grid-column: span 1 !important;
+    min-width: 0;
+  }
+
+  .leftColNav,
+  .rightSummaryCol {
+    top: calc(var(--admin-sticky-top, 56px) + clamp(110px, 10vw, 175px));
+    gap: var(--admin-space-md, 16px);
+  }
+
+  .cardBody {
+    padding: var(--admin-space-lg, 24px);
+  }
+
+  .summaryHero {
+    grid-template-columns: clamp(190px, 16.67vw, 300px) minmax(0, 1fr) clamp(220px, 19.44vw, 350px);
+    min-height: clamp(320px, 26.39vw, 480px);
+  }
+
+  .summaryPortraitCol {
+    padding: var(--admin-space-md, 16px);
+  }
+
+  .summaryPortraitWrap {
+    min-height: clamp(280px, 23.6vw, 430px);
+  }
+
+  .checkpointTooltip {
+    left: calc(100% + 10px);
+    right: auto;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .formaSummaryTitleBar {
+    padding: var(--admin-space-md, 16px) var(--admin-space-md, 20px) var(--admin-space-sm, 12px);
+  }
+
+  .formaSummaryTitle {
+    font-size: var(--admin-text-base, 14px);
+  }
+
+  .actionError {
+    font-size: var(--admin-text-base, 14px);
+    padding: var(--admin-space-sm, 12px) var(--admin-space-md, 16px);
+  }
+}

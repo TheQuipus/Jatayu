@@ -230,3 +230,38 @@
     margin: 0 auto;
   }
 }
+
+/* ===== ADMIN DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .headerBar {
+    font-size: var(--admin-text-xs, 11px);
+    padding: var(--admin-space-sm, 12px) var(--admin-space-lg, 24px);
+  }
+
+  .mainGrid {
+    grid-template-columns: clamp(230px, 23.33vw, 420px) minmax(0, 1fr);
+    padding: var(--admin-space-lg, 32px) var(--admin-space-md, 24px);
+    gap: var(--admin-space-xl, 40px);
+  }
+
+  .leftCol {
+    grid-column: 1;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 336 / 396;
+    margin: 0;
+  }
+
+  .centerCol {
+    grid-column: 2;
+    min-width: 0;
+  }
+
+  .displayName {
+    font-size: var(--admin-text-2xl, 32px);
+  }
+
+  .roleSub {
+    font-size: var(--admin-text-md, 16px);
+  }
+}
