@@ -827,8 +827,8 @@
   }
 
   .kpiRow {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, clamp(135px, 11vw, 220px)), 1fr));
-    gap: var(--admin-space-sm, 12px);
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: clamp(8px, 0.75vw, 14px);
     margin-bottom: var(--admin-space-lg, 24px);
     align-items: stretch;
   }
@@ -836,7 +836,7 @@
   .kpiCard {
     min-height: clamp(114px, 8.611vw, 168px) !important;
     height: 100%;
-    padding: var(--admin-space-sm, 14px) var(--admin-space-sm, 12px);
+    padding: var(--admin-space-sm, 14px) clamp(8px, 0.75vw, 14px);
   }
 
   .kpiValue {
@@ -845,6 +845,13 @@
 
   .kpiLabel {
     font-size: var(--admin-text-xs, 12px);
+    overflow-wrap: break-word;
+    min-width: 0;
+  }
+
+  .kpiIconBox svg {
+    width: clamp(14px, 1.111vw, 20px);
+    height: clamp(14px, 1.111vw, 20px);
   }
 
   .filtersCard {
@@ -935,6 +942,23 @@
     font-size: var(--admin-text-sm, 14px);
   }
 
+  .statusBadge,
+  .slaBadge {
+    white-space: nowrap;
+  }
+
+  .tablePanel,
+  .filtersCard,
+  .slaAlert {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .tableScroll {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
   .reviewLink {
     padding: var(--admin-space-xs, 6px) var(--admin-space-sm, 10px);
     min-height: clamp(32px, 2.36vw, 44px);
@@ -944,6 +968,7 @@
   .pagination {
     padding: var(--admin-space-md, 16px) var(--admin-space-md, 20px);
     gap: var(--admin-space-md, 16px);
+    flex-wrap: wrap;
   }
 
   .paginationSummary,
@@ -955,5 +980,11 @@
     padding: var(--admin-space-xs, 7px) var(--admin-space-md, 14px);
     min-height: var(--admin-btn-h, 36px);
     font-size: var(--admin-text-base, 14px);
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .kpiRow {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
