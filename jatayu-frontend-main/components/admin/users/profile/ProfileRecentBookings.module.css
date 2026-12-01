@@ -39,3 +39,30 @@
   color: var(--ink);
   vertical-align: middle;
 }
+
+/* ===== ADMIN DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .sectionTitle {
+    font-size: var(--admin-text-lg, 17px);
+    margin-bottom: var(--admin-space-sm, 14px);
+  }
+
+  .activityCard {
+    padding: var(--admin-space-md, 20px);
+    overflow-x: auto;
+    min-width: 0;
+  }
+
+  .table {
+    font-size: var(--admin-text-sm, 13px);
+  }
+
+  .table th {
+    padding: var(--admin-table-cell-y, 10px) var(--admin-table-cell-x, 12px);
+    font-size: var(--admin-text-xs, 11px);
+  }
+
+  .table td {
+    padding: var(--admin-table-cell-y, 12px) var(--admin-table-cell-x, 12px);
+  }
+}

@@ -4603,6 +4603,18 @@
 
   .formaSummaryTitleBar {
     padding: var(--admin-space-md, 16px) var(--admin-space-md, 20px) var(--admin-space-sm, 12px);
+    flex-wrap: wrap;
+    gap: var(--admin-space-xs, 8px);
+  }
+
+  .formaSummaryCard {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .formaStatusBadgePill {
+    max-width: 100%;
+    white-space: normal;
   }
 
   .formaSummaryTitle {
