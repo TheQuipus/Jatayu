@@ -4942,3 +4942,57 @@
     column-gap: clamp(12px, 1vw, 18px);
   }
 }
+
+/* ===== ADMIN MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .dashboard {
+    padding: 0 0 var(--admin-space-xl, 36px);
+    margin-top: 0;
+  }
+
+  .stickyTopSection {
+    position: relative;
+    top: auto;
+    padding: var(--admin-space-sm, 10px) 0 var(--admin-space-md, 14px);
+  }
+
+  .breadcrumbs {
+    font-size: var(--admin-text-sm, 13px);
+    gap: var(--admin-space-xs, 6px);
+  }
+
+  .threeColumnContainer {
+    grid-template-columns: 1fr;
+    gap: var(--admin-space-md, 16px);
+    padding-top: var(--admin-space-md, 16px);
+  }
+
+  .leftColNav,
+  .centerContentCol,
+  .rightSummaryCol {
+    grid-column: 1 / -1 !important;
+    position: static;
+    top: auto;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .cardBody {
+    padding: var(--admin-space-md, 16px);
+  }
+
+  .summaryHero {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .summaryPortraitWrap {
+    min-height: clamp(200px, 50vw, 300px);
+    aspect-ratio: 4 / 5;
+  }
+
+  .chipButton,
+  .submitContinueBtn {
+    min-height: var(--admin-btn-h, 44px);
+  }
+}

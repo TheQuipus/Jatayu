@@ -265,3 +265,40 @@
     font-size: var(--admin-text-md, 16px);
   }
 }
+
+/* ===== ADMIN MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .headerBar {
+    padding: var(--admin-space-sm, 10px) var(--admin-space-md, 16px);
+    font-size: var(--admin-text-xs, 11px);
+  }
+
+  .mainGrid {
+    grid-template-columns: 1fr;
+    gap: var(--admin-space-md, 16px);
+    padding: var(--admin-space-md, 16px);
+  }
+
+  .leftCol {
+    grid-column: 1 / -1;
+    width: min(100%, 336px);
+    height: auto;
+    aspect-ratio: 336 / 396;
+    margin: 0 auto;
+  }
+
+  .centerCol {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .displayName {
+    font-size: var(--admin-text-2xl, 26px);
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+
+  .roleSub {
+    font-size: var(--admin-text-base, 14px);
+  }
+}

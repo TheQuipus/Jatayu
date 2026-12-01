@@ -780,3 +780,121 @@
     padding: clamp(2px, 0.25vw, 4px) clamp(8px, 0.65vw, 12px);
   }
 }
+
+/* ===== ADMIN MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .dashboard {
+    padding: var(--admin-space-md, 16px) 0 var(--admin-space-xl, 36px);
+  }
+
+  .welcomeBlock {
+    gap: var(--admin-space-sm, 12px);
+    margin-bottom: var(--admin-space-md, 16px);
+  }
+
+  .pageTitle {
+    font-size: var(--admin-text-2xl, 26px);
+    letter-spacing: -0.02em;
+  }
+
+  .pageDate {
+    font-size: var(--admin-text-sm, 13px);
+  }
+
+  .alertBanner {
+    padding: var(--admin-space-sm, 12px) var(--admin-space-md, 16px);
+    gap: var(--admin-space-sm, 12px);
+  }
+
+  .alertContent {
+    min-width: 0;
+  }
+
+  .alertText {
+    font-size: var(--admin-text-base, 14px);
+    overflow-wrap: anywhere;
+  }
+
+  .alertBtn {
+    min-height: var(--admin-btn-h, 44px);
+    display: inline-flex;
+    align-items: center;
+    padding: var(--admin-space-xs, 8px) var(--admin-space-md, 14px);
+    font-size: var(--admin-text-base, 14px);
+  }
+
+  .statsGrid,
+  .secondaryGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: var(--admin-space-sm, 10px);
+    align-items: stretch;
+    margin-bottom: var(--admin-space-md, 16px);
+  }
+
+  .kpiCard {
+    height: 100%;
+  }
+
+  .kpiCardPrimary {
+    min-height: clamp(148px, 34vw, 180px);
+  }
+
+  .kpiCardSecondary {
+    min-height: clamp(124px, 28vw, 148px);
+  }
+
+  .middleGrid,
+  .bottomGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    gap: var(--admin-space-md, 16px);
+    align-items: stretch;
+    margin-bottom: var(--admin-space-lg, 24px);
+  }
+
+  .card {
+    padding: var(--admin-space-md, 16px);
+    min-width: 0;
+  }
+
+  .cardHeader {
+    flex-wrap: wrap;
+    gap: var(--admin-space-xs, 8px);
+    margin-bottom: var(--admin-space-sm, 12px);
+  }
+
+  .cardTitle {
+    font-size: var(--admin-text-lg, 17px);
+  }
+
+  .toggleBtn {
+    min-height: var(--admin-btn-h, 44px);
+    padding: 0 var(--admin-space-sm, 10px);
+    font-size: var(--admin-text-xs, 12px);
+  }
+
+  .donutWrap {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--admin-space-md, 16px);
+  }
+
+  .donutSvg {
+    width: clamp(110px, 26vw, 140px);
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  .activityRow,
+  .actionRow {
+    padding: var(--admin-space-sm, 12px) var(--admin-space-md, 14px);
+    gap: var(--admin-space-sm, 10px);
+    min-height: var(--admin-btn-h, 44px);
+  }
+
+  .activityText,
+  .actionLabel {
+    font-size: var(--admin-text-base, 14px);
+    overflow-wrap: anywhere;
+  }
+}

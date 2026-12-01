@@ -1085,3 +1085,118 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* ===== ADMIN MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .dashboard {
+    padding: var(--admin-space-md, 16px) 0 var(--admin-space-xl, 36px);
+  }
+
+  .pageHeader {
+    gap: var(--admin-space-sm, 12px);
+    margin-bottom: var(--admin-space-md, 16px);
+  }
+
+  .pageTitle {
+    font-size: var(--admin-text-2xl, 26px);
+    letter-spacing: -0.02em;
+  }
+
+  .pageSubtitle {
+    font-size: var(--admin-text-base, 14px);
+  }
+
+  .outlineBtn {
+    min-height: var(--admin-btn-h, 44px);
+    padding: var(--admin-space-xs, 8px) var(--admin-space-md, 14px);
+    font-size: var(--admin-text-base, 14px);
+  }
+
+  .kpiRow {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+    gap: var(--admin-space-sm, 10px);
+    align-items: stretch;
+    margin-bottom: var(--admin-space-md, 16px);
+  }
+
+  .kpiCard {
+    height: 100%;
+    min-height: clamp(104px, 24vw, 124px) !important;
+    padding: var(--admin-space-sm, 12px);
+  }
+
+  .kpiValue {
+    font-size: var(--admin-text-xl, 24px);
+  }
+
+  .searchWrap {
+    min-height: var(--admin-input-h, 44px);
+    padding: 0 var(--admin-space-sm, 12px);
+  }
+
+  .searchInput {
+    font-size: var(--admin-input-text, 16px);
+  }
+
+  .slaAlert {
+    padding: var(--admin-space-sm, 12px) var(--admin-space-md, 14px);
+    gap: var(--admin-space-sm, 12px);
+  }
+
+  .slaAlertContent {
+    min-width: 0;
+  }
+
+  .slaAlertBtn {
+    min-height: var(--admin-btn-h, 44px);
+    display: inline-flex;
+    align-items: center;
+    padding: var(--admin-space-xs, 8px) var(--admin-space-md, 14px);
+  }
+
+  .dismissBtn {
+    width: var(--admin-btn-h, 44px);
+    height: var(--admin-btn-h, 44px);
+  }
+
+  .tablePanel {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .tableScroll {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .table th,
+  .table td {
+    padding: var(--admin-table-cell-y, 10px) var(--admin-table-cell-x, 12px);
+    font-size: var(--admin-text-sm, 13px);
+  }
+
+  .thFilterSelect {
+    font-size: var(--admin-input-text, 16px);
+    min-height: 36px;
+  }
+
+  .applicantName,
+  .applicantMeta {
+    overflow-wrap: anywhere;
+  }
+
+  .reviewLink,
+  .paginationButton {
+    min-height: var(--admin-btn-h, 44px);
+    padding: var(--admin-space-xs, 8px) var(--admin-space-sm, 12px);
+    font-size: var(--admin-text-sm, 13px);
+  }
+
+  .pagination {
+    flex-wrap: wrap;
+    gap: var(--admin-space-sm, 12px);
+    padding: var(--admin-space-md, 14px);
+  }
+}
