@@ -547,6 +547,20 @@
 
   .headerActions {
     gap: var(--admin-space-sm, 12px);
+    max-width: 100%;
+  }
+
+  .headerActions :global(.btn) {
+    font-size: clamp(12px, 0.903vw, 16px);
+    line-height: 1.1;
+    padding: clamp(8px, 0.694vw, 12px) clamp(14px, 1.5vw, 28px);
+    gap: clamp(8px, 0.833vw, 16px);
+    max-width: 100%;
+  }
+
+  .headerActions :global(.btn__icon) {
+    width: clamp(20px, 1.667vw, 28px);
+    height: clamp(20px, 1.667vw, 28px);
   }
 
   .alertBanner {
@@ -569,13 +583,19 @@
 
   .statsGrid,
   .secondaryGrid {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, clamp(210px, 16vw, 310px)), 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     align-items: stretch;
     margin-bottom: var(--admin-space-md, 16px);
   }
 
   .kpiCard {
     height: 100%;
+    padding: var(--admin-space-xs, 8px) clamp(12px, 1.111vw, 24px) var(--admin-space-md, 16px);
+  }
+
+  .kpiIconWrap svg {
+    width: clamp(14px, 1.042vw, 20px);
+    height: clamp(14px, 1.042vw, 20px);
   }
 
   .kpiCardPrimary {
@@ -696,5 +716,21 @@
 
   .activityTime {
     font-size: var(--admin-text-xs, 12px);
+  }
+
+  .activityText,
+  .actionLabel,
+  .kpiMetricValue,
+  .kpiLabelBelow,
+  .kpiFooter {
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .statsGrid,
+  .secondaryGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
