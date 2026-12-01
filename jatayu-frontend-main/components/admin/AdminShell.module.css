@@ -553,3 +553,20 @@
     max-width: min(100%, 2000px);
   }
 }
+
+/* ===== DESKTOP (>=1024px) FLUID ROUND 2 ===== */
+@media (min-width: 1024px) {
+  .shell {
+    --admin-sidebar-w: clamp(238px, 18.06vw, 350px);
+  }
+
+  .shell .navLink {
+    gap: clamp(8px, 0.7vw, 12px);
+    padding: var(--admin-space-xs) clamp(8px, 0.75vw, 14px);
+    font-size: clamp(13px, 0.972vw, 19px);
+  }
+
+  .shell .navLabelText {
+    white-space: nowrap;
+  }
+}

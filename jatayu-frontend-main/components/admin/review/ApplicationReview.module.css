@@ -4904,33 +4904,38 @@
   }
 
   .radioOptionBtn {
-    font-size: clamp(13px, 0.972vw, 16px);
+    font-size: clamp(13.5px, 1.042vw, 16.5px);
+  }
+
+  .chipsScrollWrapper {
+    padding: clamp(8px, 0.833vw, 16px) clamp(10px, 1vw, 18px);
   }
 
   .chipsNavTitle {
-    font-size: clamp(12px, 0.833vw, 13px);
+    font-size: clamp(12.5px, 0.88vw, 14px);
   }
 
   .chipButton {
-    font-size: clamp(12px, 0.85vw, 14px);
+    width: 100%;
+    max-width: 100%;
+    padding: clamp(6px, 0.55vw, 10px) var(--chip-px);
+    font-size: clamp(12.5px, 0.9vw, 15px);
     overflow-wrap: break-word;
     word-break: normal;
   }
 
+  .formaSummaryName {
+    font-size: clamp(14px, 1.1vw, 18px);
+  }
+
   .formaSummaryLine,
   .formaFieldBoxVal {
-    font-size: clamp(12px, 0.85vw, 13.5px);
+    font-size: clamp(12.5px, 0.9vw, 14.5px);
     overflow-wrap: break-word;
     word-break: normal;
   }
 
   .formaFieldBoxLabel {
-    font-size: clamp(12px, 0.8vw, 13px);
-  }
-}
-
-@media (min-width: 1024px) and (max-width: 1279px) {
-  .threeColumnContainer {
-    grid-template-columns: minmax(clamp(210px, 21vw, 260px), 1fr) minmax(0, 1.85fr) minmax(clamp(190px, 19vw, 240px), 1fr);
+    font-size: clamp(12px, 0.85vw, 13.5px);
   }
 }

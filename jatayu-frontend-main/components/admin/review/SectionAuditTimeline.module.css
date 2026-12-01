@@ -449,27 +449,27 @@
   }
 
   .itemTitle {
-    flex: 1 1 120px;
-    min-width: min(100%, 120px);
-    font-size: clamp(12px, 0.85vw, 14px);
+    flex: 1 1 110px;
+    min-width: min(100%, 110px);
+    font-size: clamp(12.5px, 0.9vw, 14.5px);
     word-break: normal;
     overflow-wrap: break-word;
   }
 
   .itemBadge {
-    font-size: clamp(10px, 0.72vw, 11px);
+    font-size: clamp(10px, 0.72vw, 11.5px);
     max-width: 100%;
     white-space: normal;
     text-align: left;
   }
 
   .itemMetaRow {
-    font-size: clamp(12px, 0.8vw, 12.5px);
+    font-size: clamp(12px, 0.85vw, 13px);
   }
 
   .itemActorRow,
   .itemBody {
-    font-size: clamp(12px, 0.85vw, 13.5px);
+    font-size: clamp(12.5px, 0.9vw, 14.5px);
     overflow-wrap: break-word;
     word-break: normal;
   }

@@ -758,16 +758,16 @@
 
   .kpiMetricValue {
     padding: clamp(4px, 0.4vw, 8px) 0 0;
-    font-size: clamp(20px, 1.667vw, 30px);
+    font-size: clamp(22px, 1.8vw, 32px);
   }
 
   .kpiLabelBelow {
     padding: 0 0 clamp(8px, 0.75vw, 14px);
-    font-size: clamp(16px, 1.389vw, 24px);
+    font-size: clamp(17px, 1.45vw, 25px);
   }
 
   .kpiFooter {
-    font-size: clamp(12px, 0.903vw, 15px);
+    font-size: clamp(12.5px, 0.972vw, 16px);
   }
 
   .kpiFooterDot {

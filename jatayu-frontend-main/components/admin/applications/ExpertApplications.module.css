@@ -1001,7 +1001,7 @@
   }
 
   .kpiLabel {
-    font-size: clamp(12px, 0.95vw, 18px);
+    font-size: clamp(12.5px, 1.05vw, 19px);
     line-height: 1.2;
     overflow-wrap: break-word;
     word-break: normal;
@@ -1014,7 +1014,7 @@
   }
 
   .kpiValue {
-    font-size: clamp(22px, 2vw, 34px);
+    font-size: clamp(24px, 2.2vw, 36px);
   }
 
   .table {
@@ -1025,7 +1025,7 @@
   .table th,
   .table td {
     padding: clamp(8px, 0.7vw, 14px) clamp(6px, 0.65vw, 14px);
-    font-size: clamp(12px, 0.9vw, 14px);
+    font-size: clamp(12.5px, 0.972vw, 15px);
   }
 
   .colNum {
@@ -1067,7 +1067,7 @@
   .languagePill,
   .statusBadge,
   .slaBadge {
-    font-size: clamp(12px, 0.9vw, 14px);
+    font-size: clamp(12.5px, 0.972vw, 15px);
   }
 
   .categoryPill {
