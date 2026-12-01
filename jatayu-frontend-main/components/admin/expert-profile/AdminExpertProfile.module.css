@@ -149,3 +149,63 @@
   color: var(--tango);
   text-decoration: underline;
 }
+
+/* ===== ADMIN DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .page {
+    padding: var(--admin-space-lg, 24px) var(--admin-space-lg, 24px) 0;
+  }
+
+  .breadcrumbs {
+    gap: var(--admin-space-xs, 8px);
+    margin-bottom: var(--admin-space-md, 16px);
+    font-size: var(--admin-text-sm, 14px);
+  }
+
+  .pageHeader {
+    gap: var(--admin-space-md, 20px);
+    margin-bottom: var(--admin-space-lg, 24px);
+  }
+
+  .pageTitle {
+    font-size: var(--admin-text-xl, 26px);
+  }
+
+  .statusTag {
+    padding: clamp(3px, 0.28vw, 6px) var(--admin-space-sm, 10px);
+    font-size: var(--admin-text-xs, 12px);
+  }
+
+  .pageSubtitle {
+    font-size: var(--admin-text-base, 14px);
+  }
+
+  .headerActions {
+    gap: var(--admin-space-sm, 10px);
+  }
+
+  .outlineBtn,
+  .primaryBtn {
+    gap: var(--admin-space-xs, 8px);
+    padding: var(--admin-space-xs, 10px) var(--admin-space-md, 16px);
+    min-height: var(--admin-btn-h, 36px);
+    font-size: var(--admin-text-base, 14px);
+  }
+
+  .profilePreview {
+    margin: 0 calc(-1 * var(--admin-space-lg, 24px));
+  }
+
+  .notFound {
+    padding: var(--admin-space-xl, 48px) 0;
+  }
+
+  .notFoundTitle {
+    font-size: var(--admin-text-xl, 24px);
+    margin-bottom: var(--admin-space-md, 16px);
+  }
+
+  .backLink {
+    font-size: var(--admin-text-base, 14px);
+  }
+}
