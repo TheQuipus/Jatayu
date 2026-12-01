@@ -4617,6 +4617,21 @@
     white-space: normal;
   }
 
+  .formaSectionBlock {
+    padding: var(--admin-space-sm, 12px) var(--admin-space-md, 16px);
+  }
+
+  .formaSectionHeaderLine {
+    flex-wrap: wrap;
+    gap: var(--admin-space-xs, 6px);
+  }
+
+  .formaSectionTitleText {
+    white-space: normal;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
   .formaSummaryTitle {
     font-size: var(--admin-text-base, 14px);
   }
