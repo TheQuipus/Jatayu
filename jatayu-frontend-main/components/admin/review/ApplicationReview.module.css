@@ -4541,7 +4541,7 @@
   transform: translateY(0);
 }
 
-/* ===== ADMIN DESKTOP (>=1024px) FLUID ===== */
+/* Desktop layout */
 @media (min-width: 1024px) {
   .dashboard {
     padding: 0 0 var(--admin-space-xl, 48px);
@@ -4841,7 +4841,6 @@
   }
 }
 
-/* ===== DESKTOP (>=1024px) FLUID ROUND 2 ===== */
 @media (min-width: 1024px) {
   .slotCard {
     flex-wrap: wrap;

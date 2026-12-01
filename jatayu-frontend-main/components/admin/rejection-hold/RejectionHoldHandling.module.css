@@ -668,7 +668,7 @@
   }
 }
 
-/* ===== ADMIN DESKTOP (>=1024px) FLUID ===== */
+/* Desktop layout */
 @media (min-width: 1024px) {
   .page {
     padding: var(--admin-space-lg, 24px) var(--admin-space-lg, 24px) var(--admin-space-xl, 48px);
@@ -715,13 +715,12 @@
   }
 
   .reasonGrid {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, clamp(150px, 12vw, 240px)), 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--admin-space-xs);
+    margin-bottom: var(--admin-space-md);
     align-items: stretch;
   }
-}
 
-/* ===== ADMIN DESKTOP (>=1024px) FLUID ROUND 3 ===== */
-@media (min-width: 1024px) {
   .pageTitle {
     font-size: clamp(20px, 1.667vw, 32px);
   }
@@ -799,12 +798,6 @@
   .decisionDesc {
     font-size: var(--admin-text-sm);
     margin-bottom: var(--admin-space-sm);
-  }
-
-  .reasonGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--admin-space-xs);
-    margin-bottom: var(--admin-space-md);
   }
 
   .reasonBtn {

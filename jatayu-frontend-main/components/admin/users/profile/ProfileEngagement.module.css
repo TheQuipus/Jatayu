@@ -296,7 +296,7 @@
   font-weight: 700;
 }
 
-/* ===== ADMIN DESKTOP (>=1024px) FLUID ROUND 3 ===== */
+/* Desktop layout */
 @media (min-width: 1024px) {
   .engagementWrapper {
     gap: clamp(20px, 1.944vw, 38px);

@@ -1194,15 +1194,7 @@
   }
 }
 
-/* ===== ADMIN DESKTOP (>=1024px) FLUID ===== */
-@media (min-width: 1024px) {
-  .editorSplitLayout {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: var(--admin-space-lg, 24px);
-  }
-}
-
-/* ===== ADMIN DESKTOP (>=1024px) FLUID ROUND 3 ===== */
+/* Desktop layout */
 @media (min-width: 1024px) {
   .columnsLayout {
     grid-template-columns: clamp(160px, 16.67vw, 320px) clamp(200px, 22.22vw, 420px) minmax(0, 1fr);
@@ -1211,6 +1203,7 @@
 
   .editorSplitLayout {
     grid-template-columns: minmax(0, 1fr) clamp(200px, 19.444vw, 360px);
+    gap: var(--admin-space-lg, 24px);
   }
 
   .modalBodySplit {

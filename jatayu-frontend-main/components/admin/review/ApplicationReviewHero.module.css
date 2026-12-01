@@ -231,7 +231,7 @@
   }
 }
 
-/* ===== ADMIN DESKTOP (>=1024px) FLUID ===== */
+/* Desktop layout */
 @media (min-width: 1024px) {
   .headerBar {
     font-size: var(--admin-text-xs, 11px);

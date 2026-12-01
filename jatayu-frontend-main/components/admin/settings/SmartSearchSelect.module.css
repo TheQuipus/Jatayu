@@ -197,7 +197,7 @@
   text-align: center;
 }
 
-/* ===== ADMIN DESKTOP (>=1024px) FLUID ROUND 3 ===== */
+/* Desktop layout */
 @media (min-width: 1024px) {
   .smartInputWrapper {
     height: clamp(38px, 3.194vw, 60px);

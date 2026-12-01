@@ -358,7 +358,7 @@
   color: #94a3b8;
 }
 
-/* ===== DESKTOP (>=1024px) FLUID ===== */
+/* Desktop layout */
 @media (min-width: 1024px) {
   .timelineCard {
     padding: clamp(8px, 0.833vw, 16px);
@@ -422,7 +422,6 @@
   }
 }
 
-/* ===== DESKTOP (>=1024px) FLUID ROUND 2 ===== */
 @media (min-width: 1024px) {
   .timelineCard {
     padding: clamp(10px, 0.972vw, 16px);

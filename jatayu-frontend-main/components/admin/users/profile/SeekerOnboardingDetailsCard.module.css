@@ -308,7 +308,7 @@
   color: #10b981;
 }
 
-/* ===== ADMIN DESKTOP (>=1024px) FLUID ROUND 3 ===== */
+/* Desktop layout */
 @media (min-width: 1024px) {
   .container {
     gap: var(--admin-space-md);

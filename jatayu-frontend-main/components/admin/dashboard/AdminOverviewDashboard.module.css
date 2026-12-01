@@ -525,7 +525,7 @@
   }
 }
 
-/* ===== ADMIN DESKTOP (>=1024px) FLUID ===== */
+/* Desktop layout */
 @media (min-width: 1024px) {
   .dashboard {
     padding: var(--admin-space-lg, 24px) 0 var(--admin-space-xl, 48px);
@@ -735,7 +735,6 @@
   }
 }
 
-/* ===== DESKTOP (>=1024px) FLUID ROUND 2 ===== */
 @media (min-width: 1024px) {
   .kpiCard {
     padding: clamp(14px, 1.2vw, 24px) clamp(16px, 1.4vw, 28px) clamp(14px, 1.2vw, 24px) max(13%, 34px);

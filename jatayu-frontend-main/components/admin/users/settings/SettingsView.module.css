@@ -549,7 +549,7 @@
   margin-top: 4px;
 }
 
-/* ===== ADMIN DESKTOP (>=1024px) FLUID ===== */
+/* Desktop layout */
 @media (min-width: 1024px) {
   .settingsGrid {
     grid-template-columns: minmax(0, 1fr) clamp(240px, 23.61vw, 440px);

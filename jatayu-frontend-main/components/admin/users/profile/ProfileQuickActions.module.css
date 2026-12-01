@@ -60,7 +60,7 @@
   color: var(--dove-gray);
 }
 
-/* ===== ADMIN DESKTOP (>=1024px) FLUID ROUND 3 ===== */
+/* Desktop layout */
 @media (min-width: 1024px) {
   .sectionTitle {
     font-size: clamp(14px, 1.181vw, 22px);

@@ -40,7 +40,7 @@
   vertical-align: middle;
 }
 
-/* ===== ADMIN DESKTOP (>=1024px) FLUID ===== */
+/* Desktop layout */
 @media (min-width: 1024px) {
   .sectionTitle {
     font-size: var(--admin-text-lg, 17px);
@@ -48,6 +48,7 @@
   }
 
   .activityCard {
+    width: 100%;
     padding: var(--admin-space-md, 20px);
     overflow-x: auto;
     min-width: 0;
@@ -55,22 +56,6 @@
 
   .table {
     font-size: var(--admin-text-sm, 13px);
-  }
-
-  .table th {
-    padding: var(--admin-table-cell-y, 10px) var(--admin-table-cell-x, 12px);
-    font-size: var(--admin-text-xs, 11px);
-  }
-
-  .table td {
-    padding: var(--admin-table-cell-y, 12px) var(--admin-table-cell-x, 12px);
-  }
-}
-
-/* ===== ADMIN DESKTOP (>=1024px) FLUID ROUND 4 ===== */
-@media (min-width: 1024px) {
-  .activityCard {
-    width: 100%;
   }
 
   .table th {

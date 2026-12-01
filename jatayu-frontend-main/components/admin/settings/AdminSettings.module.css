@@ -369,7 +369,7 @@
   }
 }
 
-/* ===== ADMIN DESKTOP (>=1024px) FLUID ===== */
+/* Desktop layout */
 @media (min-width: 1024px) {
   .dashboard {
     padding: var(--admin-space-lg, 32px) 0 var(--admin-space-xl, 64px);
@@ -435,10 +435,7 @@
     padding: 0 var(--admin-space-md, 16px);
     font-size: var(--admin-text-base, 14px);
   }
-}
 
-/* ===== ADMIN DESKTOP (>=1024px) FLUID ROUND 3 ===== */
-@media (min-width: 1024px) {
   .savedBanner,
   .testBanner {
     gap: var(--admin-space-sm);

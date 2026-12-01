@@ -836,7 +836,7 @@
   }
 }
 
-/* ===== ADMIN DESKTOP (>=1024px) FLUID ===== */
+/* Desktop layout */
 @media (min-width: 1024px) {
   .dashboard {
     padding: var(--admin-space-lg, 24px) 0 var(--admin-space-xl, 48px);
@@ -895,10 +895,7 @@
   .replyItem {
     padding: var(--admin-space-md, 14px) var(--admin-space-md, 16px);
   }
-}
 
-/* ===== ADMIN DESKTOP (>=1024px) FLUID ROUND 3 ===== */
-@media (min-width: 1024px) {
   .cardHeader {
     padding: clamp(11px, 0.972vw, 20px) clamp(14px, 1.389vw, 26px);
   }

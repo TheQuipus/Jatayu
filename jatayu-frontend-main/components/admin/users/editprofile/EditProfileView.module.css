@@ -195,7 +195,7 @@
   flex-shrink: 0;
 }
 
-/* ===== ADMIN DESKTOP (>=1024px) FLUID ROUND 3 ===== */
+/* Desktop layout */
 @media (min-width: 1024px) {
   .profileMgmtView {
     gap: var(--admin-space-lg);
@@ -224,6 +224,12 @@
 
   .cardHeader {
     padding-bottom: var(--admin-space-md);
+    justify-content: flex-start;
+    gap: var(--admin-space-sm);
+  }
+
+  .cardHeaderLeft {
+    gap: var(--admin-space-sm);
   }
 
   .cardIconWrap {
@@ -272,17 +278,5 @@
   .fieldValue {
     font-size: var(--admin-text-md);
     overflow-wrap: anywhere;
-  }
-}
-
-/* ===== ADMIN DESKTOP (>=1024px) FLUID ROUND 4 ===== */
-@media (min-width: 1024px) {
-  .cardHeader {
-    justify-content: flex-start;
-    gap: var(--admin-space-sm);
-  }
-
-  .cardHeaderLeft {
-    gap: var(--admin-space-sm);
   }
 }

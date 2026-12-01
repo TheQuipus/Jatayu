@@ -780,7 +780,7 @@
   background: var(--seashell);
 }
 
-/* ===== ADMIN DESKTOP (>=1024px) FLUID ===== */
+/* Desktop layout */
 @media (min-width: 1024px) {
   .dashboard {
     padding: var(--admin-space-lg, 24px) 0 var(--admin-space-xl, 48px);
@@ -871,10 +871,7 @@
     font-size: var(--admin-text-sm, 13px);
     overflow-wrap: anywhere;
   }
-}
 
-/* ===== ADMIN DESKTOP (>=1024px) FLUID ROUND 3 ===== */
-@media (min-width: 1024px) {
   .title {
     font-size: clamp(20px, 1.667vw, 32px);
   }

@@ -101,7 +101,7 @@
   font-weight: 700;
 }
 
-/* ===== ADMIN DESKTOP (>=1024px) FLUID ROUND 3 ===== */
+/* Desktop layout */
 @media (min-width: 1024px) {
   .kpiRow {
     display: grid;
@@ -151,7 +151,6 @@
   }
 }
 
-/* ===== ADMIN DESKTOP (>=1024px) FLUID ROUND 4 ===== */
 @media (min-width: 1024px) and (max-width: 1279px) {
   .kpiRow {
     grid-template-columns: repeat(4, minmax(0, 1fr));

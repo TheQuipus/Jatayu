@@ -616,7 +616,7 @@
   }
 }
 
-/* ===== ADMIN DESKTOP (>=1024px) FLUID ROUND 3 ===== */
+/* Desktop layout */
 @media (min-width: 1024px) {
   .calendarWrapper {
     gap: clamp(14px, 1.389vw, 26px);

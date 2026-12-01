@@ -795,7 +795,7 @@
   pointer-events: none;
 }
 
-/* ===== ADMIN DESKTOP (>=1024px) FLUID ===== */
+/* Desktop layout */
 @media (min-width: 1024px) {
   .dashboard {
     padding: var(--admin-space-lg, 24px) 0 var(--admin-space-xl, 48px);
@@ -989,7 +989,6 @@
   }
 }
 
-/* ===== DESKTOP (>=1024px) FLUID ROUND 2 ===== */
 @media (min-width: 1024px) {
   .kpiRow {
     grid-template-columns: repeat(7, minmax(0, 1fr));

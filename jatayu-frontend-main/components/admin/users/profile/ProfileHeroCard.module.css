@@ -225,7 +225,7 @@
   color: var(--ink);
 }
 
-/* ===== ADMIN DESKTOP (>=1024px) FLUID ROUND 3 ===== */
+/* Desktop layout */
 @media (min-width: 1024px) {
   .coverBanner {
     height: clamp(108px, 10.417vw, 200px);

@@ -1343,7 +1343,7 @@
   }
 }
 
-/* ===== ADMIN DESKTOP (>=1024px) FLUID ===== */
+/* Desktop layout */
 @media (min-width: 1024px) {
   .mainGrid {
     grid-template-columns: minmax(0, var(--grid-col)) minmax(0, 1fr);

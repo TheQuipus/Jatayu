@@ -150,7 +150,7 @@
   text-decoration: underline;
 }
 
-/* ===== ADMIN DESKTOP (>=1024px) FLUID ===== */
+/* Desktop layout */
 @media (min-width: 1024px) {
   .page {
     padding: var(--admin-space-lg, 24px) var(--admin-space-lg, 24px) 0;
@@ -208,10 +208,7 @@
   .backLink {
     font-size: var(--admin-text-base, 14px);
   }
-}
 
-/* ===== ADMIN DESKTOP (>=1024px) FLUID ROUND 3 ===== */
-@media (min-width: 1024px) {
   .pageTitle {
     font-size: clamp(21px, 1.806vw, 34px);
   }
