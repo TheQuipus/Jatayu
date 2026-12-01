@@ -274,3 +274,15 @@
     overflow-wrap: anywhere;
   }
 }
+
+/* ===== ADMIN DESKTOP (>=1024px) FLUID ROUND 4 ===== */
+@media (min-width: 1024px) {
+  .cardHeader {
+    justify-content: flex-start;
+    gap: var(--admin-space-sm);
+  }
+
+  .cardHeaderLeft {
+    gap: var(--admin-space-sm);
+  }
+}
