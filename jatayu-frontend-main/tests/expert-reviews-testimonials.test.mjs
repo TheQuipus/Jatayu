@@ -81,6 +81,8 @@ test("getExpertReviews supports custom limit parameter and resolveReviewAvatarUr
 
 test("ExpertDashboard renders Recent Reviews, links cards with reviewId, links View All to #client-testimonials, omits empty title, and shows No Feedback Provided", () => {
   const source = readFrontendFile("components/expert/dashboard/ExpertDashboard.tsx");
+  const dashboardCss = readFrontendFile("components/expert/dashboard/ExpertDashboard.module.css");
+  const chamferSource = readFrontendFile("components/ui/ChamferCardBorder.tsx");
 
   assert.ok(source.includes('<h2 className={styles.sectionTitle}>Recent Reviews</h2>'));
   assert.equal(source.includes('<h2 className={styles.sectionTitle}>Top Reviews</h2>'), false);
@@ -89,6 +91,14 @@ test("ExpertDashboard renders Recent Reviews, links cards with reviewId, links V
   assert.ok(source.includes('getExpertReviews(1, "all", "recent", 3)'));
   assert.ok(source.includes('"No Feedback Provided"'));
   assert.match(source, /clientTitle\s*\?\s*\(\s*<span className=\{styles\.reviewClientRole\}>· \{clientTitle\}<\/span>\s*\)\s*:\s*null/);
+  assert.ok(source.includes('<ChamferCardBorder variant="trust" />'));
+  assert.ok(source.includes("styles.reviewChamferCard"));
+  assert.match(dashboardCss, /\.reviewChamferCard:hover :global\(polygon\[class\*="chamferPolygon"\]\)[\s\S]*fill:\s*var\(--white\);[\s\S]*stroke:\s*var\(--ink\);/);
+  assert.ok(
+    chamferSource.includes(
+      '"0,5.063 1.727,0 68.633,0 70.647,5.063 97.914,5.063 100,18.354 100,84.81 98.489,90.506 95.683,90.823 90.36,100 0,100 0,5.063"',
+    ),
+  );
 });
 
 test("ExpertReviews removes Needs Reply filter tab, keeps Write a Response as a no-op, and opens feedback detail modal (including via reviewId query param)", () => {
@@ -107,7 +117,14 @@ test("ExpertReviews removes Needs Reply filter tab, keeps Write a Response as a 
   assert.ok(source.includes("Overall Star Rating"));
   assert.ok(source.includes("Written Review"));
   assert.ok(source.includes("Feedback on Expert Quality"));
-  assert.ok(source.includes("Would you recommend this expert"));
+  assert.ok(source.includes("How likely are you to recommend this expert?"));
+  assert.equal(source.includes("Would you recommend this expert"), false);
+  assert.ok(source.includes('<ChamferCardBorder variant="trust" />'));
+  assert.match(source, /<p className=\{styles\.feedbackModalComment\}>\s*&ldquo;\{selectedReview\.comment\}&rdquo;\s*<\/p>/);
+  assert.ok(source.includes('<p className={styles.reviewCommentEmpty}>No Feedback Provided</p>'));
+  assert.equal(source.includes("feedbackModalCommentBox"), false);
+  assert.equal(source.includes("<textarea"), false);
+  assert.equal(source.includes("<input"), false);
 
   for (const label of [
     "Expertise",
@@ -120,6 +137,12 @@ test("ExpertReviews removes Needs Reply filter tab, keeps Write a Response as a 
     assert.ok(source.includes(`label: "${label}"`), `Missing quality field ${label}`);
   }
 
-  assert.match(css, /\.reviewsCard[\s\S]*scroll-margin-top:\s*96px/);
+  assert.match(css, /\.card\s*\{[^}]*border-radius:\s*0px;/s);
+  assert.match(css, /\.npsCard\s*\{[^}]*border-radius:\s*0px;/s);
+  assert.match(css, /\.reviewsCard\s*\{[^}]*scroll-margin-top:\s*96px;[^}]*border-radius:\s*0px;/s);
+  assert.match(css, /\.reviewItemCard\s*\{[^}]*border-radius:\s*0px;/s);
+  assert.match(css, /\.reviewItemCard:hover :global\(polygon\[class\*="chamferPolygon"\]\)[\s\S]*fill:\s*var\(--white\);[\s\S]*stroke:\s*var\(--ink\);/);
   assert.match(css, /\.feedbackModalCard[\s\S]*IBM Plex Mono/);
+  assert.match(css, /\.feedbackModalComment\s*\{[^}]*background:\s*transparent;[^}]*border:\s*none;/s);
+  assert.equal(css.includes("feedbackModalCommentBox"), false);
 });

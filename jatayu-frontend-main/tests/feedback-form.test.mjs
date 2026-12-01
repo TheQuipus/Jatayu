@@ -110,7 +110,8 @@ test("ReviewScreen renders updated header, expert name position, section heading
     assert.ok(source.includes(opt), `Missing quality option ${opt}`);
   }
 
-  assert.ok(source.includes("Would you recommend this expert"));
+  assert.ok(source.includes("How likely are you to recommend this expert?"));
+  assert.equal(source.includes("Would you recommend this expert"), false);
   assert.ok(source.includes("[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]"));
   assert.match(source, /disabled=\{rating === 0 \|\| saving\}/);
 

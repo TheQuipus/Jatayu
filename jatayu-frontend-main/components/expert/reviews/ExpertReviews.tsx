@@ -5,12 +5,10 @@ import {
   getExpertReviews,
   resolveReviewAvatarUrl,
   type ExpertQualityKey,
-  type ExpertQualityOption,
   type ExpertReviewResponse,
   type SessionReview,
 } from "@/lib/reviewApi";
 import {
-  Award,
   CheckCircle2,
   Clock,
   Crown,
@@ -25,6 +23,7 @@ import {
   MessageCircle,
   X,
 } from "lucide-react";
+import ChamferCardBorder from "@/components/ui/ChamferCardBorder";
 import {
   type ReviewItem,
 } from "@/lib/expertReviewsStore";
@@ -72,36 +71,6 @@ function mapSessionReviewToItem(item: SessionReview): ReviewItem {
         }
       : {}),
   };
-}
-
-function getRatingTierClass(
-  ratingLabel: ExpertQualityOption | null | undefined,
-  tierStyles: Record<string, string>,
-): string {
-  switch (ratingLabel) {
-    case "Excellent":
-      return tierStyles.tierExcellent;
-    case "Good":
-      return tierStyles.tierGood;
-    case "Average":
-      return tierStyles.tierAverage;
-    case "Poor":
-      return tierStyles.tierPoor;
-    default:
-      return tierStyles.tierNeutral;
-  }
-}
-
-function getRecommendationTierClass(
-  npsPercent: number | null,
-  totalResponses: number,
-  tierStyles: Record<string, string>,
-): string {
-  if (totalResponses === 0 || npsPercent === null) return tierStyles.tierNeutral;
-  if (npsPercent >= 70) return tierStyles.tierExcellent;
-  if (npsPercent >= 40) return tierStyles.tierGood;
-  if (npsPercent >= 0) return tierStyles.tierAverage;
-  return tierStyles.tierPoor;
 }
 
 export default function ExpertReviews() {
@@ -209,7 +178,6 @@ export default function ExpertReviews() {
       avgReplyTimeHours: 0,
       starDistribution: [5, 4, 3, 2, 1].map((stars) => ({ stars, count: 0, percent: 0 })),
     }),
-    badgeLabel: "Session feedback",
   };
   const categoryInsights =
     data?.categoryInsights && data.categoryInsights.length > 0
@@ -422,20 +390,14 @@ export default function ExpertReviews() {
                 </div>
                 <h2 className={styles.cardTitle}>Performance Insights</h2>
               </div>
-              <span className={styles.topExpertBadge}>
-                <Award size={12} /> {REVIEWS_SUMMARY.badgeLabel}
-              </span>
             </div>
 
             <div className={styles.categoryGrid}>
               {categoryInsights.map((cat) => {
                 const hasData = cat.count > 0 && cat.avgScore !== null;
                 const pct = hasData ? Math.round(((cat.avgScore ?? 0) / cat.maxScore) * 100) : 0;
-                const tierClass = hasData
-                  ? getRatingTierClass(cat.ratingLabel, styles)
-                  : styles.tierNeutral;
                 return (
-                  <div key={cat.key} className={`${styles.categoryItem} ${tierClass}`}>
+                  <div key={cat.key} className={styles.categoryItem}>
                     <div className={styles.categoryTopRow}>
                       <span className={styles.categoryName}>
                         {hasData ? cat.label : `${cat.label} (not collected)`}
@@ -459,18 +421,13 @@ export default function ExpertReviews() {
                 const npsPct = hasNps
                   ? Math.max(0, Math.min(100, npsSummary.npsPercent ?? 0))
                   : 0;
-                const npsTierClass = getRecommendationTierClass(
-                  npsSummary.npsPercent,
-                  npsSummary.totalResponses,
-                  styles,
-                );
                 return (
-                  <div className={`${styles.categoryItem} ${styles.categoryItemFull} ${npsTierClass}`}>
+                  <div className={`${styles.categoryItem} ${styles.categoryItemFull}`}>
                     <div className={styles.categoryTopRow}>
                       <span className={styles.categoryName}>
                         {hasNps
-                          ? "Would you recommend this expert"
-                          : "Would you recommend this expert (not collected)"}
+                          ? "How likely are you to recommend this expert?"
+                          : "How likely are you to recommend this expert? (not collected)"}
                       </span>
                       <span className={styles.categoryScoreVal}>
                         {hasNps ? `${npsSummary.npsPercent}%` : "-"}
@@ -550,7 +507,7 @@ export default function ExpertReviews() {
                         textAnchor="end"
                         fontSize="10"
                         fontFamily="var(--font-mono)"
-                        fill="#d97706"
+                        fill="var(--ink, #111111)"
                         fontWeight="700"
                       >
                         {tick.label}
@@ -779,6 +736,7 @@ export default function ExpertReviews() {
                 }}
                 className={`${styles.reviewItemCard} ${styles.reviewItemCardInteractive}`}
               >
+                <ChamferCardBorder variant="trust" />
                 <div className={styles.reviewHeader}>
                   <div className={styles.reviewClientLeft}>
                     <div className={styles.avatarWrapper}>
@@ -962,7 +920,7 @@ export default function ExpertReviews() {
 
               <div className={styles.feedbackModalSection}>
                 <span className={styles.feedbackModalLabel}>
-                  Would you recommend this expert
+                  How likely are you to recommend this expert?
                 </span>
                 <div className={styles.feedbackRecommendRow}>
                   <span
