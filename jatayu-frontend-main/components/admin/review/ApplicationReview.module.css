@@ -4906,4 +4906,31 @@
   .radioOptionBtn {
     font-size: clamp(13px, 0.972vw, 16px);
   }
+
+  .chipsNavTitle {
+    font-size: clamp(12px, 0.833vw, 13px);
+  }
+
+  .chipButton {
+    font-size: clamp(12px, 0.85vw, 14px);
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+
+  .formaSummaryLine,
+  .formaFieldBoxVal {
+    font-size: clamp(12px, 0.85vw, 13.5px);
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+
+  .formaFieldBoxLabel {
+    font-size: clamp(12px, 0.8vw, 13px);
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .threeColumnContainer {
+    grid-template-columns: minmax(clamp(210px, 21vw, 260px), 1fr) minmax(0, 1.85fr) minmax(clamp(190px, 19vw, 240px), 1fr);
+  }
 }
