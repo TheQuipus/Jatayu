@@ -719,3 +719,204 @@
     align-items: stretch;
   }
 }
+
+/* ===== ADMIN DESKTOP (>=1024px) FLUID ROUND 3 ===== */
+@media (min-width: 1024px) {
+  .pageTitle {
+    font-size: clamp(20px, 1.667vw, 32px);
+  }
+
+  .titleRow {
+    gap: clamp(8px, 0.694vw, 14px);
+  }
+
+  .actionRequiredTag,
+  .miniBadge,
+  .shownTag {
+    font-size: clamp(12px, 0.833vw, 14px);
+    white-space: nowrap;
+  }
+
+  .outlineBtn svg {
+    width: var(--admin-icon-sm);
+    height: var(--admin-icon-sm);
+    flex-shrink: 0;
+  }
+
+  .cardHeader {
+    padding: var(--admin-space-sm) clamp(14px, 1.25vw, 24px);
+    font-size: clamp(12px, 0.833vw, 15px);
+  }
+
+  .cardBody {
+    padding: clamp(14px, 1.25vw, 24px);
+  }
+
+  .applicantRow {
+    gap: clamp(11px, 0.972vw, 20px);
+  }
+
+  .applicantAvatar {
+    width: clamp(38px, 3.333vw, 64px);
+    height: clamp(38px, 3.333vw, 64px);
+  }
+
+  .applicantName {
+    font-size: var(--admin-text-lg);
+  }
+
+  .applicantStatus,
+  .metaLabel,
+  .notesLabel,
+  .variableLabel,
+  .variableTag,
+  .timelineTime {
+    font-size: clamp(12px, 0.833vw, 14px);
+  }
+
+  .applicantMeta {
+    gap: var(--admin-space-md);
+  }
+
+  .metaValue {
+    font-size: var(--admin-text-base);
+  }
+
+  .decisionGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(11px, 0.972vw, 20px);
+  }
+
+  .decisionCard {
+    padding: clamp(14px, 1.25vw, 24px);
+  }
+
+  .decisionTitle {
+    font-size: clamp(14px, 1.111vw, 22px);
+    margin-bottom: var(--admin-space-xs);
+  }
+
+  .decisionDesc {
+    font-size: var(--admin-text-sm);
+    margin-bottom: var(--admin-space-sm);
+  }
+
+  .reasonGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--admin-space-xs);
+    margin-bottom: var(--admin-space-md);
+  }
+
+  .reasonBtn {
+    padding: clamp(8px, 0.694vw, 14px) var(--admin-space-sm);
+    font-size: clamp(12px, 0.833vw, 16px);
+    min-width: 0;
+  }
+
+  .textarea {
+    min-height: clamp(68px, 5.556vw, 112px);
+    padding: var(--admin-space-sm) clamp(11px, 0.972vw, 20px);
+    font-size: var(--admin-text-sm);
+  }
+
+  .textareaLarge {
+    min-height: clamp(84px, 6.944vw, 140px);
+  }
+
+  .reviewerMeta {
+    gap: var(--admin-space-sm);
+    margin-top: var(--admin-space-sm);
+    font-size: clamp(12px, 0.833vw, 16px);
+  }
+
+  .escalateRow {
+    gap: var(--admin-space-xs);
+    margin-top: clamp(11px, 0.972vw, 20px);
+    padding-top: clamp(11px, 0.972vw, 20px);
+    font-size: var(--admin-text-sm);
+  }
+
+  .guidanceTitle {
+    font-size: clamp(12px, 0.833vw, 15px);
+  }
+
+  .notifyTabs {
+    gap: clamp(4px, 0.278vw, 8px);
+    margin-bottom: clamp(11px, 0.972vw, 20px);
+  }
+
+  .notifyTab {
+    padding: var(--admin-space-xs) clamp(8px, 0.694vw, 14px);
+    font-size: clamp(12px, 0.833vw, 16px);
+    min-height: var(--admin-btn-h);
+  }
+
+  .whatsappPreview {
+    padding: clamp(11px, 0.972vw, 20px);
+    margin-bottom: clamp(11px, 0.972vw, 20px);
+  }
+
+  .whatsappBubble {
+    padding: clamp(8px, 0.694vw, 14px) var(--admin-space-sm);
+    font-size: clamp(12px, 0.833vw, 16px);
+    overflow-wrap: anywhere;
+  }
+
+  .channelRow {
+    padding: clamp(8px, 0.694vw, 14px) 0;
+    font-size: var(--admin-text-sm);
+  }
+
+  .testBtn {
+    margin-top: clamp(11px, 0.972vw, 20px);
+    padding: var(--admin-space-xs) var(--admin-space-md);
+    min-height: var(--admin-btn-h);
+    font-size: clamp(12px, 0.833vw, 15px);
+  }
+
+  .timelineItem {
+    gap: var(--admin-space-sm);
+    padding-bottom: clamp(14px, 1.25vw, 24px);
+  }
+
+  .timelineDot {
+    width: clamp(20px, 1.667vw, 32px);
+    height: clamp(20px, 1.667vw, 32px);
+  }
+
+  .timelineItem:not(:last-child)::before {
+    left: calc(clamp(20px, 1.667vw, 32px) / 2 - 1px);
+    top: clamp(20px, 1.667vw, 32px);
+  }
+
+  .timelineTitle {
+    font-size: var(--admin-text-sm);
+  }
+
+  .timelineDesc {
+    font-size: clamp(12px, 0.833vw, 16px);
+  }
+
+  .submitBar {
+    gap: clamp(8px, 0.694vw, 14px);
+    padding: var(--admin-space-md) clamp(14px, 1.25vw, 24px);
+    flex-wrap: wrap;
+  }
+
+  .submitBtnReject,
+  .submitBtnHold {
+    min-height: var(--admin-btn-h);
+    padding: var(--admin-space-sm) var(--admin-space-lg);
+    font-size: clamp(12px, 0.833vw, 16px);
+  }
+
+  .notFound {
+    padding: var(--admin-space-xl) var(--admin-space-lg);
+  }
+}
+
+@media (min-width: 1280px) {
+  .reasonGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

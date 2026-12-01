@@ -701,3 +701,196 @@
     align-items: stretch;
   }
 }
+
+/* ===== ADMIN DESKTOP (>=1024px) FLUID ROUND 3 ===== */
+@media (min-width: 1024px) {
+  .pageTitle {
+    font-size: clamp(21px, 1.806vw, 34px);
+  }
+
+  .titleRow {
+    gap: clamp(8px, 0.694vw, 14px);
+    margin-bottom: var(--admin-space-xs);
+  }
+
+  .readyTag,
+  .finalTag,
+  .recommendTag,
+  .statusPill,
+  .credentialPass,
+  .credentialPending {
+    font-size: clamp(12px, 0.833vw, 15px);
+    white-space: nowrap;
+  }
+
+  .outlineBtn svg {
+    width: var(--admin-icon-sm);
+    height: var(--admin-icon-sm);
+    flex-shrink: 0;
+  }
+
+  .cardHeaderGreen,
+  .cardHeaderDark,
+  .activateHeader {
+    padding: var(--admin-space-sm) clamp(14px, 1.25vw, 24px);
+    font-size: clamp(12px, 0.833vw, 15px);
+  }
+
+  .cardHeaderTitle {
+    font-size: clamp(12px, 0.833vw, 15px);
+  }
+
+  .cardBody {
+    padding: clamp(14px, 1.25vw, 24px);
+  }
+
+  .profileRow {
+    gap: clamp(11px, 0.972vw, 20px);
+    margin-bottom: var(--admin-space-md);
+  }
+
+  .profileAvatar {
+    width: clamp(44px, 3.889vw, 76px);
+    height: clamp(44px, 3.889vw, 76px);
+  }
+
+  .profileName {
+    font-size: var(--admin-text-lg);
+  }
+
+  .profileCategory {
+    font-size: var(--admin-text-sm);
+  }
+
+  .profileMeta {
+    font-size: clamp(12px, 0.833vw, 16px);
+  }
+
+  .trustRow {
+    padding: clamp(8px, 0.694vw, 14px) clamp(11px, 0.972vw, 20px);
+    margin-bottom: var(--admin-space-md);
+  }
+
+  .trustLabel {
+    font-size: var(--admin-text-sm);
+  }
+
+  .trustScore {
+    font-size: var(--admin-text-lg);
+  }
+
+  .quickStats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(8px, 0.694vw, 14px);
+    margin-bottom: var(--admin-space-md);
+  }
+
+  .quickStat {
+    padding: clamp(8px, 0.694vw, 14px) var(--admin-space-sm);
+  }
+
+  .quickStatLabel {
+    font-size: clamp(12px, 0.833vw, 14px);
+  }
+
+  .quickStatValue {
+    font-size: var(--admin-text-base);
+    overflow-wrap: anywhere;
+  }
+
+  .reviewerNote {
+    padding: clamp(11px, 0.972vw, 20px) var(--admin-space-md);
+  }
+
+  .noteAuthor,
+  .noteText {
+    font-size: var(--admin-text-sm);
+  }
+
+  .noteTime {
+    font-size: clamp(12px, 0.833vw, 14px);
+  }
+
+  .checklistItem {
+    gap: var(--admin-space-sm);
+    padding: clamp(11px, 0.972vw, 20px) clamp(14px, 1.25vw, 24px);
+    flex-wrap: wrap;
+  }
+
+  .checklistIcon {
+    width: clamp(26px, 2.222vw, 44px);
+    height: clamp(26px, 2.222vw, 44px);
+  }
+
+  .checklistTitle {
+    font-size: var(--admin-text-base);
+  }
+
+  .checklistDesc {
+    font-size: clamp(12px, 0.833vw, 16px);
+  }
+
+  .credentialList {
+    gap: clamp(8px, 0.694vw, 14px);
+    margin-bottom: var(--admin-space-md);
+  }
+
+  .credentialItem {
+    gap: var(--admin-space-sm);
+    padding: clamp(8px, 0.694vw, 14px) clamp(11px, 0.972vw, 20px);
+    flex-wrap: wrap;
+  }
+
+  .credentialLabel {
+    font-size: var(--admin-text-sm);
+    min-width: 0;
+  }
+
+  .riskSection {
+    padding-top: clamp(11px, 0.972vw, 20px);
+  }
+
+  .riskTitle {
+    font-size: clamp(12px, 0.833vw, 14px);
+    margin-bottom: clamp(8px, 0.694vw, 14px);
+  }
+
+  .riskItem {
+    font-size: clamp(12px, 0.833vw, 16px);
+  }
+
+  .activateSummary {
+    font-size: var(--admin-text-base);
+    margin-bottom: var(--admin-space-md);
+  }
+
+  .confirmRow {
+    gap: var(--admin-space-sm);
+    margin-bottom: clamp(16px, 1.389vw, 28px);
+  }
+
+  .confirmText {
+    font-size: var(--admin-text-sm);
+  }
+
+  .activateBtn {
+    min-height: clamp(42px, 3.611vw, 68px);
+    padding: 0 var(--admin-space-lg);
+    font-size: var(--admin-text-base);
+  }
+
+  .notFound {
+    padding: var(--admin-space-xl) var(--admin-space-lg);
+  }
+
+  .notFoundTitle {
+    font-size: var(--admin-text-xl);
+    margin-bottom: var(--admin-space-md);
+  }
+
+  .backLink {
+    padding: clamp(8px, 0.694vw, 14px) clamp(14px, 1.25vw, 24px);
+    min-height: var(--admin-btn-h);
+    font-size: var(--admin-text-base);
+  }
+}
