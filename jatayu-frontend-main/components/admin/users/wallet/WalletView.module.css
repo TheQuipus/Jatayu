@@ -816,3 +816,41 @@
   line-height: 1.5;
   color: var(--scorpion);
 }
+
+/* ===== ADMIN DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .walletTopThreeGrid {
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--admin-space-md, 20px);
+  }
+
+  .walletMidGrid {
+    grid-template-columns: minmax(0, 1fr) clamp(240px, 23.61vw, 440px);
+    gap: var(--admin-space-lg, 24px);
+  }
+
+  .walletLowerGrid {
+    grid-template-columns: clamp(230px, 22.22vw, 400px) minmax(0, 1fr);
+    gap: var(--admin-space-lg, 24px);
+  }
+
+  .policiesGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, clamp(200px, 16.67vw, 320px)), 1fr));
+    gap: var(--admin-space-md, 16px);
+    margin-top: var(--admin-space-md, 16px);
+    align-items: stretch;
+  }
+
+  .policyBox {
+    padding: var(--admin-space-md, 18px);
+    gap: var(--admin-space-xs, 8px);
+  }
+
+  .policyTitle {
+    font-size: var(--admin-text-md, 14.5px);
+  }
+
+  .policyDesc {
+    font-size: var(--admin-text-base, 14px);
+  }
+}

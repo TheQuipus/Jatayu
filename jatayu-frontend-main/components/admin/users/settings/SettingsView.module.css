@@ -548,3 +548,21 @@
   text-align: center;
   margin-top: 4px;
 }
+
+/* ===== ADMIN DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .settingsGrid {
+    grid-template-columns: minmax(0, 1fr) clamp(240px, 23.61vw, 440px);
+    gap: var(--admin-space-lg, 24px);
+  }
+
+  .settingsLeftCol,
+  .settingsRightCol {
+    gap: var(--admin-space-md, 20px);
+    min-width: 0;
+  }
+
+  .versionFooter {
+    font-size: var(--admin-text-sm, 14px);
+  }
+}

@@ -753,3 +753,21 @@
   cursor: pointer;
 }
 
+/* ===== ADMIN DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .helpLowerGrid {
+    grid-template-columns: minmax(0, 1fr) clamp(240px, 23.61vw, 440px);
+    gap: var(--admin-space-lg, 24px);
+  }
+
+  .faqCard {
+    padding: var(--admin-space-lg, 24px);
+  }
+
+  .btnTicketFull {
+    padding: var(--admin-space-xs, 8px);
+    min-height: var(--admin-btn-h, 36px);
+    font-size: var(--admin-text-base, 14px);
+  }
+}
+

@@ -798,3 +798,12 @@
   background: var(--seashell);
   color: var(--ink);
 }
+
+/* ===== ADMIN DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .kpiGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, clamp(160px, 13.89vw, 260px)), 1fr));
+    gap: var(--admin-space-md, 16px);
+    align-items: stretch;
+  }
+}

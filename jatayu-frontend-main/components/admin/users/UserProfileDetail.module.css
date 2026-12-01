@@ -89,3 +89,43 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== ADMIN DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .container {
+    max-width: min(100%, 2000px);
+    padding: var(--admin-space-lg, 24px);
+  }
+
+  .topBar {
+    margin-bottom: var(--admin-space-md, 20px);
+  }
+
+  .backLink {
+    gap: var(--admin-space-xs, 8px);
+    font-size: var(--admin-text-base, 14px);
+  }
+
+  .topTitle {
+    font-size: var(--admin-text-xl, 24px);
+  }
+
+  .layoutGrid {
+    grid-template-columns: clamp(200px, 18.06vw, 340px) minmax(0, 1fr) clamp(230px, 22.22vw, 420px);
+    gap: var(--admin-space-lg, 24px);
+  }
+
+  .layoutGridWallet {
+    grid-template-columns: clamp(200px, 18.06vw, 340px) minmax(0, 1fr) !important;
+  }
+
+  .mainContent {
+    gap: var(--admin-space-md, 20px);
+  }
+
+  .btnPrimary {
+    padding: var(--admin-space-xs, 9px) var(--admin-space-md, 18px);
+    min-height: var(--admin-btn-h, 36px);
+    font-size: var(--admin-text-sm, 13px);
+  }
+}
