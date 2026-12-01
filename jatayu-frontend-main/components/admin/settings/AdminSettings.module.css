@@ -444,3 +444,47 @@
     font-size: var(--admin-text-base);
   }
 }
+
+/* ===== ADMIN MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .dashboard {
+    padding: var(--admin-space-md, 16px) 0 var(--admin-space-xl, 36px);
+  }
+
+  .pageHeader {
+    gap: var(--admin-space-sm, 12px);
+    margin-bottom: var(--admin-space-md, 16px);
+  }
+
+  .pageTitle {
+    font-size: var(--admin-text-2xl, 26px);
+  }
+
+  .saveBtn,
+  .btnPrimary {
+    min-height: var(--admin-btn-h, 44px);
+    font-size: var(--admin-text-sm, 13px);
+  }
+
+  .settingsPanelForm,
+  .bannerForm {
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .panelHeaderBar {
+    flex-wrap: wrap;
+    gap: var(--admin-space-sm, 12px);
+    padding: var(--admin-space-md, 16px);
+  }
+
+  .panelBody {
+    padding: var(--admin-space-md, 16px);
+  }
+
+  .input,
+  .select {
+    min-height: var(--admin-input-h, 44px);
+    font-size: var(--admin-input-text, 16px);
+  }
+}

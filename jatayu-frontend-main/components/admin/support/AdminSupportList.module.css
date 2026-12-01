@@ -224,3 +224,16 @@
     font-size: var(--admin-text-base);
   }
 }
+
+/* ===== ADMIN MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .kpiRowFive {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr)) !important;
+    align-items: stretch;
+  }
+
+  .errorRetryBtn {
+    min-height: var(--admin-btn-h, 44px);
+    font-size: var(--admin-text-sm, 13px);
+  }
+}

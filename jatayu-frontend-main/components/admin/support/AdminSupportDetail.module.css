@@ -948,3 +948,68 @@
     font-size: var(--admin-text-base);
   }
 }
+
+/* ===== ADMIN MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .dashboard {
+    padding: var(--admin-space-md, 16px) 0 var(--admin-space-xl, 36px);
+  }
+
+  .stickyTopSection {
+    position: relative;
+    top: auto;
+    padding: var(--admin-space-sm, 10px) 0 var(--admin-space-md, 14px);
+    margin-bottom: var(--admin-space-md, 16px);
+  }
+
+  .pageTitle {
+    font-size: var(--admin-text-2xl, 26px);
+    overflow-wrap: anywhere;
+  }
+
+  .backBtn,
+  .closeTicketBtn,
+  .reopenTicketBtn,
+  .confirmCancelBtn {
+    min-height: var(--admin-btn-h, 44px);
+  }
+
+  .contentGrid {
+    grid-template-columns: 1fr;
+    gap: var(--admin-space-md, 16px);
+  }
+
+  .mainCol {
+    min-width: 0;
+    gap: var(--admin-space-md, 16px);
+  }
+
+  .sideCol {
+    order: 0;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: var(--admin-space-md, 16px);
+    align-items: stretch;
+  }
+
+  .repliesList {
+    max-height: min(460px, 55vh);
+    max-height: min(460px, 55dvh);
+  }
+
+  .replyItem {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .composerFieldsGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: var(--admin-space-sm, 12px);
+  }
+
+  .fieldGroup {
+    min-width: 0;
+  }
+}

@@ -1214,3 +1214,21 @@
     max-height: 75dvh;
   }
 }
+
+/* ===== ADMIN MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .editorSplitLayout,
+  .columnsLayout,
+  .modalBodySplit {
+    grid-template-columns: 1fr;
+    gap: var(--admin-space-md, 16px);
+  }
+
+  .channelColumn,
+  .templateNameColumn,
+  .editorColumn {
+    padding: 0;
+    border-right: none;
+    min-width: 0;
+  }
+}
