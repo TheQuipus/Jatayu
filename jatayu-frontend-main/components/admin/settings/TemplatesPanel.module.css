@@ -1193,3 +1193,11 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== ADMIN DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .editorSplitLayout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--admin-space-lg, 24px);
+  }
+}

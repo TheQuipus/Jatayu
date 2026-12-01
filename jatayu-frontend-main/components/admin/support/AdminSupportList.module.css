@@ -172,3 +172,28 @@
   background: var(--pomegranate);
   color: var(--white);
 }
+
+/* ===== ADMIN DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .kpiRowFive {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, clamp(140px, 11.5vw, 240px)), 1fr)) !important;
+    align-items: stretch;
+  }
+
+  .errorBanner {
+    gap: var(--admin-space-md, 16px);
+    padding: var(--admin-space-sm, 12px) var(--admin-space-md, 18px);
+    margin-bottom: var(--admin-space-md, 16px);
+  }
+
+  .errorBannerContent {
+    gap: var(--admin-space-sm, 10px);
+    font-size: var(--admin-text-base, 14px);
+  }
+
+  .errorRetryBtn {
+    padding: var(--admin-space-xs, 6px) var(--admin-space-md, 14px);
+    min-height: var(--admin-btn-h, 36px);
+    font-size: var(--admin-text-sm, 13px);
+  }
+}

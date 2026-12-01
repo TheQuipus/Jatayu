@@ -835,3 +835,64 @@
     justify-content: space-between;
   }
 }
+
+/* ===== ADMIN DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .dashboard {
+    padding: var(--admin-space-lg, 24px) 0 var(--admin-space-xl, 48px);
+  }
+
+  .stickyTopSection {
+    padding: var(--admin-space-sm, 12px) 0 var(--admin-space-md, 16px) 0;
+    margin-bottom: var(--admin-space-lg, 24px);
+  }
+
+  .breadcrumbs {
+    gap: var(--admin-space-xs, 8px);
+    margin-bottom: var(--admin-space-xs, 10px);
+    font-size: var(--admin-text-sm, 13px);
+  }
+
+  .pageHeader {
+    gap: var(--admin-space-md, 16px);
+  }
+
+  .pageTitle {
+    font-size: var(--admin-text-2xl, 30px);
+  }
+
+  .pageSubtitle {
+    font-size: var(--admin-text-base, 14px);
+  }
+
+  .backBtn {
+    gap: var(--admin-space-xs, 6px);
+    padding: var(--admin-space-xs, 7px) var(--admin-space-md, 14px);
+    min-height: var(--admin-btn-h, 36px);
+    font-size: var(--admin-text-sm, 13px);
+  }
+
+  .contentGrid {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1.1fr);
+    gap: var(--admin-space-lg, 24px);
+  }
+
+  .mainCol,
+  .sideCol {
+    gap: var(--admin-space-md, 20px);
+    min-width: 0;
+  }
+
+  .composerFieldsGrid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--admin-space-sm, 12px);
+  }
+
+  .fieldGroup {
+    min-width: 0;
+  }
+
+  .replyItem {
+    padding: var(--admin-space-md, 14px) var(--admin-space-md, 16px);
+  }
+}

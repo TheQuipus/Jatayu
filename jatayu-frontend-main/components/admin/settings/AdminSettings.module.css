@@ -368,3 +368,71 @@
     padding: 20px 16px;
   }
 }
+
+/* ===== ADMIN DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .dashboard {
+    padding: var(--admin-space-lg, 32px) 0 var(--admin-space-xl, 64px);
+  }
+
+  .pageHeader {
+    gap: var(--admin-space-md, 20px);
+    margin-bottom: var(--admin-space-lg, 28px);
+  }
+
+  .pageTitle {
+    font-size: var(--admin-text-2xl, 32px);
+  }
+
+  .pageSubtitle {
+    font-size: var(--admin-text-base, 14px);
+    max-width: clamp(540px, 50vw, 920px);
+  }
+
+  .saveBtn {
+    padding: var(--admin-space-xs, 10px) var(--admin-space-lg, 22px);
+    min-height: var(--admin-btn-h, 36px);
+    font-size: var(--admin-text-sm, 13px);
+  }
+
+  .settingsPanelForm,
+  .bannerForm {
+    max-width: min(100%, clamp(696px, 60vw, 1280px));
+  }
+
+  .panelHeaderBar {
+    padding: var(--admin-space-md, 20px) var(--admin-space-lg, 28px);
+  }
+
+  .panelHeaderIcon {
+    width: clamp(34px, 2.5vw, 48px);
+    height: clamp(34px, 2.5vw, 48px);
+  }
+
+  .panelHeaderTitle {
+    font-size: var(--admin-text-md, 16px);
+  }
+
+  .panelHeaderDesc {
+    font-size: var(--admin-text-sm, 12.5px);
+  }
+
+  .panelBody {
+    padding: var(--admin-space-lg, 32px) var(--admin-space-lg, 28px);
+  }
+
+  .field {
+    gap: var(--admin-space-xs, 8px);
+  }
+
+  .fieldLabel {
+    font-size: var(--admin-text-xs, 12px);
+  }
+
+  .input,
+  .select {
+    height: var(--admin-input-h, 46px);
+    padding: 0 var(--admin-space-md, 16px);
+    font-size: var(--admin-text-base, 14px);
+  }
+}
