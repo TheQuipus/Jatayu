@@ -149,4 +149,48 @@
   .kpiRow {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, clamp(160px, 13.89vw, 260px)), 1fr));
   }
+}
+
+/* ===== ADMIN DESKTOP (>=1024px) FLUID ROUND 4 ===== */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .kpiRow {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(8px, 0.833vw, 14px);
+  }
+
+  .kpiCard {
+    min-width: 0;
+    padding: clamp(10px, 1vw, 16px);
+  }
+
+  .kpiHeader {
+    gap: clamp(4px, 0.5vw, 10px);
+    margin-bottom: clamp(6px, 0.7vw, 12px);
+  }
+
+  .kpiLabel {
+    font-size: clamp(12px, 0.972vw, 14px);
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  .kpiValue {
+    font-size: clamp(20px, 1.9vw, 34px);
+    overflow-wrap: anywhere;
+  }
+
+  .kpiSubDetail {
+    font-size: clamp(12px, 0.9vw, 14px);
+    overflow-wrap: break-word;
+  }
+
+  .breakdownRow {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    font-size: clamp(12px, 0.85vw, 13px);
+  }
+
+  .breakdownItem {
+    white-space: normal;
+  }
 }

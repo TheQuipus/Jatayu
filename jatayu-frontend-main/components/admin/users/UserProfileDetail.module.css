@@ -149,3 +149,14 @@
     grid-template-columns: clamp(185px, 18.06vw, 340px) minmax(0, 1fr) !important;
   }
 }
+
+/* ===== ADMIN DESKTOP (>=1024px) FLUID ROUND 4 ===== */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .layoutGrid {
+    grid-template-columns: clamp(185px, 18.06vw, 340px) minmax(0, 1fr);
+  }
+
+  .layoutGrid > :last-child {
+    grid-column: 2;
+  }
+}

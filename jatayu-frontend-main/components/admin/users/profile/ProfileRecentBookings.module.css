@@ -66,3 +66,21 @@
     padding: var(--admin-table-cell-y, 12px) var(--admin-table-cell-x, 12px);
   }
 }
+
+/* ===== ADMIN DESKTOP (>=1024px) FLUID ROUND 4 ===== */
+@media (min-width: 1024px) {
+  .activityCard {
+    width: 100%;
+  }
+
+  .table th {
+    padding: clamp(8px, 0.694vw, 14px) clamp(8px, 0.833vw, 16px);
+    font-size: clamp(12px, 0.833vw, 15px);
+    white-space: nowrap;
+  }
+
+  .table td {
+    padding: clamp(8px, 0.833vw, 16px) clamp(8px, 0.833vw, 16px);
+    font-size: var(--admin-text-sm);
+  }
+}
