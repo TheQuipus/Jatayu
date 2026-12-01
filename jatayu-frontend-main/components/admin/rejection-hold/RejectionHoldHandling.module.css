@@ -913,3 +913,51 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* ===== ADMIN MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .page {
+    padding: var(--admin-space-md, 16px) var(--admin-page-px, 16px) var(--admin-space-xl, 36px);
+  }
+
+  .layout {
+    grid-template-columns: 1fr;
+    gap: var(--admin-space-md, 16px);
+  }
+
+  .mainCol {
+    gap: var(--admin-space-md, 16px);
+    min-width: 0;
+  }
+
+  .sideCol {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: var(--admin-space-md, 16px);
+    align-items: stretch;
+    min-width: 0;
+  }
+
+  .breadcrumbs {
+    font-size: var(--admin-text-sm, 13px);
+    gap: var(--admin-space-xs, 6px);
+  }
+
+  .pageTitle {
+    font-size: var(--admin-text-xl, 22px);
+    overflow-wrap: anywhere;
+  }
+
+  .outlineBtn {
+    min-height: var(--admin-btn-h, 44px);
+    padding: var(--admin-space-xs, 8px) var(--admin-space-md, 14px);
+    font-size: var(--admin-text-base, 14px);
+  }
+
+  .decisionGrid,
+  .reasonGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+    gap: var(--admin-space-sm, 10px);
+    align-items: stretch;
+  }
+}
