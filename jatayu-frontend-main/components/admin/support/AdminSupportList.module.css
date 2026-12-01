@@ -197,3 +197,16 @@
     font-size: var(--admin-text-sm, 13px);
   }
 }
+
+/* ===== ADMIN DESKTOP (>=1024px) FLUID ROUND 3 ===== */
+@media (min-width: 1024px) {
+  .kpiRowFive {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  }
+
+  .ticketIdPill,
+  .roleBadge {
+    font-size: var(--admin-text-sm);
+    padding: clamp(3px, 0.278vw, 6px) clamp(8px, 0.694vw, 14px);
+  }
+}

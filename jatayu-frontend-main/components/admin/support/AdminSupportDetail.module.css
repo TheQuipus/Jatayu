@@ -896,3 +896,58 @@
     padding: var(--admin-space-md, 14px) var(--admin-space-md, 16px);
   }
 }
+
+/* ===== ADMIN DESKTOP (>=1024px) FLUID ROUND 3 ===== */
+@media (min-width: 1024px) {
+  .cardHeader {
+    padding: clamp(11px, 0.972vw, 20px) clamp(14px, 1.389vw, 26px);
+  }
+
+  .cardHeaderTitle {
+    font-size: var(--admin-text-md);
+  }
+
+  .cardBody {
+    padding: clamp(14px, 1.389vw, 26px);
+  }
+
+  .subjectPill,
+  .composerError {
+    font-size: var(--admin-text-sm);
+  }
+
+  .descriptionBox {
+    padding: var(--admin-space-md);
+  }
+
+  .descriptionText,
+  .replyMessage,
+  .noRepliesNotice {
+    font-size: var(--admin-text-base);
+    overflow-wrap: anywhere;
+  }
+
+  .repliesList {
+    gap: clamp(11px, 0.972vw, 20px);
+    max-height: clamp(360px, 52vh, 680px);
+    max-height: clamp(360px, 52dvh, 680px);
+  }
+
+  .replyTimestamp,
+  .replyRouting,
+  .charCount {
+    font-size: clamp(12px, 0.833vw, 16px);
+  }
+
+  .textarea {
+    min-height: clamp(110px, 9.722vw, 190px);
+    padding: var(--admin-space-sm) clamp(11px, 0.972vw, 20px);
+    font-size: var(--admin-text-base);
+  }
+
+  .sendBtn {
+    padding: clamp(8px, 0.694vw, 14px) clamp(16px, 1.528vw, 30px);
+    min-height: var(--admin-btn-h);
+    font-size: var(--admin-text-base);
+  }
+}

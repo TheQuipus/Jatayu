@@ -436,3 +436,14 @@
     font-size: var(--admin-text-base, 14px);
   }
 }
+
+/* ===== ADMIN DESKTOP (>=1024px) FLUID ROUND 3 ===== */
+@media (min-width: 1024px) {
+  .savedBanner,
+  .testBanner {
+    gap: var(--admin-space-sm);
+    padding: clamp(11px, 0.972vw, 20px) clamp(14px, 1.25vw, 24px);
+    margin-bottom: var(--admin-space-lg);
+    font-size: var(--admin-text-base);
+  }
+}

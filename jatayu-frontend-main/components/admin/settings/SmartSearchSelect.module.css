@@ -196,3 +196,19 @@
   color: var(--dove-gray);
   text-align: center;
 }
+
+/* ===== ADMIN DESKTOP (>=1024px) FLUID ROUND 3 ===== */
+@media (min-width: 1024px) {
+  .smartInputWrapper {
+    height: clamp(38px, 3.194vw, 60px);
+  }
+
+  .smartInput {
+    font-size: var(--admin-text-base);
+  }
+
+  .smartAddText,
+  .smartNoOptions {
+    font-size: var(--admin-text-sm);
+  }
+}
