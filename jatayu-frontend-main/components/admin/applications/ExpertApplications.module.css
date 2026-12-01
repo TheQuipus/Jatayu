@@ -988,3 +988,101 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* ===== DESKTOP (>=1024px) FLUID ROUND 2 ===== */
+@media (min-width: 1024px) {
+  .kpiRow {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: clamp(8px, 0.75vw, 14px);
+  }
+
+  .kpiCard {
+    padding: clamp(14px, 1.111vw, 20px) clamp(12px, 0.972vw, 18px);
+  }
+
+  .kpiLabel {
+    font-size: clamp(12px, 0.95vw, 18px);
+    line-height: 1.2;
+    overflow-wrap: break-word;
+    word-break: normal;
+    min-width: 0;
+  }
+
+  .kpiIconBox svg {
+    width: clamp(16px, 1.25vw, 22px);
+    height: clamp(16px, 1.25vw, 22px);
+  }
+
+  .kpiValue {
+    font-size: clamp(22px, 2vw, 34px);
+  }
+
+  .table {
+    width: 100%;
+    min-width: clamp(700px, 60vw, 1380px);
+  }
+
+  .table th,
+  .table td {
+    padding: clamp(8px, 0.7vw, 14px) clamp(6px, 0.65vw, 14px);
+    font-size: clamp(12px, 0.9vw, 14px);
+  }
+
+  .colNum {
+    width: clamp(32px, 2.8vw, 48px);
+    padding-left: clamp(6px, 0.6vw, 12px);
+    padding-right: clamp(4px, 0.4vw, 8px);
+  }
+
+  .colApplicant {
+    min-width: clamp(140px, 12vw, 240px);
+  }
+
+  .applicantCell {
+    min-width: clamp(130px, 11vw, 220px);
+    gap: clamp(6px, 0.65vw, 12px);
+  }
+
+  .colActions {
+    width: clamp(82px, 7vw, 116px);
+  }
+
+  .thFilterSelect {
+    min-width: 0;
+    max-width: 100%;
+    font-size: clamp(12px, 0.9vw, 14px);
+  }
+
+  .completenessWrap {
+    min-width: clamp(72px, 6.5vw, 110px);
+  }
+
+  .applicantName,
+  .applicantMeta,
+  .submittedDate,
+  .submittedAgo,
+  .slaLimit,
+  .reviewerName,
+  .categoryPill,
+  .languagePill,
+  .statusBadge,
+  .slaBadge {
+    font-size: clamp(12px, 0.9vw, 14px);
+  }
+
+  .categoryPill {
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+
+  .reviewLink {
+    font-size: clamp(12px, 0.85vw, 14px);
+    padding: clamp(5px, 0.45vw, 7px) clamp(8px, 0.7vw, 12px);
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1099px) {
+  .kpiRow {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
