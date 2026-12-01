@@ -43,6 +43,7 @@ import coinAnimation from "@/public/Lottie/coin_p.json";
 import ReportForm from "@/app/seeker/report/[bookingId]/ReportForm";
 import SeekerRescheduleModal from "./SeekerRescheduleModal";
 import { formatCurrency, getPokeState, savePokeState, type BookingDetail } from "@/lib/seekerDashboard";
+import { toggleGlobalSupportForm } from "@/lib/supportApi";
 import type { ConsultationType } from "@/lib/booking";
 import { pokeBookingExpert } from "@/lib/seekerBookingApi";
 import { fetchBookingTranscript, type TranscriptSegment } from "@/lib/agoraTranscriptApi";
@@ -1479,10 +1480,15 @@ ${notes || `1. Valuation & Cap Table:
                   </p>
                   <ul className={styles.helpLinks}>
                     <li>
-                      <Link href="/seeker/dashboard/#support" className={styles.helpLink}>
+                      <button
+                        type="button"
+                        data-support-trigger="true"
+                        onClick={() => toggleGlobalSupportForm()}
+                        className={styles.helpLink}
+                      >
                         <Headphones size={14} aria-hidden="true" />
                         Contact Support
-                      </Link>
+                      </button>
                     </li>
                     <li>
                       <Link href="/terms-of-service/" className={styles.helpLink}>

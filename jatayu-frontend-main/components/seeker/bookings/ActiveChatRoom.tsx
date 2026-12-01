@@ -39,6 +39,7 @@ import ReportForm from "@/app/seeker/report/[bookingId]/ReportForm";
 import { formatCurrency, SEEKER_PROFILE, type BookingDetail } from "@/lib/seekerDashboard";
 import styles from "./ActiveRoom.module.css";
 import type { AgoraRoomState } from "@/hooks/useAgoraRoom";
+import { toggleGlobalSupportForm } from "@/lib/supportApi";
 
 export type ChatMessage = {
   id: string;
@@ -1114,10 +1115,15 @@ export default function ActiveChatRoom({
                   </p>
                   <ul className={styles.helpLinks}>
                     <li>
-                      <Link href="/seeker/dashboard/#support" className={styles.helpLink}>
+                      <button
+                        type="button"
+                        data-support-trigger="true"
+                        onClick={() => toggleGlobalSupportForm()}
+                        className={styles.helpLink}
+                      >
                         <Headphones size={14} aria-hidden="true" />
                         Contact Support
-                      </Link>
+                      </button>
                     </li>
                     <li>
                       <Link href="/terms-of-service/" className={styles.helpLink}>

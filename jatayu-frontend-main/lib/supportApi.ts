@@ -262,10 +262,16 @@ export async function fetchSupportMe(
 }
 
 export const OPEN_SUPPORT_FORM_EVENT = "jatayu:support:open_form";
+export const TOGGLE_SUPPORT_FORM_EVENT = "jatayu:support:toggle_form";
 
 export function openGlobalSupportForm(): void {
   if (typeof window === "undefined") return;
   window.dispatchEvent(new CustomEvent(OPEN_SUPPORT_FORM_EVENT));
+}
+
+export function toggleGlobalSupportForm(): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent(TOGGLE_SUPPORT_FORM_EVENT));
 }
 
 export const MY_SUPPORT_TICKETS_UPDATED_EVENT = "jatayu:support:tickets_updated";

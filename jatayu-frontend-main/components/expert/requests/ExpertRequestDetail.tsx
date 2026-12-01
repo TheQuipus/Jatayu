@@ -28,11 +28,13 @@ import {
 } from "lucide-react";
 import { getRequestDetailById, mapExpertRequestDetail, type RequestDetailModel } from "@/lib/expertRequestDetailStore";
 import { getExpertRequestById } from "@/lib/api";
+import { toggleGlobalSupportForm } from "@/lib/supportApi";
 import ExpertReportForm from "@/app/expert/(app)/report/[requestId]/ExpertReportForm";
 import AcceptRequestModal from "./AcceptRequestModal";
 import DeclineRequestModal from "./DeclineRequestModal";
 import RescheduleRequestModal from "./RescheduleRequestModal";
 import ExpertActiveRoom from "./ExpertActiveRoom";
+import { useExpertActiveRoom } from "@/components/expert/ExpertShellContext";
 import ContinueButton from "@/components/ui/ContinueButton";
 import SecondaryCTA from "@/components/ui/SecondaryCTA";
 import ConfirmModal from "@/components/ui/ConfirmModal";
@@ -118,6 +120,8 @@ export default function ExpertRequestDetail({ requestId }: { requestId?: string 
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const [currentTime, setCurrentTime] = useState<number>(() => Date.now());
 
+  useExpertActiveRoom(isInActiveRoom);
+
   useEffect(() => {
     if (requestStatus !== "accepted") return;
     const interval = setInterval(() => {
@@ -180,6 +184,19 @@ export default function ExpertRequestDetail({ requestId }: { requestId?: string 
     }
     return `${hh}:${mm}:${ss}`;
   }, [requestStatus, targetTimeMs, currentTime, fastForwarded]);
+
+  useEffect(() => {
+    const handleJoinSession = (event: Event) => {
+      const targetId = (event as CustomEvent<{ requestId?: string }>).detail?.requestId;
+      if (targetId === activeRequestId && requestStatus === "accepted" && !countdownText) {
+        setIsInActiveRoom(true);
+      }
+    };
+    window.addEventListener("jatayu:expert:join_session", handleJoinSession);
+    return () => {
+      window.removeEventListener("jatayu:expert:join_session", handleJoinSession);
+    };
+  }, [activeRequestId, requestStatus, countdownText]);
 
   useEffect(() => {
     const stored = getStoredRequests();
@@ -700,10 +717,15 @@ export default function ExpertRequestDetail({ requestId }: { requestId?: string 
 
                 <div className={styles.panelBody}>
                   <div className={styles.helpList}>
-                    <a href="#support" className={styles.helpItem}>
+                    <button
+                      type="button"
+                      data-support-trigger="true"
+                      onClick={() => toggleGlobalSupportForm()}
+                      className={styles.helpItem}
+                    >
                       <Headphones size={16} aria-hidden="true" />
                       <span>Contact Expert Support</span>
-                    </a>
+                    </button>
                     <button
                       type="button"
                       onClick={() => setIsReportModalOpen(true)}
