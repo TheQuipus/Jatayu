@@ -1,46 +1,25 @@
 "use client";
 
 
-import { publicApiBase } from "@/lib/publicApiBase";
 import React, { useState, useEffect, useRef } from "react";
 import {
   getExpertReviews,
-  replyToReview,
   resolveReviewAvatarUrl,
   type ExpertQualityKey,
   type ExpertReviewResponse,
   type SessionReview,
 } from "@/lib/reviewApi";
 import {
-  CheckCircle2,
-  Clock,
-  Crown,
-  Lock,
-  Medal,
-  MessageSquare,
-  Shield,
   Star,
-  Zap,
   TrendingUp,
   ThumbsUp,
   MessageCircle,
   User,
-  X,
 } from "lucide-react";
-import ChamferCardBorder from "@/components/ui/ChamferCardBorder";
 import {
   type ReviewItem,
 } from "@/lib/expertReviewsStore";
 import styles from "./ExpertReviews.module.css";
-
-function resolveAvatarUrl(raw?: string | null): string {
-  const trimmed = String(raw || "").trim();
-  if (!trimmed) return "";
-  if (trimmed.startsWith("/uploads/")) {
-    return `${publicApiBase()}${trimmed}`;
-  }
-  return trimmed;
-}
 
 function getClientInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
@@ -93,12 +72,10 @@ function mapSessionReviewToItem(item: SessionReview): ReviewItem {
 
 export default function ExpertReviews() {
   const [trendView, setTrendView] = useState<"daily" | "weekly" | "monthly">("monthly");
-  const [activeTab, setActiveTab] = useState<"all" | "fiveStar">("all");
   const [reviews, setReviews] = useState<ReviewItem[]>([]);
   const [failedAvatars, setFailedAvatars] = useState<Record<string, boolean>>({});
   const [data, setData] = useState<ExpertReviewResponse | null>(null);
   const [page, setPage] = useState(1);
-  const [sort, setSort] = useState('recent');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [selectedReview, setSelectedReview] = useState<ReviewItem | null>(null);
@@ -107,13 +84,21 @@ export default function ExpertReviews() {
     let active = true;
     setLoading(true);
     setError('');
-    getExpertReviews(page, activeTab, sort).then((result) => {
+    getExpertReviews(page, "all", "recent").then((result) => {
       if (!active) return;
+      const mapped = result.items.map(mapSessionReviewToItem);
       setData(result);
-      setReviews(result.items.map(mapSessionReviewToItem));
+      setReviews(mapped);
+      setSelectedReview((prev) => {
+        if (prev) {
+          const updated = mapped.find((item) => item.id === prev.id);
+          if (updated) return updated;
+        }
+        return mapped[0] || null;
+      });
     }).catch((error) => { if (active) setError(error.message); }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [page, activeTab, sort]);
+  }, [page]);
 
   useEffect(() => {
     if (typeof window === "undefined" || loading) return;
@@ -162,17 +147,6 @@ export default function ExpertReviews() {
       active = false;
     };
   }, [loading, reviews]);
-
-  useEffect(() => {
-    if (!selectedReview) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setSelectedReview(null);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selectedReview]);
 
   const npsSummary = data?.npsSummary || {
     totalResponses: 0,
@@ -277,20 +251,7 @@ export default function ExpertReviews() {
       ? `${linePath} L ${validPts[validPts.length - 1].x} ${svgHeight - padBottom} L ${validPts[0].x} ${svgHeight - padBottom} Z`
       : "";
 
-  // Filter reviews
-  const filteredReviews = reviews.filter((rev) => {
-    if (activeTab === "fiveStar") return rev.rating === 5.0;
-    return true;
-  });
-
-  const renderBadgeIcon = (iconType: string) => {
-    if (iconType === "star") return <Star size={16} fill="#FFB800" color="#FFB800" />;
-    if (iconType === "shield") return <Shield size={16} />;
-    if (iconType === "zap") return <Zap size={16} />;
-    if (iconType === "medal") return <Medal size={16} />;
-    if (iconType === "crown") return <Crown size={16} />;
-    return <Lock size={16} />;
-  };
+  const totalReviewCount = data?.summary.totalReviews ?? reviews.length;
 
   return (
     <div className={styles.page}>
@@ -671,307 +632,267 @@ export default function ExpertReviews() {
         </div>
 
         {/* --------------------------------------------------
-            6. BOTTOM SECTION: CLIENT REVIEWS FEED
+            6. BOTTOM SECTION: CLIENT REVIEWS SPLIT VIEW
         -------------------------------------------------- */}
         <div id="client-testimonials" className={styles.reviewsCard}>
-          <div className={styles.sectionHeader}>
-            <span className={styles.sectionDot} />
-            <h2 className={styles.sectionTitle}>Client Testimonials</h2>
-          </div>
-
-          <div className={styles.filterTabsRow}>
-            <div className={styles.tabsGroup}>
-              <button
-                type="button"
-                onClick={() => { setPage(1); setActiveTab("all"); }}
-                className={`${styles.tabBtn} ${
-                  activeTab === "all" ? styles.tabBtnActive : ""
-                }`}
-              >
-                All Reviews <span className={styles.tabBadge}>({data?.summary.totalReviews || 0})</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => { setPage(1); setActiveTab("fiveStar"); }}
-                className={`${styles.tabBtn} ${
-                  activeTab === "fiveStar" ? styles.tabBtnActive : ""
-                }`}
-              >
-                5 Stars
-              </button>
+          <div className={styles.testimonialsHeaderGrid}>
+            <div className={styles.testimonialsMasterHeader}>
+              <h2 className={styles.testimonialsHeading}>
+                Reviews ({totalReviewCount})
+              </h2>
+              <div className={styles.testimonialsAvgBadge}>
+                <Star size={16} fill="#FFB800" color="#FFB800" aria-hidden="true" />
+                <span>{REVIEWS_SUMMARY.overallRating}</span>
+              </div>
             </div>
-
-            <select
-              className={styles.selectDropdown}
-              value={sort}
-              onChange={(event) => { setSort(event.target.value); setPage(1); }}
-              aria-label="Sort client testimonials"
-            >
-              <option value="recent">Most Recent</option>
-              <option value="highest">Highest Rated</option>
-              <option value="lowest">Lowest Rated</option>
-            </select>
           </div>
 
-          {/* Reviews List */}
-          <div className={styles.reviewsList}>
-            {!loading && !filteredReviews.length && (
-              <p className={styles.emptyReviewsText}>No reviews found.</p>
-            )}
-            {(data?.pagination.pages || 1) > 1 && (
-              <div className={styles.paginationBar}>
-                <button
-                  type="button"
-                  className={styles.paginationBtn}
-                  disabled={loading || page <= 1}
-                  onClick={() => setPage((value) => value - 1)}
-                >
-                  Previous
-                </button>
-                <span className={styles.paginationInfo}>
-                  Page {page} of {Math.max(1, data?.pagination.pages || 1)}
-                </span>
-                <button
-                  type="button"
-                  className={styles.paginationBtn}
-                  disabled={loading || page >= (data?.pagination.pages || 1)}
-                  onClick={() => setPage((value) => value + 1)}
-                >
-                  Next
-                </button>
-              </div>
-            )}
-            {filteredReviews.map((rev) => (
-              <div
-                key={rev.id}
-                role="button"
-                tabIndex={0}
-                onClick={() => setSelectedReview(rev)}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    setSelectedReview(rev);
-                  }
-                }}
-                className={`${styles.reviewItemCard} ${styles.reviewItemCardInteractive}`}
-              >
-                <ChamferCardBorder variant="trust" />
-                <div className={styles.reviewHeader}>
-                  <div className={styles.reviewClientLeft}>
-                    <div className={styles.avatarWrapper}>
-                      {rev.avatar && !failedAvatars[rev.id] ? (
-                        <img
-                          src={rev.avatar}
-                          alt={rev.clientName}
-                          className={styles.reviewAvatar}
-                          onError={() =>
-                            setFailedAvatars((prev) => ({ ...prev, [rev.id]: true }))
-                          }
-                        />
-                      ) : (
-                        <span className={styles.avatarFallback} aria-hidden="true">
-                          {getClientInitials(rev.clientName) || <User size={18} />}
-                        </span>
-                      )}
-                    </div>
-                    <div className={styles.reviewClientMeta}>
-                      <div className={styles.reviewClientNameRow}>
-                        <span className={styles.reviewClientName}>{rev.clientName}</span>
-                        {rev.status === "Replied" ? (
-                          <span className={styles.badgeReplied}>
-                            <CheckCircle2 size={10} /> Replied
-                          </span>
-                        ) : (
-                          <span className={styles.badgeNeedsReply}>
-                            <Clock size={10} /> Needs Reply
-                          </span>
-                        )}
-                      </div>
-                      <span className={styles.reviewClientRole}>
-                        {rev.clientRole ? `${rev.clientRole} · ` : ""}
-                        {rev.sessionTitle} · {rev.date}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className={styles.reviewRatingRight}>
-                    <div className={styles.starsRow}>
-                      {[...Array(Math.floor(rev.rating))].map((_, i) => (
-                        <Star key={i} size={14} className={styles.starFilled} />
-                      ))}
-                    </div>
-                    <span>{rev.rating.toFixed(1)}</span>
-                  </div>
-                </div>
-
-                {rev.comment ? (
-                  <p className={styles.reviewCommentText}>&ldquo;{rev.comment}&rdquo;</p>
-                ) : (
-                  <p className={styles.reviewCommentEmpty}>No Feedback Provided</p>
-                )}
-
-                {rev.tags.length > 0 && (
-                  <div className={styles.reviewKeywordsRow}>
-                    {rev.tags.map((tag) => (
-                      <span key={tag} className={styles.keywordChip}>
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                )}
-
-                {/* Expert Reply Display */}
-                {rev.reply && (
-                  <div className={styles.expertReplyBox}>
-                    <div className={styles.replyHeaderRow}>
-                      <span className={styles.replyAuthor}>Your Response</span>
-                      <span className={styles.replyDate}>{rev.reply.date}</span>
-                    </div>
-                    <p className={styles.replyText}>&ldquo;{rev.reply.text}&rdquo;</p>
-                  </div>
-                )}
-
-                {/* Visual No-Op Reply Trigger Button */}
-                {!rev.reply && (
-                  <button
-                    type="button"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                    }}
-                    className={styles.triggerReplyBtn}
-                  >
-                    <MessageSquare size={14} /> Write a Response
-                  </button>
-                )}
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {selectedReview && (
-        <div
-          className={styles.feedbackModalOverlay}
-          onClick={() => setSelectedReview(null)}
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Feedback details from ${selectedReview.clientName}`}
-        >
-          <div
-            className={styles.feedbackModalCard}
-            onClick={(event) => event.stopPropagation()}
-          >
-            <div className={styles.feedbackModalHeader}>
-              <span className={styles.feedbackModalHeaderTitle}>
-                Client Feedback Details
-              </span>
-              <button
-                type="button"
-                onClick={() => setSelectedReview(null)}
-                className={styles.feedbackModalCloseBtn}
-                aria-label="Close feedback details"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <div className={styles.feedbackModalBody}>
-              <div className={styles.feedbackModalClientRow}>
-                <div className={styles.avatarWrapper}>
-                  <img
-                    src={selectedReview.avatar}
-                    alt={selectedReview.clientName}
-                    className={styles.reviewAvatar}
-                  />
-                </div>
-                <div className={styles.reviewClientMeta}>
-                  <span className={styles.reviewClientName}>{selectedReview.clientName}</span>
-                  {selectedReview.clientRole ? (
-                    <span className={styles.reviewClientRole}>{selectedReview.clientRole}</span>
-                  ) : null}
-                  <span className={styles.reviewClientRole}>
-                    {selectedReview.sessionTitle} · {selectedReview.date}
-                  </span>
-                </div>
-              </div>
-
-              <div className={styles.feedbackModalSection}>
-                <span className={styles.feedbackModalLabel}>Overall Star Rating</span>
-                <div className={styles.feedbackModalStarsRow}>
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <Star
-                      key={star}
-                      size={18}
-                      fill={star <= selectedReview.rating ? "#FFB800" : "transparent"}
-                      stroke={star <= selectedReview.rating ? "#FFB800" : "#9E9E9E"}
-                    />
-                  ))}
-                  <span className={styles.feedbackModalScoreBadge}>
-                    {selectedReview.rating.toFixed(1)} / 5
-                  </span>
-                </div>
-              </div>
-
-              <div className={styles.feedbackModalSection}>
-                <span className={styles.feedbackModalLabel}>Written Review</span>
-                {selectedReview.comment ? (
-                  <p className={styles.feedbackModalComment}>
-                    &ldquo;{selectedReview.comment}&rdquo;
-                  </p>
-                ) : (
-                  <p className={styles.reviewCommentEmpty}>No Feedback Provided</p>
-                )}
-              </div>
-
-              <div className={styles.feedbackModalSection}>
-                <span className={styles.feedbackModalLabel}>Feedback on Expert Quality</span>
-                <div className={styles.feedbackQualityGrid}>
-                  {EXPERT_QUALITY_FIELDS.map((field) => {
-                    const value = selectedReview.categoryRatings?.[field.key] || null;
+          {!loading && reviews.length === 0 ? (
+            <p className={styles.emptyReviewsText}>No reviews found.</p>
+          ) : (
+            <div className={styles.testimonialsSplitGrid}>
+              {/* Left 2 Columns: Master Reviews List */}
+              <div className={styles.testimonialsMasterCol}>
+                <div className={styles.reviewsList}>
+                  {reviews.map((rev) => {
+                    const isSelected = selectedReview?.id === rev.id;
                     return (
-                      <div key={field.key} className={styles.feedbackQualityRow}>
-                        <span className={styles.feedbackQualityName}>{field.label}</span>
-                        <span
-                          className={
-                            value
-                              ? styles.feedbackQualityValuePill
-                              : styles.feedbackQualityValueEmpty
+                      <div
+                        key={rev.id}
+                        role="button"
+                        tabIndex={0}
+                        aria-pressed={isSelected}
+                        onClick={() => setSelectedReview(rev)}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            setSelectedReview(rev);
                           }
-                        >
-                          {value || "Not provided"}
-                        </span>
+                        }}
+                        className={`${styles.reviewItemCard} ${styles.reviewItemCardInteractive} ${
+                          isSelected ? styles.reviewItemCardSelected : ""
+                        }`}
+                      >
+                        <div className={styles.reviewHeader}>
+                          <div className={styles.reviewClientLeft}>
+                            <div className={styles.avatarWrapper}>
+                              {rev.avatar && !failedAvatars[rev.id] ? (
+                                <img
+                                  src={rev.avatar}
+                                  alt={rev.clientName}
+                                  className={styles.reviewAvatar}
+                                  onError={() =>
+                                    setFailedAvatars((prev) => ({ ...prev, [rev.id]: true }))
+                                  }
+                                />
+                              ) : (
+                                <span className={styles.avatarFallback} aria-hidden="true">
+                                  {getClientInitials(rev.clientName) || <User size={18} />}
+                                </span>
+                              )}
+                            </div>
+                            <div className={styles.reviewClientMeta}>
+                              <span className={styles.reviewClientName}>{rev.clientName}</span>
+                              <span className={styles.reviewClientRole}>
+                                {rev.sessionTitle} · {rev.date}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className={styles.reviewRatingRight} aria-label={`${rev.rating} out of 5 stars`}>
+                            <div className={styles.starsRow}>
+                              {[1, 2, 3, 4, 5].map((star) => (
+                                <Star
+                                  key={star}
+                                  size={14}
+                                  fill={star <= rev.rating ? "#FFB800" : "transparent"}
+                                  stroke={star <= rev.rating ? "#FFB800" : "#9E9E9E"}
+                                />
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+
+                        {rev.comment ? (
+                          <p className={styles.reviewCommentText}>&ldquo;{rev.comment}&rdquo;</p>
+                        ) : (
+                          <p className={styles.reviewCommentEmpty}>No Feedback Provided</p>
+                        )}
+
+                        {!rev.reply && (
+                          <button
+                            type="button"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                            }}
+                            className={styles.triggerReplyBtn}
+                          >
+                            <span className={styles.labelViewport}>
+                              <span className={styles.labelTrack}>
+                                <span className={styles.labelUp}>REPLY</span>
+                                <span className={styles.labelUp} aria-hidden="true">
+                                  REPLY
+                                </span>
+                              </span>
+                            </span>
+                          </button>
+                        )}
                       </div>
                     );
                   })}
                 </div>
+
+                {(data?.pagination.pages || 1) > 1 && (
+                  <div className={styles.paginationBar}>
+                    <button
+                      type="button"
+                      className={styles.paginationBtn}
+                      disabled={loading || page <= 1}
+                      onClick={() => setPage((value) => value - 1)}
+                    >
+                      Previous
+                    </button>
+                    <span className={styles.paginationInfo}>
+                      Page {page} of {Math.max(1, data?.pagination.pages || 1)}
+                    </span>
+                    <button
+                      type="button"
+                      className={styles.paginationBtn}
+                      disabled={loading || page >= (data?.pagination.pages || 1)}
+                      onClick={() => setPage((value) => value + 1)}
+                    >
+                      Next
+                    </button>
+                  </div>
+                )}
               </div>
 
-              <div className={styles.feedbackModalSection}>
-                <span className={styles.feedbackModalLabel}>
-                  How likely are you to recommend this expert?
-                </span>
-                <div className={styles.feedbackRecommendRow}>
-                  <span
-                    className={
-                      selectedReview.recommendationScore !== null &&
-                      selectedReview.recommendationScore !== undefined
-                        ? styles.feedbackQualityValuePill
-                        : styles.feedbackQualityValueEmpty
-                    }
+              {/* Right 2 Columns: Inline Detailed View */}
+              <div className={styles.testimonialsDetailCol}>
+                {selectedReview ? (
+                  <div
+                    className={styles.feedbackDetailPanel}
+                    aria-label={`Feedback details from ${selectedReview.clientName}`}
                   >
-                    {selectedReview.recommendationScore !== null &&
-                    selectedReview.recommendationScore !== undefined
-                      ? `${selectedReview.recommendationScore} / 10`
-                      : "Not provided"}
-                  </span>
-                </div>
+                    <div className={styles.feedbackModalClientRow}>
+                      <div className={styles.avatarWrapper}>
+                        {selectedReview.avatar && !failedAvatars[selectedReview.id] ? (
+                          <img
+                            src={selectedReview.avatar}
+                            alt={selectedReview.clientName}
+                            className={styles.reviewAvatar}
+                            onError={() =>
+                              setFailedAvatars((prev) => ({
+                                ...prev,
+                                [selectedReview.id]: true,
+                              }))
+                            }
+                          />
+                        ) : (
+                          <span className={styles.avatarFallback} aria-hidden="true">
+                            {getClientInitials(selectedReview.clientName) || <User size={18} />}
+                          </span>
+                        )}
+                      </div>
+                      <div className={styles.reviewClientMeta}>
+                        <span className={styles.reviewClientName}>{selectedReview.clientName}</span>
+                        {selectedReview.clientRole ? (
+                          <span className={styles.reviewClientRole}>{selectedReview.clientRole}</span>
+                        ) : null}
+                        <span className={styles.reviewClientRole}>
+                          {selectedReview.sessionTitle} · {selectedReview.date}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className={styles.feedbackModalSection}>
+                      <span className={styles.feedbackModalLabel}>Overall Star Rating</span>
+                      <div className={styles.feedbackModalStarsRow}>
+                        {[1, 2, 3, 4, 5].map((star) => (
+                          <Star
+                            key={star}
+                            size={18}
+                            fill={star <= selectedReview.rating ? "#FFB800" : "transparent"}
+                            stroke={star <= selectedReview.rating ? "#FFB800" : "#9E9E9E"}
+                          />
+                        ))}
+                        <span className={styles.feedbackModalScoreBadge}>
+                          {selectedReview.rating.toFixed(1)} / 5
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className={styles.feedbackModalSection}>
+                      <span className={styles.feedbackModalLabel}>Written Review</span>
+                      {selectedReview.comment ? (
+                        <p className={styles.feedbackModalComment}>
+                          &ldquo;{selectedReview.comment}&rdquo;
+                        </p>
+                      ) : (
+                        <p className={styles.reviewCommentEmpty}>No Feedback Provided</p>
+                      )}
+                    </div>
+
+                    <div className={styles.feedbackModalSection}>
+                      <span className={styles.feedbackModalLabel}>Feedback on Expert Quality</span>
+                      <div className={styles.feedbackQualityGrid}>
+                        {EXPERT_QUALITY_FIELDS.map((field) => {
+                          const value = selectedReview.categoryRatings?.[field.key] || null;
+                          return (
+                            <div key={field.key} className={styles.feedbackQualityRow}>
+                              <span className={styles.feedbackQualityName}>{field.label}</span>
+                              <span
+                                className={
+                                  value
+                                    ? styles.feedbackQualityValuePill
+                                    : styles.feedbackQualityValueEmpty
+                                }
+                              >
+                                {value || "Not provided"}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className={styles.feedbackModalSection}>
+                      <span className={styles.feedbackModalLabel}>
+                        How likely are you to recommend this expert?
+                      </span>
+                      <div className={styles.feedbackRecommendRow}>
+                        <span
+                          className={
+                            selectedReview.recommendationScore !== null &&
+                            selectedReview.recommendationScore !== undefined
+                              ? styles.feedbackQualityValuePill
+                              : styles.feedbackQualityValueEmpty
+                          }
+                        >
+                          {selectedReview.recommendationScore !== null &&
+                          selectedReview.recommendationScore !== undefined
+                            ? `${selectedReview.recommendationScore} / 10`
+                            : "Not provided"}
+                        </span>
+                      </div>
+                    </div>
+
+                    {selectedReview.reply && (
+                      <div className={styles.expertReplyBox}>
+                        <div className={styles.replyHeaderRow}>
+                          <span className={styles.replyAuthor}>Your Response</span>
+                          <span className={styles.replyDate}>{selectedReview.reply.date}</span>
+                        </div>
+                        <p className={styles.replyText}>&ldquo;{selectedReview.reply.text}&rdquo;</p>
+                      </div>
+                    )}
+                  </div>
+                ) : null}
               </div>
             </div>
-
-            <div className={styles.feedbackModalFooter} aria-hidden="true" />
-          </div>
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 }

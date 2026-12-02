@@ -101,28 +101,50 @@ test("ExpertDashboard renders Recent Reviews, links cards with reviewId, links V
   );
 });
 
-test("ExpertReviews removes Needs Reply filter tab, keeps Write a Response as a no-op, and opens feedback detail modal (including via reviewId query param)", () => {
+test("ExpertReviews renders 4-column split master-detail layout with preselected review, inline detail panel, tertiary REPLY no-op, and reviewId deep-link support", () => {
   const source = readFrontendFile("components/expert/reviews/ExpertReviews.tsx");
   const css = readFrontendFile("components/expert/reviews/ExpertReviews.module.css");
 
   assert.ok(source.includes('id="client-testimonials"'));
-  assert.equal(source.includes('setActiveTab("needsReply")'), false);
-  assert.ok(source.includes("No Feedback Provided"));
-  assert.ok(source.includes("Write a Response"));
-  assert.match(source, /onClick=\{\(event\) => \{\s*event\.stopPropagation\(\);\s*\}\}/);
+  assert.ok(source.includes("styles.testimonialsSplitGrid"));
+  assert.ok(source.includes("styles.testimonialsMasterCol"));
+  assert.ok(source.includes("styles.testimonialsDetailCol"));
+  assert.ok(source.includes("styles.feedbackDetailPanel"));
+  assert.ok(source.includes("Reviews ({totalReviewCount})"));
+  assert.ok(source.includes("{REVIEWS_SUMMARY.overallRating}"));
+  const headerIdx = source.indexOf("styles.testimonialsHeaderGrid");
+  const splitIdx = source.indexOf("styles.testimonialsSplitGrid");
+  assert.ok(headerIdx > 0 && splitIdx > 0 && headerIdx < splitIdx, "Reviews header must sit above testimonialsSplitGrid so detail panel aligns with first review");
+
+  // Filters, sort dropdown, chamfered testimonial cards, and popup modal removed
+  assert.equal(source.includes("All Reviews"), false);
+  assert.equal(source.includes("5 Stars"), false);
+  assert.equal(source.includes("Sort client testimonials"), false);
+  assert.equal(source.includes("feedbackModalOverlay"), false);
+  assert.equal(source.includes("ChamferCardBorder"), false);
+
+  // Auto-selection of first review, click selection, and ?reviewId= deep-link
+  assert.ok(source.includes("return mapped[0] || null;"));
+  assert.ok(source.includes("styles.reviewItemCardSelected"));
   assert.ok(source.includes('params.get("reviewId")'));
   assert.ok(source.includes('getExpertReviews(1, "all", "recent", 100)'));
   assert.ok(source.includes("window.history.replaceState"));
-  assert.ok(source.includes("Client Feedback Details"));
+
+  // Left card content & tertiary REPLY no-op button with rolling label track
+  assert.ok(source.includes("No Feedback Provided"));
+  assert.match(
+    source,
+    /onClick=\{\(event\) => \{\s*event\.stopPropagation\(\);\s*\}\}[\s\S]*className=\{styles\.triggerReplyBtn\}[\s\S]*styles\.labelTrack[\s\S]*REPLY/,
+  );
+
+  // Right inline detail panel fields
   assert.ok(source.includes("Overall Star Rating"));
   assert.ok(source.includes("Written Review"));
   assert.ok(source.includes("Feedback on Expert Quality"));
   assert.ok(source.includes("How likely are you to recommend this expert?"));
   assert.equal(source.includes("Would you recommend this expert"), false);
-  assert.ok(source.includes('<ChamferCardBorder variant="trust" />'));
   assert.match(source, /<p className=\{styles\.feedbackModalComment\}>\s*&ldquo;\{selectedReview\.comment\}&rdquo;\s*<\/p>/);
   assert.ok(source.includes('<p className={styles.reviewCommentEmpty}>No Feedback Provided</p>'));
-  assert.equal(source.includes("feedbackModalCommentBox"), false);
   assert.equal(source.includes("<textarea"), false);
   assert.equal(source.includes("<input"), false);
 
@@ -137,12 +159,24 @@ test("ExpertReviews removes Needs Reply filter tab, keeps Write a Response as a 
     assert.ok(source.includes(`label: "${label}"`), `Missing quality field ${label}`);
   }
 
+  // CSS layout, 0px corners, no hover state on cards/panel/reply button, and white selected/detail backgrounds
   assert.match(css, /\.card\s*\{[^}]*border-radius:\s*0px;/s);
   assert.match(css, /\.npsCard\s*\{[^}]*border-radius:\s*0px;/s);
-  assert.match(css, /\.reviewsCard\s*\{[^}]*scroll-margin-top:\s*96px;[^}]*border-radius:\s*0px;/s);
-  assert.match(css, /\.reviewItemCard\s*\{[^}]*border-radius:\s*0px;/s);
-  assert.match(css, /\.reviewItemCard:hover :global\(polygon\[class\*="chamferPolygon"\]\)[\s\S]*fill:\s*var\(--white\);[\s\S]*stroke:\s*var\(--ink\);/);
-  assert.match(css, /\.feedbackModalCard[\s\S]*IBM Plex Mono/);
-  assert.match(css, /\.feedbackModalComment\s*\{[^}]*background:\s*transparent;[^}]*border:\s*none;/s);
-  assert.equal(css.includes("feedbackModalCommentBox"), false);
+  assert.match(css, /\.reviewsCard\s*\{[^}]*scroll-margin-top:\s*96px;[^}]*border-radius:\s*0px;[^}]*background:\s*transparent;[^}]*border:\s*none;/s);
+  assert.match(css, /\.testimonialsSplitGrid\s*\{[^}]*grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\);/s);
+  assert.match(css, /\.testimonialsMasterCol\s*\{[^}]*grid-column:\s*1\s*\/\s*3;/s);
+  assert.match(css, /\.testimonialsDetailCol\s*\{[^}]*grid-column:\s*3\s*\/\s*5;/s);
+  assert.match(css, /\.reviewItemCard\s*\{[^}]*border-radius:\s*0px;[^}]*background:\s*transparent;/s);
+  assert.match(css, /\.reviewItemCardSelected\s*\{[^}]*background:\s*var\(--white\);/s);
+  assert.doesNotMatch(css, /\.reviewItemCard:hover/);
+  assert.doesNotMatch(css, /\.feedbackDetailPanel:hover/);
+  assert.match(css, /\.feedbackDetailPanel\s*\{[^}]*background:\s*var\(--white\);[^}]*border-radius:\s*0px;[^}]*font-family:\s*var\(--font-body\);/s);
+  assert.doesNotMatch(css, /\.feedbackDetailPanel[\s\S]*IBM Plex Mono/);
+  assert.match(css, /\.feedbackModalLabel\s*\{[^}]*font-family:\s*var\(--font-body\);/s);
+  assert.match(css, /\.feedbackModalScoreBadge\s*\{[^}]*font-family:\s*var\(--font-display\);/s);
+  assert.match(css, /\.feedbackModalComment\s*\{[^}]*background:\s*transparent;[^}]*border:\s*none;[^}]*font-family:\s*var\(--font-body\);/s);
+  assert.match(css, /\.feedbackQualityName\s*\{[^}]*font-family:\s*var\(--font-body\);/s);
+  assert.match(css, /\.feedbackQualityValuePill\s*\{[^}]*font-family:\s*var\(--font-body\);/s);
+  assert.match(css, /\.triggerReplyBtn\s*\{[^}]*border:\s*none;[^}]*background:\s*none;[^}]*color:\s*#E53B17;[^}]*text-transform:\s*uppercase;/s);
+  assert.match(css, /\.triggerReplyBtn:hover\s+\.labelTrack[\s\S]*translateY\(-50%\)/);
 });
