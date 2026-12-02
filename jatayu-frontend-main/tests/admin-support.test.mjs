@@ -236,7 +236,7 @@ test("AdminShell places Support directly below User Management and above Setting
   );
 
   const userMgmtIdx = shellSource.indexOf("<UserManagementNavGroup");
-  const supportIdx = shellSource.indexOf("<NavLink item={supportNavItem}");
+  const supportIdx = shellSource.search(/<NavLink\b(?:(?!<NavLink\b|\/>)[\s\S])*?\bitem=\{supportNavItem\}/);
   const settingsIdx = shellSource.indexOf("<SettingsNavGroup");
 
   assert.ok(userMgmtIdx > -1, "AdminShell must render UserManagementNavGroup");
