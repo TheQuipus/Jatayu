@@ -755,13 +755,169 @@
 
 /* Desktop layout */
 @media (min-width: 1024px) {
+  .helpView {
+    gap: clamp(16px, 1.667vw, 28px);
+    min-width: 0;
+  }
+
+  .helpHeaderRow {
+    flex-wrap: wrap;
+    gap: clamp(10px, 1.111vw, 18px);
+  }
+
+  .helpHeroBanner {
+    padding: clamp(20px, 2.222vw, 36px) clamp(18px, 2.5vw, 40px);
+    min-width: 0;
+  }
+
+  .helpSearchBox {
+    max-width: min(100%, 680px);
+    flex-wrap: wrap;
+  }
+
+  .topicsGrid,
+  .quickBannersGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(10px, 1.111vw, 18px);
+    align-items: stretch;
+  }
+
+  .topicCard {
+    padding: clamp(14px, 1.389vw, 24px);
+    gap: clamp(6px, 0.556vw, 10px);
+    min-width: 0;
+  }
+
+  .topicTitle {
+    font-size: clamp(14px, 1.111vw, 17px);
+    overflow-wrap: break-word;
+  }
+
+  .topicDesc,
+  .topicLink {
+    font-size: clamp(12px, 0.972vw, 15px);
+    overflow-wrap: break-word;
+  }
+
+  .quickBannerItem {
+    padding: clamp(10px, 0.972vw, 16px) clamp(10px, 1.25vw, 20px);
+    gap: clamp(8px, 0.833vw, 14px);
+    min-width: 0;
+  }
+
+  .quickBannerItem > div {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .quickBannerItem > svg {
+    flex-shrink: 0;
+  }
+
+  .quickBannerIcon {
+    width: clamp(28px, 2.361vw, 38px);
+    height: clamp(28px, 2.361vw, 38px);
+    flex-shrink: 0;
+  }
+
+  .quickBannerTitle {
+    font-size: clamp(13px, 1.111vw, 17px);
+    overflow-wrap: break-word;
+  }
+
+  .quickBannerSub {
+    font-size: clamp(12px, 0.972vw, 15px);
+    overflow-wrap: break-word;
+  }
+
   .helpLowerGrid {
-    grid-template-columns: minmax(0, 1fr) clamp(240px, 23.61vw, 440px);
-    gap: var(--admin-space-lg, 24px);
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: clamp(14px, 1.667vw, 28px);
+    align-items: start;
   }
 
   .faqCard {
-    padding: var(--admin-space-lg, 24px);
+    padding: clamp(14px, 1.667vw, 28px);
+    min-width: 0;
+  }
+
+  .faqHeaderRow,
+  .casesFooterRow,
+  .caseTitleRow,
+  .ticketStatusHeader,
+  .ticketCardActions {
+    flex-wrap: wrap;
+    gap: clamp(8px, 0.694vw, 12px);
+  }
+
+  .faqTabs {
+    gap: clamp(4px, 0.417vw, 8px);
+  }
+
+  .faqTab,
+  .btnBrowseAllFaq {
+    padding: clamp(5px, 0.417vw, 8px) clamp(10px, 0.972vw, 16px);
+    font-size: clamp(12px, 0.972vw, 15px);
+  }
+
+  .faqQuestionRow {
+    gap: clamp(8px, 0.694vw, 12px);
+  }
+
+  .faqQuestionText {
+    font-size: clamp(14px, 1.111vw, 17px);
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  .faqChevron {
+    flex-shrink: 0;
+  }
+
+  .faqAnswerText {
+    font-size: clamp(12px, 0.972vw, 15px);
+  }
+
+  .contactSidebarColumn {
+    min-width: 0;
+    gap: clamp(14px, 1.389vw, 24px);
+  }
+
+  .contactUsCard,
+  .ticketStatusCard {
+    padding: clamp(14px, 1.528vw, 26px);
+    gap: clamp(12px, 1.111vw, 18px);
+    min-width: 0;
+  }
+
+  .contactOptionItem {
+    padding: clamp(10px, 0.833vw, 14px) clamp(10px, 0.972vw, 16px);
+    gap: clamp(8px, 0.694vw, 12px);
+    min-width: 0;
+  }
+
+  .contactOptionItem > svg {
+    flex-shrink: 0;
+  }
+
+  .contactOptionLeft {
+    min-width: 0;
+    flex: 1;
+    gap: clamp(8px, 0.833vw, 14px);
+  }
+
+  .contactOptionLeft > div {
+    min-width: 0;
+  }
+
+  .optionTitle {
+    font-size: clamp(14px, 1.111vw, 17px);
+    overflow-wrap: break-word;
+  }
+
+  .optionSub {
+    font-size: clamp(12px, 0.972vw, 15px);
+    overflow-wrap: break-word;
   }
 
   .btnTicketFull {
