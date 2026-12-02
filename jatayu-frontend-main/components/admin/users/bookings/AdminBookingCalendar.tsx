@@ -326,7 +326,7 @@ export default function AdminBookingCalendar({
 
 
       {/* 4. Calendar Week Grid */}
-      <div className={styles.calendarShell}>
+      <div className={styles.calendarShell} tabIndex={0} aria-label="Weekly schedule">
         <div className={styles.weekBoard}>
           {visibleDays.map((day, dayIndex) => {
             const dayBookings = bookingsByDay.get(dayIndex) ?? [];
