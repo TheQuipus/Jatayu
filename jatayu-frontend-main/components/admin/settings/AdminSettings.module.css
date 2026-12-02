@@ -452,18 +452,48 @@
   }
 
   .pageHeader {
-    gap: var(--admin-space-sm, 12px);
+    align-items: flex-start;
+    gap: var(--admin-space-sm, 12px) var(--admin-space-md, 16px);
     margin-bottom: var(--admin-space-md, 16px);
+  }
+
+  .pageHeaderText {
+    flex: 1 1 min(100%, 260px);
+    min-width: min(100%, 260px);
   }
 
   .pageTitle {
     font-size: var(--admin-text-2xl, 26px);
+    overflow-wrap: break-word;
+  }
+
+  .pageSubtitle {
+    max-width: 100%;
+    overflow-wrap: break-word;
+  }
+
+  .headerActions {
+    flex-wrap: wrap;
+    max-width: 100%;
+    gap: var(--admin-space-xs, 8px) var(--admin-space-sm, 12px);
+  }
+
+  .headerActions :global(button) {
+    min-height: var(--admin-btn-h, 44px);
+    padding-inline: clamp(12px, 3vw, 20px);
+    font-size: clamp(12px, 2.8vw, 13px);
   }
 
   .saveBtn,
-  .btnPrimary {
+  .btnPrimary,
+  .btnSecondary {
     min-height: var(--admin-btn-h, 44px);
     font-size: var(--admin-text-sm, 13px);
+  }
+
+  .settingsPanel {
+    min-width: 0;
+    max-width: 100%;
   }
 
   .settingsPanelForm,
@@ -478,8 +508,23 @@
     padding: var(--admin-space-md, 16px);
   }
 
+  .panelHeaderTitleGroup {
+    flex: 1 1 min(100%, 220px);
+    min-width: 0;
+  }
+
+  .panelHeaderTitle,
+  .panelHeaderDesc {
+    overflow-wrap: break-word;
+  }
+
+  .badgeActive {
+    flex-shrink: 0;
+  }
+
   .panelBody {
     padding: var(--admin-space-md, 16px);
+    min-width: 0;
   }
 
   .input,
