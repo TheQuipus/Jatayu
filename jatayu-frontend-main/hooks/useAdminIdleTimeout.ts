@@ -7,6 +7,7 @@ import {
   ADMIN_IDLE_CONFIG_UPDATED_EVENT,
   ADMIN_LAST_ACTIVITY_KEY,
   ADMIN_SESSION_CHANNEL,
+  broadcastAdminSessionMessage,
   getCachedAdminIdleConfig,
   getEffectiveAdminWarningSeconds,
   getLastAdminActivityAt,
@@ -19,6 +20,7 @@ import {
 import { ADMIN_SETTINGS_UPDATED_EVENT, getAdminSettings } from "@/lib/adminSettings";
 
 const SERVER_HEARTBEAT_INTERVAL_MS = 60_000;
+const HEARTBEAT_TIMEOUT_MS = 5_000;
 
 export function useAdminIdleTimeout() {
   const [config, setConfig] = useState<AdminIdleConfig>(() => getCachedAdminIdleConfig());
@@ -216,17 +218,29 @@ export function useAdminIdleTimeout() {
     if (extendingRef.current) return;
     extendingRef.current = true;
     setIsExtending(true);
+
+    const extendedAt = recordAdminActivity(true);
+    broadcastAdminSessionMessage({ type: "EXTENDED", at: extendedAt });
+    lastServerHeartbeatRef.current = extendedAt;
+    setWarningOpen(false);
+
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timeoutId = controller
+      ? window.setTimeout(() => controller.abort(), HEARTBEAT_TIMEOUT_MS)
+      : null;
+
     try {
-      const res = await adminHeartbeat();
-      recordAdminActivity(true);
-      lastServerHeartbeatRef.current = Date.now();
+      const res = await adminHeartbeat(
+        controller ? { signal: controller.signal } : undefined,
+      );
       if (res?.idleConfig) {
+        setCachedAdminIdleConfig(res.idleConfig);
         setConfig(res.idleConfig);
       }
-      setWarningOpen(false);
-    } catch {
-      // 401 is handled by handleAdminApiUnauthorized -> logout redirect
+    } catch (error) {
+      console.warn("[Admin Idle] Heartbeat extension warning:", error);
     } finally {
+      if (timeoutId !== null) window.clearTimeout(timeoutId);
       extendingRef.current = false;
       setIsExtending(false);
     }

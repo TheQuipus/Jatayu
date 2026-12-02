@@ -12,6 +12,7 @@ import { completeAgoraSession } from "@/lib/agoraSessionApi";
 import { getSessionClosesAtMs } from "@/lib/sessionWindowState";
 import BookingDetailInfo from "./BookingDetailInfo";
 import { useAgoraRoom, type AgoraTextMessage } from "@/hooks/useAgoraRoom";
+import { usePersistentSessionNotes } from "@/hooks/usePersistentSessionNotes";
 
 type BookingDetailViewProps = {
   booking: BookingDetail;
@@ -62,9 +63,8 @@ export default function BookingDetailView({ booking, onRefreshBooking }: Booking
     onMessage: handleAgoraMessage,
   });
 
-  // Notes tab state
-  const [notes, setNotes] = useState("");
-  const [notesSavedStatus, setNotesSavedStatus] = useState<"idle" | "saving" | "saved">("idle");
+  // Notes tab state (persisted per booking)
+  const { notes, setNotes, notesSavedStatus } = usePersistentSessionNotes("seeker", booking.id);
 
   // Submitted review details (persisted during current page mount)
   const [submittedReview, setSubmittedReview] = useState<{
@@ -74,21 +74,6 @@ export default function BookingDetailView({ booking, onRefreshBooking }: Booking
     reply?: string | null;
   } | null>(null);
   const [canReview, setCanReview] = useState(false);
-
-  // Notes autosave simulation
-  useEffect(() => {
-    if (!notes) return;
-    const savingTimeout = setTimeout(() => {
-      setNotesSavedStatus("saving");
-    }, 0);
-    const savedTimeout = setTimeout(() => {
-      setNotesSavedStatus("saved");
-    }, 800);
-    return () => {
-      clearTimeout(savingTimeout);
-      clearTimeout(savedTimeout);
-    };
-  }, [notes]);
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();

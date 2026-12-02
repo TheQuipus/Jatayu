@@ -27,7 +27,10 @@ import {
   SEEKER_PROFILE_UPDATED_EVENT,
 } from "@/lib/seekerProfileApi";
 import { clearSeekerAuthSession } from "@/lib/seekerAuth";
-import { getSeekerToken } from "@/lib/api";
+import { getSeekerToken, seekerLogout } from "@/lib/api";
+import { useSeekerIdleTimeout } from "@/hooks/useSeekerIdleTimeout";
+import SeekerIdleWarningModal from "@/components/seeker/SeekerIdleWarningModal";
+import { triggerSeekerSessionLogout } from "@/lib/seekerIdleSession";
 import {
   getMySupportSummary,
   MY_SUPPORT_TICKETS_UPDATED_EVENT,
@@ -85,6 +88,14 @@ export default function SeekerShell({ children }: SeekerShellProps) {
   });
   const [currentHash, setCurrentHash] = useState("");
   const [supportResponseCount, setSupportResponseCount] = useState(0);
+  const {
+    idleTimeoutMinutes,
+    warningOpen,
+    remainingSeconds,
+    isExtending,
+    staySignedIn,
+    logoutNow,
+  } = useSeekerIdleTimeout();
   const shellContext = useMemo(() => ({ setBreadcrumbs }), []);
 
   const handleToggleCollapse = () => {
@@ -169,7 +180,7 @@ export default function SeekerShell({ children }: SeekerShellProps) {
 
     const refreshSupportBadge = () => {
       if (!getSeekerToken()) return;
-      getMySupportSummary("/seeker/support/")
+      getMySupportSummary("/seeker/support/", { passive: true })
         .then((res) => {
           if (active) setSupportResponseCount(res.responseReceivedCount);
         })
@@ -190,13 +201,23 @@ export default function SeekerShell({ children }: SeekerShellProps) {
   }, []);
 
   const handleLogout = () => {
-    clearSeekerAuthSession();
-    window.location.assign("/login");
+    void seekerLogout().finally(() => {
+      clearSeekerAuthSession();
+      triggerSeekerSessionLogout("manual");
+    });
   };
 
   return (
     <SeekerShellContext.Provider value={shellContext}>
       <RealtimeNotificationToast />
+      <SeekerIdleWarningModal
+        isOpen={warningOpen}
+        remainingSeconds={remainingSeconds}
+        idleTimeoutMinutes={idleTimeoutMinutes}
+        isExtending={isExtending}
+        onStaySignedIn={staySignedIn}
+        onLogoutNow={logoutNow}
+      />
       <div className={`${styles.shell} ${isCollapsed ? styles.shellCollapsed : ""}`.trim()}>
         <aside
           className={`${styles.sidebar} ${isCollapsed ? styles.sidebarCollapsed : ""}`.trim()}

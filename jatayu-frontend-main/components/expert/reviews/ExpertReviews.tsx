@@ -1,8 +1,11 @@
 "use client";
 
+
+import { publicApiBase } from "@/lib/publicApiBase";
 import React, { useState, useEffect, useRef } from "react";
 import {
   getExpertReviews,
+  replyToReview,
   resolveReviewAvatarUrl,
   type ExpertQualityKey,
   type ExpertReviewResponse,
@@ -21,6 +24,7 @@ import {
   TrendingUp,
   ThumbsUp,
   MessageCircle,
+  User,
   X,
 } from "lucide-react";
 import ChamferCardBorder from "@/components/ui/ChamferCardBorder";
@@ -29,6 +33,20 @@ import {
 } from "@/lib/expertReviewsStore";
 import styles from "./ExpertReviews.module.css";
 
+function resolveAvatarUrl(raw?: string | null): string {
+  const trimmed = String(raw || "").trim();
+  if (!trimmed) return "";
+  if (trimmed.startsWith("/uploads/")) {
+    return `${publicApiBase()}${trimmed}`;
+  }
+  return trimmed;
+}
+
+function getClientInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "";
+  return parts.slice(0, 2).map((p) => p[0]).join("").toUpperCase();
+}
 const EXPERT_QUALITY_FIELDS: ReadonlyArray<{ key: ExpertQualityKey; label: string }> = [
   { key: "expertise", label: "Expertise" },
   { key: "communication", label: "Communication" },
@@ -77,6 +95,7 @@ export default function ExpertReviews() {
   const [trendView, setTrendView] = useState<"daily" | "weekly" | "monthly">("monthly");
   const [activeTab, setActiveTab] = useState<"all" | "fiveStar">("all");
   const [reviews, setReviews] = useState<ReviewItem[]>([]);
+  const [failedAvatars, setFailedAvatars] = useState<Record<string, boolean>>({});
   const [data, setData] = useState<ExpertReviewResponse | null>(null);
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState('recent');
@@ -740,11 +759,20 @@ export default function ExpertReviews() {
                 <div className={styles.reviewHeader}>
                   <div className={styles.reviewClientLeft}>
                     <div className={styles.avatarWrapper}>
-                      <img
-                        src={rev.avatar}
-                        alt={rev.clientName}
-                        className={styles.reviewAvatar}
-                      />
+                      {rev.avatar && !failedAvatars[rev.id] ? (
+                        <img
+                          src={rev.avatar}
+                          alt={rev.clientName}
+                          className={styles.reviewAvatar}
+                          onError={() =>
+                            setFailedAvatars((prev) => ({ ...prev, [rev.id]: true }))
+                          }
+                        />
+                      ) : (
+                        <span className={styles.avatarFallback} aria-hidden="true">
+                          {getClientInitials(rev.clientName) || <User size={18} />}
+                        </span>
+                      )}
                     </div>
                     <div className={styles.reviewClientMeta}>
                       <div className={styles.reviewClientNameRow}>

@@ -26,7 +26,9 @@ import ContinueButton from "@/components/ui/ContinueButton";
 import ExpertReportForm from "@/app/expert/(app)/report/[requestId]/ExpertReportForm";
 import styles from "@/components/seeker/bookings/ActiveRoom.module.css";
 import { useAgoraRoom } from "@/hooks/useAgoraRoom";
+import { usePersistentSessionNotes } from "@/hooks/usePersistentSessionNotes";
 import ExtendSessionChatOverlay from "@/components/demo/ExtendSessionChatOverlay";
+import { toggleGlobalSupportForm } from "@/lib/supportApi";
 
 export type ChatMessage = {
   id: string;
@@ -73,21 +75,7 @@ export default function ExpertActiveVideoRoom({
   const [extendNotification, setExtendNotification] = useState<string | null>(null);
   const [extensionMessagesVisible, setExtensionMessagesVisible] = useState(true);
 
-  const [notes, setNotes] = useState("");
-  const [notesSavedStatus, setNotesSavedStatus] = useState<"idle" | "saving" | "saved">("idle");
-
-  // Notes autosave
-  useEffect(() => {
-    if (!notes) {
-      setNotesSavedStatus("idle");
-      return;
-    }
-    setNotesSavedStatus("saving");
-    const timer = setTimeout(() => {
-      setNotesSavedStatus("saved");
-    }, 600);
-    return () => clearTimeout(timer);
-  }, [notes]);
+  const { notes, setNotes, notesSavedStatus } = usePersistentSessionNotes("expert", requestId);
 
   const videoContainerRef = useRef<HTMLDivElement>(null);
   const remoteVideoElementRef = useRef<HTMLDivElement>(null);
@@ -223,7 +211,7 @@ export default function ExpertActiveVideoRoom({
           {/* Left Column: Video Feed & Live Transcript */}
           <div className={styles.roomMain}>
             <div ref={videoContainerRef} className={styles.videoFeedContainer}>
-              {isVideoOff ? (
+              {isAudioOnly ? (
                 <div className={styles.videoPlaceholder}>
                   <div className={styles.videoPlaceholderAvatar}>
                     <Image
@@ -251,7 +239,24 @@ export default function ExpertActiveVideoRoom({
                     className={styles.videoFeedImage}
                     priority
                   />
-                  <div ref={localVideoElementRef} style={{ position: "absolute", right: 16, bottom: 16, width: 180, height: 110, zIndex: 3 }} />
+                  <div className={styles.localVideoPip}>
+                    <div
+                      ref={localVideoElementRef}
+                      className={styles.localVideoFeed}
+                      style={{ opacity: isVideoOff ? 0 : 1 }}
+                    />
+                    {isVideoOff && (
+                      <div className={styles.localVideoOffOverlay} aria-label="Camera off">
+                        <VideoOff size={18} />
+                        <span>Camera Off</span>
+                      </div>
+                    )}
+                    {isMuted && (
+                      <div className={styles.localMuteBadge} aria-label="Microphone muted" title="Microphone muted">
+                        <MicOff size={12} />
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
 
@@ -490,10 +495,15 @@ export default function ExpertActiveVideoRoom({
                   </p>
                   <ul className={styles.helpLinks}>
                     <li>
-                      <Link href="#support" className={styles.helpLink}>
+                      <button
+                        type="button"
+                        data-support-trigger="true"
+                        onClick={() => toggleGlobalSupportForm()}
+                        className={styles.helpLink}
+                      >
                         <Headphones size={14} aria-hidden="true" />
                         Contact Support
-                      </Link>
+                      </button>
                     </li>
                     <li>
                       <button

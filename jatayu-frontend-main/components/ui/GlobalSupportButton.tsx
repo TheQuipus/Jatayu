@@ -25,6 +25,7 @@ import {
   SUPPORT_CUSTOM_SUBJECT_MAX_LENGTH,
   SUPPORT_DESCRIPTION_MAX_LENGTH,
   SUPPORT_SUBJECT_OPTIONS,
+  TOGGLE_SUPPORT_FORM_EVENT,
   validateSupportCustomSubject,
   validateSupportFormInput,
   type SupportFormValidationErrors,
@@ -103,7 +104,21 @@ export default function GlobalSupportButton() {
   const isVisible = !isAdminRoutePath(pathname) && Boolean(activeToken);
   const isPopoverOpen = isVisible && isOpen;
 
-  // External trigger to open popover (e.g. from "Raise a ticket" CTA on Support page)
+  const handleToggleOpen = useCallback(() => {
+    setIsOpen((prev) => {
+      const next = !prev;
+      if (next && submittedTicketNumber) {
+        setSubmittedTicketNumber(null);
+        setSubject(null);
+        setDescription("");
+        setFieldErrors({});
+        setSubmitError("");
+      }
+      return next;
+    });
+  }, [submittedTicketNumber]);
+
+  // External triggers to open or toggle popover (e.g. "Raise a ticket" or "Contact Support")
   useEffect(() => {
     const handleOpen = () => {
       setSubmittedTicketNumber(null);
@@ -113,10 +128,12 @@ export default function GlobalSupportButton() {
     };
 
     window.addEventListener(OPEN_SUPPORT_FORM_EVENT, handleOpen);
+    window.addEventListener(TOGGLE_SUPPORT_FORM_EVENT, handleToggleOpen);
     return () => {
       window.removeEventListener(OPEN_SUPPORT_FORM_EVENT, handleOpen);
+      window.removeEventListener(TOGGLE_SUPPORT_FORM_EVENT, handleToggleOpen);
     };
-  }, []);
+  }, [handleToggleOpen]);
 
   // Prefill account email & phone when popover opens or when active account token changes
   useEffect(() => {
@@ -156,7 +173,10 @@ export default function GlobalSupportButton() {
 
     const handlePointerDown = (event: MouseEvent) => {
       const target = event.target as Node | null;
-      if (isClickInsidePortaledSelectMenu(target)) {
+      if (
+        isClickInsidePortaledSelectMenu(target) ||
+        (target instanceof Element && target.closest('[data-support-trigger="true"]'))
+      ) {
         return;
       }
       if (containerRef.current && target && !containerRef.current.contains(target)) {
@@ -207,20 +227,6 @@ export default function GlobalSupportButton() {
     setFieldErrors({});
     setSubmitError("");
     setPrefilledForToken(null);
-  };
-
-  const handleToggleOpen = () => {
-    setIsOpen((prev) => {
-      const next = !prev;
-      if (next && submittedTicketNumber) {
-        setSubmittedTicketNumber(null);
-        setSubject(null);
-        setDescription("");
-        setFieldErrors({});
-        setSubmitError("");
-      }
-      return next;
-    });
   };
 
   const handleSubjectChange = (nextValue: string | null) => {

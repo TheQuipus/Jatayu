@@ -191,7 +191,8 @@ export default function ExpertShell({ children }: ExpertShellProps) {
     }
   });
   const [bannerNotice, setBannerNotice] = useState<string | null>(null);
-  const shellContext = useMemo(() => ({ setBreadcrumbs }), []);
+  const [isInActiveRoom, setIsInActiveRoom] = useState(false);
+  const shellContext = useMemo(() => ({ setBreadcrumbs, setIsInActiveRoom }), []);
 
   const handleToggleCollapse = () => {
     setIsCollapsed((prev) => {
@@ -578,7 +579,7 @@ export default function ExpertShell({ children }: ExpertShellProps) {
             </div>
           </div>
         </div>
-        <ActiveSessionAttention />
+        {!isInActiveRoom && <ActiveSessionAttention />}
       </div>
     </ExpertShellContext.Provider>
   );

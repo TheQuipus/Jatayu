@@ -39,6 +39,12 @@ function loadSupportApi(tokens = { seeker: null, expert: null, fallback: null })
     if (id === "@/lib/publicApiBase") {
       return { publicApiBase: () => "http://localhost:5000" };
     }
+    if (id === "@/lib/seekerIdleSession") {
+      return {
+        handleSeekerApiUnauthorized: () => {},
+        isSeekerIdleExemptPath: () => false,
+      };
+    }
     throw new Error(`Unexpected import: ${id}`);
   };
 
@@ -174,7 +180,54 @@ test("GlobalSupportButton component mounts once in RootLayout and reuses Dropdow
   // Reuses DropdownFilter with variant="light", isSearchable, allowCustomOption
   assert.match(componentSource, /<DropdownFilter[\s\S]*?variant="light"[\s\S]*?isSearchable=\{true\}[\s\S]*?allowCustomOption=\{true\}/);
 
+  // Supports toggle event and ignores external data-support-trigger clicks during outside-click check
+  assert.match(componentSource, /TOGGLE_SUPPORT_FORM_EVENT/);
+  assert.match(componentSource, /data-support-trigger="true"/);
+
   // Exact retry error message and live character counter
   assert.match(componentSource, /Something went wrong, please raise the ticket again\./);
   assert.match(componentSource, /\{description\.length\} \/ \{SUPPORT_DESCRIPTION_MAX_LENGTH\}/);
+
+  // Booking & request Help and Support "Contact Support" buttons wire to toggleGlobalSupportForm
+  for (const relPath of [
+    "../components/expert/requests/ExpertActiveVideoRoom.tsx",
+    "../components/expert/requests/ExpertActiveChatRoom.tsx",
+    "../components/expert/requests/ExpertRequestDetail.tsx",
+    "../components/seeker/bookings/ActiveVideoRoom.tsx",
+    "../components/seeker/bookings/ActiveChatRoom.tsx",
+    "../components/seeker/bookings/BookingDetailInfo.tsx",
+  ]) {
+    const source = fs.readFileSync(new URL(relPath, import.meta.url), "utf8");
+    assert.match(source, /toggleGlobalSupportForm\(\)/, `${relPath} should trigger toggleGlobalSupportForm`);
+    assert.match(source, /data-support-trigger="true"/, `${relPath} should mark button with data-support-trigger`);
+  }
+});
+
+test("toggleGlobalSupportForm dispatches TOGGLE_SUPPORT_FORM_EVENT on window", () => {
+  const { outputText } = transpileCommonJs("../lib/supportApi.ts");
+  const loaded = { exports: {} };
+  const dispatched = [];
+
+  vm.runInNewContext(outputText, {
+    module: loaded,
+    exports: loaded.exports,
+    require: (id) => {
+      if (id === "@/lib/api") return { getSeekerToken: () => null, getExpertToken: () => null, getToken: () => null };
+      if (id === "@/lib/emailValidation") return emailModule.exports;
+      if (id === "@/lib/publicApiBase") return { publicApiBase: () => "http://localhost:5000" };
+      if (id === "@/lib/seekerIdleSession") return { handleSeekerApiUnauthorized: () => {}, isSeekerIdleExemptPath: () => false };
+      throw new Error(`Unexpected import: ${id}`);
+    },
+    window: {
+      dispatchEvent: (evt) => dispatched.push(evt.type),
+    },
+    CustomEvent: class CustomEvent {
+      constructor(type) {
+        this.type = type;
+      }
+    },
+  });
+
+  loaded.exports.toggleGlobalSupportForm();
+  assert.deepEqual(dispatched, [loaded.exports.TOGGLE_SUPPORT_FORM_EVENT]);
 });

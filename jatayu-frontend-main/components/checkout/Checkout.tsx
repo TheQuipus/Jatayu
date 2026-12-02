@@ -55,6 +55,14 @@ import StepBookingSummary from "./StepBookingSummary";
 import CheckoutSidebar from "./CheckoutSidebar";
 import CheckoutAuthModal from "./CheckoutAuthModal";
 import CheckoutStepFooter from "./CheckoutStepFooter";
+import SlotExpiredModal from "./SlotExpiredModal";
+import {
+  classifyBookingSlotError,
+  evaluateSlotExpiry,
+  findFirstAvailableDateOffset,
+  resolveSlotStartAtIso,
+  type SlotExpiryReason,
+} from "@/lib/checkoutSlotValidation";
 import {
   registerSeeker,
   verifySeekerOtp,
@@ -87,6 +95,7 @@ import { isValidSeekerPhone, normalizeSeekerPhone } from "@/lib/seekerPhone";
 import { isDuplicateRegistrationMessage } from "@/lib/expertOnboardingStatus";
 import { openRazorpayCheckout } from "@/lib/razorpay";
 import {
+  BookingApiError,
   buildScheduledStartAt,
   clearBookingIdempotencyKey,
   createBookingOrder,
@@ -178,8 +187,23 @@ export default function Checkout({ expert, seeker = false }: CheckoutProps) {
   }, [expert.availabilities]);
 
   const [selectedDate, setSelectedDate] = useState(`date-${initialAvailableDateOffset}`);
+  const latestSelectedDateRef = useRef(selectedDate);
+  latestSelectedDateRef.current = selectedDate;
   const [selectedSlot, setSelectedSlot] = useState("");
   const [selectedSlotTime, setSelectedSlotTime] = useState("");
+  const [selectedSlotStartAt, setSelectedSlotStartAt] = useState("");
+  const [slotExpiredModal, setSlotExpiredModal] = useState<{
+    isOpen: boolean;
+    reason: SlotExpiryReason;
+    scheduleLabel: string;
+    minimumLeadTimeMinutes?: number;
+  }>({
+    isOpen: false,
+    reason: "past_start_time",
+    scheduleLabel: "",
+  });
+  const bookingOptionsRequestIdRef = useRef(0);
+  const hasUserSelectedSinceRedirectRef = useRef(false);
   const [subject, setSubject] = useState("");
   const [context, setContext] = useState("");
   const [showContextImprovementPanel, setShowContextImprovementPanel] = useState(false);
@@ -272,53 +296,69 @@ export default function Checkout({ expert, seeker = false }: CheckoutProps) {
   const expertIdentifier = expert.id || expertSlug(expert.name);
   const [publicExpertData, setPublicExpertData] = useState<Expert | null>(null);
 
-  useEffect(() => {
-    let active = true;
+  const refreshBookingOptions = useCallback(async (clearSelection = false) => {
+    const requestId = ++bookingOptionsRequestIdRef.current;
     const identifier = expert.id || expertSlug(expert.name);
     const token = getSeekerToken();
 
     if (token) {
-      void fetchBookingOptions(identifier)
-        .then((options) => {
-          if (!active) return;
-          setBookingOptions(options);
-          if (options.formats.length > 0) {
-            setConsultationType((current) =>
-              current && options.formats.includes(current) ? current : options.formats[0] as ConsultationType,
-            );
-          }
+      try {
+        const options = await fetchBookingOptions(identifier);
+        if (bookingOptionsRequestIdRef.current !== requestId) return null;
+        setBookingOptions(options);
+        if (options.formats.length > 0) {
+          setConsultationType((current) =>
+            current && options.formats.includes(current)
+              ? current
+              : (options.formats[0] as ConsultationType),
+          );
+        }
+        if (clearSelection) {
           setSelectedSlot("");
           setSelectedSlotTime("");
-        })
-        .catch((error) => {
-          console.warn("[Checkout] Notice fetching bookingOptions API:", error);
-          void getPublicExpert(identifier).then((pubExp) => {
-            if (active && pubExp) {
-              setPublicExpertData(pubExp);
-            }
-          });
-        });
-    } else {
-      void getPublicExpert(identifier)
-        .then((pubExp) => {
-          if (!active || !pubExp) return;
+          setSelectedSlotStartAt("");
+        }
+        return options;
+      } catch (error) {
+        if (bookingOptionsRequestIdRef.current !== requestId) return null;
+        console.warn("[Checkout] Notice fetching bookingOptions API:", error);
+        const pubExp = await getPublicExpert(identifier).catch(() => null);
+        if (bookingOptionsRequestIdRef.current === requestId && pubExp) {
           setPublicExpertData(pubExp);
-          const formats = pubExp.formats;
-          if (formats && formats.length > 0) {
-            setConsultationType((current) =>
-              current && formats.includes(current) ? current : formats[0] as ConsultationType,
-            );
-          }
-          setSelectedSlot("");
-          setSelectedSlotTime("");
-        })
-        .catch((error) => {
-          console.error("[Checkout] Error fetching public expert API:", error);
-        });
+        }
+        return null;
+      }
     }
 
-    return () => { active = false; };
-  }, [expert, expertIdentifier, seeker]);
+    try {
+      const pubExp = await getPublicExpert(identifier);
+      if (bookingOptionsRequestIdRef.current !== requestId || !pubExp) return null;
+      setPublicExpertData(pubExp);
+      const formats = pubExp.formats;
+      if (formats && formats.length > 0) {
+        setConsultationType((current) =>
+          current && formats.includes(current)
+            ? current
+            : (formats[0] as ConsultationType),
+        );
+      }
+      if (clearSelection) {
+        setSelectedSlot("");
+        setSelectedSlotTime("");
+        setSelectedSlotStartAt("");
+      }
+    } catch (error) {
+      console.error("[Checkout] Error fetching public expert API:", error);
+    }
+    return null;
+  }, [expert]);
+
+  useEffect(() => {
+    void refreshBookingOptions(true);
+    return () => {
+      bookingOptionsRequestIdRef.current += 1;
+    };
+  }, [refreshBookingOptions, expertIdentifier, seeker]);
 
   const bookingExpert = useMemo<Expert>(() => {
     const source = publicExpertData || expert;
@@ -626,12 +666,116 @@ export default function Checkout({ expert, seeker = false }: CheckoutProps) {
     queueMicrotask(() => registerOtpInputRefs.current[0]?.focus());
   };
 
-  const resetRegisterOtpState = () => {
+  const resetRegisterOtpState = useCallback(() => {
     setRegisterOtpSent(false);
     setRegisterOtpVerified(false);
     setRegisterOtpDigits(Array(CHECKOUT_OTP_LENGTH).fill(""));
     resetRegisterOtpCooldown();
-  };
+  }, [resetRegisterOtpCooldown]);
+
+  const redirectToPickSlotForExpiredSlot = useCallback((params: {
+    reason: SlotExpiryReason;
+    previousScheduleLabel: string;
+    minimumLeadTimeMinutes?: number;
+    fingerprint?: string;
+    serverNowIso?: string;
+  }) => {
+    if (params.fingerprint) {
+      clearBookingIdempotencyKey(params.fingerprint);
+    }
+    hasUserSelectedSinceRedirectRef.current = false;
+    setBookingError("");
+    setShowAuthModal(false);
+    resetRegisterOtpState();
+    setSelectedSlot("");
+    setSelectedSlotTime("");
+    setSelectedSlotStartAt("");
+    setMaxStepReached(3);
+    setCurrentStep(3);
+
+    const serverNowMs = params.serverNowIso ? Date.parse(params.serverNowIso) : Number.NaN;
+    const referenceNowMs = Number.isFinite(serverNowMs) ? serverNowMs : Date.now();
+    const effectiveLeadMinutes =
+      params.minimumLeadTimeMinutes ?? bookingOptions?.minimumLeadTimeMinutes ?? 0;
+
+    const nextOffset = findFirstAvailableDateOffset({
+      availabilities: bookingExpert.availabilities,
+      occupiedSlots: bookingOptions?.occupiedSlots,
+      timezone: bookingOptions?.timezone || bookingExpert.timezone || "Asia/Kolkata",
+      slotDurationMinutes: bookingOptions?.slotDurationMinutes,
+      minimumLeadTimeMinutes: effectiveLeadMinutes,
+      advanceBookingWindowDays: bookingOptions?.advanceBookingWindowDays,
+      nowMs: referenceNowMs,
+    });
+    const nextDateId = `date-${nextOffset}`;
+    latestSelectedDateRef.current = nextDateId;
+    setSelectedDate(nextDateId);
+
+    setSlotExpiredModal({
+      isOpen: true,
+      reason: params.reason,
+      scheduleLabel: params.previousScheduleLabel,
+      minimumLeadTimeMinutes:
+        params.minimumLeadTimeMinutes ?? bookingOptions?.minimumLeadTimeMinutes,
+    });
+
+    void refreshBookingOptions(false).then((freshOptions) => {
+      if (!freshOptions || hasUserSelectedSinceRedirectRef.current) return;
+      const refreshedOffset = findFirstAvailableDateOffset({
+        availabilities: freshOptions.availabilities,
+        occupiedSlots: freshOptions.occupiedSlots,
+        timezone: freshOptions.timezone || "Asia/Kolkata",
+        slotDurationMinutes: freshOptions.slotDurationMinutes,
+        minimumLeadTimeMinutes: freshOptions.minimumLeadTimeMinutes,
+        advanceBookingWindowDays: freshOptions.advanceBookingWindowDays,
+        nowMs: referenceNowMs,
+      });
+      const refreshedDateId = `date-${refreshedOffset}`;
+      latestSelectedDateRef.current = refreshedDateId;
+      setSelectedDate(refreshedDateId);
+    });
+  }, [bookingExpert.availabilities, bookingExpert.timezone, bookingOptions, refreshBookingOptions, resetRegisterOtpState]);
+
+  const validateSelectedSlotStillBookable = useCallback((): boolean => {
+    if (!selectedSlot || !selectedSlotTime) return false;
+    const tz = bookingOptions?.timezone || bookingExpert.timezone || "Asia/Kolkata";
+    const scheduledStartAt =
+      selectedSlotStartAt ||
+      resolveSlotStartAtIso(latestSelectedDateRef.current, selectedSlotTime, tz);
+    const evaluation = evaluateSlotExpiry({
+      scheduledStartAtIso: scheduledStartAt,
+      minimumLeadTimeMinutes: bookingOptions?.minimumLeadTimeMinutes,
+    });
+    if (evaluation.expired) {
+      const durationMinutes = selectedDuration === "custom"
+        ? Number(customDurationMinutes)
+        : ({ "15min": 15, "30min": 30, "45min": 45, "1hr": 60 } as Record<string, number>)[selectedDuration];
+      const fp = consultationType && Number.isInteger(durationMinutes)
+        ? [expertIdentifier, consultationType, scheduledStartAt, durationMinutes].join(":")
+        : undefined;
+      redirectToPickSlotForExpiredSlot({
+        reason: evaluation.reason,
+        previousScheduleLabel: scheduleLabel,
+        minimumLeadTimeMinutes: evaluation.minimumLeadTimeMinutes,
+        fingerprint: fp,
+      });
+      return false;
+    }
+    return true;
+  }, [
+    selectedSlot,
+    selectedSlotTime,
+    selectedSlotStartAt,
+    bookingOptions?.timezone,
+    bookingOptions?.minimumLeadTimeMinutes,
+    bookingExpert.timezone,
+    selectedDuration,
+    customDurationMinutes,
+    consultationType,
+    expertIdentifier,
+    scheduleLabel,
+    redirectToPickSlotForExpiredSlot,
+  ]);
 
   const handleLoginSubmit = async () => {
     setLoginSubmitAttempted(true);
@@ -654,7 +798,11 @@ export default function Checkout({ expert, seeker = false }: CheckoutProps) {
       setRegisterOtpVerified(true);
       setTermsAccepted(true);
       setShowAuthModal(false);
+      if (!validateSelectedSlotStillBookable()) {
+        return;
+      }
       setCurrentStep(4);
+      void refreshBookingOptions(false);
     } catch (err) {
       if (handleLoginBlockError(err)) {
         return;
@@ -696,6 +844,7 @@ export default function Checkout({ expert, seeker = false }: CheckoutProps) {
           : false;
 
   function goToStep(step: number) {
+    if (step > 3 && !canContinueStep3) return;
     if (step >= 1 && step <= maxStepReached) {
       if (showAuthModal && step < 4) {
         setShowAuthModal(false);
@@ -706,16 +855,37 @@ export default function Checkout({ expert, seeker = false }: CheckoutProps) {
   }
 
   function selectSlotDate(dateId: string) {
+    hasUserSelectedSinceRedirectRef.current = true;
+    latestSelectedDateRef.current = dateId;
     if (dateId !== selectedDate) {
       setSelectedSlot("");
       setSelectedSlotTime("");
+      setSelectedSlotStartAt("");
     }
     setSelectedDate(dateId);
   }
 
+  const handleSelectSlotTime = useCallback((time: string) => {
+    hasUserSelectedSinceRedirectRef.current = true;
+    setSelectedSlotTime(time);
+    if (!time) {
+      setSelectedSlotStartAt("");
+      return;
+    }
+    const tz = bookingOptions?.timezone || bookingExpert.timezone || "Asia/Kolkata";
+    try {
+      setSelectedSlotStartAt(
+        resolveSlotStartAtIso(latestSelectedDateRef.current, time, tz),
+      );
+    } catch {
+      setSelectedSlotStartAt("");
+    }
+  }, [bookingOptions?.timezone, bookingExpert.timezone]);
+
   function handleContinue() {
     if (!stepCanContinue) return;
     if (currentStep === 3) {
+      if (!validateSelectedSlotStillBookable()) return;
       const isSeeker = Boolean(getSeekerToken() && getSeekerId());
       const isAuthenticated = Boolean(seeker || registerOtpVerified || isSeeker);
       if (isAuthenticated) {
@@ -739,7 +909,11 @@ export default function Checkout({ expert, seeker = false }: CheckoutProps) {
     }
 
     setShowAuthModal(false);
+    if (!validateSelectedSlotStillBookable()) {
+      return;
+    }
     setCurrentStep(4);
+    void refreshBookingOptions(false);
   }
 
   const [invoiceId] = useState(() => `JTY-${Math.floor(100000 + Math.random() * 900000)}`);
@@ -773,23 +947,41 @@ export default function Checkout({ expert, seeker = false }: CheckoutProps) {
       setSeekerId(currentSeekerId);
     }
 
+    let attemptedScheduledStartAt = "";
+    let attemptedFingerprint = "";
+
     try {
       if (!consultationType || !selectedSlot || !selectedSlotTime) {
         throw new Error("Select a consultation type and available slot");
       }
-      const selectedDateValue = new Date();
-      selectedDateValue.setHours(0, 0, 0, 0);
-      selectedDateValue.setDate(selectedDateValue.getDate() + parseSlotDateOffset(selectedDate));
-      const scheduledStartAt = buildScheduledStartAt(
-        selectedDateValue,
-        selectedSlotTime,
-        bookingOptions?.timezone || bookingExpert.timezone || "Asia/Kolkata",
-      );
       const durationMinutes = selectedDuration === "custom"
         ? Number(customDurationMinutes)
         : ({ "15min": 15, "30min": 30, "45min": 45, "1hr": 60 } as Record<string, number>)[selectedDuration];
       if (!Number.isInteger(durationMinutes) || durationMinutes < 1 || durationMinutes > 360) {
         throw new Error("Select a valid session duration between 1 and 360 minutes");
+      }
+
+      const scheduledStartAt = selectedSlotStartAt || resolveSlotStartAtIso(
+        latestSelectedDateRef.current,
+        selectedSlotTime,
+        bookingOptions?.timezone || bookingExpert.timezone || "Asia/Kolkata",
+      );
+      attemptedScheduledStartAt = scheduledStartAt;
+      const fingerprint = [expertIdentifier, consultationType, scheduledStartAt, durationMinutes].join(":");
+      attemptedFingerprint = fingerprint;
+
+      const slotExpiry = evaluateSlotExpiry({
+        scheduledStartAtIso: scheduledStartAt,
+        minimumLeadTimeMinutes: bookingOptions?.minimumLeadTimeMinutes,
+      });
+      if (slotExpiry.expired) {
+        redirectToPickSlotForExpiredSlot({
+          reason: slotExpiry.reason,
+          previousScheduleLabel: scheduleLabel,
+          minimumLeadTimeMinutes: slotExpiry.minimumLeadTimeMinutes,
+          fingerprint,
+        });
+        return;
       }
 
       const phoneToSave = normalizeSeekerPhone(registerPhone);
@@ -807,7 +999,6 @@ export default function Checkout({ expert, seeker = false }: CheckoutProps) {
       setRegisterPhone(normalizedSavedPhone);
       saveStoredSeekerProfile({ phone: normalizedSavedPhone });
 
-      const fingerprint = [expertIdentifier, consultationType, scheduledStartAt, durationMinutes].join(":");
       const idempotencyKey = getBookingIdempotencyKey(fingerprint);
       const userFullName =
         [registerFirstName, registerLastName].filter(Boolean).join(" ") || "Priya Sharma";
@@ -857,6 +1048,17 @@ export default function Checkout({ expert, seeker = false }: CheckoutProps) {
       clearBookingIdempotencyKey(fingerprint);
     } catch (err) {
       // console.error("Failed to process Razorpay payment:", err);
+      const classified = classifyBookingSlotError(err, attemptedScheduledStartAt);
+      if (classified.isExpiredSlotError) {
+        redirectToPickSlotForExpiredSlot({
+          reason: classified.reason,
+          previousScheduleLabel: scheduleLabel,
+          minimumLeadTimeMinutes: classified.minimumLeadTimeMinutes,
+          fingerprint: attemptedFingerprint || undefined,
+          serverNowIso: err instanceof BookingApiError ? err.serverNow : undefined,
+        });
+        return;
+      }
       const errMsg = err instanceof Error ? err.message : "Unable to complete booking";
       if (errMsg.toLowerCase().includes("not authorized") || errMsg.toLowerCase().includes("sign in")) {
         removeSeekerToken();
@@ -960,8 +1162,11 @@ export default function Checkout({ expert, seeker = false }: CheckoutProps) {
                   selectedDate={selectedDate}
                   selectedSlot={selectedSlot}
                   onSelectDate={selectSlotDate}
-                  onSelectSlot={setSelectedSlot}
-                  onSelectSlotTime={setSelectedSlotTime}
+                  onSelectSlot={(slotId) => {
+                    hasUserSelectedSinceRedirectRef.current = true;
+                    setSelectedSlot(slotId);
+                  }}
+                  onSelectSlotTime={handleSelectSlotTime}
                   occupiedSlots={bookingOptions?.occupiedSlots}
                   timezone={bookingOptions?.timezone}
                   slotDurationMinutes={bookingOptions?.slotDurationMinutes}
@@ -1072,6 +1277,19 @@ export default function Checkout({ expert, seeker = false }: CheckoutProps) {
           />
         </div>
       </div>
+
+      <SlotExpiredModal
+        isOpen={slotExpiredModal.isOpen}
+        reason={slotExpiredModal.reason}
+        expiredScheduleLabel={slotExpiredModal.scheduleLabel}
+        minimumLeadTimeMinutes={slotExpiredModal.minimumLeadTimeMinutes}
+        onClose={() =>
+          setSlotExpiredModal((prev) => ({
+            ...prev,
+            isOpen: false,
+          }))
+        }
+      />
     </section>
   );
 }

@@ -30,6 +30,8 @@ import ContinueButton from "@/components/ui/ContinueButton";
 import ExpertReportForm from "@/app/expert/(app)/report/[requestId]/ExpertReportForm";
 import styles from "@/components/seeker/bookings/ActiveRoom.module.css";
 import { useAgoraRoom, type AgoraTextMessage } from "@/hooks/useAgoraRoom";
+import { usePersistentSessionNotes } from "@/hooks/usePersistentSessionNotes";
+import { toggleGlobalSupportForm } from "@/lib/supportApi";
 
 export type ChatMessage = {
   id: string;
@@ -106,21 +108,7 @@ export default function ExpertActiveChatRoom({
   onLeaveRoom,
   onFinishSession,
 }: ExpertActiveChatRoomProps) {
-  const [notes, setNotes] = useState("");
-  const [notesSavedStatus, setNotesSavedStatus] = useState<"idle" | "saving" | "saved">("idle");
-
-  // Notes autosave
-  useEffect(() => {
-    if (!notes) {
-      setNotesSavedStatus("idle");
-      return;
-    }
-    setNotesSavedStatus("saving");
-    const timer = setTimeout(() => {
-      setNotesSavedStatus("saved");
-    }, 600);
-    return () => clearTimeout(timer);
-  }, [notes]);
+  const { notes, setNotes, notesSavedStatus } = usePersistentSessionNotes("expert", requestId);
   const [newMessage, setNewMessage] = useState("");
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
@@ -621,10 +609,15 @@ export default function ExpertActiveChatRoom({
                   </p>
                   <ul className={styles.helpLinks}>
                     <li>
-                      <Link href="#support" className={styles.helpLink}>
+                      <button
+                        type="button"
+                        data-support-trigger="true"
+                        onClick={() => toggleGlobalSupportForm()}
+                        className={styles.helpLink}
+                      >
                         <Headphones size={14} aria-hidden="true" />
                         Contact Support
-                      </Link>
+                      </button>
                     </li>
                     <li>
                       <button

@@ -197,6 +197,16 @@ export function mapBackendSettingsToAdmin(map: Record<string, string>): AdminSet
         "ADMIN_IDLE_WARNING_SECONDS",
         DEFAULT_ADMIN_SETTINGS.security.adminIdleWarningSeconds,
       ),
+      seekerIdleTimeoutMinutes: readIdleTimeoutMinutes(
+        map,
+        "SEEKER_IDLE_TIMEOUT_MINUTES",
+        DEFAULT_ADMIN_SETTINGS.security.seekerIdleTimeoutMinutes,
+      ),
+      seekerIdleWarningSeconds: readPositiveNumber(
+        map,
+        "SEEKER_IDLE_WARNING_SECONDS",
+        DEFAULT_ADMIN_SETTINGS.security.seekerIdleWarningSeconds,
+      ),
     },
     templates: DEFAULT_ADMIN_SETTINGS.templates,
   };
@@ -246,6 +256,8 @@ export function mapAdminSettingsToBackend(settings: AdminSettings): Record<strin
     AI_API_KEY: settings.ai.apiKey,
     ADMIN_IDLE_TIMEOUT_MINUTES: String(settings.security.adminIdleTimeoutMinutes),
     ADMIN_IDLE_WARNING_SECONDS: String(settings.security.adminIdleWarningSeconds),
+    SEEKER_IDLE_TIMEOUT_MINUTES: String(settings.security.seekerIdleTimeoutMinutes),
+    SEEKER_IDLE_WARNING_SECONDS: String(settings.security.seekerIdleWarningSeconds),
     BOOKING_POKE_INITIAL_DELAY_HOURS: String(settings.booking.pokeInitialDelayHours),
     BOOKING_MINIMUM_LEAD_TIME_MINUTES: String(settings.booking.minimumLeadTimeMinutes),
     BOOKING_EXTENSION_OFFER_BEFORE_MINUTES: String(settings.booking.extensionOfferBeforeMinutes),

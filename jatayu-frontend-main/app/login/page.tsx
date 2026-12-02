@@ -25,6 +25,12 @@ import {
 } from "@/lib/expertAuth";
 import { EXPERT_DASHBOARD_HREF, EXPERT_ONBOARDING_HREF } from "@/lib/expertDashboard";
 import { EXPERT_SIGNUP_HREF } from "@/lib/joinAsExpertNav";
+import {
+  recordSeekerActivity,
+  sanitizeSeekerNextPath,
+  setCachedSeekerIdleConfig,
+  type SeekerIdleConfig,
+} from "@/lib/seekerIdleSession";
 import styles from "@/app/expert/expert-onboarding/page.module.css";
 
 type LoginRole = "expert" | "user";
@@ -93,9 +99,17 @@ function LoginPageContent({
     clearPendingSeekerOtpSession();
     setPendingSeekerOtp(null);
     const user = persistSeekerAuthSession(response);
+    if (response.idleConfig) {
+      setCachedSeekerIdleConfig(response.idleConfig as SeekerIdleConfig);
+    }
+    recordSeekerActivity(true);
     const destination = getSeekerPostAuthDestination(user);
     if (typeof destination === "string" && destination.startsWith("/")) {
-      window.location.assign(destination);
+      const nextParam =
+        typeof window !== "undefined"
+          ? sanitizeSeekerNextPath(new URLSearchParams(window.location.search).get("next"))
+          : null;
+      window.location.assign(nextParam ?? destination);
     } else {
       window.location.assign(`/seeker/seeker-onboarding/?step=${encodeURIComponent(destination)}`);
     }

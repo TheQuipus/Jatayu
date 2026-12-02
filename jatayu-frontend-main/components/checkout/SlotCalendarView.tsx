@@ -107,6 +107,7 @@ function getSlotsForDateAndAvailabilities(
   timezone = "Asia/Kolkata",
   slotDurationMinutes = 30,
   minimumLeadTimeMinutes = 30,
+  nowMs = Date.now(),
 ): TimeSlot[] {
   if (!availabilities || availabilities.length === 0) {
     return [];
@@ -159,7 +160,7 @@ function getSlotsForDateAndAvailabilities(
       : [];
   });
 
-  const bufferAdvance = Date.now() + Math.max(0, minimumLeadTimeMinutes) * 60 * 1000;
+  const bufferAdvance = nowMs + Math.max(0, minimumLeadTimeMinutes) * 60 * 1000;
   const slots: TimeSlot[] = [];
 
   matchingRules.forEach((rule) => {
@@ -201,6 +202,7 @@ function getMatchingAvailableDays(
   slotDurationMinutes?: number,
   minimumLeadTimeMinutes?: number,
   maxOffset = 60,
+  nowMs = Date.now(),
 ): DayColumn[] {
   const result: DayColumn[] = [];
   const validRules = availabilities?.filter(
@@ -209,14 +211,15 @@ function getMatchingAvailableDays(
   const isRuleBased = Boolean(validRules && validRules.length > 0);
 
   for (let offset = 0; offset < maxOffset; offset++) {
-    const date = dateFromOffset(offset);
+    const date = new Date(today);
+    date.setDate(today.getDate() + offset);
     const dateId = `date-${offset}`;
     const dayMatches = isDayMatchingAvailabilities(date, availabilities);
 
     if (isRuleBased && !dayMatches) continue;
 
     const slots = getSlotsForDateAndAvailabilities(
-      date, dateId, availabilities, occupiedSlots, timezone, slotDurationMinutes, minimumLeadTimeMinutes,
+      date, dateId, availabilities, occupiedSlots, timezone, slotDurationMinutes, minimumLeadTimeMinutes, nowMs,
     );
 
     const hasAvailableSlots = slots.some((s) => s.status === "available");
@@ -235,7 +238,8 @@ function getMatchingAvailableDays(
   if (result.length === 0) {
     return Array.from({ length: 7 }, (_, index) => {
       const offset = index;
-      const date = dateFromOffset(offset);
+      const date = new Date(today);
+      date.setDate(today.getDate() + offset);
       const dateId = `date-${offset}`;
       return {
         date,
@@ -260,8 +264,18 @@ function buildWeekDays(
   slotDurationMinutes?: number,
   minimumLeadTimeMinutes?: number,
   maximumDays = 28,
+  nowMs = Date.now(),
 ): { weekDays: DayColumn[]; startIndex: number; totalMatching: number; allDays: DayColumn[] } {
-  const allDays = getMatchingAvailableDays(today, availabilities, occupiedSlots, timezone, slotDurationMinutes, minimumLeadTimeMinutes, maximumDays);
+  const allDays = getMatchingAvailableDays(
+    today,
+    availabilities,
+    occupiedSlots,
+    timezone,
+    slotDurationMinutes,
+    minimumLeadTimeMinutes,
+    maximumDays,
+    nowMs,
+  );
   let startIndex = allDays.findIndex((d) => d.offset >= weekStartOffset);
   if (startIndex === -1) startIndex = 0;
 
@@ -278,6 +292,7 @@ function buildMonthCells(
   slotDurationMinutes?: number,
   minimumLeadTimeMinutes?: number,
   maximumDays = 28,
+  nowMs = Date.now(),
 ): MonthCell[] {
   const firstOfMonth = startOfMonth(viewMonth);
   const gridStart = new Date(firstOfMonth);
@@ -292,7 +307,7 @@ function buildMonthCells(
     const selectable = offset >= 0 && offset < maximumDays && dayMatches;
     const availableCount = selectable
       ? getSlotsForDateAndAvailabilities(
-          date, dateId, availabilities, occupiedSlots, timezone, slotDurationMinutes, minimumLeadTimeMinutes,
+          date, dateId, availabilities, occupiedSlots, timezone, slotDurationMinutes, minimumLeadTimeMinutes, nowMs,
         ).filter(
           (slot) => slot.status === "available"
         ).length
@@ -342,7 +357,27 @@ export default function SlotCalendarView({
   advanceBookingWindowDays = 28,
 }: SlotCalendarViewProps) {
   const maximumDays = Math.max(1, Math.min(365, advanceBookingWindowDays));
-  const today = useMemo(() => startOfDay(new Date()), []);
+  const [nowTick, setNowTick] = useState(() => Date.now());
+
+  useEffect(() => {
+    const updateTick = () => setNowTick(Date.now());
+    const interval = window.setInterval(updateTick, 15000);
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") updateTick();
+    };
+    window.addEventListener("focus", updateTick);
+    document.addEventListener("visibilitychange", handleVisibility);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener("focus", updateTick);
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
+  }, []);
+
+  const todaySnapshot = startOfDay(new Date(nowTick));
+  const todayKey = `${todaySnapshot.getFullYear()}-${todaySnapshot.getMonth()}-${todaySnapshot.getDate()}`;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const today = useMemo(() => startOfDay(new Date(nowTick)), [todayKey]);
   const selectedOffset = parseSlotDateOffset(selectedDate);
 
   const [viewMode, setViewMode] = useState<CalendarViewMode>("week");
@@ -371,16 +406,16 @@ export default function SlotCalendarView({
   const { weekDays, startIndex, totalMatching, allDays } = useMemo(
     () => buildWeekDays(
       weekStartOffset, today, availabilities, occupiedSlots, timezone, slotDurationMinutes, minimumLeadTimeMinutes,
-      maximumDays,
+      maximumDays, nowTick,
     ),
-    [weekStartOffset, today, availabilities, occupiedSlots, timezone, slotDurationMinutes, minimumLeadTimeMinutes, maximumDays],
+    [weekStartOffset, today, availabilities, occupiedSlots, timezone, slotDurationMinutes, minimumLeadTimeMinutes, maximumDays, nowTick],
   );
   const monthCells = useMemo(
     () => buildMonthCells(
       viewMonth, today, availabilities, occupiedSlots, timezone, slotDurationMinutes, minimumLeadTimeMinutes,
-      maximumDays,
+      maximumDays, nowTick,
     ),
-    [viewMonth, today, availabilities, occupiedSlots, timezone, slotDurationMinutes, minimumLeadTimeMinutes, maximumDays],
+    [viewMonth, today, availabilities, occupiedSlots, timezone, slotDurationMinutes, minimumLeadTimeMinutes, maximumDays, nowTick],
   );
 
   const availableMonths = useMemo(() => {
@@ -465,10 +500,33 @@ export default function SlotCalendarView({
   };
 
   const selectedDateMeta = getSlotDateById(selectedDate);
-  const selectedDaySlots = getSlotsForDateAndAvailabilities(
-    dateFromOffset(selectedOffset), selectedDate, availabilities,
-    occupiedSlots, timezone, slotDurationMinutes, minimumLeadTimeMinutes,
+  const selectedDaySlots = useMemo(
+    () =>
+      getSlotsForDateAndAvailabilities(
+        dateFromOffset(selectedOffset),
+        selectedDate,
+        availabilities,
+        occupiedSlots,
+        timezone,
+        slotDurationMinutes,
+        minimumLeadTimeMinutes,
+        nowTick,
+      ),
+    [selectedOffset, selectedDate, availabilities, occupiedSlots, timezone, slotDurationMinutes, minimumLeadTimeMinutes, nowTick],
   );
+
+  useEffect(() => {
+    if (!selectedSlot) return;
+    const allRenderedSlots = [
+      ...weekDays.flatMap((day) => day.slots),
+      ...selectedDaySlots,
+    ];
+    const matching = allRenderedSlots.find((slot) => slot.id === selectedSlot);
+    if (matching && matching.status === "booked") {
+      onSelectSlot("");
+      onSelectSlotTime("");
+    }
+  }, [selectedSlot, weekDays, selectedDaySlots, onSelectSlot, onSelectSlotTime]);
 
 
 
