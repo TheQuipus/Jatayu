@@ -254,6 +254,7 @@
 /* Desktop layout */
 @media (min-width: 1024px) {
   .card {
+    container-type: inline-size;
     padding: var(--admin-space-md) clamp(14px, 1.389vw, 26px);
   }
 
@@ -263,12 +264,43 @@
     flex-wrap: wrap;
   }
 
-  .completionPill,
-  .statusPill,
-  .stepTitle,
-  .stepSubtitle,
-  .statusTag {
+  .completionPill {
+    font-size: clamp(11px, 0.764vw, 14px);
+    padding: clamp(2px, 0.139vw, 4px) clamp(7px, 0.486vw, 10px);
+  }
+
+  .statusPill {
     font-size: clamp(12px, 0.833vw, 15px);
+    padding: clamp(4px, 0.278vw, 6px) clamp(10px, 0.694vw, 14px);
+  }
+
+  .stepperTrack {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    column-gap: clamp(8px, 1.4cqw, 16px);
+    align-items: start;
+    justify-content: stretch;
+  }
+
+  .stepItem {
+    flex: none;
+    width: 100%;
+    padding: 2px 0;
+  }
+
+  .stepTitle {
+    font-size: clamp(11px, 2.1cqw, 13px);
+  }
+
+  .stepSubtitle {
+    font-size: clamp(9.5px, 1.8cqw, 11.5px);
+  }
+
+  .statusTag {
+    font-size: clamp(9px, 1.7cqw, 11px);
+    padding: clamp(1px, 0.2cqw, 2px) clamp(4px, 0.65cqw, 6px);
+    letter-spacing: 0.03em;
+    max-width: 100%;
   }
 
   .badge {
@@ -280,5 +312,18 @@
   .connectorLine,
   .connectorLineFilled {
     top: calc(4px + clamp(24px, 2.083vw, 40px) / 2);
+  }
+
+  @container (max-width: 430px) {
+    .stepperTrack {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      row-gap: 12px;
+      column-gap: 8px;
+    }
+
+    .connectorLine,
+    .connectorLineFilled {
+      display: none;
+    }
   }
 }
