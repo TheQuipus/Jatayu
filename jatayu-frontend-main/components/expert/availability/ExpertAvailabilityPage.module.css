@@ -1444,4 +1444,15 @@
     font-size: var(--seeker-text-xs, 11px);
     gap: var(--seeker-space-xs, 8px);
   }
+
+  .calendarGrid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: clamp(2px, 0.4vw, 6px);
+  }
+
+  .weekday,
+  .calendarDay {
+    min-width: 0;
+    font-size: clamp(10px, 0.8vw, 12px);
+  }
 }
