@@ -2,6 +2,7 @@ import jwt from 'jsonwebtoken';
 import { Expert, ExpertSession } from '../models/index.js';
 import { isExpertBlacklisted, isExpertSuspended } from '../controllers/authController.js';
 import { AdminSessionError, validateAdminSession } from '../services/adminSessionService.js';
+import { SeekerSessionError, validateSeekerSession } from '../services/seekerSessionService.js';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'super_secret_jwt_key_change_me_in_production';
 
@@ -45,10 +46,18 @@ export async function protectNotification(req, res, next) {
       await validateAdminSession(user, { touch: !isPassive });
     }
 
+    if (user.role === 'seeker') {
+      const activityHeader = String(req.get?.('x-seeker-activity') || '').toLowerCase();
+      await validateSeekerSession(user, {
+        touch: activityHeader !== 'passive',
+        exemptIdle: activityHeader === 'exempt',
+      });
+    }
+
     req.user = user;
     return next();
   } catch (error) {
-    if (error instanceof AdminSessionError) {
+    if (error instanceof AdminSessionError || error instanceof SeekerSessionError) {
       return res.status(401).json({ message: error.message, code: error.code });
     }
     return res.status(401).json({ message: 'Not authorized' });

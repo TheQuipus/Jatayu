@@ -1,6 +1,6 @@
 import express from 'express';
 import { reviewAction, getBookingReview, submitReview } from '../../controllers/reviewController.js';
-import { protectSeeker } from '../../middleware/seeker/seekerAuthMiddleware.js';
+import { protectSeekerRoute } from '../../middleware/seeker/seekerAuthMiddleware.js';
 import {
   createOrder,
   getBooking,
@@ -21,7 +21,7 @@ import { seekerChat } from '../../controllers/bookingChatController.js';
 
 const router = express.Router();
 
-router.use(protectSeeker);
+router.use(protectSeekerRoute({ exemptIdle: true }));
 router.get('/bookings/:bookingId/review', reviewAction(getBookingReview));
 router.post('/bookings/:bookingId/review', reviewAction(submitReview));
 router.get('/experts/:expertId/booking-options', getBookingOptions);

@@ -31,6 +31,7 @@ import { Booking, BookingExtension, Expert, ExpertSession } from './models/index
 import { isExpertBlacklisted, isExpertSuspended } from './controllers/authController.js';
 import { approveExtension } from './services/bookingExtensionService.js';
 import { AdminSessionError, validateAdminSession } from './services/adminSessionService.js';
+import { SeekerSessionError, validateSeekerSession } from './services/seekerSessionService.js';
 import jwt from 'jsonwebtoken';
 
 dotenv.config();
@@ -169,10 +170,14 @@ const startServer = async () => {
           await validateAdminSession(user, { touch: false });
         }
 
+        if (user.role === 'seeker') {
+          await validateSeekerSession(user, { touch: false, exemptIdle: true });
+        }
+
         socket.user = user;
         next();
       } catch (err) {
-        if (err instanceof AdminSessionError) {
+        if (err instanceof AdminSessionError || err instanceof SeekerSessionError) {
           return next(new Error(err.code));
         }
         const allowedErrors = ['CREDENTIALS_BLACKLISTED', 'ACCOUNT_SUSPENDED'];

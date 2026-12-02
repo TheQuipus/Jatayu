@@ -18,7 +18,8 @@
     "migrate:expert-security": "node scripts/migrateExpertSecurity.js",
     "migrate:expert-columns": "node scripts/migrateExpertColumns.js",
     "migrate:calendar-sync": "node scripts/migrateCalendarSync.js",
-    "migrate:admin-sessions": "node scripts/migrateAdminSessions.js"
+    "migrate:admin-sessions": "node scripts/migrateAdminSessions.js",
+    "migrate:seeker-sessions": "node scripts/migrateSeekerSessions.js"
   },
   "dependencies": {
     "@getbrevo/brevo": "^6.0.2",

@@ -65,6 +65,12 @@ test("supportApi exports getMySupportTickets, getMySupportTicket, and openGlobal
       if (id === "@/lib/publicApiBase") {
         return { publicApiBase: () => "http://localhost:5000" };
       }
+      if (id === "@/lib/seekerIdleSession") {
+        return {
+          handleSeekerApiUnauthorized: () => {},
+          isSeekerIdleExemptPath: () => false,
+        };
+      }
       return {};
     },
     fetch: async (url, init) => {

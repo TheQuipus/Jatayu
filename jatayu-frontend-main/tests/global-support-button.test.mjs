@@ -39,6 +39,12 @@ function loadSupportApi(tokens = { seeker: null, expert: null, fallback: null })
     if (id === "@/lib/publicApiBase") {
       return { publicApiBase: () => "http://localhost:5000" };
     }
+    if (id === "@/lib/seekerIdleSession") {
+      return {
+        handleSeekerApiUnauthorized: () => {},
+        isSeekerIdleExemptPath: () => false,
+      };
+    }
     throw new Error(`Unexpected import: ${id}`);
   };
 
@@ -209,6 +215,7 @@ test("toggleGlobalSupportForm dispatches TOGGLE_SUPPORT_FORM_EVENT on window", (
       if (id === "@/lib/api") return { getSeekerToken: () => null, getExpertToken: () => null, getToken: () => null };
       if (id === "@/lib/emailValidation") return emailModule.exports;
       if (id === "@/lib/publicApiBase") return { publicApiBase: () => "http://localhost:5000" };
+      if (id === "@/lib/seekerIdleSession") return { handleSeekerApiUnauthorized: () => {}, isSeekerIdleExemptPath: () => false };
       throw new Error(`Unexpected import: ${id}`);
     },
     window: {

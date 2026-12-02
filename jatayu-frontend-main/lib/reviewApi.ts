@@ -3,7 +3,7 @@ import { publicApiBase } from './publicApiBase';
 
 export type SessionReview = {
   id: string; bookingId: string; rating: number; comment: string; createdAt: string;
-  reply: string | null; repliedAt: string | null; clientName?: string; sessionTitle?: string;
+  reply: string | null; repliedAt: string | null; clientName?: string; clientAvatar?: string | null; sessionTitle?: string;
 };
 export type ExpertReviewResponse = {
   items: SessionReview[];

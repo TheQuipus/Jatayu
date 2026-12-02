@@ -1,13 +1,17 @@
-.summaryCard {
-  padding: 16px 20px;
-  border: 1px solid var(--mercury);
-  background: color-mix(in srgb, var(--gallery) 55%, var(--white));
+.sectionBlock {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 18px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--mercury);
 }
 
-.summaryHeader {
+.sectionBlock:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.sectionHeader {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -15,11 +19,21 @@
   flex-wrap: wrap;
 }
 
-.summaryTitle {
-  font-family: var(--font-body);
-  font-size: 14px;
-  font-weight: 600;
+.sectionTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
   color: var(--ink);
+}
+
+.summaryCard {
+  padding: 14px 18px;
+  border: 1px solid var(--mercury);
+  background: color-mix(in srgb, var(--gallery) 55%, var(--white));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
 }
 
 .summaryBadge {
@@ -49,4 +63,3 @@
   line-height: 1.5;
   color: var(--dove-gray);
 }
-

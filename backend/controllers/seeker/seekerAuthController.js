@@ -1,7 +1,11 @@
 import { randomInt } from 'node:crypto';
 import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
 import { Seeker } from '../../models/index.js';
+import {
+  getSeekerIdleConfig,
+  issueSeekerSessionAndToken,
+  revokeSeekerSession,
+} from '../../services/seekerSessionService.js';
 import dotenv from 'dotenv';
 import { deliverOtpChannels, handleOtpDeliveryError } from '../../utils/otpDelivery.js';
 import { getSettingBool, getDatabaseSettingBool } from '../../utils/settingsHelper.js';
@@ -118,19 +122,6 @@ async function issueOtp(seeker) {
   await deliverOtp(seeker, otp);
 
   return otp;
-}
-
-function buildSeekerToken(seeker) {
-  return jwt.sign(
-    {
-      id: seeker.id,
-      email: seeker.email,
-      fullName: seeker.fullName,
-      role: 'seeker',
-    },
-    JWT_SECRET,
-    { expiresIn: '30d' },
-  );
 }
 
 function buildSeekerUser(seeker) {
@@ -295,9 +286,12 @@ export const verifyOtp = async (req, res) => {
         console.warn('[OTP Resend Limit] Failed to clear seeker resend limits after verification');
       }
 
+      const { token, idleConfig } = await issueSeekerSessionAndToken(seeker, req);
+
       return res.status(200).json({
         message: 'Account verified successfully',
-        token: buildSeekerToken(seeker),
+        token,
+        idleConfig,
         user: buildSeekerUser(seeker),
       });
     });
@@ -553,8 +547,11 @@ export const googleLogin = async (req, res) => {
       await seeker.save();
     }
 
+    const { token, idleConfig } = await issueSeekerSessionAndToken(seeker, req);
+
     return res.status(200).json({
-      token: buildSeekerToken(seeker),
+      token,
+      idleConfig,
       user: buildSeekerUser(seeker),
     });
   } catch (error) {
@@ -610,8 +607,11 @@ export const linkedinLogin = async (req, res) => {
       await seeker.save();
     }
 
+    const { token, idleConfig } = await issueSeekerSessionAndToken(seeker, req);
+
     return res.status(200).json({
-      token: buildSeekerToken(seeker),
+      token,
+      idleConfig,
       user: buildSeekerUser(seeker),
     });
   } catch (error) {
@@ -627,6 +627,8 @@ export const getPublicConfig = async (req, res) => {
     const linkedin = await getLinkedinAuthConfig();
     const google = await getGoogleAuthConfig();
 
+    const idleConfig = await getSeekerIdleConfig();
+
     return res.status(200).json({
       emailEnabled,
       smsEnabled,
@@ -634,9 +636,34 @@ export const getPublicConfig = async (req, res) => {
       linkedinLoginEnabled: linkedin.enabled,
       googleClientId: google.enabled ? google.clientId : '',
       linkedinClientId: linkedin.enabled ? linkedin.clientId : '',
+      seekerIdleConfig: idleConfig,
     });
   } catch (error) {
     console.error('Seeker Get Public Config Error:', error);
     return res.status(500).json({ message: 'Server error retrieving configuration', error: error.message });
+  }
+};
+
+export const seekerHeartbeat = async (req, res) => {
+  try {
+    const idleConfig = req.seekerIdleConfig || (await getSeekerIdleConfig());
+    return res.status(200).json({
+      ok: true,
+      lastActivityAt: req.seekerSession?.lastActivityAt || new Date().toISOString(),
+      idleConfig,
+    });
+  } catch (error) {
+    console.error('Seeker Heartbeat Error:', error);
+    return res.status(500).json({ message: 'Server error extending seeker session', error: error.message });
+  }
+};
+
+export const seekerLogout = async (req, res) => {
+  try {
+    await revokeSeekerSession(req.user?.jti);
+    return res.status(200).json({ ok: true, message: 'Seeker session ended' });
+  } catch (error) {
+    console.error('Seeker Logout Error:', error);
+    return res.status(500).json({ message: 'Server error closing seeker session', error: error.message });
   }
 };

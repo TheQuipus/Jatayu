@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { getExpertReviews, replyToReview, type ExpertReviewResponse } from '@/lib/reviewApi';
+import { publicApiBase } from "@/lib/publicApiBase";
 import {
   Award,
   CheckCircle2,
@@ -19,16 +20,33 @@ import {
   TrendingUp,
   ThumbsUp,
   MessageCircle,
+  User,
 } from "lucide-react";
 import {
   type ReviewItem,
 } from "@/lib/expertReviewsStore";
 import styles from "./ExpertReviews.module.css";
 
+function resolveAvatarUrl(raw?: string | null): string {
+  const trimmed = String(raw || "").trim();
+  if (!trimmed) return "";
+  if (trimmed.startsWith("/uploads/")) {
+    return `${publicApiBase()}${trimmed}`;
+  }
+  return trimmed;
+}
+
+function getClientInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "";
+  return parts.slice(0, 2).map((p) => p[0]).join("").toUpperCase();
+}
+
 export default function ExpertReviews() {
   const [trendView, setTrendView] = useState<"daily" | "weekly" | "monthly">("monthly");
   const [activeTab, setActiveTab] = useState<"all" | "needsReply" | "fiveStar" | "recent">("all");
   const [reviews, setReviews] = useState<ReviewItem[]>([]);
+  const [failedAvatars, setFailedAvatars] = useState<Record<string, boolean>>({});
   const [data, setData] = useState<ExpertReviewResponse | null>(null);
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState('recent');
@@ -43,7 +61,7 @@ export default function ExpertReviews() {
     getExpertReviews(page, activeTab, sort).then((result) => {
       if (!active) return;
       setData(result);
-      setReviews(result.items.map((item) => ({ id: item.id, clientName: item.clientName || 'Seeker', clientRole: '', clientCompany: '', avatar: '', rating: item.rating,
+      setReviews(result.items.map((item) => ({ id: item.id, clientName: item.clientName || 'Seeker', clientRole: '', clientCompany: '', avatar: resolveAvatarUrl(item.clientAvatar), rating: item.rating,
         date: new Date(item.createdAt).toLocaleDateString('en-IN'), sessionTitle: item.sessionTitle || 'Consultation', comment: item.comment, tags: [],
         status: item.reply ? 'Replied' : 'Needs Reply', ...(item.reply ? { reply: { text: item.reply, date: new Date(item.repliedAt || item.createdAt).toLocaleDateString('en-IN') } } : {}),
       })));
@@ -555,11 +573,20 @@ export default function ExpertReviews() {
                 <div className={styles.reviewHeader}>
                   <div className={styles.reviewClientLeft}>
                     <div className={styles.avatarWrapper}>
-                      <img
-                        src={rev.avatar}
-                        alt={rev.clientName}
-                        className={styles.reviewAvatar}
-                      />
+                      {rev.avatar && !failedAvatars[rev.id] ? (
+                        <img
+                          src={rev.avatar}
+                          alt={rev.clientName}
+                          className={styles.reviewAvatar}
+                          onError={() =>
+                            setFailedAvatars((prev) => ({ ...prev, [rev.id]: true }))
+                          }
+                        />
+                      ) : (
+                        <span className={styles.avatarFallback} aria-hidden="true">
+                          {getClientInitials(rev.clientName) || <User size={18} />}
+                        </span>
+                      )}
                     </div>
                     <div className={styles.reviewClientMeta}>
                       <div className={styles.reviewClientNameRow}>

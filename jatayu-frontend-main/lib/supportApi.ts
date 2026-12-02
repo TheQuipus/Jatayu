@@ -1,4 +1,5 @@
 import { getExpertToken, getSeekerToken, getToken } from "@/lib/api";
+import { handleSeekerApiUnauthorized, isSeekerIdleExemptPath } from "@/lib/seekerIdleSession";
 import { getEmailValidationError } from "@/lib/emailValidation";
 import { publicApiBase } from "@/lib/publicApiBase";
 import type {
@@ -283,21 +284,37 @@ export function dispatchMySupportTicketsUpdated(): void {
 
 export async function getMySupportSummary(
   pathname?: string | null,
+  options?: { passive?: boolean },
 ): Promise<{ responseReceivedCount: number }> {
   const token = resolveSupportAuthToken(pathname);
   if (!token) {
     return { responseReceivedCount: 0 };
   }
 
+  const isSeekerPath =
+    typeof window !== "undefined" && window.location.pathname.startsWith("/seeker/");
+  const activityHeader = isSeekerPath
+    ? isSeekerIdleExemptPath(window.location.pathname)
+      ? "exempt"
+      : options?.passive
+        ? "passive"
+        : undefined
+    : undefined;
+
   const response = await fetch(`${publicApiBase()}/api/support/tickets/summary`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
+      ...(activityHeader ? { "X-Seeker-Activity": activityHeader } : {}),
     },
   });
 
   if (!response.ok) {
+    const errData = (await response.json().catch(() => ({}))) as { code?: string };
+    if (isSeekerPath) {
+      handleSeekerApiUnauthorized(response.status, errData?.code);
+    }
     throw new Error("Unable to load support summary");
   }
 

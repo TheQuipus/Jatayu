@@ -13,6 +13,7 @@ import {
   getSeekerOnboardingProgress,
   hasCompletedSeekerStep,
 } from '../../utils/seekerOnboardingProgress.js';
+import { getSeekerIdleConfig } from '../../services/seekerSessionService.js';
 
 
 const ONBOARDING_STEPS = new Set([
@@ -232,7 +233,12 @@ export const getProfile = async (req, res) => {
       return res.status(404).json({ message: 'Seeker not found' });
     }
 
-    return res.status(200).json(serializeSeeker(seeker));
+    const idleConfig = req.seekerIdleConfig || (await getSeekerIdleConfig());
+    return res.status(200).json({
+      ...serializeSeeker(seeker),
+      idleConfig,
+      lastActivityAt: req.seekerSession?.lastActivityAt || null,
+    });
   } catch (error) {
     console.error('Get Seeker Profile Error:', error);
     return res.status(500).json({ message: 'Server error retrieving profile', error: error.message });

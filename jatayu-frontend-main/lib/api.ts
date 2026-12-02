@@ -10,6 +10,11 @@ import type { IdentityToneOptions } from "@/lib/expertIdentitySuggest";
 import { publicApiBase } from "@/lib/publicApiBase";
 import { parseUtcDate, formatUtcToLocalDate, formatUtcToLocalTime, formatUtcRelativeTime } from "@/lib/dateTimeUtils";
 import { handleAdminApiUnauthorized, type AdminIdleConfig } from "@/lib/adminIdleSession";
+import {
+  handleSeekerApiUnauthorized,
+  isSeekerIdleExemptPath,
+  type SeekerIdleConfig,
+} from "@/lib/seekerIdleSession";
 import type { ApplicationStatus } from "./expertApplicationSubmission";
 
 const BASE_URL = publicApiBase();
@@ -250,6 +255,15 @@ async function apiFetch<T>(
     headers["Authorization"] = `Bearer ${authToken}`;
   }
 
+  if (
+    typeof window !== "undefined" &&
+    window.location.pathname.startsWith("/seeker/") &&
+    isSeekerIdleExemptPath(window.location.pathname) &&
+    (path.startsWith("/api/seeker/") || path.startsWith("/api/notifications") || path.startsWith("/api/support"))
+  ) {
+    headers["X-Seeker-Activity"] = headers["X-Seeker-Activity"] || "exempt";
+  }
+
   // Only set Content-Type for non-FormData bodies
   if (!(options.body instanceof FormData)) {
     headers["Content-Type"] = "application/json";
@@ -283,6 +297,15 @@ async function apiFetch<T>(
         (path.startsWith("/api/notifications") && window.location.pathname.startsWith("/admin/"));
       if (response.status === 401 && isProtectedAdminRequest) {
         handleAdminApiUnauthorized(response.status, code);
+      }
+
+      const isProtectedSeekerRequest =
+        (path.startsWith("/api/seeker/") ||
+          path === "/api/seeker-auth/heartbeat" ||
+          ((path.startsWith("/api/notifications") || path.startsWith("/api/support")) &&
+            window.location.pathname.startsWith("/seeker/")));
+      if (response.status === 401 && isProtectedSeekerRequest) {
+        handleSeekerApiUnauthorized(response.status, code);
       }
 
       const isSeekerRoute = path.startsWith("/api/seeker/") || path.startsWith("/api/seeker-auth/");
@@ -432,6 +455,7 @@ export interface AuthResponse {
   message?: string;
   token: string;
   user: AuthUser;
+  idleConfig?: SeekerIdleConfig;
 }
 
 export async function verifyOtp(payload: VerifyOtpPayload): Promise<AuthResponse> {
@@ -1385,6 +1409,26 @@ export async function getSeekerProfile(): Promise<Record<string, unknown>> {
 
 export function getSeekerMe(): Promise<Record<string, unknown>> {
   return apiFetch<Record<string, unknown>>("/api/seeker/me");
+}
+
+export async function seekerHeartbeat(): Promise<{
+  ok: boolean;
+  lastActivityAt: string;
+  idleConfig: SeekerIdleConfig;
+}> {
+  return apiFetch("/api/seeker-auth/heartbeat", {
+    method: "POST",
+  });
+}
+
+export async function seekerLogout(): Promise<void> {
+  try {
+    await apiFetch<{ ok: boolean }>("/api/seeker-auth/logout", {
+      method: "POST",
+    });
+  } catch {
+    // Best-effort revocation; client clears local session anyway.
+  }
 }
 
 // ---------------------------------------------------------------------------

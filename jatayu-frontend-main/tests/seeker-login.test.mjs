@@ -55,8 +55,13 @@ for (const [user, expected] of [
       '@/lib/expertAuth': {},
       '@/lib/expertDashboard': {},
       '@/lib/joinAsExpertNav': {},
+      '@/lib/seekerIdleSession': {
+        recordSeekerActivity: () => Date.now(),
+        sanitizeSeekerNextPath: () => null,
+        setCachedSeekerIdleConfig: () => {},
+      },
       '@/app/expert/expert-onboarding/page.module.css': {},
-    }, { window: { location: { assign: (url) => { assigned = url; } } } });
+    }, { window: { location: { search: '', assign: (url) => { assigned = url; } } }, URLSearchParams });
     const content = page.default().props.children;
     const rolePage = content.type(content.props);
     const login = rolePage.type(rolePage.props).props.children;

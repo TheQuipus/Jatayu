@@ -1,5 +1,6 @@
 import { getAdminToken, getToken } from "@/lib/api";
 import { handleAdminApiUnauthorized } from "@/lib/adminIdleSession";
+import { handleSeekerApiUnauthorized, isSeekerIdleExemptPath } from "@/lib/seekerIdleSession";
 import { publicApiBase } from "@/lib/publicApiBase";
 export type AppNotification = {
   id: string;
@@ -25,13 +26,22 @@ function resolveNotificationAuthToken(): string {
 
 async function call(path: string, init?: RequestInit & { passive?: boolean }) {
   const isAdminPath = typeof window !== "undefined" && window.location.pathname.startsWith("/admin");
+  const isSeekerPath = typeof window !== "undefined" && window.location.pathname.startsWith("/seeker/");
   const { passive, ...fetchInit } = init || {};
+  const seekerActivityHeader = isSeekerPath
+    ? isSeekerIdleExemptPath(window.location.pathname)
+      ? "exempt"
+      : passive
+        ? "passive"
+        : undefined
+    : undefined;
   const response = await fetch(`${publicApiBase()}/api/notifications${path}`, {
     ...fetchInit,
     headers: {
       Authorization: `Bearer ${resolveNotificationAuthToken()}`,
       "Content-Type": "application/json",
       ...(isAdminPath && passive ? { "X-Admin-Activity": "passive" } : {}),
+      ...(seekerActivityHeader ? { "X-Seeker-Activity": seekerActivityHeader } : {}),
       ...(fetchInit.headers || {}),
     },
   });
@@ -39,6 +49,9 @@ async function call(path: string, init?: RequestInit & { passive?: boolean }) {
   if (!response.ok) {
     if (isAdminPath) {
       handleAdminApiUnauthorized(response.status, typeof data?.code === "string" ? data.code : undefined);
+    }
+    if (isSeekerPath) {
+      handleSeekerApiUnauthorized(response.status, typeof data?.code === "string" ? data.code : undefined);
     }
     throw new Error(data.message || "Notification request failed");
   }
