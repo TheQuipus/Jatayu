@@ -118,7 +118,7 @@
 }
 
 /* ===== ADMIN MOBILE/TABLET (<=1023px) ===== */
-@media (max-width: 1023px) {
+@media (max-width: 1023.98px) {
   .panelGrid,
   .recordsSection {
     min-width: 0;

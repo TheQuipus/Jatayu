@@ -323,7 +323,7 @@ export default function AdminShell({ children }: AdminShellProps) {
 
   useEffect(() => {
     const mobileMq = window.matchMedia("(max-width: 767px)");
-    const compactMq = window.matchMedia("(max-width: 1023px)");
+    const compactMq = window.matchMedia("(max-width: 1023.98px)");
     const syncViewport = () => {
       setIsMobileViewport(mobileMq.matches);
       setIsCompactViewport(compactMq.matches);

@@ -385,7 +385,7 @@
   display: none;
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 1023.98px) {
   .shell {
     --admin-page-px: clamp(12px, 3.2vw, 24px);
     --admin-space-xs: clamp(6px, 1.2vw, 10px);
