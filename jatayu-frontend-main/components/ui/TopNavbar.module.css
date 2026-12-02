@@ -737,6 +737,22 @@
   }
 }
 
+/* Tablet & Phone Drawer Scrolling (up to 1023px) */
+@media (max-width: 1023px) {
+  .drawerContent {
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+
+  .drawerHeader,
+  .loginGrid,
+  .navLinks,
+  .blackCard {
+    flex-shrink: 0;
+  }
+}
+
 /* Responsive Grid Adaptation */
 @media (max-width: 900px) {
   .categoryPanelCol {
@@ -754,7 +770,28 @@
   }
 
   .watermarkWrapper {
-    display: none;
+    display: block;
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: clamp(140px, 42vw, 200px);
+    height: 100%;
+    pointer-events: none;
+    user-select: none;
+    z-index: 1;
+    overflow: hidden !important;
+  }
+
+  .watermark {
+    position: absolute;
+    bottom: calc(-160px + clamp(16px, 4vh, 36px));
+    bottom: calc(-160px + clamp(16px, 4dvh, 36px));
+    left: 20px;
+    width: 680px;
+    height: 160px;
+    font-size: clamp(120px, 30vw, 160px);
+    line-height: clamp(120px, 30vw, 160px);
+    letter-spacing: -3px;
   }
 
   .drawerHeader {
@@ -855,10 +892,8 @@
   .drawerContent {
     width: 100%;
     height: 100%;
-    padding: max(72px, env(safe-area-inset-top, 72px)) 24px max(32px, env(safe-area-inset-bottom, 32px));
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-    gap: clamp(20px, 4vh, 28px);
+    padding: 0;
+    gap: 0;
     box-shadow: none;
   }
 
@@ -895,5 +930,155 @@
     align-items: center;
     font-size: clamp(32px, 8.5vw, 42px);
     width: 100%;
+  }
+}
+
+/* ==========================================================================
+   Phone and Tablet Navigation Overrides (max-width: 1023px)
+   ========================================================================== */
+@media (max-width: 1023px) {
+  .drawerContent {
+    padding-bottom: 0;
+  }
+
+  .blackCardResting {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+  }
+
+  .blackCardPeeled {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    background-color: transparent;
+    width: 100%;
+    max-width: 100%;
+    margin-bottom: 0;
+    padding-left: clamp(20px, 4vw, 28px);
+    padding-right: clamp(20px, 4vw, 28px);
+    padding-bottom: max(24px, env(safe-area-inset-bottom, 24px));
+    transition: opacity 0.25s ease, visibility 0.25s ease;
+  }
+
+  .joinHeading {
+    font-size: clamp(22px, 6vw, 36px);
+  }
+
+  .joinDivider {
+    width: clamp(130px, 38vw, 200px);
+    margin-bottom: clamp(8px, 1.5vh, 16px);
+  }
+
+  .joinLinks {
+    gap: clamp(8px, 2.5vw, 20px);
+    margin-bottom: clamp(6px, 1.2vh, 10px);
+  }
+
+  .joinSubLink {
+    font-size: clamp(11px, 2.8vw, 15px);
+  }
+
+  .socialRow {
+    gap: clamp(8px, 2.2vw, 14px);
+    margin-bottom: clamp(6px, 1.2vh, 10px);
+  }
+
+  .socialIcon {
+    margin-right: clamp(6px, 1.5vw, 12px);
+  }
+
+  .tricolorBar {
+    max-width: clamp(120px, 36vw, 190px);
+    gap: clamp(4px, 1.2vw, 8px);
+    margin-top: 4px;
+  }
+
+  .barSaffron,
+  .barWhite,
+  .barGreen {
+    height: 3px;
+  }
+}
+
+/* ===== MENU FOOTER vs FLAP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .drawerContent .blackCard {
+    --menu-footer-pad-y: clamp(10px, min(1.31vw, 2vh), 26px);
+    --menu-footer-pad-x: clamp(18px, min(2.04vw, 3.11vh), 36px);
+    --menu-footer-gap: clamp(4px, min(0.8vw, 1.2vh), 14px);
+    padding: var(--menu-footer-pad-y) var(--menu-footer-pad-x);
+    gap: var(--menu-footer-gap);
+    max-width: min(88%, 100%);
+    transition: opacity 0.16s ease, visibility 0.16s ease;
+  }
+
+  .drawerContent .blackCardResting {
+    z-index: 4;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .drawerContent .blackCardPeeled {
+    z-index: 20;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 0.22s ease 0.08s, visibility 0s linear 0s;
+  }
+
+  .drawerContent .joinHeading {
+    font-size: clamp(28px, min(2.918vw, 4.444vh), 50px);
+  }
+
+  .drawerContent .joinDivider {
+    width: clamp(160px, min(16.05vw, 24.44vh), 280px);
+    margin-bottom: clamp(8px, min(1.459vw, 2.222vh), 24px);
+  }
+
+  .drawerContent .joinLinks {
+    gap: clamp(14px, min(1.896vw, 2.889vh), 34px);
+    margin-bottom: clamp(4px, min(0.729vw, 1.111vh), 14px);
+  }
+
+  .drawerContent .joinSubLink {
+    font-size: clamp(13px, min(1.24vw, 1.889vh), 22px);
+  }
+
+  .drawerContent .socialRow {
+    gap: clamp(10px, min(1.313vw, 2vh), 24px);
+    margin-top: clamp(1px, 0.222vh, 4px);
+    margin-bottom: clamp(4px, min(0.729vw, 1.111vh), 14px);
+  }
+
+  .drawerContent .socialIcon {
+    margin-right: clamp(8px, min(1.167vw, 1.778vh), 20px);
+  }
+
+  .drawerContent .socialIcon svg {
+    width: clamp(14px, min(1.313vw, 2vh), 24px);
+    height: clamp(14px, min(1.313vw, 2vh), 24px);
+  }
+
+  .drawerContent .tricolorBar {
+    gap: clamp(8px, min(0.875vw, 1.333vh), 16px);
+    max-width: min(100%, clamp(280px, min(32.46vw, 49.44vh), 540px));
+    margin-top: clamp(2px, 0.667vh, 10px);
+  }
+
+  .drawerContent .barSaffron,
+  .drawerContent .barWhite,
+  .drawerContent .barGreen {
+    height: clamp(3px, min(0.292vw, 0.444vh), 6px);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .drawerContent .blackCard,
+    .drawerContent .blackCardResting,
+    .drawerContent .blackCardPeeled {
+      transition: none;
+    }
   }
 }

@@ -285,3 +285,51 @@
     font-size: 11px;
   }
 }
+
+/* ===== EXPERT DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .hoursPane {
+    container-type: inline-size;
+    container-name: hours-pane;
+    --day-btn-size: clamp(32px, 2.5vw, 38px);
+    --day-btn-gap: clamp(4px, 0.5vw, 8px);
+    --days-cluster-width: calc(7 * var(--day-btn-size) + 6 * var(--day-btn-gap));
+  }
+
+  .hoursPaneHeader,
+  .slotRow {
+    grid-template-columns: minmax(0, auto) minmax(0, 1fr) auto;
+    gap: clamp(10px, 1.2vw, 18px);
+  }
+
+  .slotTimes {
+    min-width: 0;
+    flex-shrink: 1;
+  }
+
+  .dayBtn {
+    font-size: clamp(10.5px, 0.8vw, 12px);
+  }
+
+  @container hours-pane (max-width: 660px) {
+    .hoursPaneHeader,
+    .slotRow {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .slotDaysCol {
+      grid-column: 1 / -1;
+      justify-content: flex-start;
+    }
+
+    .selectDaysLabel,
+    .daysCluster {
+      width: 100%;
+      flex-wrap: wrap;
+    }
+
+    .slotTimes {
+      flex-wrap: wrap;
+    }
+  }
+}

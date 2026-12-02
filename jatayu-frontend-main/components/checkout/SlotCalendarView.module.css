@@ -473,3 +473,82 @@
 
 
 }
+
+/* ===== DESKTOP (>=1024px) SLOT PICKER ===== */
+@media (min-width: 1024px) {
+  .toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto auto minmax(max-content, 1fr);
+    align-items: center;
+    gap: clamp(8px, 0.7vw, 14px);
+    padding: clamp(10px, 0.833vw, 16px) clamp(12px, 1.111vw, 22px);
+  }
+
+  .navGroup {
+    display: contents;
+  }
+
+  .navGroup > .navBtn:first-child {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+
+  .periodLabel {
+    grid-column: 3;
+    grid-row: 1;
+    margin: 0;
+    justify-self: center;
+    text-align: center;
+    font-size: clamp(13.5px, 1.111vw, 20px);
+  }
+
+  .navGroup > .navBtn:last-child {
+    grid-column: 4;
+    grid-row: 1;
+    justify-self: start;
+  }
+
+  .navBtn {
+    width: clamp(40px, 2.778vw, 48px);
+    height: clamp(40px, 2.778vw, 48px);
+  }
+
+  .customSelectContainer {
+    grid-column: 5;
+    grid-row: 1;
+    justify-self: end;
+    margin-left: 0;
+    min-width: clamp(148px, 11.8vw, 210px);
+  }
+
+  .weekBody {
+    min-height: clamp(220px, 32vh, 300px);
+    max-height: clamp(260px, 48vh, 540px);
+    max-height: clamp(260px, 48dvh, 540px);
+    overscroll-behavior: contain;
+    overscroll-behavior-y: contain;
+  }
+
+  .customSelectList {
+    overscroll-behavior: contain;
+    overscroll-behavior-y: contain;
+  }
+}
+
+/* ===== MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .toolbar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .weekView {
+    overflow-x: auto;
+  }
+
+  .weekSlot,
+  .monthTimeGrid .weekSlot {
+    min-height: 44px;
+  }
+}

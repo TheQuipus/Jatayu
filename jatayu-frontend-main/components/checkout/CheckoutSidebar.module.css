@@ -354,3 +354,54 @@
     position: static;
   }
 }
+
+/* ==========================================================================
+   Desktop Responsive Styles (min-width: 1024px)
+   ========================================================================== */
+@media (min-width: 1024px) {
+  .bookingHeaderDots {
+    flex-shrink: 1;
+    min-width: 6px;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .bookingHeader {
+    padding: 16px 14px;
+  }
+
+  .confirmPayBtn {
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+/* ===== DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .sidebarInner {
+    position: sticky;
+    top: var(--seeker-sticky-top, 56px);
+  }
+
+  .bookingHeader {
+    padding: var(--seeker-space-md, 20px) var(--seeker-space-lg, 24px);
+    min-height: clamp(56px, 4.375vw, 84px);
+  }
+
+  .bookingHeaderTitle {
+    font-size: var(--seeker-text-md, 16px);
+  }
+
+  .bookingBody {
+    padding: var(--seeker-space-md, 18px) var(--seeker-space-md, 16px) var(--seeker-space-sm, 14px);
+  }
+
+  .bookingFooter {
+    padding: var(--seeker-space-md, 18px) var(--seeker-space-md, 16px);
+    min-height: clamp(48px, 3.6vw, 70px);
+  }
+
+  .bookingFooter .totalLabel {
+    font-size: var(--seeker-text-xl, 20px);
+  }
+}

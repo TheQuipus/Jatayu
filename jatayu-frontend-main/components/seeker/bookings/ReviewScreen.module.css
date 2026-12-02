@@ -864,3 +864,12 @@
     width: 0%;
   }
 }
+
+/* ===== MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .reviewSection {
+    min-height: calc(100vh - 120px);
+    min-height: calc(100dvh - 120px);
+    padding: clamp(16px, 3vw, 24px) 0;
+  }
+}

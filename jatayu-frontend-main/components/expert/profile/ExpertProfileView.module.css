@@ -246,3 +246,43 @@
     margin-left: 28px;
   }
 }
+
+/* ===== EXPERT DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .identityCard,
+  .section {
+    padding: var(--seeker-space-lg, 24px);
+  }
+
+  .avatar {
+    width: clamp(64px, 5vw, 96px);
+    height: clamp(64px, 5vw, 96px);
+    flex-basis: clamp(64px, 5vw, 96px);
+    font-size: var(--seeker-text-xl, 24px);
+  }
+
+  .twoColumn {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--seeker-space-md, 16px);
+  }
+}
+
+/* ===== EXPERT MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .identityCard,
+  .section {
+    padding: var(--exp-m-card-pad, 16px);
+    overflow-wrap: anywhere;
+  }
+
+  .twoColumn {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: var(--exp-m-card-gap, 14px);
+  }
+
+  @media (max-width: 480px) {
+    .twoColumn {
+      grid-template-columns: 1fr;
+    }
+  }
+}

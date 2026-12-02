@@ -2190,3 +2190,318 @@
     opacity: 1;
   }
 }
+
+/* ===== DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .detail {
+    --booking-detail-gap: clamp(16px, 1.5vw, 32px);
+    padding: var(--seeker-space-lg, 24px) 0 clamp(64px, 5.5vw, 110px);
+  }
+
+  .detailInner {
+    container-type: inline-size;
+    container-name: detail-page;
+  }
+
+  .mainGrid {
+    grid-template-columns: minmax(0, 1fr) clamp(270px, 22vw, 400px);
+    gap: var(--booking-detail-gap);
+  }
+
+  .mainCol {
+    grid-column: 1 / 2;
+    container-type: inline-size;
+    container-name: detail-main;
+    display: grid;
+    grid-template-columns: minmax(clamp(220px, 20vw, 330px), 0.36fr) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--booking-detail-gap);
+  }
+
+  .rightCol {
+    grid-column: 2 / 3;
+    min-width: 0;
+  }
+
+  .rightColInner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--booking-detail-gap);
+    top: var(--seeker-sticky-top, 56px);
+  }
+
+  .bookingHero {
+    gap: var(--booking-detail-gap);
+  }
+
+  .mainCol > * {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+
+  .mainCol > .badgeFloatAnchor {
+    grid-column: 1 / 2;
+    position: static;
+    width: 100%;
+  }
+
+  .mainCol > .sessionCard {
+    grid-column: 2 / 3;
+    margin-left: 0;
+  }
+
+  .completedBadgeWrap,
+  .cancelledBadgeWrapCol1 {
+    position: static;
+    top: auto;
+    left: auto;
+    width: 100%;
+    padding-right: 0;
+  }
+
+  @container detail-main (max-width: 660px) {
+    .mainCol {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .mainCol > .badgeFloatAnchor,
+    .mainCol > .sessionCard {
+      grid-column: 1 / -1;
+    }
+  }
+
+  .bookingBox {
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .bookingBox .panelBody {
+    flex: 1;
+  }
+
+  @container detail-page (max-width: 1020px) {
+    .mainGrid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .mainCol,
+    .rightCol {
+      grid-column: 1 / -1;
+    }
+
+    .rightColInner {
+      position: static;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+      gap: var(--booking-detail-gap);
+      align-items: stretch;
+    }
+
+    .bookingBox {
+      height: 100%;
+    }
+  }
+
+  .bookingHeaderTitle {
+    font-size: var(--seeker-text-md, 16px);
+  }
+
+  .bookingHero {
+    grid-template-columns: minmax(clamp(220px, 20vw, 360px), 0.36fr) minmax(0, 1fr);
+  }
+
+  .bookingExpertCard {
+    min-height: clamp(320px, 26.5vw, 520px);
+  }
+
+  .displayName {
+    font-size: clamp(30px, 2.9vw, 56px);
+  }
+
+  .bioText {
+    font-size: var(--seeker-text-md, 15px);
+    max-width: 75ch;
+  }
+
+  .summaryTitle {
+    font-size: clamp(20px, 1.8vw, 34px);
+  }
+
+  .summaryMeta {
+    font-size: var(--seeker-text-base, 14px);
+  }
+
+  .sessionLabel,
+  .sessionHint,
+  .policyText,
+  .manageActionCopy span {
+    font-size: var(--seeker-text-sm, 13px);
+  }
+
+  .sessionValue,
+  .manageActionCopy strong,
+  .priceRow,
+  .chewyDesc,
+  .pokeText {
+    font-size: var(--seeker-text-base, 14px);
+  }
+
+  .chewyTitle {
+    font-size: var(--seeker-text-lg, 18px);
+  }
+
+  .pokeBtn,
+  .pokeBtnDisabled,
+  .sidebarInvoiceBtn {
+    min-height: clamp(40px, 2.9vw, 54px);
+    font-size: var(--seeker-text-sm, 13px);
+  }
+
+  .bookingHeader {
+    padding: var(--seeker-space-md, 20px) var(--seeker-space-lg, 24px);
+    min-height: clamp(56px, 4.375vw, 84px);
+  }
+
+  .panelBody {
+    padding: var(--seeker-space-md, 18px) var(--seeker-space-md, 16px) var(--seeker-space-md, 20px);
+  }
+}
+
+/* ===== MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .mainGrid {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    gap: clamp(16px, 3vw, 24px);
+  }
+
+  .mainCol,
+  .rightCol {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .badgeFloatAnchor {
+    position: static;
+    height: auto;
+    margin-bottom: clamp(12px, 2vw, 20px);
+  }
+
+  .cancelledBadgeWrapCol1,
+  .cancelledBadgeWrap,
+  .completedBadgeWrap,
+  .activeBadgeWrap,
+  .upcomingBadgeWrap,
+  .pendingBadgeWrap {
+    position: static;
+    top: auto;
+    left: auto;
+    width: 100%;
+    padding-right: 0;
+  }
+
+  .sessionCard,
+  .bookingExpertCard,
+  .chewyCard {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-left: 0;
+  }
+
+  .displayName {
+    font-size: clamp(24px, 6.5vw, 44px);
+    letter-spacing: -0.03em;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .roleSub,
+  .bioText,
+  .chewyBody,
+  .panelBody,
+  .sessionSummary {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    min-width: 0;
+  }
+
+  .ratingsRow,
+  .metaRow {
+    flex-wrap: wrap;
+    gap: 8px 14px;
+  }
+
+  .videoGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  }
+
+  .reviewModalOverlay {
+    padding: clamp(10px, 3vw, 20px);
+  }
+
+  .reviewModalCloseBtnFloating {
+    width: 44px;
+    height: 44px;
+  }
+
+  .rightCol {
+    container-type: inline-size;
+  }
+
+  .rightColInner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(12px, 2vw, 20px);
+    align-items: stretch;
+  }
+
+  @container (min-width: 480px) {
+    .rightColInner {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @container (min-width: 720px) {
+    .rightColInner {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .rightColInner > .bookingBox {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .rightColInner > .bookingBox > .panelBody {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .bookingHeader {
+    padding: clamp(14px, 2vw, 20px) clamp(14px, 2.5vw, 24px);
+    min-height: 54px;
+  }
+
+  .bookingHeaderDots {
+    flex: 1 1 16px;
+    width: auto;
+    min-width: 12px;
+    max-width: none;
+  }
+
+  .sidebarInvoiceBtn,
+  .manageAction,
+  .pokeBtn {
+    min-height: 44px;
+  }
+}

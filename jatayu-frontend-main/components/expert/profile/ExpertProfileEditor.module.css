@@ -1,5 +1,6 @@
 .editor {
   width: 100%;
+  min-width: 0;
   max-width: 1080px;
   display: flex;
   flex-direction: column;
@@ -746,11 +747,13 @@
 /* KYC / Credentials Display */
 .kycGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 14px;
 }
 
 .kycCard {
+  min-width: 0;
+  max-width: 100%;
   padding: 16px;
   border: 1px solid var(--mercury);
   border-radius: 12px;
@@ -787,9 +790,13 @@
 }
 
 .kycDetailText {
+  min-width: 0;
+  max-width: 100%;
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: clamp(11px, 2.8vw, 12px);
   color: var(--dove-gray);
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .kycPhotoList {
@@ -896,15 +903,39 @@
     grid-template-columns: 1fr;
   }
 
-  .topActionBar,
   .actions {
     flex-direction: column;
     align-items: stretch;
   }
 
+  .topActionBar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: clamp(6px, 1.8vw, 12px);
+    padding: clamp(10px, 3vw, 16px) clamp(10px, 3.2vw, 20px);
+  }
+
+  .topActionMeta {
+    min-width: 0;
+    gap: clamp(4px, 1.5vw, 10px);
+    flex-wrap: nowrap;
+  }
+
   .topButtonsGroup {
-    flex-direction: column;
-    width: 100%;
+    flex-direction: row;
+    width: auto;
+    flex-shrink: 0;
+  }
+
+  .statusBadge,
+  .appIdBadge,
+  .lockedPill {
+    white-space: nowrap;
+    font-size: clamp(9.5px, 2.4vw, 12px);
+    padding: clamp(3px, 0.9vw, 4px) clamp(6px, 1.8vw, 10px);
+    gap: clamp(3px, 1vw, 6px);
   }
 
   .viewPublicBtn {
@@ -1760,4 +1791,84 @@
   box-shadow: 0 2px 8px rgba(16, 185, 129, 0.05);
 }
 
+/* ===== EXPERT MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .editor {
+    max-width: 100%;
+    min-width: 0;
+    gap: var(--exp-m-gap, 20px);
+  }
 
+  .topActionBar {
+    padding: var(--exp-m-card-pad, 14px);
+  }
+
+  .editor input,
+  .editor select,
+  .editor textarea {
+    font-size: 16px;
+    min-height: var(--exp-m-btn-h, 44px);
+    max-width: 100%;
+  }
+
+  .editor button {
+    min-height: var(--exp-m-btn-h, 44px);
+  }
+}
+
+/* ===== EXPERT DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .submittedSuccessBanner {
+    padding: var(--seeker-space-md, 16px) var(--seeker-space-lg, 20px);
+    font-size: var(--seeker-text-base, 14px);
+    margin-bottom: var(--seeker-space-lg, 24px);
+  }
+
+  .clarificationBody {
+    padding: var(--seeker-space-lg, 24px);
+  }
+
+  .updateForReviewBtn {
+    min-height: clamp(38px, 2.778vw, 52px);
+    font-size: var(--seeker-text-sm, 13px);
+  }
+
+  .kycGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, clamp(240px, 20vw, 320px)), 1fr));
+    gap: var(--seeker-space-sm, 14px);
+  }
+
+  .kycCard {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .kycCardHeader {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .kycDetailText {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .kycPhotoList {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 96px), 1fr));
+    gap: 10px;
+  }
+
+  .kycPhotoItem {
+    min-width: 0;
+  }
+
+  .kycPhotoItem img {
+    width: 100%;
+    max-width: 120px;
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
+}
