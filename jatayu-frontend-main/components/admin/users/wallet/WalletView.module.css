@@ -819,19 +819,161 @@
 
 /* Desktop layout */
 @media (min-width: 1024px) {
+  .walletView {
+    gap: clamp(16px, 1.667vw, 28px);
+    min-width: 0;
+  }
+
+  .walletPageTitle {
+    font-size: clamp(20px, 1.806vw, 30px);
+  }
+
+  .walletPageSubtitle {
+    font-size: clamp(12px, 0.972vw, 15px);
+  }
+
   .walletTopThreeGrid {
     grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr) minmax(0, 1fr);
-    gap: var(--admin-space-md, 20px);
+    gap: clamp(12px, 1.389vw, 24px);
+    align-items: stretch;
+  }
+
+  .walletJatayuCard {
+    padding: clamp(14px, 1.667vw, 28px);
+    min-height: clamp(140px, 12.5vw, 210px);
+    min-width: 0;
+  }
+
+  .walletProCreditsCard,
+  .walletRefundCreditsCard {
+    padding: clamp(12px, 1.389vw, 24px);
+    min-width: 0;
+  }
+
+  .cardTopRow {
+    flex-wrap: wrap;
+    gap: clamp(6px, 0.556vw, 10px);
+  }
+
+  .cardLabelTag,
+  .proCreditsTag,
+  .refundCreditsTag,
+  .balanceSubtext,
+  .creditSub,
+  .creditExpiry {
+    font-size: clamp(12px, 0.972vw, 15px);
+  }
+
+  .statusActiveTag {
+    padding: clamp(3px, 0.278vw, 5px) clamp(8px, 0.833vw, 14px);
+    font-size: clamp(12px, 0.972vw, 15px);
+    white-space: nowrap;
+  }
+
+  .bigBalance {
+    font-size: clamp(26px, 2.639vw, 44px);
+  }
+
+  .creditValueBig,
+  .refundValueBig {
+    font-size: clamp(22px, 2.222vw, 38px);
+  }
+
+  .btnWhitePill {
+    padding: clamp(8px, 0.694vw, 12px) clamp(12px, 1.389vw, 22px);
+    font-size: clamp(12px, 0.972vw, 15px);
   }
 
   .walletMidGrid {
-    grid-template-columns: minmax(0, 1fr) clamp(240px, 23.61vw, 440px);
-    gap: var(--admin-space-lg, 24px);
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: clamp(14px, 1.667vw, 28px);
+    align-items: stretch;
+  }
+
+  .subscriptionCard,
+  .addFundsCard {
+    padding: clamp(14px, 1.667vw, 28px);
+    gap: clamp(12px, 1.389vw, 22px);
+    min-width: 0;
+  }
+
+  .subHeaderRow {
+    flex-wrap: wrap;
+    gap: clamp(8px, 0.694vw, 12px);
+  }
+
+  .subTitle {
+    font-size: clamp(15px, 1.25vw, 20px);
+  }
+
+  .subSubtitle,
+  .progressMeta {
+    font-size: clamp(12px, 0.972vw, 15px);
+  }
+
+  .usageBreakdownGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(8px, 0.972vw, 16px);
+  }
+
+  .usageMiniCard {
+    padding: clamp(10px, 1.111vw, 18px);
+    gap: clamp(6px, 0.694vw, 12px);
+    min-width: 0;
+  }
+
+  .usageMiniHeader {
+    font-size: clamp(12px, 0.972vw, 15px);
+    gap: clamp(4px, 0.556vw, 8px);
+  }
+
+  .usageMiniVal {
+    font-size: clamp(14px, 1.25vw, 20px);
+  }
+
+  .chipGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(6px, 0.556vw, 10px);
+  }
+
+  .amountChip {
+    padding: clamp(7px, 0.694vw, 12px) clamp(4px, 0.556vw, 10px);
+    font-size: clamp(12px, 0.972vw, 15px);
+    min-width: 0;
+  }
+
+  .customInput {
+    padding: clamp(8px, 0.833vw, 14px) clamp(10px, 1.111vw, 18px);
+    font-size: clamp(12px, 0.972vw, 15px);
+  }
+
+  .payNowBtn {
+    padding: clamp(10px, 0.903vw, 15px);
+    font-size: clamp(12px, 0.972vw, 15px);
   }
 
   .walletLowerGrid {
-    grid-template-columns: clamp(230px, 22.22vw, 400px) minmax(0, 1fr);
-    gap: var(--admin-space-lg, 24px);
+    grid-template-columns: clamp(200px, 22.22vw, 400px) minmax(0, 1fr);
+    gap: clamp(14px, 1.667vw, 28px);
+  }
+
+  .creditUsageCard {
+    padding: clamp(14px, 1.667vw, 28px);
+    min-width: 0;
+  }
+
+  .donutContainer {
+    width: clamp(130px, 12.5vw, 200px);
+    height: clamp(130px, 12.5vw, 200px);
+  }
+
+  .donutCenterVal {
+    font-size: clamp(20px, 1.806vw, 30px);
+  }
+
+  .donutCenterLabel,
+  .legendItem {
+    font-size: clamp(12px, 0.972vw, 15px);
   }
 
   .policiesGrid {
