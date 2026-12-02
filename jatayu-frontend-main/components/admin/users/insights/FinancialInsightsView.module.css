@@ -801,9 +801,75 @@
 
 /* Desktop layout */
 @media (min-width: 1024px) {
+  .insightsView {
+    container-type: inline-size;
+    min-width: 0;
+  }
+
   .kpiGrid {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, clamp(160px, 13.89vw, 260px)), 1fr));
-    gap: var(--admin-space-md, 16px);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(10px, 1.111vw, 18px);
     align-items: stretch;
+  }
+
+  @container (max-width: 760px) {
+    .kpiGrid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .kpiBox {
+    padding: clamp(12px, 1.25vw, 20px) clamp(12px, 1.389vw, 22px);
+    gap: clamp(6px, 0.556vw, 10px);
+    min-width: 0;
+  }
+
+  .kpiHeadRow {
+    gap: clamp(6px, 0.556vw, 10px);
+    min-width: 0;
+  }
+
+  .kpiLabel {
+    font-size: clamp(12px, 0.972vw, 15px);
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  .iconTag {
+    flex-shrink: 0;
+    width: clamp(22px, 1.806vw, 30px);
+    height: clamp(22px, 1.806vw, 30px);
+  }
+
+  .kpiNumber {
+    font-size: clamp(20px, 1.806vw, 30px);
+  }
+
+  .kpiDetailRow {
+    flex-wrap: wrap;
+    gap: clamp(8px, 0.833vw, 16px);
+    font-size: clamp(12px, 0.972vw, 15px);
+  }
+
+  .kpiDetailRow > span {
+    min-width: 0;
+  }
+
+  .tierLegendRow {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    row-gap: clamp(4px, 0.417vw, 8px);
+    column-gap: clamp(8px, 0.833vw, 14px);
+    font-size: clamp(10px, 0.903vw, 14px);
+    min-width: 0;
+  }
+
+  .tierText {
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .miniDot {
+    flex-shrink: 0;
   }
 }
