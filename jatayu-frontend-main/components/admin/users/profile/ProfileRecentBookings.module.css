@@ -69,3 +69,77 @@
     font-size: var(--admin-text-sm);
   }
 }
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .activityCard {
+    overflow-x: visible;
+  }
+
+  .table {
+    width: 100%;
+    table-layout: fixed;
+  }
+
+  .table th {
+    white-space: normal;
+    overflow-wrap: break-word;
+    padding: clamp(6px, 0.694vw, 10px) clamp(4px, 0.417vw, 6px);
+    font-size: clamp(11px, 0.764vw, 12px);
+    letter-spacing: 0.02em;
+  }
+
+  .table td {
+    padding: clamp(8px, 0.833vw, 12px) clamp(4px, 0.417vw, 6px);
+    font-size: clamp(12px, 0.903vw, 13px);
+    overflow-wrap: anywhere;
+  }
+
+  .table th:nth-child(1),
+  .table td:nth-child(1) {
+    width: 18%;
+  }
+
+  .table th:nth-child(2),
+  .table td:nth-child(2) {
+    width: 16%;
+  }
+
+  .table th:nth-child(3),
+  .table td:nth-child(3) {
+    width: 18%;
+  }
+
+  .table th:nth-child(4),
+  .table td:nth-child(4) {
+    width: 11%;
+  }
+
+  .table th:nth-child(5),
+  .table td:nth-child(5) {
+    width: 14%;
+  }
+
+  .table th:nth-child(6),
+  .table td:nth-child(6) {
+    width: 11%;
+  }
+
+  .table th:nth-child(7),
+  .table td:nth-child(7) {
+    width: 12%;
+  }
+
+  .table td:last-child button {
+    white-space: normal;
+    max-width: 100%;
+    width: 100%;
+    line-height: 1.2;
+    padding: 4px 5px;
+  }
+
+  .tagVerified {
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+}
