@@ -39,3 +39,167 @@
   color: var(--ink);
   vertical-align: middle;
 }
+
+/* Desktop layout */
+@media (min-width: 1024px) {
+  .sectionTitle {
+    font-size: var(--admin-text-lg, 17px);
+    margin-bottom: var(--admin-space-sm, 14px);
+  }
+
+  .activityCard {
+    display: grid;
+    grid-template-columns: minmax(100%, max-content);
+    width: 100%;
+    padding: var(--admin-space-md, 20px);
+    overflow-x: auto;
+    min-width: 0;
+  }
+
+  .table {
+    width: auto;
+    min-width: 100%;
+    font-size: var(--admin-text-sm, 13px);
+  }
+
+  .table th {
+    padding: clamp(8px, 0.694vw, 14px) clamp(8px, 0.833vw, 16px);
+    font-size: clamp(12px, 0.833vw, 15px);
+    white-space: nowrap;
+  }
+
+  .table td {
+    padding: clamp(8px, 0.833vw, 16px) clamp(8px, 0.833vw, 16px);
+    font-size: var(--admin-text-sm);
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .activityCard {
+    overflow-x: visible;
+  }
+
+  .table {
+    width: 100%;
+    table-layout: fixed;
+  }
+
+  .table th {
+    white-space: normal;
+    overflow-wrap: break-word;
+    padding: clamp(6px, 0.694vw, 10px) clamp(4px, 0.417vw, 6px);
+    font-size: clamp(11px, 0.764vw, 12px);
+    letter-spacing: 0.02em;
+  }
+
+  .table td {
+    padding: clamp(8px, 0.833vw, 12px) clamp(4px, 0.417vw, 6px);
+    font-size: clamp(12px, 0.903vw, 13px);
+    overflow-wrap: anywhere;
+  }
+
+  .table th:nth-child(1),
+  .table td:nth-child(1) {
+    width: 18%;
+  }
+
+  .table th:nth-child(2),
+  .table td:nth-child(2) {
+    width: 16%;
+  }
+
+  .table th:nth-child(3),
+  .table td:nth-child(3) {
+    width: 18%;
+  }
+
+  .table th:nth-child(4),
+  .table td:nth-child(4) {
+    width: 11%;
+  }
+
+  .table th:nth-child(5),
+  .table td:nth-child(5) {
+    width: 14%;
+  }
+
+  .table th:nth-child(6),
+  .table td:nth-child(6) {
+    width: 11%;
+  }
+
+  .table th:nth-child(7),
+  .table td:nth-child(7) {
+    width: 12%;
+  }
+
+  .table td:last-child button {
+    white-space: normal;
+    max-width: 100%;
+    width: 100%;
+    line-height: 1.2;
+    padding: 4px 5px;
+  }
+
+  .tagVerified {
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* ===== ADMIN MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023.98px) {
+  .sectionTitle {
+    font-size: var(--admin-text-lg, 17px);
+    margin-bottom: var(--admin-space-sm, 12px);
+  }
+
+  .activityCard {
+    padding: var(--admin-space-md, 16px);
+    overflow: visible;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .headerRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    width: 100%;
+  }
+
+  .viewAllLink {
+    margin-left: auto;
+    min-height: var(--admin-btn-h, 44px);
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  .tableWrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: visible;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .table {
+    width: 100%;
+    font-size: clamp(12px, 1.8vw, 13px);
+  }
+
+  .table th,
+  .table td {
+    padding: clamp(8px, 1.4vw, 10px) clamp(8px, 1.6vw, 12px);
+    font-size: clamp(12px, 1.8vw, 13px);
+  }
+
+  .table td {
+    overflow-wrap: break-word;
+    line-height: 1.35;
+  }
+}

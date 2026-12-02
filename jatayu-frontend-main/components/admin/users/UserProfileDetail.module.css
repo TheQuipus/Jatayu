@@ -89,3 +89,94 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Desktop layout */
+@media (min-width: 1024px) {
+  .container {
+    max-width: min(100%, 2000px);
+    padding: var(--admin-space-lg, 24px);
+  }
+
+  .topBar {
+    margin-bottom: var(--admin-space-md, 20px);
+    flex-wrap: wrap;
+    gap: var(--admin-space-sm);
+  }
+
+  .backLink {
+    gap: var(--admin-space-xs, 8px);
+    font-size: var(--admin-text-base, 14px);
+  }
+
+  .topTitle {
+    font-size: clamp(20px, 1.667vw, 32px);
+  }
+
+  .layoutGrid {
+    grid-template-columns: clamp(185px, 18.06vw, 340px) minmax(0, 1fr) clamp(215px, 22.22vw, 420px);
+    gap: var(--admin-space-lg, 24px);
+  }
+
+  .layoutGridWallet {
+    grid-template-columns: clamp(185px, 18.06vw, 340px) minmax(0, 1fr) !important;
+  }
+
+  .mainContent {
+    gap: var(--admin-space-md, 20px);
+  }
+
+  .btnPrimary {
+    padding: var(--admin-space-xs, 9px) var(--admin-space-md, 18px);
+    min-height: var(--admin-btn-h, 36px);
+    font-size: var(--admin-text-sm, 13px);
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .layoutGrid {
+    grid-template-columns: clamp(185px, 18.06vw, 340px) minmax(0, 1fr);
+  }
+
+  .layoutGrid > :last-child {
+    grid-column: 2;
+  }
+}
+
+/* ===== ADMIN MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023.98px) {
+  .container {
+    max-width: 100%;
+    padding: var(--admin-space-md, 16px) var(--admin-page-px, 16px) var(--admin-space-xl, 36px);
+  }
+
+  .topBar {
+    flex-wrap: wrap;
+    gap: var(--admin-space-sm, 12px);
+    margin-bottom: var(--admin-space-md, 16px);
+  }
+
+  .backLink,
+  .btnPrimary {
+    min-height: var(--admin-btn-h, 44px);
+    font-size: var(--admin-text-base, 14px);
+  }
+
+  .topTitle {
+    font-size: var(--admin-text-xl, 22px);
+    overflow-wrap: anywhere;
+  }
+
+  .layoutGrid,
+  .layoutGridWallet {
+    grid-template-columns: 1fr !important;
+    gap: var(--admin-space-md, 16px);
+  }
+
+  .mainContent,
+  .walletContentArea {
+    gap: var(--admin-space-md, 16px);
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+}

@@ -779,3 +779,293 @@
   gap: 12px;
   background: var(--seashell);
 }
+
+/* Desktop layout */
+@media (min-width: 1024px) {
+  .dashboard {
+    padding: var(--admin-space-lg, 24px) 0 var(--admin-space-xl, 48px);
+  }
+
+  .header {
+    margin-bottom: var(--admin-space-lg, 24px);
+    gap: var(--admin-space-md, 16px);
+  }
+
+  .title {
+    font-size: var(--admin-text-xl, 24px);
+  }
+
+  .subtitle {
+    font-size: var(--admin-text-sm, 13px);
+  }
+
+  .tabBar {
+    gap: var(--admin-space-xs, 8px);
+  }
+
+  .tabBtn {
+    padding: var(--admin-space-xs, 8px) var(--admin-space-md, 16px);
+    min-height: var(--admin-btn-h, 36px);
+    font-size: var(--admin-text-sm, 13px);
+  }
+
+  .metricsGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, clamp(160px, 13.19vw, 250px)), 1fr));
+    gap: var(--admin-space-md, 16px);
+    margin-bottom: var(--admin-space-lg, 24px);
+    align-items: stretch;
+  }
+
+  .kpiCard {
+    width: 100% !important;
+    min-height: clamp(118px, 9.03vw, 176px) !important;
+    max-height: none;
+    height: 100%;
+    padding: var(--admin-space-md, 16px) var(--admin-space-md, 18px);
+  }
+
+  .controlsCard {
+    margin-bottom: var(--admin-space-sm, 14px);
+  }
+
+  .searchWrap {
+    gap: var(--admin-space-sm, 10px);
+    padding: 0 var(--admin-space-md, 14px);
+    min-height: var(--admin-input-h, 42px);
+  }
+
+  .searchInput {
+    font-size: var(--admin-text-base, 14px);
+  }
+
+  .table {
+    min-width: clamp(920px, 72.92vw, 1360px);
+  }
+
+  .table th {
+    padding: var(--admin-table-cell-y, 10px) var(--admin-table-cell-x, 14px);
+    font-size: var(--admin-text-xs, 12px);
+  }
+
+  .table td {
+    padding: var(--admin-table-cell-y, 10px) var(--admin-table-cell-x, 14px);
+    font-size: var(--admin-text-base, 14px);
+  }
+
+  .thFilterSelect {
+    max-width: clamp(140px, 12.5vw, 240px);
+    font-size: var(--admin-text-sm, 14px);
+  }
+
+  .detailGrid {
+    gap: var(--admin-space-md, 16px);
+    padding: var(--admin-space-md, 16px);
+  }
+
+  .detailLabel {
+    font-size: var(--admin-text-xs, 11px);
+  }
+
+  .detailValue {
+    font-size: var(--admin-text-sm, 13px);
+    overflow-wrap: anywhere;
+  }
+
+  .title {
+    font-size: clamp(20px, 1.667vw, 32px);
+  }
+
+  .metricsGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, clamp(132px, 13.19vw, 250px)), 1fr));
+  }
+
+  .kpiHeader {
+    gap: var(--admin-space-sm);
+    margin-bottom: clamp(11px, 0.972vw, 20px);
+  }
+
+  .kpiLabel {
+    font-size: clamp(14px, 1.528vw, 30px);
+  }
+
+  .kpiIconBox svg {
+    width: clamp(18px, 1.667vw, 32px);
+    height: clamp(18px, 1.667vw, 32px);
+  }
+
+  .kpiValue {
+    font-size: clamp(28px, 3.056vw, 60px);
+    margin-top: var(--admin-space-sm) !important;
+  }
+
+  .userCell {
+    min-width: clamp(210px, 19.444vw, 360px);
+    gap: var(--admin-space-sm);
+  }
+
+  .avatar {
+    width: clamp(32px, 2.5vw, 48px);
+    height: clamp(32px, 2.5vw, 48px);
+  }
+
+  .userInfo,
+  .userName,
+  .userEmail,
+  .userMeta,
+  .lastActiveText,
+  .closedSlaText,
+  .domainTitle,
+  .sessionsText,
+  .earningsText,
+  .spentText,
+  .rowNum {
+    font-size: var(--admin-text-base);
+  }
+
+  .userName,
+  .userEmail {
+    overflow-wrap: anywhere;
+  }
+
+  .domainSub {
+    font-size: clamp(12px, 0.833vw, 16px);
+  }
+
+  .badgeActive,
+  .badgeHold,
+  .badgeSuspended,
+  .badgeBlacklisted,
+  .badgeDeleted,
+  .badgeFlagged {
+    padding: clamp(3px, 0.278vw, 6px) clamp(8px, 0.694vw, 14px);
+    font-size: var(--admin-text-base);
+    white-space: nowrap;
+  }
+
+  .actionMenu {
+    gap: var(--admin-space-xs);
+  }
+
+  .actionBtn {
+    padding: clamp(5px, 0.417vw, 8px) clamp(8px, 0.694vw, 14px);
+    font-size: var(--admin-text-base);
+    min-height: clamp(30px, 2.222vw, 42px);
+  }
+
+  .loadingState,
+  .emptyStateCell {
+    padding: var(--admin-space-xl);
+    font-size: var(--admin-text-base);
+  }
+}
+
+/* ===== ADMIN MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023.98px) {
+  .dashboard {
+    padding: var(--admin-space-md, 16px) 0 var(--admin-space-xl, 36px);
+  }
+
+  .header {
+    gap: var(--admin-space-sm, 12px);
+    margin-bottom: var(--admin-space-md, 16px);
+  }
+
+  .title {
+    font-size: var(--admin-text-xl, 22px);
+  }
+
+  .subtitle {
+    font-size: var(--admin-text-sm, 13px);
+  }
+
+  .tabBar {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+
+  .tabBtn {
+    min-height: var(--admin-btn-h, 44px);
+    font-size: var(--admin-text-sm, 13px);
+  }
+
+  .metricsGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+    gap: var(--admin-space-sm, 10px);
+    align-items: stretch;
+    margin-bottom: var(--admin-space-md, 16px);
+  }
+
+  .kpiCard {
+    width: 100% !important;
+    min-width: 0;
+    max-height: none;
+    height: 100%;
+    min-height: clamp(92px, 20vw, 118px) !important;
+    padding: clamp(12px, 3vw, 16px) clamp(14px, 3.5vw, 18px);
+  }
+
+  .kpiHeader {
+    gap: 8px;
+    margin-bottom: clamp(6px, 1.5vw, 10px);
+  }
+
+  .kpiLabel {
+    font-size: clamp(13px, 3vw, 16px);
+    line-height: 1.25;
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  .kpiIconBox {
+    width: clamp(16px, 3.6vw, 20px);
+    height: clamp(16px, 3.6vw, 20px);
+  }
+
+  .kpiValue {
+    font-size: clamp(22px, 5vw, 30px);
+    line-height: 1.05;
+    margin-top: clamp(6px, 1.5vw, 10px) !important;
+  }
+
+  .searchWrap {
+    min-height: var(--admin-input-h, 44px);
+    padding: 0 var(--admin-space-sm, 12px);
+  }
+
+  .searchInput {
+    font-size: var(--admin-input-text, 16px);
+  }
+
+  .tableCard {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .tableWrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .table th,
+  .table td {
+    padding: var(--admin-table-cell-y, 10px) var(--admin-table-cell-x, 12px);
+    font-size: var(--admin-text-sm, 13px);
+  }
+
+  .thFilterSelect {
+    font-size: var(--admin-input-text, 16px);
+    min-height: 36px;
+  }
+
+  .detailGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  }
+
+  .detailValue {
+    overflow-wrap: anywhere;
+  }
+}

@@ -307,3 +307,84 @@
 .complianceCheck {
   color: #10b981;
 }
+
+/* Desktop layout */
+@media (min-width: 1024px) {
+  .container {
+    gap: var(--admin-space-md);
+    margin-bottom: var(--admin-space-lg);
+  }
+
+  .cardHeader {
+    padding: var(--admin-space-md) clamp(14px, 1.389vw, 26px);
+    flex-wrap: wrap;
+    gap: var(--admin-space-sm);
+  }
+
+  .headerIconBox {
+    width: clamp(28px, 2.361vw, 44px);
+    height: clamp(28px, 2.361vw, 44px);
+    flex-shrink: 0;
+  }
+
+  .cardTitle {
+    font-size: clamp(14px, 1.111vw, 22px);
+  }
+
+  .cardSubtitle,
+  .topicChip,
+  .additionalContextNote,
+  .complianceRow {
+    font-size: clamp(12px, 0.833vw, 16px);
+  }
+
+  .onboardingStatusBadge,
+  .outcomeChip,
+  .formatPill,
+  .budgetTierBadge,
+  .langPill {
+    font-size: clamp(12px, 0.833vw, 14px);
+    white-space: nowrap;
+  }
+
+  .cardBody {
+    padding: clamp(14px, 1.389vw, 26px);
+    gap: var(--admin-space-md);
+  }
+
+  .grid2Col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--admin-space-md);
+  }
+
+  .subCard {
+    padding: var(--admin-space-md);
+    gap: var(--admin-space-sm);
+    min-width: 0;
+  }
+
+  .subCardTitle,
+  .categoryBadge,
+  .needsTextBox,
+  .prefRow {
+    font-size: var(--admin-text-sm);
+  }
+
+  .needsSubject {
+    font-size: var(--admin-text-base);
+  }
+
+  .prefRow {
+    gap: var(--admin-space-xs);
+    flex-wrap: wrap;
+  }
+
+  .prefLabel {
+    min-width: clamp(90px, 7.639vw, 140px);
+  }
+
+  .prefValue {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}

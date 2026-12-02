@@ -194,3 +194,146 @@
   border-radius: 6px;
   flex-shrink: 0;
 }
+
+/* Desktop layout */
+@media (min-width: 1024px) {
+  .profileMgmtView {
+    gap: var(--admin-space-lg);
+  }
+
+  .headerRow {
+    gap: var(--admin-space-md);
+  }
+
+  .pageTitle {
+    font-size: var(--admin-text-xl);
+  }
+
+  .pageSubtitle {
+    font-size: var(--admin-text-base);
+  }
+
+  .sectionsContainer,
+  .card {
+    gap: clamp(14px, 1.389vw, 26px);
+  }
+
+  .card {
+    padding: var(--admin-space-lg);
+  }
+
+  .cardHeader {
+    padding-bottom: var(--admin-space-md);
+    justify-content: flex-start;
+    gap: var(--admin-space-sm);
+  }
+
+  .cardHeaderLeft {
+    gap: var(--admin-space-sm);
+  }
+
+  .cardIconWrap {
+    width: var(--admin-avatar);
+    height: var(--admin-avatar);
+  }
+
+  .cardTitle {
+    font-size: clamp(14px, 1.181vw, 22px);
+  }
+
+  .cardSubtitle,
+  .profileIdMeta {
+    font-size: var(--admin-text-sm);
+  }
+
+  .profileIdentityRow {
+    gap: var(--admin-space-md);
+    padding-bottom: clamp(14px, 1.25vw, 24px);
+    flex-wrap: wrap;
+  }
+
+  .profileAvatar {
+    width: clamp(44px, 3.889vw, 76px);
+    height: clamp(44px, 3.889vw, 76px);
+  }
+
+  .profileFullName {
+    font-size: var(--admin-text-lg);
+  }
+
+  .formGrid2Col {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(14px, 1.25vw, 24px);
+  }
+
+  .fieldItem {
+    min-width: 0;
+  }
+
+  .fieldLabel,
+  .verifiedTag {
+    font-size: clamp(12px, 0.833vw, 15px);
+  }
+
+  .fieldValue {
+    font-size: var(--admin-text-md);
+    overflow-wrap: anywhere;
+  }
+}
+
+/* ===== ADMIN MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023.98px) {
+  .profileMgmtView,
+  .sectionsContainer,
+  .card,
+  .cardHeaderLeft,
+  .profileIdentityDetails,
+  .fieldItem,
+  .readOnlyFieldWrap {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .pageTitle {
+    font-size: clamp(19px, 4.4vw, 22px);
+    overflow-wrap: break-word;
+  }
+
+  .card {
+    padding: clamp(14px, 3.2vw, 24px);
+    gap: var(--admin-space-md, 16px);
+  }
+
+  .cardHeader {
+    flex-wrap: wrap;
+  }
+
+  .cardTitle {
+    font-size: clamp(15px, 3.4vw, 17px);
+  }
+
+  .profileIdentityRow {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .profileFullName {
+    font-size: clamp(16px, 3.6vw, 18px);
+    overflow-wrap: break-word;
+  }
+
+  .profileIdMeta {
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .readOnlyFieldWrap {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .fieldValue {
+    overflow-wrap: anywhere;
+    font-size: clamp(13.5px, 3vw, 15px);
+  }
+}

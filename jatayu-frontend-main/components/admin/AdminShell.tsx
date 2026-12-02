@@ -4,7 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  useCallback,
   useEffect,
+  useRef,
   useState,
   useSyncExternalStore,
   type CSSProperties,
@@ -15,11 +17,13 @@ import {
   Headphones,
   LayoutDashboard,
   LogOut,
+  Menu,
   Settings,
   UserCheck,
   Users,
   PanelLeftClose,
   PanelLeftOpen,
+  X,
 } from "lucide-react";
 import NotificationPanel from "@/components/seeker/NotificationPanel";
 import RealtimeNotificationToast from "@/components/ui/RealtimeNotificationToast";
@@ -85,7 +89,17 @@ function isNavActive(pathname: string, itemId: string, href: string): boolean {
   return path.startsWith(normalizedHref);
 }
 
-function NavLink({ item, pathname, isCollapsed }: { item: AdminNavItem; pathname: string; isCollapsed?: boolean }) {
+function NavLink({
+  item,
+  pathname,
+  isCollapsed,
+  onNavigate,
+}: {
+  item: AdminNavItem;
+  pathname: string;
+  isCollapsed?: boolean;
+  onNavigate?: () => void;
+}) {
   const Icon = NAV_ICONS[item.id as keyof typeof NAV_ICONS] ?? LayoutDashboard;
   const active = isNavActive(pathname, item.id, item.href);
   const badgeClass =
@@ -98,6 +112,7 @@ function NavLink({ item, pathname, isCollapsed }: { item: AdminNavItem; pathname
       href={item.href}
       className={`${styles.navLink} ${active ? styles.navLinkActive : ""}`}
       title={isCollapsed ? item.label : undefined}
+      onClick={onNavigate}
     >
       <Icon size={16} aria-hidden="true" />
       {!isCollapsed && <span className={styles.navLabelText}>{item.label}</span>}
@@ -112,7 +127,15 @@ function NavLink({ item, pathname, isCollapsed }: { item: AdminNavItem; pathname
 
 const subscribeNoop = () => () => {};
 
-function UserManagementNavGroup({ pathname, isCollapsed }: { pathname: string; isCollapsed?: boolean }) {
+function UserManagementNavGroup({
+  pathname,
+  isCollapsed,
+  onNavigate,
+}: {
+  pathname: string;
+  isCollapsed?: boolean;
+  onNavigate?: () => void;
+}) {
   const path = normalizeAdminPath(pathname);
   const usersActive = path.startsWith("/admin/users");
   const [toggleOverride, setToggleOverride] = useState<{ path: string; expanded: boolean } | null>(
@@ -165,6 +188,7 @@ function UserManagementNavGroup({ pathname, isCollapsed }: { pathname: string; i
             href="/admin/users/experts"
             className={`${styles.navSubLink} ${isExpertActive ? styles.navSubLinkActive : ""}`}
             title={isCollapsed ? "Expert" : undefined}
+            onClick={onNavigate}
           >
             {isCollapsed ? "Exp" : "Expert"}
           </Link>
@@ -172,6 +196,7 @@ function UserManagementNavGroup({ pathname, isCollapsed }: { pathname: string; i
             href="/admin/users/seekers"
             className={`${styles.navSubLink} ${isSeekerActive ? styles.navSubLinkActive : ""}`}
             title={isCollapsed ? "Seeker" : undefined}
+            onClick={onNavigate}
           >
             {isCollapsed ? "Skr" : "Seeker"}
           </Link>
@@ -181,7 +206,15 @@ function UserManagementNavGroup({ pathname, isCollapsed }: { pathname: string; i
   );
 }
 
-function SettingsNavGroup({ pathname, isCollapsed }: { pathname: string; isCollapsed?: boolean }) {
+function SettingsNavGroup({
+  pathname,
+  isCollapsed,
+  onNavigate,
+}: {
+  pathname: string;
+  isCollapsed?: boolean;
+  onNavigate?: () => void;
+}) {
   const path = normalizeAdminPath(pathname);
   const settingsActive = path.startsWith(normalizeAdminPath(ADMIN_SETTINGS_HREF));
   const [toggleOverride, setToggleOverride] = useState<{ path: string; expanded: boolean } | null>(
@@ -229,6 +262,7 @@ function SettingsNavGroup({ pathname, isCollapsed }: { pathname: string; isColla
                 className={`${styles.navSubLink} ${subActive ? styles.navSubLinkActive : ""}`}
                 aria-current={subActive ? "page" : undefined}
                 title={isCollapsed ? section.label : undefined}
+                onClick={onNavigate}
               >
                 {isCollapsed ? section.label.slice(0, 3) : section.label}
               </Link>
@@ -248,9 +282,104 @@ export default function AdminShell({ children }: AdminShellProps) {
     () => false,
   );
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [openPathname, setOpenPathname] = useState<string | null>(null);
+  const isMobileOpen = openPathname === pathname;
+  const [isTabletHidden, setIsTabletHidden] = useState(false);
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
+  const [isCompactViewport, setIsCompactViewport] = useState(false);
+  const isTabletViewport = isCompactViewport && !isMobileViewport;
+  const sidebarRef = useRef<HTMLElement>(null);
+  const mobileToggleRef = useRef<HTMLButtonElement>(null);
+  const mobileCloseRef = useRef<HTMLButtonElement>(null);
+  const tabletCollapseRef = useRef<HTMLButtonElement>(null);
   const [adminUser, setAdminUser] = useState<AdminAuthUser | null>(null);
   const [pendingCount, setPendingCount] = useState(0);
   const [openSupportCount, setOpenSupportCount] = useState(0);
+
+  const effectiveCollapsed = isCompactViewport ? false : isCollapsed;
+
+  const closeMobileMenu = useCallback((returnFocus = false) => {
+    setOpenPathname(null);
+    if (returnFocus) {
+      requestAnimationFrame(() => {
+        mobileToggleRef.current?.focus();
+      });
+    }
+  }, []);
+
+  const handleToggleTabletSidebar = useCallback(() => {
+    setIsTabletHidden((prev) => {
+      const next = !prev;
+      requestAnimationFrame(() => {
+        if (next) {
+          mobileToggleRef.current?.focus();
+        } else {
+          tabletCollapseRef.current?.focus();
+        }
+      });
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    const mobileMq = window.matchMedia("(max-width: 767px)");
+    const compactMq = window.matchMedia("(max-width: 1023.98px)");
+    const syncViewport = () => {
+      setIsMobileViewport(mobileMq.matches);
+      setIsCompactViewport(compactMq.matches);
+      if (!mobileMq.matches) {
+        setOpenPathname(null);
+      }
+    };
+    syncViewport();
+    mobileMq.addEventListener("change", syncViewport);
+    compactMq.addEventListener("change", syncViewport);
+    return () => {
+      mobileMq.removeEventListener("change", syncViewport);
+      compactMq.removeEventListener("change", syncViewport);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isMobileOpen || !isMobileViewport) return;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    requestAnimationFrame(() => {
+      mobileCloseRef.current?.focus();
+    });
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeMobileMenu(true);
+        return;
+      }
+
+      if (e.key === "Tab" && sidebarRef.current) {
+        const focusables = sidebarRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        );
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isMobileOpen, isMobileViewport, closeMobileMenu]);
   const {
     idleTimeoutMinutes,
     warningOpen,
@@ -338,7 +467,7 @@ export default function AdminShell({ children }: AdminShellProps) {
         };
 
   return (
-    <div className={`${styles.shell} ${isCollapsed ? styles.shellCollapsed : ""}`.trim()}>
+    <div className={`${styles.shell} ${effectiveCollapsed ? styles.shellCollapsed : ""}`.trim()}>
       <RealtimeNotificationToast />
       <AdminIdleWarningModal
         isOpen={warningOpen}
@@ -348,14 +477,30 @@ export default function AdminShell({ children }: AdminShellProps) {
         onStaySignedIn={staySignedIn}
         onLogoutNow={logoutNow}
       />
+      {isMobileOpen && (
+        <div
+          className={styles.mobileBackdrop}
+          aria-hidden="true"
+          onClick={() => closeMobileMenu(true)}
+        />
+      )}
       <aside
-        className={`${styles.sidebar} ${isCollapsed ? styles.sidebarCollapsed : ""}`.trim()}
+        id="admin-mobile-sidebar"
+        ref={sidebarRef}
+        className={`${styles.sidebar} ${effectiveCollapsed ? styles.sidebarCollapsed : ""} ${isMobileOpen ? styles.sidebarOpen : ""} ${isTabletViewport && isTabletHidden ? styles.sidebarTabletHidden : ""}`.trim()}
         aria-label="Admin navigation"
+        role={isMobileViewport && isMobileOpen ? "dialog" : undefined}
+        aria-modal={isMobileViewport && isMobileOpen ? true : undefined}
+        inert={(isMobileViewport && !isMobileOpen) || (isTabletViewport && isTabletHidden) ? true : undefined}
       >
         <div className={styles.brandContainer}>
-          {!isCollapsed ? (
+          {!effectiveCollapsed ? (
             <>
-              <Link href={ADMIN_DASHBOARD_HREF} className={styles.brand}>
+              <Link
+                href={ADMIN_DASHBOARD_HREF}
+                className={styles.brand}
+                onClick={() => setOpenPathname(null)}
+              >
                 <span className={styles.brandMark} aria-hidden="true">
                   J
                 </span>
@@ -368,6 +513,27 @@ export default function AdminShell({ children }: AdminShellProps) {
                 aria-label="Collapse sidebar"
               >
                 <PanelLeftClose size={16} />
+              </button>
+              <button
+                ref={tabletCollapseRef}
+                type="button"
+                className={styles.tabletCollapseBtn}
+                onClick={handleToggleTabletSidebar}
+                aria-label="Hide navigation sidebar"
+                aria-expanded={!isTabletHidden}
+                aria-controls="admin-mobile-sidebar"
+                title="Hide sidebar"
+              >
+                <PanelLeftClose size={16} aria-hidden="true" />
+              </button>
+              <button
+                ref={mobileCloseRef}
+                type="button"
+                className={styles.mobileCloseBtn}
+                onClick={() => closeMobileMenu(true)}
+                aria-label="Close navigation menu"
+              >
+                <X size={18} aria-hidden="true" />
               </button>
             </>
           ) : (
@@ -384,15 +550,34 @@ export default function AdminShell({ children }: AdminShellProps) {
 
         <nav className={styles.navSection} aria-label="Admin">
           {navItems.map((item) => (
-            <NavLink key={item.id} item={item} pathname={pathname} isCollapsed={isCollapsed} />
+            <NavLink
+              key={item.id}
+              item={item}
+              pathname={pathname}
+              isCollapsed={effectiveCollapsed}
+              onNavigate={() => setOpenPathname(null)}
+            />
           ))}
-          <UserManagementNavGroup pathname={pathname} isCollapsed={isCollapsed} />
-          <NavLink item={supportNavItem} pathname={pathname} isCollapsed={isCollapsed} />
-          <SettingsNavGroup pathname={pathname} isCollapsed={isCollapsed} />
+          <UserManagementNavGroup
+            pathname={pathname}
+            isCollapsed={effectiveCollapsed}
+            onNavigate={() => setOpenPathname(null)}
+          />
+          <NavLink
+            item={supportNavItem}
+            pathname={pathname}
+            isCollapsed={effectiveCollapsed}
+            onNavigate={() => setOpenPathname(null)}
+          />
+          <SettingsNavGroup
+            pathname={pathname}
+            isCollapsed={effectiveCollapsed}
+            onNavigate={() => setOpenPathname(null)}
+          />
         </nav>
 
         <div
-          className={`${styles.userCard} ${isCollapsed ? styles.userCardCollapsed : ""}`.trim()}
+          className={`${styles.userCard} ${effectiveCollapsed ? styles.userCardCollapsed : ""}`.trim()}
         >
           <Image
             src="/assets/img/manportrait.png"
@@ -401,7 +586,7 @@ export default function AdminShell({ children }: AdminShellProps) {
             height={36}
             className={styles.userAvatar}
           />
-          {!isCollapsed && (
+          {!effectiveCollapsed && (
             <div className={styles.userMeta}>
               <span className={styles.userName}>
                 {adminUser?.fullName?.split(" ")[0] || "Admin"}
@@ -420,7 +605,7 @@ export default function AdminShell({ children }: AdminShellProps) {
             aria-label="Logout"
             title="Logout"
           >
-            <LogOut size={isCollapsed ? 18 : 20} aria-hidden="true" />
+            <LogOut size={effectiveCollapsed ? 18 : 20} aria-hidden="true" />
           </button>
         </div>
       </aside>
@@ -445,6 +630,47 @@ export default function AdminShell({ children }: AdminShellProps) {
           <div className={styles.topBar}>
             <div className="container">
               <div className={styles.topBarInner}>
+                <div
+                  className={`${styles.topBarLeft} ${
+                    isTabletViewport && isTabletHidden ? styles.topBarLeftTabletVisible : ""
+                  }`.trim()}
+                >
+                  <button
+                    ref={mobileToggleRef}
+                    type="button"
+                    className={styles.mobileMenuBtn}
+                    onClick={() => {
+                      if (isMobileViewport) {
+                        setOpenPathname((prev) => (prev === pathname ? null : pathname));
+                      } else {
+                        handleToggleTabletSidebar();
+                      }
+                    }}
+                    aria-label={
+                      isMobileViewport
+                        ? isMobileOpen
+                          ? "Close navigation menu"
+                          : "Open navigation menu"
+                        : isTabletHidden
+                          ? "Show navigation sidebar"
+                          : "Hide navigation sidebar"
+                    }
+                    aria-expanded={isMobileViewport ? isMobileOpen : !isTabletHidden}
+                    aria-controls="admin-mobile-sidebar"
+                  >
+                    <Menu size={20} aria-hidden="true" />
+                  </button>
+                  <Link
+                    href={ADMIN_DASHBOARD_HREF}
+                    className={styles.mobileBrand}
+                    title="Jatayu Admin"
+                  >
+                    <span className={styles.brandMark} aria-hidden="true">
+                      J
+                    </span>
+                    <span>Jatayu</span>
+                  </Link>
+                </div>
                 <div className={styles.breadcrumbsSlot} />
                 <NotificationPanel />
               </div>

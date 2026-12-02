@@ -835,3 +835,217 @@
     justify-content: space-between;
   }
 }
+
+/* Desktop layout */
+@media (min-width: 1024px) {
+  .dashboard {
+    padding: var(--admin-space-lg, 24px) 0 var(--admin-space-xl, 48px);
+  }
+
+  .stickyTopSection {
+    padding: var(--admin-space-sm, 12px) 0 var(--admin-space-md, 16px) 0;
+    margin-bottom: var(--admin-space-lg, 24px);
+  }
+
+  .breadcrumbs {
+    gap: var(--admin-space-xs, 8px);
+    margin-bottom: var(--admin-space-xs, 10px);
+    font-size: var(--admin-text-sm, 13px);
+  }
+
+  .pageHeader {
+    gap: var(--admin-space-md, 16px);
+  }
+
+  .pageTitle {
+    font-size: var(--admin-text-2xl, 30px);
+  }
+
+  .pageSubtitle {
+    font-size: var(--admin-text-base, 14px);
+  }
+
+  .backBtn {
+    gap: var(--admin-space-xs, 6px);
+    padding: var(--admin-space-xs, 7px) var(--admin-space-md, 14px);
+    min-height: var(--admin-btn-h, 36px);
+    font-size: var(--admin-text-sm, 13px);
+  }
+
+  .contentGrid {
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1.1fr);
+    gap: var(--admin-space-lg, 24px);
+  }
+
+  .mainCol,
+  .sideCol {
+    gap: var(--admin-space-md, 20px);
+    min-width: 0;
+  }
+
+  .composerFieldsGrid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--admin-space-sm, 12px);
+  }
+
+  .fieldGroup {
+    min-width: 0;
+  }
+
+  .replyItem {
+    padding: var(--admin-space-md, 14px) var(--admin-space-md, 16px);
+  }
+
+  .cardHeader {
+    padding: clamp(11px, 0.972vw, 20px) clamp(14px, 1.389vw, 26px);
+  }
+
+  .cardHeaderTitle {
+    font-size: var(--admin-text-md);
+  }
+
+  .cardBody {
+    padding: clamp(14px, 1.389vw, 26px);
+  }
+
+  .subjectPill,
+  .composerError {
+    font-size: var(--admin-text-sm);
+  }
+
+  .descriptionBox {
+    padding: var(--admin-space-md);
+  }
+
+  .descriptionText,
+  .replyMessage,
+  .noRepliesNotice {
+    font-size: var(--admin-text-base);
+    overflow-wrap: anywhere;
+  }
+
+  .repliesList {
+    gap: clamp(11px, 0.972vw, 20px);
+    max-height: clamp(360px, 52vh, 680px);
+    max-height: clamp(360px, 52dvh, 680px);
+  }
+
+  .replyTimestamp,
+  .replyRouting,
+  .charCount {
+    font-size: clamp(12px, 0.833vw, 16px);
+  }
+
+  .textarea {
+    min-height: clamp(110px, 9.722vw, 190px);
+    padding: var(--admin-space-sm) clamp(11px, 0.972vw, 20px);
+    font-size: var(--admin-text-base);
+  }
+
+  .sendBtn {
+    padding: clamp(8px, 0.694vw, 14px) clamp(16px, 1.528vw, 30px);
+    min-height: var(--admin-btn-h);
+    font-size: var(--admin-text-base);
+  }
+}
+
+/* ===== ADMIN MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023.98px) {
+  .dashboard {
+    padding: var(--admin-space-md, 16px) 0 var(--admin-space-xl, 36px);
+  }
+
+  .stickyTopSection {
+    position: relative;
+    top: auto;
+    padding: var(--admin-space-sm, 10px) 0 var(--admin-space-md, 14px);
+    margin-bottom: var(--admin-space-md, 16px);
+  }
+
+  .pageHeader {
+    align-items: flex-start;
+    gap: var(--admin-space-sm, 12px) var(--admin-space-md, 16px);
+  }
+
+  .pageHeaderText {
+    flex: 1 1 min(100%, 260px);
+    min-width: min(100%, 260px);
+  }
+
+  .pageTitle {
+    font-size: clamp(20px, 4.4vw, 28px);
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+
+  .ticketNumberAccent {
+    overflow-wrap: anywhere;
+  }
+
+  .headerActions {
+    flex-wrap: wrap;
+    max-width: 100%;
+    gap: var(--admin-space-xs, 8px);
+  }
+
+  .backBtn,
+  .closeTicketBtn,
+  .reopenTicketBtn,
+  .confirmCancelBtn {
+    min-height: var(--admin-btn-h, 44px);
+  }
+
+  .cardHeader {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding: clamp(12px, 2.5vw, 14px) clamp(14px, 3vw, 20px);
+  }
+
+  .subjectPill {
+    white-space: normal;
+    max-width: 100%;
+    font-size: clamp(11.5px, 2.6vw, 13px);
+    padding: clamp(3px, 0.8vw, 4px) clamp(8px, 2vw, 10px);
+    overflow-wrap: break-word;
+    line-height: 1.35;
+  }
+
+  .contentGrid {
+    grid-template-columns: 1fr;
+    gap: var(--admin-space-md, 16px);
+  }
+
+  .mainCol {
+    min-width: 0;
+    gap: var(--admin-space-md, 16px);
+  }
+
+  .sideCol {
+    order: 0;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: var(--admin-space-md, 16px);
+    align-items: stretch;
+  }
+
+  .repliesList {
+    max-height: min(460px, 55vh);
+    max-height: min(460px, 55dvh);
+  }
+
+  .replyItem {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .composerFieldsGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: var(--admin-space-sm, 12px);
+  }
+
+  .fieldGroup {
+    min-width: 0;
+  }
+}

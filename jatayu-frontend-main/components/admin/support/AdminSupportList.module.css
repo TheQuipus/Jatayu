@@ -172,3 +172,68 @@
   background: var(--pomegranate);
   color: var(--white);
 }
+
+/* Desktop layout */
+@media (min-width: 1024px) {
+  .kpiRowFive {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    align-items: stretch;
+  }
+
+  .errorBanner {
+    gap: var(--admin-space-md, 16px);
+    padding: var(--admin-space-sm, 12px) var(--admin-space-md, 18px);
+    margin-bottom: var(--admin-space-md, 16px);
+  }
+
+  .errorBannerContent {
+    gap: var(--admin-space-sm, 10px);
+    font-size: var(--admin-text-base, 14px);
+  }
+
+  .errorRetryBtn {
+    padding: var(--admin-space-xs, 6px) var(--admin-space-md, 14px);
+    min-height: var(--admin-btn-h, 36px);
+    font-size: var(--admin-text-sm, 13px);
+  }
+
+  .ticketIdPill,
+  .roleBadge {
+    font-size: var(--admin-text-sm);
+    padding: clamp(3px, 0.278vw, 6px) clamp(8px, 0.694vw, 14px);
+  }
+
+  .supportTable {
+    width: 100%;
+    min-width: clamp(1020px, 76.39vw, 1480px);
+  }
+
+  .supportTable th {
+    padding: clamp(8px, 0.694vw, 14px) clamp(10px, 0.972vw, 18px);
+    font-size: clamp(12px, 0.833vw, 15px);
+    white-space: nowrap;
+  }
+
+  .supportTable td {
+    padding: clamp(8px, 0.694vw, 14px) clamp(10px, 0.972vw, 18px);
+    font-size: var(--admin-text-base);
+  }
+
+  .supportTable th select {
+    min-width: clamp(88px, 6.667vw, 128px);
+    font-size: var(--admin-text-base);
+  }
+}
+
+/* ===== ADMIN MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .kpiRowFive {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr)) !important;
+    align-items: stretch;
+  }
+
+  .errorRetryBtn {
+    min-height: var(--admin-btn-h, 44px);
+    font-size: var(--admin-text-sm, 13px);
+  }
+}

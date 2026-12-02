@@ -60,11 +60,12 @@ export default function ProfileRecentBookings({
 
   return (
     <div className={styles.activityCard}>
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "16px" }}>
+      <div className={styles.headerRow} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "16px" }}>
         <h3 className={styles.sectionTitle} style={{ margin: 0 }}>Recent Session History</h3>
         {setActiveTab ? (
           <button
             type="button"
+            className={styles.viewAllLink}
             onClick={() => {
               if (onSelectBooking) onSelectBooking(null);
               setActiveTab("activity");
@@ -74,13 +75,14 @@ export default function ProfileRecentBookings({
             View all →
           </button>
         ) : (
-          <Link href="#" style={{ fontSize: "13px", fontWeight: 600, color: "var(--tango)", textDecoration: "none" }}>
+          <Link href="#" className={styles.viewAllLink} style={{ fontSize: "13px", fontWeight: 600, color: "var(--tango)", textDecoration: "none" }}>
             View all →
           </Link>
         )}
       </div>
 
-      <table className={styles.table}>
+      <div className={styles.tableWrapper}>
+        <table className={styles.table}>
         <thead>
           <tr>
             <th>Session Topic</th>
@@ -129,7 +131,8 @@ export default function ProfileRecentBookings({
             </tr>
           ))}
         </tbody>
-      </table>
+        </table>
+      </div>
     </div>
   );
 }
