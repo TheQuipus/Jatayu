@@ -406,25 +406,13 @@ export default function BookingCalendar({ className = "" }: BookingCalendarProps
   }, [apiBookings]);
 
   const allBookingOffsets = useMemo(() => {
-<<<<<<< HEAD
     const offsetSet = new Set(upcomingBookings.map((b) => b.dayOffset));
     offsetSet.add(0);
-=======
-    const offsetsWithBookings = Array.from(
-      new Set(upcomingBookings.map((b) => Math.trunc(b.dayOffset)))
-    ).sort((a, b) => a - b);
->>>>>>> main
 
     let lastOffset = Math.max(...offsetSet);
     while (offsetSet.size < 7) {
       lastOffset += 1;
-<<<<<<< HEAD
       offsetSet.add(lastOffset);
-=======
-      if (!offsetsWithBookings.includes(lastOffset)) {
-        offsetsWithBookings.push(lastOffset);
-      }
->>>>>>> main
     }
 
     return Array.from(offsetSet).sort((a, b) => a - b);
