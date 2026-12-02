@@ -1066,12 +1066,75 @@
 }
 
 /* ===== ADMIN MOBILE/TABLET (<=1023px) ===== */
-@media (max-width: 1023px) {
+@media (max-width: 1023.98px) {
+  .walletView,
   .walletTopThreeGrid,
+  .walletMidGrid,
+  .walletLowerGrid,
+  .walletJatayuCard,
+  .walletProCreditsCard,
+  .walletRefundCreditsCard,
+  .subscriptionCard,
+  .addFundsCard,
+  .creditUsageCard,
+  .txCard,
+  .walletPoliciesCard {
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .walletHeaderRow,
+  .cardTopRow,
+  .subHeaderRow,
+  .planRenewalBanner,
+  .txHeaderRow,
+  .txTabs,
+  .txItem,
+  .progressMeta {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .walletTopThreeGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: var(--admin-space-md, 16px);
+  }
+
   .walletMidGrid,
   .walletLowerGrid {
     grid-template-columns: 1fr;
     gap: var(--admin-space-md, 16px);
+  }
+
+  .walletJatayuCard,
+  .walletProCreditsCard,
+  .walletRefundCreditsCard,
+  .subscriptionCard,
+  .addFundsCard,
+  .creditUsageCard,
+  .txCard,
+  .walletPoliciesCard {
+    padding: clamp(16px, 3.5vw, 24px);
+  }
+
+  .usageBreakdownGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 110px), 1fr));
+    gap: var(--admin-space-sm, 10px);
+  }
+
+  .chipGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 88px), 1fr));
+  }
+
+  .amountChip,
+  .btnAddFundsTop,
+  .btnWhitePill,
+  .btnOutlineDark,
+  .btnSecondary,
+  .txTab,
+  .payNowBtn {
+    min-height: var(--admin-btn-h, 44px);
   }
 
   .policiesGrid {
