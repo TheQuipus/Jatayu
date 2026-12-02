@@ -772,7 +772,29 @@
 
   .helpSearchBox {
     max-width: min(100%, 680px);
-    flex-wrap: wrap;
+    min-width: 0;
+    flex-wrap: nowrap;
+    gap: clamp(8px, 0.833vw, 12px);
+    padding: 6px 6px 6px clamp(12px, 1.111vw, 16px);
+  }
+
+  .searchIconLeft {
+    flex: 0 0 auto;
+  }
+
+  .helpSearchInput {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    font-size: clamp(12px, 0.972vw, 14px);
+    text-overflow: ellipsis;
+  }
+
+  .helpSearchBtn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 8px clamp(12px, 1.389vw, 20px);
+    font-size: clamp(12px, 0.972vw, 14px);
   }
 
   .topicsGrid,
