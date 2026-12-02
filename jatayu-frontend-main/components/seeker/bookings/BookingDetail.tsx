@@ -1,22 +1,25 @@
 "use client";
 
-import { useCallback, useMemo, useState, useEffect } from "react";
+import { useCallback, useMemo, useRef, useState, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { useSeekerBreadcrumbs } from "@/components/seeker/SeekerShellContext";
 import type { BookingDetail } from "@/lib/seekerDashboard";
 import ActiveRoom from "./ActiveRoom";
 import ReviewScreen from "./ReviewScreen";
-import { getBookingReview, submitBookingReview } from '@/lib/reviewApi';
+import { getBookingReview, submitBookingReview, type ReviewFeedbackDetails } from '@/lib/reviewApi';
+import { completeAgoraSession } from "@/lib/agoraSessionApi";
+import { getSessionClosesAtMs } from "@/lib/sessionWindowState";
 import BookingDetailInfo from "./BookingDetailInfo";
 import { useAgoraRoom, type AgoraTextMessage } from "@/hooks/useAgoraRoom";
 import { usePersistentSessionNotes } from "@/hooks/usePersistentSessionNotes";
 
 type BookingDetailViewProps = {
   booking: BookingDetail;
+  onRefreshBooking?: () => Promise<void>;
 };
 
-export default function BookingDetailView({ booking }: BookingDetailViewProps) {
+export default function BookingDetailView({ booking, onRefreshBooking }: BookingDetailViewProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const action = searchParams.get("action");
@@ -80,6 +83,9 @@ export default function BookingDetailView({ booking }: BookingDetailViewProps) {
     if (sent) setNewMessage("");
   };
 
+  const expirySyncedForRef = useRef<string | null>(null);
+  const closesAtMs = useMemo(() => getSessionClosesAtMs(booking), [booking]);
+
   useEffect(() => {
     let active = true;
     setSubmittedReview(null);
@@ -89,10 +95,54 @@ export default function BookingDetailView({ booking }: BookingDetailViewProps) {
       if (active && review) setSubmittedReview({ rating: review.rating, comment: review.comment, date: new Date(review.createdAt).toLocaleDateString('en-IN'), reply: review.reply });
     }).catch((error) => console.error('Unable to load review:', error.message));
     return () => { active = false; };
-  }, [booking.id, sessionState]);
+  }, [booking.id, booking.status, sessionState]);
 
-  const handleSubmitReview = async (rating: number, comment: string) => {
-    const { review, creditsAwarded } = await submitBookingReview(booking.id, rating, comment);
+  useEffect(() => {
+    if (booking.status !== "confirmed" || closesAtMs === null) return;
+    let active = true;
+    const triggerExpirySync = () => {
+      if (expirySyncedForRef.current === booking.id) return;
+      expirySyncedForRef.current = booking.id;
+      void completeAgoraSession(booking.id, "seeker")
+        .catch(() => undefined)
+        .then(() => onRefreshBooking?.())
+        .catch(() => undefined)
+        .then(() => getBookingReview(booking.id))
+        .then(({ review, canReview: nextCanReview }) => {
+          if (!active) return;
+          setCanReview(nextCanReview);
+          if (review) {
+            setSubmittedReview({
+              rating: review.rating,
+              comment: review.comment,
+              date: new Date(review.createdAt).toLocaleDateString("en-IN"),
+              reply: review.reply,
+            });
+          }
+          setSessionState((prev) => (prev === "active" ? prev : "completed"));
+        })
+        .catch(() => undefined);
+    };
+
+    const remaining = closesAtMs - Date.now();
+    if (remaining <= 0) {
+      triggerExpirySync();
+      return () => { active = false; };
+    }
+
+    const timer = window.setTimeout(triggerExpirySync, remaining + 250);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [booking.id, booking.status, closesAtMs, onRefreshBooking]);
+
+  const handleSubmitReview = async (
+    rating: number,
+    comment: string,
+    details?: ReviewFeedbackDetails,
+  ) => {
+    const { review, creditsAwarded } = await submitBookingReview(booking.id, rating, comment, details);
     setCanReview(false);
     setSubmittedReview({
       rating: review.rating,
@@ -143,8 +193,15 @@ export default function BookingDetailView({ booking }: BookingDetailViewProps) {
             router.replace(`/seeker/bookings/${booking.id}`);
           }
         }}
-        onFinishSession={() => {
-          setSessionState('completed');
+        onFinishSession={async () => {
+          if (closesAtMs !== null && Date.now() < closesAtMs) {
+            setSessionState("detail");
+            router.replace(`/seeker/bookings/${booking.id}`);
+            return;
+          }
+          await completeAgoraSession(booking.id, "seeker").catch(() => undefined);
+          await onRefreshBooking?.().catch(() => undefined);
+          setSessionState("completed");
           router.replace(`/seeker/bookings/${booking.id}/?action=review`);
         }}
       />

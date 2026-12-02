@@ -27,6 +27,7 @@ import {
   type BookingDetail,
 } from "@/lib/seekerDashboard";
 import { fetchSeekerBookings, pokeBookingExpert, toBookingDetail } from "@/lib/seekerBookingApi";
+import { isSessionWindowExpired } from "@/lib/sessionWindowState";
 import styles from "./BookingCalendar.module.css";
 
 const CONSULTATION_ICONS: Record<ConsultationType, typeof MessageSquare> = {
@@ -405,13 +406,25 @@ export default function BookingCalendar({ className = "" }: BookingCalendarProps
   }, [apiBookings]);
 
   const allBookingOffsets = useMemo(() => {
+<<<<<<< HEAD
     const offsetSet = new Set(upcomingBookings.map((b) => b.dayOffset));
     offsetSet.add(0);
+=======
+    const offsetsWithBookings = Array.from(
+      new Set(upcomingBookings.map((b) => Math.trunc(b.dayOffset)))
+    ).sort((a, b) => a - b);
+>>>>>>> main
 
     let lastOffset = Math.max(...offsetSet);
     while (offsetSet.size < 7) {
       lastOffset += 1;
+<<<<<<< HEAD
       offsetSet.add(lastOffset);
+=======
+      if (!offsetsWithBookings.includes(lastOffset)) {
+        offsetsWithBookings.push(lastOffset);
+      }
+>>>>>>> main
     }
 
     return Array.from(offsetSet).sort((a, b) => a - b);
@@ -419,7 +432,17 @@ export default function BookingCalendar({ className = "" }: BookingCalendarProps
 
   const visibleDays = useMemo(() => {
     const currentBatch = allBookingOffsets.slice(pageStart, pageStart + 7);
-    return currentBatch.map((offset) => addDays(today, offset));
+    const seen = new Set<string>();
+    const uniqueDays: Date[] = [];
+    for (const offset of currentBatch) {
+      const candidate = startOfDay(addDays(today, offset));
+      const key = candidate.toISOString();
+      if (!seen.has(key)) {
+        seen.add(key);
+        uniqueDays.push(candidate);
+      }
+    }
+    return uniqueDays;
   }, [today, allBookingOffsets, pageStart]);
 
   const hasFarawayBooking = useMemo(() => {
@@ -559,6 +582,7 @@ export default function BookingCalendar({ className = "" }: BookingCalendarProps
                     }
                     if (booking.status === "confirmed") {
                       const countdown = getConfirmedCountdown(booking.id);
+                      const isExpired = isSessionWindowExpired(booking, currentTime);
                       return (
                         <div
                           key={booking.id}
@@ -606,6 +630,22 @@ export default function BookingCalendar({ className = "" }: BookingCalendarProps
                                 <div className={styles.countdownBox}>
                                   <span className={styles.countdownText}>{countdown}</span>
                                 </div>
+                              </div>
+                            </>
+                          ) : isExpired ? (
+                            <>
+                              <div className={styles.confirmedDivider} />
+                              <div className={styles.joinActionBox}>
+                                <ContinueButton
+                                  label="Write Review"
+                                  showArrow={false}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    e.preventDefault();
+                                    router.push(`${getBookingDetailHref(booking.id)}?action=review`);
+                                  }}
+                                  className={styles.joinBtn}
+                                />
                               </div>
                             </>
                           ) : (

@@ -1,0 +1,178 @@
+.wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+}
+
+.photoAvatarWrap {
+  position: relative;
+  width: 80px;
+  height: 80px;
+  flex-shrink: 0;
+  cursor: pointer;
+  overflow: visible;
+}
+
+.photoAvatarInner {
+  position: relative;
+  display: block;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.02);
+  overflow: hidden;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.photoAvatarWrap:hover .photoAvatarInner {
+  border-color: var(--pomegranate, #e53b17);
+  background: rgba(229, 59, 23, 0.08);
+}
+
+.photoAvatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.photoScrim {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(11, 13, 20, 0.48);
+  transition: background-color 0.2s ease;
+  pointer-events: none;
+}
+
+.photoAvatarWrap:hover .photoScrim {
+  background: rgba(11, 13, 20, 0.62);
+}
+
+.uploadOverlayTrigger {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-body);
+  color: #e53b17;
+  text-transform: uppercase;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  padding: 6px 0;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.labelText {
+  display: block;
+  overflow: hidden;
+  height: 1.2em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.labelTrack {
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.3s ease;
+}
+
+.labelUp {
+  display: block;
+  height: 1.2em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.photoAvatarWrap:hover .labelTrack {
+  transform: translateY(-50%);
+}
+
+.photoPlusBtn {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #e53b17;
+  color: var(--white, #ffffff);
+  border: 2px solid #14171d;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(229, 59, 23, 0.3);
+  outline: none;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.hiddenFileInput {
+  display: none;
+}
+
+.titleWrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.titleWrap :global(.MuiInputBase-input),
+.titleWrap :global(.MuiInputBase-input:hover),
+.titleWrap :global(.MuiInputBase-input:focus),
+.titleWrap :global(.MuiInputBase-input:focus-visible) {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.charCounter {
+  position: absolute;
+  right: 0;
+  bottom: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.35);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.charCounterVisible {
+  opacity: 1;
+}
+
+.photoErrorText {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.35;
+  color: #ff9b9b;
+}
+
+@media (max-width: 480px) {
+  .row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .titleWrap {
+    width: 100%;
+  }
+}

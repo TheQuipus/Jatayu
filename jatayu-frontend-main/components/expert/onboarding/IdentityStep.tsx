@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { Plus } from "lucide-react";
 import OnboardingStepTitle from "./OnboardingStepTitle";
 import OnboardingProgressBar from "./OnboardingProgressBar";
+import OnboardingAvatarTitleField from "@/components/ui/OnboardingAvatarTitleField";
 import TextButton from "@/components/ui/TextButton";
 import TonePillButton from "@/components/ui/TonePillButton";
 import ContinueButton from "@/components/ui/ContinueButton";
@@ -327,66 +327,19 @@ export default function IdentityStep({
 
         <div className={styles.splitLayout}>
           <div className={styles.inputsColumn}>
-            {/* Photo Upload Header */}
-            <div className={styles.photoUploadContainer}>
-              <label
-                htmlFor="identity-photo-upload"
-                className={styles.photoAvatarWrap}
-                aria-label="Upload profile photo"
-              >
-                <span className={styles.photoAvatarInner}>
-                  {isRemotePhoto ? (
-                    <img
-                      src={profilePhotoSrc}
-                      alt="Expert profile headshot"
-                      className={styles.photoAvatar}
-                    />
-                  ) : (
-                    <Image
-                      src={profilePhotoSrc}
-                      alt="Expert profile headshot"
-                      width={80}
-                      height={80}
-                      className={styles.photoAvatar}
-                    />
-                  )}
-                </span>
-                <span className={styles.photoPlusBtn} aria-hidden="true">
-                  <Plus size={14} />
-                </span>
-              </label>
-              <input
-                ref={fileInputRef}
-                id="identity-photo-upload"
-                type="file"
-                accept="image/jpeg,image/png,image/webp,image/gif"
-                className={styles.hiddenFileInput}
-                onChange={handlePhotoChange}
-              />
-              <div className={styles.photoUploadInfo}>
-                <h3 className={styles.photoUploadTitle}>Profile Photo</h3>
-                <p className={`${styles.photoUploadDesc} ${photoError ? styles.photoUploadDescError : ""}`}>
-                  {photoError || "Clear, professional headshot. Max 5MB."}
-                </p>
-              </div>
-            </div>
-
-            {/* PROFESSIONAL TITLE */}
-            <div className={styles.fieldGroup}>
-              <label htmlFor="title-input" className={styles.fieldLabel}>
-                Professional Title
-              </label>
-              <div className={styles.singleLineWrapper}>
-                <input
-                  id="title-input"
-                  type="text"
-                  value={safeTitle}
-                  onChange={(e) => handleTitleChange(e.target.value.slice(0, maxChars))}
-                  className={styles.textField}
-                  placeholder="e.g. Software Engineering Specialist"
-                />
-              </div>
-            </div>
+            <OnboardingAvatarTitleField
+              inputId="identity-photo-upload"
+              fileInputRef={fileInputRef}
+              profilePhotoSrc={profilePhotoSrc}
+              photoAlt="Expert profile headshot"
+              isRemoteOrUploadedPhoto={isRemotePhoto}
+              onPhotoChange={handlePhotoChange}
+              photoError={photoError}
+              professionalTitle={safeTitle}
+              onProfessionalTitleChange={handleTitleChange}
+              titleInputId="title-input"
+              maxLength={maxChars}
+            />
 
             {/* TAG LINE */}
             <div className={styles.fieldGroup}>

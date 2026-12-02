@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useCallback, useState, useEffect, useMemo, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -28,7 +28,12 @@ import {
 } from "lucide-react";
 import { getRequestDetailById, mapExpertRequestDetail, type RequestDetailModel } from "@/lib/expertRequestDetailStore";
 import { getExpertRequestById } from "@/lib/api";
+<<<<<<< HEAD
 import { toggleGlobalSupportForm } from "@/lib/supportApi";
+=======
+import { completeAgoraSession } from "@/lib/agoraSessionApi";
+import { getSessionClosesAtMs } from "@/lib/sessionWindowState";
+>>>>>>> main
 import ExpertReportForm from "@/app/expert/(app)/report/[requestId]/ExpertReportForm";
 import AcceptRequestModal from "./AcceptRequestModal";
 import DeclineRequestModal from "./DeclineRequestModal";
@@ -86,6 +91,25 @@ export default function ExpertRequestDetail({ requestId }: { requestId?: string 
     setCurrentTime(Date.now());
   };
 
+  const expirySyncedForRef = useRef<string | null>(null);
+
+  const loadRequestDetail = useCallback(async () => {
+    try {
+      const request = await getExpertRequestById(activeRequestId);
+      const detail = mapExpertRequestDetail(request);
+      setData(detail);
+      setRequestStatus(detail.status);
+      updateStoredRequestStatus(detail.id, detail.status);
+      setLoading(false);
+      return detail;
+    } catch (err) {
+      console.error("Failed to load expert request detail from API:", err);
+      setLoadError(err instanceof Error ? err.message : "Unable to load request details.");
+      setLoading(false);
+      return null;
+    }
+  }, [activeRequestId]);
+
   useEffect(() => {
     let isSubscribed = true;
     setLoading(true);
@@ -97,6 +121,7 @@ export default function ExpertRequestDetail({ requestId }: { requestId?: string 
           const detail = mapExpertRequestDetail(request);
           setData(detail);
           setRequestStatus(detail.status);
+          updateStoredRequestStatus(detail.id, detail.status);
           setLoading(false);
         }
       })
@@ -129,6 +154,50 @@ export default function ExpertRequestDetail({ requestId }: { requestId?: string 
     }, 1000);
     return () => clearInterval(interval);
   }, [requestStatus]);
+
+  const closesAtMs = useMemo(
+    () =>
+      getSessionClosesAtMs({
+        sessionAccess: data.sessionAccess,
+        scheduledStartAt: data.scheduledStartAt,
+        scheduledEndAt: data.scheduledEndAt,
+        scheduledDate: data.sessionDetails?.requestedDate,
+        duration: data.sessionDetails?.duration,
+      }),
+    [
+      data.sessionAccess,
+      data.scheduledStartAt,
+      data.scheduledEndAt,
+      data.sessionDetails?.requestedDate,
+      data.sessionDetails?.duration,
+    ],
+  );
+  const isExpiredSession = closesAtMs !== null && currentTime >= closesAtMs;
+
+  useEffect(() => {
+    if (requestStatus !== "accepted" || closesAtMs === null) return;
+    const triggerExpirySync = () => {
+      if (expirySyncedForRef.current === data.id) return;
+      expirySyncedForRef.current = data.id;
+      void completeAgoraSession(data.id, "expert")
+        .catch(() => undefined)
+        .then(() => {
+          updateStoredRequestStatus(data.id, "completed");
+          setRequestStatus("completed");
+          return loadRequestDetail();
+        })
+        .catch(() => undefined);
+    };
+
+    const remaining = closesAtMs - Date.now();
+    if (remaining <= 0) {
+      triggerExpirySync();
+      return;
+    }
+
+    const timer = window.setTimeout(triggerExpirySync, remaining + 250);
+    return () => window.clearTimeout(timer);
+  }, [data.id, requestStatus, closesAtMs, loadRequestDetail]);
 
   const targetTimeMs = useMemo(() => {
     if (data.sessionAccess?.opensAt) {
@@ -279,9 +348,17 @@ export default function ExpertRequestDetail({ requestId }: { requestId?: string 
         formatLabel={data.sessionDetails.format}
         scheduledEndAt={data.scheduledEndAt}
         onLeaveRoom={() => setIsInActiveRoom(false)}
-        onFinishSession={() => {
+        onFinishSession={async () => {
           setIsInActiveRoom(false);
+          if (closesAtMs !== null && Date.now() >= closesAtMs) {
+            await completeAgoraSession(data.id, "expert").catch(() => undefined);
+            updateStoredRequestStatus(data.id, "completed");
+            setRequestStatus("completed");
+            await loadRequestDetail();
+            return;
+          }
           updateStoredRequestStatus(data.id, "accepted");
+          setRequestStatus("accepted");
         }}
       />
     );
@@ -417,7 +494,7 @@ export default function ExpertRequestDetail({ requestId }: { requestId?: string 
                     </div>
                   </div>
                 </div>
-              ) : requestStatus === "completed" ? (
+              ) : requestStatus === "completed" || (requestStatus === "accepted" && isExpiredSession) ? (
                 <div className={styles.completedBadgeWrap}>
                   <div className={styles.chewyCard}>
                     <div className={styles.chewyTopHeader}>

@@ -144,7 +144,7 @@ export default function ExpertActiveVideoRoom({
   const [confirmModalConfig, setConfirmModalConfig] = useState<{
     isOpen: boolean;
     title: string;
-    message: string;
+    message: React.ReactNode;
     confirmText: string;
     cancelText: string;
     variant: "warning" | "danger" | "default";
@@ -165,7 +165,21 @@ export default function ExpertActiveVideoRoom({
     setConfirmModalConfig({
       isOpen: true,
       title: "Finish Consultation?",
-      message: "Are you sure you want to end this video session?",
+      message: (
+        <ul
+          style={{
+            listStyle: "disc",
+            textAlign: "left",
+            paddingLeft: "20px",
+            width: "fit-content",
+            maxWidth: "100%",
+            margin: "0 auto",
+          }}
+        >
+          <li>Are you sure you want to leave this session?</li>
+          <li>You can rejoin anytime before the session ends.</li>
+        </ul>
+      ),
       confirmText: "Yes, Finish Session",
       cancelText: "No, Keep Call Active",
       variant: "danger",
