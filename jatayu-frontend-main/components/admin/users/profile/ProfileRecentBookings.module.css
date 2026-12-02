@@ -52,27 +52,47 @@
     grid-template-columns: minmax(100%, max-content);
     width: 100%;
     padding: var(--admin-space-md, 20px);
-    overflow-x: visible;
+    overflow-x: auto;
     min-width: 0;
+  }
+
+  .table {
+    font-size: var(--admin-text-sm, 13px);
+  }
+
+  .table th {
+    padding: clamp(8px, 0.694vw, 14px) clamp(8px, 0.833vw, 16px);
+    font-size: clamp(12px, 0.833vw, 15px);
+    white-space: nowrap;
+  }
+
+  .table td {
+    padding: clamp(8px, 0.833vw, 16px) clamp(8px, 0.833vw, 16px);
+    font-size: var(--admin-text-sm);
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .activityCard {
+    overflow-x: visible;
   }
 
   .table {
     width: 100%;
     table-layout: fixed;
-    font-size: clamp(12px, 0.903vw, 14px);
   }
 
   .table th {
     white-space: normal;
     overflow-wrap: break-word;
-    padding: clamp(6px, 0.694vw, 12px) clamp(3px, 0.833vw, 14px);
-    font-size: clamp(10px, 0.764vw, 13px);
-    letter-spacing: 0.03em;
+    padding: clamp(6px, 0.694vw, 10px) clamp(4px, 0.417vw, 6px);
+    font-size: clamp(11px, 0.764vw, 12px);
+    letter-spacing: 0.02em;
   }
 
   .table td {
-    padding: clamp(8px, 0.833vw, 14px) clamp(3px, 0.833vw, 14px);
-    font-size: clamp(12px, 0.903vw, 14px);
+    padding: clamp(8px, 0.833vw, 12px) clamp(4px, 0.417vw, 6px);
+    font-size: clamp(12px, 0.903vw, 13px);
     overflow-wrap: anywhere;
   }
 
@@ -116,7 +136,7 @@
     max-width: 100%;
     width: 100%;
     line-height: 1.2;
-    padding: clamp(4px, 0.278vw, 6px) clamp(4px, 0.556vw, 8px);
+    padding: 4px 5px;
   }
 
   .tagVerified {
