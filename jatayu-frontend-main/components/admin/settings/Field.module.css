@@ -21,3 +21,15 @@
   line-height: 1.45;
   color: var(--dove-gray);
 }
+
+/* Desktop layout */
+@media (min-width: 1024px) {
+  .field {
+    gap: var(--admin-space-xs);
+  }
+
+  .fieldLabel,
+  .fieldHint {
+    font-size: clamp(12px, 0.833vw, 16px);
+  }
+}
