@@ -2,8 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { getSeekerToken, seekerHeartbeat, seekerLogout } from "@/lib/api";
 import {
+  getSeekerPublicConfig,
+  getSeekerToken,
+  seekerHeartbeat,
+  seekerLogout,
+} from "@/lib/api";
+import {
+  broadcastSeekerSessionMessage,
   getCachedSeekerIdleConfig,
   getEffectiveSeekerWarningSeconds,
   getLastSeekerActivityAt,
@@ -17,6 +23,7 @@ import {
   SEEKER_IDLE_CONFIG_UPDATED_EVENT,
   SEEKER_LAST_ACTIVITY_KEY,
   SEEKER_SESSION_CHANNEL,
+  setCachedSeekerIdleConfig,
   triggerSeekerSessionLogout,
   type SeekerIdleConfig,
   type SeekerSessionBroadcastMessage,
@@ -24,6 +31,9 @@ import {
 
 const SERVER_HEARTBEAT_INTERVAL_MS = 60_000;
 const EXEMPT_LEASE_REFRESH_INTERVAL_MS = 20_000;
+const SERVER_CONFIG_SYNC_INTERVAL_MS = 25_000;
+const SERVER_CONFIG_MIN_GAP_MS = 10_000;
+const HEARTBEAT_TIMEOUT_MS = 5_000;
 
 export function useSeekerIdleTimeout() {
   const pathname = usePathname();
@@ -37,28 +47,53 @@ export function useSeekerIdleTimeout() {
   const warningOpenRef = useRef(false);
   const extendingRef = useRef(false);
   const lastServerHeartbeatRef = useRef(0);
+  const lastConfigSyncRef = useRef(0);
   const wasExemptRef = useRef(isExempt);
 
   useEffect(() => {
     warningOpenRef.current = warningOpen;
   }, [warningOpen]);
 
-  const syncConfigFromCache = useCallback(() => {
-    const cached = getCachedSeekerIdleConfig();
-    setConfig(cached);
-    if (cached.idleTimeoutMinutes <= 0) {
+  const applyIdleConfig = useCallback((next: SeekerIdleConfig) => {
+    setConfig(next);
+    if (next.idleTimeoutMinutes <= 0) {
       setWarningOpen(false);
     }
   }, []);
+
+  const syncConfigFromCache = useCallback(() => {
+    const cached = getCachedSeekerIdleConfig();
+    applyIdleConfig(cached);
+  }, [applyIdleConfig]);
+
+  const syncConfigFromServer = useCallback(
+    (force = false) => {
+      if (typeof window === "undefined" || !getSeekerToken()) return;
+      const now = Date.now();
+      if (!force && now - lastConfigSyncRef.current < SERVER_CONFIG_MIN_GAP_MS) {
+        return;
+      }
+      lastConfigSyncRef.current = now;
+      void getSeekerPublicConfig()
+        .then((res) => {
+          const remote = res?.seekerIdleConfig;
+          if (remote && typeof remote.idleTimeoutMinutes === "number") {
+            setCachedSeekerIdleConfig(remote);
+            applyIdleConfig(remote);
+          }
+        })
+        .catch(() => {
+          // Ignore transient config sync errors
+        });
+    },
+    [applyIdleConfig],
+  );
 
   useEffect(() => {
     const onConfigEvent = (event: Event) => {
       const detail = (event as CustomEvent<SeekerIdleConfig>).detail;
       if (detail) {
-        setConfig(detail);
-        if (detail.idleTimeoutMinutes <= 0) {
-          setWarningOpen(false);
-        }
+        applyIdleConfig(detail);
       } else {
         syncConfigFromCache();
       }
@@ -68,25 +103,29 @@ export function useSeekerIdleTimeout() {
     return () => {
       window.removeEventListener(SEEKER_IDLE_CONFIG_UPDATED_EVENT, onConfigEvent);
     };
-  }, [syncConfigFromCache]);
+  }, [applyIdleConfig, syncConfigFromCache]);
 
-  const maybeSendHeartbeat = useCallback((force = false) => {
-    if (!getSeekerToken()) return;
-    const now = Date.now();
-    if (!force && now - lastServerHeartbeatRef.current < SERVER_HEARTBEAT_INTERVAL_MS) {
-      return;
-    }
-    lastServerHeartbeatRef.current = now;
-    void seekerHeartbeat()
-      .then((res) => {
-        if (res?.idleConfig) {
-          setConfig(res.idleConfig);
-        }
-      })
-      .catch(() => {
-        // 401 is handled globally by handleSeekerApiUnauthorized
-      });
-  }, []);
+  const maybeSendHeartbeat = useCallback(
+    (force = false) => {
+      if (!getSeekerToken()) return;
+      const now = Date.now();
+      if (!force && now - lastServerHeartbeatRef.current < SERVER_HEARTBEAT_INTERVAL_MS) {
+        return;
+      }
+      lastServerHeartbeatRef.current = now;
+      void seekerHeartbeat()
+        .then((res) => {
+          if (res?.idleConfig) {
+            setCachedSeekerIdleConfig(res.idleConfig);
+            applyIdleConfig(res.idleConfig);
+          }
+        })
+        .catch(() => {
+          // 401 is handled globally by handleSeekerApiUnauthorized
+        });
+    },
+    [applyIdleConfig],
+  );
 
   // Manage exempt lease + fresh timer reset when returning from an exempt route
   useEffect(() => {
@@ -170,6 +209,7 @@ export function useSeekerIdleTimeout() {
 
     getLastSeekerActivityAt();
     evaluateIdleState();
+    syncConfigFromServer(true);
 
     const handleUserActivity = () => {
       if (isExempt || warningOpenRef.current || config.idleTimeoutMinutes <= 0) return;
@@ -192,6 +232,7 @@ export function useSeekerIdleTimeout() {
 
     const handleVisibilityOrFocus = () => {
       if (!document.hidden) {
+        syncConfigFromServer(false);
         evaluateIdleState();
       }
     };
@@ -221,8 +262,7 @@ export function useSeekerIdleTimeout() {
           if (msg.type === "LOGOUT") {
             triggerSeekerSessionLogout(msg.reason);
           } else if (msg.type === "CONFIG_UPDATED") {
-            setConfig(msg.config);
-            if (msg.config.idleTimeoutMinutes <= 0) setWarningOpen(false);
+            applyIdleConfig(msg.config);
           } else if (msg.type === "EXTENDED" || msg.type === "ACTIVITY") {
             evaluateIdleState();
           }
@@ -233,6 +273,11 @@ export function useSeekerIdleTimeout() {
     }
 
     const intervalId = window.setInterval(evaluateIdleState, 1000);
+    const configPollId = window.setInterval(() => {
+      if (!isExempt) {
+        syncConfigFromServer(false);
+      }
+    }, SERVER_CONFIG_SYNC_INTERVAL_MS);
 
     return () => {
       for (const eventName of activityEvents) {
@@ -243,28 +288,52 @@ export function useSeekerIdleTimeout() {
       window.removeEventListener("storage", handleStorage);
       if (channel) channel.close();
       window.clearInterval(intervalId);
+      window.clearInterval(configPollId);
     };
-  }, [config.idleTimeoutMinutes, evaluateIdleState, isExempt, maybeSendHeartbeat, syncConfigFromCache]);
+  }, [
+    applyIdleConfig,
+    config.idleTimeoutMinutes,
+    evaluateIdleState,
+    isExempt,
+    maybeSendHeartbeat,
+    syncConfigFromCache,
+    syncConfigFromServer,
+  ]);
 
   const staySignedIn = useCallback(async () => {
     if (extendingRef.current) return;
     extendingRef.current = true;
     setIsExtending(true);
+
+    // Optimistically reset local activity and dismiss the popup immediately
+    const extendedAt = recordSeekerActivity(true);
+    broadcastSeekerSessionMessage({ type: "EXTENDED", at: extendedAt });
+    lastServerHeartbeatRef.current = extendedAt;
+    setWarningOpen(false);
+
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timeoutId = controller
+      ? window.setTimeout(() => controller.abort(), HEARTBEAT_TIMEOUT_MS)
+      : null;
+
     try {
-      const res = await seekerHeartbeat();
-      recordSeekerActivity(true);
-      lastServerHeartbeatRef.current = Date.now();
+      const res = await seekerHeartbeat(
+        controller ? { signal: controller.signal } : undefined,
+      );
       if (res?.idleConfig) {
-        setConfig(res.idleConfig);
+        setCachedSeekerIdleConfig(res.idleConfig);
+        applyIdleConfig(res.idleConfig);
       }
-      setWarningOpen(false);
-    } catch {
-      // 401 is handled by handleSeekerApiUnauthorized -> logout redirect
+    } catch (error) {
+      // 401 is handled globally by handleSeekerApiUnauthorized -> redirect to /login.
+      // Transient 5xx/network errors must not trap the user inside an unresponsive modal.
+      console.warn("[Seeker Idle] Heartbeat extension warning:", error);
     } finally {
+      if (timeoutId !== null) window.clearTimeout(timeoutId);
       extendingRef.current = false;
       setIsExtending(false);
     }
-  }, []);
+  }, [applyIdleConfig]);
 
   const logoutNow = useCallback(() => {
     setWarningOpen(false);
@@ -282,4 +351,3 @@ export function useSeekerIdleTimeout() {
     logoutNow,
   };
 }
-

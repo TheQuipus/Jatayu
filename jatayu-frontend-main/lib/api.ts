@@ -964,13 +964,14 @@ export async function getAdminMe(): Promise<AdminAuthUser> {
   });
 }
 
-export async function adminHeartbeat(): Promise<{
+export async function adminHeartbeat(options?: { signal?: AbortSignal }): Promise<{
   ok: boolean;
   lastActivityAt: string;
   idleConfig: AdminIdleConfig;
 }> {
   return adminApiFetch("/api/admin/auth/heartbeat", {
     method: "POST",
+    ...(options?.signal ? { signal: options.signal } : {}),
   });
 }
 
@@ -1001,6 +1002,7 @@ export interface PublicConfig {
   linkedinLoginEnabled: boolean;
   googleClientId?: string;
   linkedinClientId?: string;
+  seekerIdleConfig?: SeekerIdleConfig;
 }
 
 export async function getPublicConfig(): Promise<PublicConfig> {
@@ -1411,13 +1413,14 @@ export function getSeekerMe(): Promise<Record<string, unknown>> {
   return apiFetch<Record<string, unknown>>("/api/seeker/me");
 }
 
-export async function seekerHeartbeat(): Promise<{
+export async function seekerHeartbeat(options?: { signal?: AbortSignal }): Promise<{
   ok: boolean;
   lastActivityAt: string;
   idleConfig: SeekerIdleConfig;
 }> {
   return apiFetch("/api/seeker-auth/heartbeat", {
     method: "POST",
+    ...(options?.signal ? { signal: options.signal } : {}),
   });
 }
 

@@ -137,3 +137,45 @@ test("seekerIdleSession exempts /seeker/bookings/, checkout, and report routes a
   );
 });
 
+test("setCachedSeekerIdleConfig syncs disabled state and recordSeekerActivity updates last activity", () => {
+  const localMap = new Map();
+  const sessionMap = new Map();
+  const dispatchedEvents = [];
+
+  const makeStorage = (map) => ({
+    getItem: (k) => (map.has(k) ? map.get(k) : null),
+    setItem: (k, v) => map.set(k, String(v)),
+    removeItem: (k) => map.delete(k),
+  });
+
+  const mockWindow = {
+    location: { pathname: "/seeker/discover/", search: "", replace() {} },
+    dispatchEvent(event) {
+      dispatchedEvents.push(event);
+    },
+  };
+
+  const seekerIdle = loadTsModule("../lib/seekerIdleSession.ts", {
+    "@/lib/socket": { disconnectSocket: () => {} },
+    __globals: {
+      window: mockWindow,
+      localStorage: makeStorage(localMap),
+      sessionStorage: makeStorage(sessionMap),
+    },
+  });
+
+  seekerIdle.setCachedSeekerIdleConfig({ idleTimeoutMinutes: 0, idleWarningSeconds: 30 });
+  assert.deepEqual(JSON.parse(localMap.get("jatayu_seeker_idle_config")), {
+    idleTimeoutMinutes: 0,
+    idleWarningSeconds: 30,
+  });
+  const configEvent = dispatchedEvents.find((e) => e.type === "jatayu:seeker-idle-config-updated");
+  assert.ok(configEvent);
+  assert.deepEqual(configEvent.detail, { idleTimeoutMinutes: 0, idleWarningSeconds: 30 });
+
+  const prevNow = Date.now();
+  seekerIdle.recordSeekerActivity(true);
+  const recordedAt = Number(localMap.get("jatayu_seeker_last_activity_at"));
+  assert.ok(Number.isFinite(recordedAt) && recordedAt >= prevNow);
+});
+

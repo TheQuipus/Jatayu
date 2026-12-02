@@ -118,14 +118,20 @@ export default function SeekerIdleWarningModal({
             <SecondaryCTA
               label="Log Out Now"
               showArrow={false}
-              onClick={onLogoutNow}
+              onClick={(event) => {
+                event.stopPropagation();
+                onLogoutNow();
+              }}
               className={modalStyles.cancelBtn}
             />
             <ContinueButton
               label={isExtending ? "Extending..." : "Stay Signed In"}
               showArrow={false}
               disabled={isExtending}
-              onClick={onStaySignedIn}
+              onClick={(event) => {
+                event.stopPropagation();
+                onStaySignedIn();
+              }}
               className={`${modalStyles.confirmBtn} ${modalStyles.confirmWarning}`}
             />
           </div>
