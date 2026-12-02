@@ -1,6 +1,7 @@
 import { expertDb, seekerDb, adminDb, sequelize } from '../config/db/index.js';
 import Expert from './Expert.js';
 import Seeker from './seeker/Seeker.js';
+import SeekerSession from './seeker/SeekerSession.js';
 import Credential from './Credential.js';
 import Availability from './Availability.js';
 import Setting from './Setting.js';
@@ -60,6 +61,12 @@ Seeker.hasMany(SeekerCreditTransaction, {
   onDelete: 'CASCADE',
 });
 SeekerCreditTransaction.belongsTo(Seeker, { foreignKey: 'seekerId', as: 'seeker' });
+Seeker.hasMany(SeekerSession, {
+  foreignKey: 'seekerId',
+  as: 'sessions',
+  onDelete: 'CASCADE',
+});
+SeekerSession.belongsTo(Seeker, { foreignKey: 'seekerId', as: 'seeker' });
 
 Seeker.hasMany(Booking, { foreignKey: 'seekerId', as: 'bookings', onDelete: 'CASCADE' });
 Booking.belongsTo(Seeker, { foreignKey: 'seekerId', as: 'seeker' });
@@ -91,6 +98,7 @@ export {
   sequelize,
   Expert,
   Seeker,
+  SeekerSession,
   Credential,
   Availability,
   Setting,

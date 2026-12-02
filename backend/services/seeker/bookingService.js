@@ -288,8 +288,19 @@ export async function createBookingOrder(seekerId, input) {
   );
   const now = Date.now();
   const earliestStartAt = now + effectiveLeadTimeMinutes * 60 * 1000;
-  if (Number.isNaN(startAt.getTime()) || startAt.getTime() < earliestStartAt) {
-    const error = new Error('INVALID_BOOKING_TIME');
+  if (Number.isNaN(startAt.getTime())) {
+    throw new Error('INVALID_BOOKING_TIME');
+  }
+  if (startAt.getTime() <= now) {
+    const error = new Error('BOOKING_TIME_PASSED');
+    error.serverNow = new Date(now).toISOString();
+    error.minimumLeadTimeMinutes = effectiveLeadTimeMinutes;
+    error.earliestStartAt = new Date(earliestStartAt).toISOString();
+    throw error;
+  }
+  if (startAt.getTime() < earliestStartAt) {
+    const error = new Error('BOOKING_LEAD_TIME_NOT_MET');
+    error.serverNow = new Date(now).toISOString();
     error.minimumLeadTimeMinutes = effectiveLeadTimeMinutes;
     error.earliestStartAt = new Date(earliestStartAt).toISOString();
     throw error;

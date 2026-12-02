@@ -406,23 +406,16 @@ export default function BookingCalendar({ className = "" }: BookingCalendarProps
   }, [apiBookings]);
 
   const allBookingOffsets = useMemo(() => {
-    const offsetsWithBookings = Array.from(
-      new Set(upcomingBookings.map((b) => Math.trunc(b.dayOffset)))
-    ).sort((a, b) => a - b);
+    const offsetSet = new Set(upcomingBookings.map((b) => b.dayOffset));
+    offsetSet.add(0);
 
-    if (!offsetsWithBookings.includes(0)) {
-      offsetsWithBookings.unshift(0);
-    }
-
-    let lastOffset = offsetsWithBookings[offsetsWithBookings.length - 1] ?? 0;
-    while (offsetsWithBookings.length < 7) {
+    let lastOffset = Math.max(...offsetSet);
+    while (offsetSet.size < 7) {
       lastOffset += 1;
-      if (!offsetsWithBookings.includes(lastOffset)) {
-        offsetsWithBookings.push(lastOffset);
-      }
+      offsetSet.add(lastOffset);
     }
 
-    return offsetsWithBookings;
+    return Array.from(offsetSet).sort((a, b) => a - b);
   }, [upcomingBookings]);
 
   const visibleDays = useMemo(() => {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { mock, test } from 'node:test';
 import bcrypt from 'bcryptjs';
-import { Seeker } from '../../models/index.js';
+import { Seeker, SeekerSession } from '../../models/index.js';
 
 const deliveries = [];
 let deliveryFails = false;
@@ -130,6 +130,10 @@ const resendLimitState = {
 mock.module('../../utils/otpResendLimit.js', { namedExports: resendLimitState });
 
 const { login, register, resendOtp, resendStatus, verifyOtp } = await import('./seekerAuthController.js');
+
+test.beforeEach(() => {
+  mock.method(SeekerSession, 'create', async (data) => data);
+});
 
 function response() {
   return {

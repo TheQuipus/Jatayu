@@ -123,6 +123,8 @@ export type AiSettings = {
 export type SecuritySettings = {
   adminIdleTimeoutMinutes: number;
   adminIdleWarningSeconds: number;
+  seekerIdleTimeoutMinutes: number;
+  seekerIdleWarningSeconds: number;
 };
 
 export const ADMIN_IDLE_TIMEOUT_OPTIONS: { value: number; label: string }[] = [
@@ -338,6 +340,8 @@ export const DEFAULT_ADMIN_SETTINGS: AdminSettings = {
   security: {
     adminIdleTimeoutMinutes: 5,
     adminIdleWarningSeconds: 60,
+    seekerIdleTimeoutMinutes: 15,
+    seekerIdleWarningSeconds: 60,
   },
   templates: [
     {

@@ -30,6 +30,7 @@ import type { AgoraRoomState } from "@/hooks/useAgoraRoom";
 import ExtendSessionChatOverlay from "@/components/demo/ExtendSessionChatOverlay";
 import { openRazorpayCheckout } from "@/lib/razorpay";
 import { verifyExtensionPayment } from "@/lib/seekerBookingApi";
+import { toggleGlobalSupportForm } from "@/lib/supportApi";
 
 export type ChatMessage = {
   id: string;
@@ -228,7 +229,7 @@ export default function ActiveVideoRoom({
           {/* Left Column: Video Feed & Live Transcript */}
           <div className={styles.roomMain}>
             <div ref={videoContainerRef} className={styles.videoFeedContainer}>
-              {isVideoOff ? (
+              {isAudioOnly ? (
                 <div className={styles.videoPlaceholder}>
                   <div className={styles.videoPlaceholderAvatar}>
                     <Image
@@ -251,7 +252,24 @@ export default function ActiveVideoRoom({
                     className={styles.videoFeedImage}
                     priority
                   />
-                  <div ref={localVideoElementRef} style={{ position: "absolute", right: 16, bottom: 16, width: 180, height: 110, zIndex: 3 }} />
+                  <div className={styles.localVideoPip}>
+                    <div
+                      ref={localVideoElementRef}
+                      className={styles.localVideoFeed}
+                      style={{ opacity: isVideoOff ? 0 : 1 }}
+                    />
+                    {isVideoOff && (
+                      <div className={styles.localVideoOffOverlay} aria-label="Camera off">
+                        <VideoOff size={18} />
+                        <span>Camera Off</span>
+                      </div>
+                    )}
+                    {isMuted && (
+                      <div className={styles.localMuteBadge} aria-label="Microphone muted" title="Microphone muted">
+                        <MicOff size={12} />
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
 
@@ -524,10 +542,15 @@ export default function ActiveVideoRoom({
                   </p>
                   <ul className={styles.helpLinks}>
                     <li>
-                      <Link href="/seeker/dashboard/#support" className={styles.helpLink}>
+                      <button
+                        type="button"
+                        data-support-trigger="true"
+                        onClick={() => toggleGlobalSupportForm()}
+                        className={styles.helpLink}
+                      >
                         <Headphones size={14} aria-hidden="true" />
                         Contact Support
-                      </Link>
+                      </button>
                     </li>
                     <li>
                       <Link href="/terms-of-service/" className={styles.helpLink}>
