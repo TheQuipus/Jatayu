@@ -403,3 +403,50 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+/* ===== ADMIN MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023.98px) {
+  .notifView,
+  .notifMainCard,
+  .notifItem,
+  .notifContent {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .notifHeaderRow,
+  .notifTabs,
+  .notifFooter,
+  .unreadsSectionHeader {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .notifKpiGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+    gap: var(--admin-space-sm, 12px);
+  }
+
+  .notifMainCard,
+  .notifItem {
+    padding: clamp(14px, 3.2vw, 20px);
+  }
+
+  .notifTitle,
+  .notifSubtext {
+    overflow-wrap: anywhere;
+  }
+
+  .btnMarkRead,
+  .btnClearAll,
+  .notifTab,
+  .notifSelect,
+  .notifActionBtn {
+    min-height: var(--admin-btn-h, 44px);
+  }
+
+  .notifSelect {
+    font-size: var(--admin-input-text, max(16px, 1rem));
+    max-width: 100%;
+  }
+}

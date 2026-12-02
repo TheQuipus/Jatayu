@@ -724,12 +724,62 @@
 }
 
 /* ===== ADMIN MOBILE/TABLET (<=1023px) ===== */
-@media (max-width: 1023px) {
+@media (max-width: 1023.98px) {
+  .settingsView,
+  .settingsCard,
+  .settingsLeftCol,
+  .settingsRightCol,
+  .settingRow > div,
+  .notifPrefTypeCol {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .settingsHeaderRow,
+  .settingsCardHeader,
+  .settingRow,
+  .settingMetaRow,
+  .sessionItem,
+  .subBannerHeader {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .settingsCard {
+    padding: clamp(14px, 3.2vw, 24px);
+  }
+
+  .settingMetaRow span {
+    overflow-wrap: anywhere;
+  }
+
+  .notifPrefTable {
+    overflow-x: auto;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .notifPrefCol {
+    width: clamp(46px, 12vw, 72px);
+    flex-shrink: 0;
+  }
+
+  .btnSecondary,
+  .btnSaveSettingsTop,
+  .settingSelect,
+  .accActionItem {
+    min-height: var(--admin-btn-h, 44px);
+  }
+
+  .settingSelect {
+    font-size: var(--admin-input-text, max(16px, 1rem));
+    max-width: 100%;
+  }
+
   .settingsGrid {
     grid-template-columns: 1fr;
     gap: var(--admin-space-md, 16px);
   }
-
   .settingsLeftCol,
   .settingsRightCol {
     min-width: 0;
