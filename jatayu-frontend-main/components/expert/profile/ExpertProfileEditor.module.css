@@ -1776,6 +1776,45 @@
     min-height: clamp(38px, 2.778vw, 52px);
     font-size: var(--seeker-text-sm, 13px);
   }
+
+  .kycGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, clamp(240px, 20vw, 320px)), 1fr));
+    gap: var(--seeker-space-sm, 14px);
+  }
+
+  .kycCard {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .kycCardHeader {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .kycDetailText {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .kycPhotoList {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 96px), 1fr));
+    gap: 10px;
+  }
+
+  .kycPhotoItem {
+    min-width: 0;
+  }
+
+  .kycPhotoItem img {
+    width: 100%;
+    max-width: 120px;
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
 }
 
 
