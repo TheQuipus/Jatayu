@@ -551,15 +551,171 @@
 
 /* Desktop layout */
 @media (min-width: 1024px) {
+  .settingsView {
+    gap: clamp(16px, 1.667vw, 28px);
+    min-width: 0;
+  }
+
+  .settingsHeaderRow {
+    flex-wrap: wrap;
+    gap: clamp(10px, 1.111vw, 18px);
+  }
+
   .settingsGrid {
-    grid-template-columns: minmax(0, 1fr) clamp(240px, 23.61vw, 440px);
-    gap: var(--admin-space-lg, 24px);
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, clamp(210px, 23.61vw, 440px));
+    gap: clamp(14px, 1.667vw, 28px);
   }
 
   .settingsLeftCol,
   .settingsRightCol {
     gap: var(--admin-space-md, 20px);
     min-width: 0;
+  }
+
+  .settingsCard {
+    padding: clamp(14px, 1.667vw, 28px);
+    gap: clamp(12px, 1.111vw, 18px);
+    min-width: 0;
+  }
+
+  .settingsCardHeader {
+    flex-wrap: wrap;
+    gap: clamp(8px, 0.694vw, 12px);
+    min-width: 0;
+  }
+
+  .settingsCardHeader > div {
+    min-width: 0;
+    flex: 1 1 160px;
+  }
+
+  .settingRow {
+    flex-wrap: wrap;
+    gap: clamp(8px, 1.111vw, 18px);
+    padding-bottom: clamp(10px, 0.972vw, 16px);
+    min-width: 0;
+  }
+
+  .settingRow > div:first-child {
+    flex: 1 1 clamp(160px, 18vw, 280px);
+    min-width: 0;
+  }
+
+  .settingRow > :not(:first-child) {
+    flex: 0 0 auto;
+    max-width: 100%;
+  }
+
+  .settingLabel {
+    font-size: clamp(14px, 1.111vw, 17px);
+    overflow-wrap: break-word;
+  }
+
+  .settingDesc {
+    font-size: clamp(12px, 0.972vw, 15px);
+    overflow-wrap: break-word;
+  }
+
+  .settingMetaRow {
+    flex-wrap: wrap;
+    gap: clamp(6px, 0.556vw, 10px);
+    font-size: clamp(12px, 0.972vw, 15px);
+    min-width: 0;
+  }
+
+  .settingMetaRow > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .tagVerified,
+  .tagOrange,
+  .tagBlue,
+  .statusActiveTag {
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-size: clamp(10px, 0.764vw, 13px);
+  }
+
+  .btnSecondary,
+  .settingSelect,
+  .btnSaveSettingsTop {
+    padding: clamp(6px, 0.486vw, 9px) clamp(10px, 0.972vw, 16px);
+    font-size: clamp(12px, 0.903vw, 14px);
+    max-width: 100%;
+  }
+
+  .sessionItem {
+    flex-wrap: wrap;
+    gap: clamp(8px, 0.694vw, 12px);
+    padding: clamp(10px, 0.833vw, 14px) clamp(10px, 0.972vw, 16px);
+    min-width: 0;
+  }
+
+  .sessionLeft {
+    min-width: 0;
+    flex: 1 1 160px;
+    gap: clamp(8px, 0.694vw, 12px);
+  }
+
+  .sessionName,
+  .sessionSub {
+    font-size: clamp(12px, 0.972vw, 15px);
+    overflow-wrap: break-word;
+  }
+
+  .notifPrefHeaderRow,
+  .notifPrefRow {
+    gap: clamp(6px, 0.556vw, 10px);
+  }
+
+  .notifPrefTypeCol {
+    min-width: 0;
+  }
+
+  .notifPrefCol {
+    width: clamp(44px, 5.556vw, 80px);
+    flex-shrink: 0;
+  }
+
+  .subBannerDark {
+    padding: clamp(14px, 1.25vw, 22px);
+    min-width: 0;
+  }
+
+  .subBannerHeader,
+  .subActionRow {
+    flex-wrap: wrap;
+    gap: clamp(6px, 0.694vw, 12px);
+  }
+
+  .themeSelectorGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(6px, 0.694vw, 12px);
+  }
+
+  .themeTile {
+    padding: clamp(10px, 1.111vw, 18px) clamp(4px, 0.556vw, 10px);
+    font-size: clamp(12px, 0.972vw, 15px);
+    min-width: 0;
+  }
+
+  .accActionItem {
+    padding: clamp(10px, 0.833vw, 14px) clamp(10px, 0.972vw, 16px);
+    font-size: clamp(12px, 0.972vw, 15px);
+    gap: clamp(8px, 0.694vw, 12px);
+    min-width: 0;
+  }
+
+  .accActionLeft {
+    min-width: 0;
+    flex: 1;
+    gap: clamp(8px, 0.694vw, 12px);
+  }
+
+  .accActionLeft > span {
+    min-width: 0;
+    overflow-wrap: break-word;
   }
 
   .versionFooter {
