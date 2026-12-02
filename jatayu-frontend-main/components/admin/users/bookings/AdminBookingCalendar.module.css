@@ -641,7 +641,7 @@
   }
 
   .statsRow {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, clamp(150px, 12.5vw, 240px)), 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--admin-space-sm);
     align-items: stretch;
   }
@@ -664,5 +664,79 @@
   .toolbarCard {
     gap: var(--admin-space-sm);
     padding: var(--admin-space-sm) var(--admin-space-md);
+  }
+
+  .calendarShell {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .weekBoard {
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    overflow-x: visible;
+  }
+
+  .dayHeader {
+    height: auto;
+    min-height: clamp(36px, 3.056vw, 48px);
+    padding: clamp(6px, 0.556vw, 10px) clamp(3px, 0.417vw, 8px);
+    font-size: clamp(11px, 0.903vw, 13px);
+    line-height: 1.25;
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+
+  .dayContent {
+    padding: clamp(8px, 0.833vw, 14px) clamp(4px, 0.556vw, 10px);
+    gap: clamp(8px, 0.833vw, 14px);
+  }
+
+  .bookingCard {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .bookingMetaRow {
+    padding: clamp(6px, 0.556vw, 10px) clamp(6px, 0.694vw, 12px) clamp(4px, 0.417vw, 8px);
+    gap: clamp(3px, 0.278vw, 6px);
+    font-size: clamp(11px, 0.764vw, 12px);
+  }
+
+  .metaRowTop {
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .consultationLabelText,
+  .statusBadge {
+    font-size: clamp(11px, 0.833vw, 13px);
+  }
+
+  .statusBadgeWrap {
+    gap: 3px;
+  }
+
+  .bookingTime {
+    font-size: clamp(11px, 0.764vw, 12px);
+    margin-bottom: clamp(4px, 0.556vw, 8px);
+  }
+
+  .bookingThumb {
+    width: calc(100% - clamp(8px, 1.111vw, 16px));
+    margin: 0 clamp(4px, 0.556vw, 8px);
+    aspect-ratio: 1.35;
+  }
+
+  .bookingName {
+    margin: clamp(6px, 0.556vw, 10px) clamp(4px, 0.556vw, 8px) 0;
+    font-size: clamp(12px, 1.042vw, 15px);
+    overflow-wrap: break-word;
+  }
+
+  .bookingType {
+    margin: clamp(3px, 0.278vw, 5px) clamp(4px, 0.556vw, 8px) clamp(6px, 0.556vw, 10px);
+    font-size: clamp(11px, 0.903vw, 13px);
   }
 }
