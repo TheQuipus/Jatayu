@@ -1,4 +1,5 @@
 import { getSetting } from './settingsHelper.js';
+import { normalizeCategoryKey, normalizeLanguageKey } from './expertCategory.js';
 
 const TAGLINE_MAX = 160;
 const BIO_MAX = 160;
@@ -1151,6 +1152,395 @@ export async function improveSeekerNeedsCopy(context = {}) {
       autoSelected: goalsInfo.autoSelected,
       options: fallback.options,
       suggestions: fallback.suggestions,
+      source: 'fallback',
+      notice: AI_FALLBACK_NOTICE,
+    };
+  }
+}
+
+const SAMPLE_QUESTION_COUNT = 7;
+const SAMPLE_QUESTION_MIN_CHARS = 10;
+const SAMPLE_QUESTION_MAX_CHARS = 240;
+
+const KNOWN_SPOKEN_LANGUAGES = new Set([
+  'english', 'hindi', 'bengali', 'telugu', 'marathi', 'tamil', 'urdu',
+  'gujarati', 'kannada', 'malayalam', 'odia', 'oriya', 'punjabi', 'assamese',
+  'konkani', 'kashmiri', 'sindhi', 'nepali', 'maithili', 'santali', 'bodo',
+  'dogri', 'manipuri', 'sanskrit', 'arabic', 'french', 'german', 'mandarin',
+  'chinese', 'portuguese', 'spanish', 'japanese', 'korean', 'italian', 'russian',
+  'en', 'hi', 'bn', 'te', 'mr', 'ta', 'ur', 'gu', 'kn', 'ml', 'or', 'pa', 'as',
+]);
+
+function asFlexibleStringList(value, limit = 16) {
+  let list = value;
+  if (typeof list === 'string') {
+    const trimmed = list.trim();
+    if (!trimmed) return [];
+    try {
+      const parsed = JSON.parse(trimmed);
+      list = Array.isArray(parsed) ? parsed : trimmed.split(',');
+    } catch {
+      list = trimmed.split(',');
+    }
+  }
+  if (!Array.isArray(list)) return [];
+  return list
+    .map((item) => clip(item, 80))
+    .filter(Boolean)
+    .slice(0, limit);
+}
+
+export function sanitizeSampleFocusAreas(focusAreas, languages = []) {
+  const rawFocusAreas = asFlexibleStringList(focusAreas, 16);
+  const rawLanguages = asFlexibleStringList(languages, 20);
+  const languageTokens = new Set(KNOWN_SPOKEN_LANGUAGES);
+
+  for (const lang of rawLanguages) {
+    const lower = lang.toLowerCase().trim();
+    if (lower) languageTokens.add(lower);
+    const normalized = normalizeLanguageKey(lang);
+    if (normalized) languageTokens.add(normalized);
+  }
+
+  return rawFocusAreas.filter((item) => {
+    const lower = item.toLowerCase().trim();
+    const normalized = normalizeLanguageKey(item);
+    return !languageTokens.has(lower) && !languageTokens.has(normalized);
+  });
+}
+
+function normalizeSampleQuestionKey(value) {
+  return String(value || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+function cleanSampleQuestion(raw) {
+  if (typeof raw !== 'string' && typeof raw !== 'number') return '';
+  let text = String(raw)
+    .replace(/^\s*(?:Q?\d{1,2}[\).:\-]\s*|[-•*]\s*)/i, '')
+    .trim();
+  text = text.replace(/^["'“”‘’]+|["'“”‘’]+$/g, '').trim();
+  text = clip(text, SAMPLE_QUESTION_MAX_CHARS - 1);
+  if (!text || text.length < SAMPLE_QUESTION_MIN_CHARS) return '';
+
+  if (!text.endsWith('?')) {
+    text = `${text.replace(/[.!]+$/, '').trim()}?`;
+  }
+  if (text.length < SAMPLE_QUESTION_MIN_CHARS || text.length > SAMPLE_QUESTION_MAX_CHARS) {
+    return text.slice(0, SAMPLE_QUESTION_MAX_CHARS).trim();
+  }
+  return text;
+}
+
+const SAMPLE_QUESTIONS_BY_CATEGORY = {
+  software: [
+    'How should I decide between scaling my current monolith versus extracting microservices?',
+    'What are the biggest performance or reliability bottlenecks you look for in a system architecture review?',
+    'How do I prepare effectively for senior software engineering system design interviews?',
+    'What should a small engineering team prioritize when paying down technical debt without halting delivery?',
+    'How should we structure API contracts, caching, and database indexing before traffic spikes?',
+    'What trade-offs matter most when choosing between managed cloud services and self-hosted infrastructure?',
+    'How can I transition from an individual contributor role into a technical lead or staff engineer path?',
+  ],
+  design: [
+    'How should I audit an existing user onboarding flow to quickly reduce drop-offs?',
+    'What separates a portfolio case study that gets callbacks from one that feels too surface-level?',
+    'When should an early product team invest in a formal design system versus moving fast with lightweight patterns?',
+    'How do I align UX research findings with tight engineering and business timelines?',
+    'What usability heuristics should I check first before shipping a major dashboard redesign?',
+    'How should I price and scope freelance or advisory product design engagements?',
+    'What is the best way to present design trade-offs and measurable impact to leadership stakeholders?',
+  ],
+  business: [
+    'When is the right time to start fundraising for an early-stage startup versus bootstrapping longer?',
+    'What metrics and customer proof points do investors scrutinize most in a seed or pre-Series A pitch?',
+    'How should I diagnose why B2B sales cycles are stalling after initial discovery calls?',
+    'What is the cleanest way to validate pricing and packaging before scaling go-to-market spend?',
+    'How should an SMB prioritize operational bottlenecks when revenue is growing faster than team capacity?',
+    'What unit economics benchmarks should we fix before expanding into a second market or product line?',
+    'How do I structure an actionable 90-day strategic roadmap when everything feels urgent?',
+  ],
+  marketing: [
+    'When should a growing brand shift budget from organic channels into paid acquisition?',
+    'How do I diagnose high customer acquisition costs and improve landing-page conversion rates?',
+    'What positioning framework works best when entering a crowded category with established competitors?',
+    'How should we structure creative testing and attribution across Meta, Google, and retention channels?',
+    'What content and distribution flywheel builds compounding inbound leads on a lean budget?',
+    'How can a founder or creator turn audience attention into predictable, high-intent pipeline?',
+    'Which retention and lifecycle metrics should we fix before pouring more spend into top-of-funnel?',
+  ],
+  finance: [
+    'How should I structure GST compliance, invoicing, and advance tax planning as a solo consultant or creator?',
+    'What tax-saving and cash-flow mistakes do early-stage founders and freelancers most commonly make?',
+    'How do I build a realistic 18-month financial runway and burn-rate model for my business?',
+    'What key financial controls and MIS reports should a growing company put in place before fundraising?',
+    'How should I evaluate debt versus equity or working-capital financing for business expansion?',
+    'What deductions and presumptive tax options under Indian tax rules should independent professionals review?',
+    'How can I balance personal wealth allocation, emergency reserves, and business reinvestment?',
+  ],
+  health: [
+    'How do I build a sustainable daily nutrition and recovery routine around a demanding work schedule?',
+    'What warning signs of burnout or chronic stress should I address early before they escalate?',
+    'How can I set realistic, evidence-based fitness milestones without falling into all-or-nothing habits?',
+    'What foundational sleep and lifestyle habits deliver the fastest improvement in daytime energy?',
+    'How should I evaluate conflicting wellness advice and create a plan tailored to my routine?',
+    'What practical adjustments help maintain metabolic health and mobility with a desk-heavy job?',
+    'How do I track progress consistently without getting overwhelmed by metrics?',
+  ],
+  legal: [
+    'What essential clauses should every founder agreement and equity vesting schedule cover before launch?',
+    'When do we need a formal ESOP pool, and how does it affect our pre-money cap table?',
+    'What IP assignment, confidentiality, and non-compete terms matter most when hiring contractors or agencies?',
+    'How should an Indian startup prepare its legal and compliance data room before investor due diligence?',
+    'What terms in a commercial SaaS or enterprise client contract carry the highest hidden liability?',
+    'How do I choose the right entity structure and regulatory registrations for a new venture?',
+    'What steps should I take to protect trademarks and resolve co-founder or vendor disputes early?',
+  ],
+  product: [
+    'How do I prioritize a crowded product roadmap when enterprise requests conflict with core user needs?',
+    'What is the best way to transition into product management from engineering, design, or operations?',
+    'How should I define North Star metrics and retention cohorts for a newly launched product?',
+    'What discovery interviews and validation experiments prevent building features nobody uses?',
+    'How do I write crisp product requirement specs that align engineering, design, and leadership?',
+    'How should we diagnose activation drop-offs in the first seven days of a user journey?',
+    'What makes a compelling product strategy narrative during senior PM interviews or leadership reviews?',
+  ],
+  data: [
+    'How should a growing company set up a reliable analytics warehouse and event-tracking schema from scratch?',
+    'When does a business problem genuinely need machine learning versus a simple heuristic or BI dashboard?',
+    'How do I design clean A/B experiments when sample sizes or traffic volumes are limited?',
+    'What data quality checks and governance practices prevent conflicting metrics across teams?',
+    'How should I structure my portfolio projects to break into senior data science or analytics roles?',
+    'What model evaluation and monitoring metrics matter most after deploying ML into production?',
+    'How can I translate complex analytical findings into clear decisions for non-technical stakeholders?',
+  ],
+  'career-work': [
+    'How should I negotiate a higher compensation package without jeopardizing an existing offer?',
+    'What is the smartest way to position my experience when pivoting into a new role or industry?',
+    'How do I build an impactful resume and interview story around measurable outcomes rather than tasks?',
+    'When is the right time to switch jobs versus pushing for a scope expansion or promotion internally?',
+    'How should I prepare for leadership or behavioral rounds when stepping into a people-management role?',
+    'What signals help evaluate company culture, growth trajectory, and manager fit before accepting an offer?',
+    'How do I regain momentum after a career break or unexpected layoff?',
+  ],
+  'personal-growth': [
+    'How do I break out of decision paralysis when weighing a major career or life transition?',
+    'What daily reflection and prioritization systems actually stick during high-pressure quarters?',
+    'How can I communicate with greater confidence and executive presence in high-stakes meetings?',
+    'What practical habits help build deep focus when my calendar is fragmented by constant requests?',
+    'How do I set clear personal and professional boundaries without feeling like I am letting people down?',
+    'What framework helps clarify long-term direction when multiple opportunities look equally attractive?',
+    'How can I turn recurring feedback into concrete behavioral change over the next 60 days?',
+  ],
+  education: [
+    'What should my Statement of Purpose focus on to stand out in competitive university applications?',
+    'How should I shortlist target programs and scholarships based on my academic profile and career goals?',
+    'How early should I start preparing test scores, recommendations, and financial documentation?',
+    'What mistakes weaken strong candidates during admissions interviews and scholarship essays?',
+    'How do I evaluate ROI across domestic versus international postgraduate programs?',
+    'How can I strengthen an application if my undergraduate GPA or test score is slightly below average?',
+    'What is the best way to frame non-traditional work experience in graduate admissions?',
+  ],
+  creator: [
+    'How do I pitch brands and negotiate fair retainers when my audience is niche or under 50k followers?',
+    'What content format and posting cadence build durable audience trust rather than one-off viral spikes?',
+    'How should I diversify creator revenue across sponsorships, digital products, and paid advisory?',
+    'What belongs in a high-converting media kit and rate card for brand partnerships?',
+    'How do I handle licensing, usage rights, and exclusivity clauses in brand contracts?',
+    'How can I avoid creative burnout while staying consistent across multiple platforms?',
+    'What analytics actually signal strong audience intent and long-term channel health?',
+  ],
+  default: [
+    'How should I prepare before our session so we can solve my core challenge in one call?',
+    'What are the most common mistakes people make in this area, and how can I avoid them?',
+    'How should I build a practical 30-day action plan when starting from limited clarity?',
+    'What key trade-offs should I weigh before committing time or budget to my next step?',
+    'How do I know whether my current approach needs small refinements or a complete reset?',
+    'What signals or benchmarks indicate I am ready to move to the next stage?',
+    'How do you tailor your guidance when someone is balancing competing priorities?',
+  ],
+};
+
+function resolveLocalSampleCategoryKey(rawCategory) {
+  const rawLower = String(rawCategory || '').toLowerCase();
+  if (rawLower.includes('education') || rawLower.includes('admission') || rawLower.includes('study')) {
+    return 'education';
+  }
+  if (rawLower.includes('creator') || rawLower.includes('influencer') || rawLower.includes('content')) {
+    return 'creator';
+  }
+  const canonical = normalizeCategoryKey(rawCategory);
+  if (canonical && SAMPLE_QUESTIONS_BY_CATEGORY[canonical]) {
+    return canonical;
+  }
+  return 'default';
+}
+
+export function buildLocalSampleQuestions(context = {}) {
+  const category = clip(context.category, 80);
+  const title = clip(context.professionalTitle, 80);
+  const skills = asFlexibleStringList(context.skills, 6);
+  const focusAreas = sanitizeSampleFocusAreas(context.focusAreas, context.languages);
+  const topics = [...new Set([...skills, ...focusAreas])].slice(0, 4);
+  const catKey = resolveLocalSampleCategoryKey(category);
+
+  const skillTailored = [];
+  if (topics[0]) {
+    skillTailored.push(
+      `What are the most common pitfalls you see with ${topics[0]}, and how should I avoid them?`,
+      `How should I structure a practical 30-day roadmap for ${topics[0]} with limited time and budget?`,
+    );
+  }
+  if (topics[1]) {
+    skillTailored.push(
+      `When evaluating trade-offs in ${topics[1]}, which decisions matter most in the beginning?`,
+    );
+  }
+  if (topics[2]) {
+    skillTailored.push(
+      `How do I assess whether my current approach to ${topics[2]} is working or needs a reset?`,
+    );
+  }
+  if (title) {
+    skillTailored.push(
+      `In your experience as a ${title}, what separates quick wins from durable long-term results?`,
+    );
+  } else if (category) {
+    skillTailored.push(
+      `What should I prepare before a ${category} consultation to get the most actionable takeaways?`,
+    );
+  }
+
+  const categoryPool = SAMPLE_QUESTIONS_BY_CATEGORY[catKey] || SAMPLE_QUESTIONS_BY_CATEGORY.default;
+  const combined = [...skillTailored, ...categoryPool, ...SAMPLE_QUESTIONS_BY_CATEGORY.default];
+
+  const seen = new Set();
+  const questions = [];
+  for (const candidate of combined) {
+    const cleaned = cleanSampleQuestion(candidate);
+    if (!cleaned) continue;
+    const key = normalizeSampleQuestionKey(cleaned);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    questions.push(cleaned);
+    if (questions.length >= SAMPLE_QUESTION_COUNT) break;
+  }
+
+  return questions;
+}
+
+function buildSampleQuestionsPrompt(context) {
+  const category = clip(context.category, 80) || 'Not specified';
+  const title = clip(context.professionalTitle, 80) || 'Not specified';
+  const skills = asFlexibleStringList(context.skills, 10);
+  const focusAreas = sanitizeSampleFocusAreas(context.focusAreas, context.languages);
+  const targetAudience = clip(
+    Array.isArray(context.targetAudience) ? context.targetAudience.join(', ') : context.targetAudience,
+    160,
+  );
+  const bio = clip(context.bio || context.tagLine, 200);
+
+  return [
+    'You generate realistic client consultation questions for an expert profile on Jatayu Connect (an Indian 1:1 expert consultation marketplace).',
+    'Return valid JSON only in this exact structure:',
+    '{"questions": ["Question 1?", "Question 2?", "Question 3?", "Question 4?", "Question 5?", "Question 6?", "Question 7?"]}',
+    '',
+    'Rules:',
+    `- Generate EXACTLY ${SAMPLE_QUESTION_COUNT} distinct first-person questions a prospective client (seeker) would ask this expert to evaluate their expertise before booking a session.`,
+    '- Tailor every question specifically to the expert’s category, skills, professional title, and focus areas.',
+    '- Cover diverse consultation angles across the 7 questions: (1) strategic decision-making, (2) first steps / roadmap, (3) common mistakes to avoid, (4) practical execution / trade-offs, (5) growth or scaling, (6) career or business transition edge case, and (7) high-impact review or audit.',
+    '- Each question MUST be a single natural sentence ending with "?", between 25 and 160 characters, with no numbering prefixes ("1.", "Q1:") and no surrounding quotation marks.',
+    '- Do NOT invent employers, degrees, certifications, or specialties not present in the context.',
+    '',
+    'Expert Context:',
+    `- Category: ${category}`,
+    `- Professional Title: ${title}`,
+    `- Skills: ${skills.join(', ') || 'Not specified'}`,
+    `- Focus Areas: ${focusAreas.join(', ') || 'Not specified'}`,
+    targetAudience ? `- Target Audience: ${targetAudience}` : '',
+    bio ? `- Profile Summary: ${bio}` : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+}
+
+export async function suggestExpertSampleQuestions(context = {}) {
+  const sanitizedFocusAreas = sanitizeSampleFocusAreas(context.focusAreas, context.languages);
+  const normalizedContext = {
+    ...context,
+    skills: asFlexibleStringList(context.skills, 10),
+    focusAreas: sanitizedFocusAreas,
+  };
+  const fallbackQuestions = buildLocalSampleQuestions(normalizedContext);
+
+  let settings;
+  try {
+    settings = await readAiSettings();
+  } catch {
+    return {
+      questions: fallbackQuestions,
+      source: 'fallback',
+      notice: AI_FALLBACK_NOTICE,
+    };
+  }
+
+  if (!settings.configured) {
+    return {
+      questions: fallbackQuestions,
+      source: 'fallback',
+      notice: AI_FALLBACK_NOTICE,
+    };
+  }
+
+  try {
+    const raw = await completeChat({
+      settings,
+      prompt: buildSampleQuestionsPrompt(normalizedContext),
+    });
+    const parsed = parseJsonObject(raw);
+    const rawList = Array.isArray(parsed?.questions)
+      ? parsed.questions
+      : Array.isArray(parsed)
+        ? parsed
+        : [];
+
+    const seen = new Set();
+    const cleaned = [];
+    for (const item of rawList) {
+      const question = cleanSampleQuestion(item);
+      if (!question) continue;
+      const key = normalizeSampleQuestionKey(question);
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      cleaned.push(question);
+      if (cleaned.length >= SAMPLE_QUESTION_COUNT) break;
+    }
+
+    if (cleaned.length === 0) {
+      return {
+        questions: fallbackQuestions,
+        source: 'fallback',
+        notice: AI_FALLBACK_NOTICE,
+      };
+    }
+
+    for (const fallbackQuestion of fallbackQuestions) {
+      if (cleaned.length >= SAMPLE_QUESTION_COUNT) break;
+      const key = normalizeSampleQuestionKey(fallbackQuestion);
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      cleaned.push(fallbackQuestion);
+    }
+
+    return {
+      questions: cleaned.slice(0, SAMPLE_QUESTION_COUNT),
+      source: 'ai',
+    };
+  } catch {
+    return {
+      questions: fallbackQuestions,
       source: 'fallback',
       notice: AI_FALLBACK_NOTICE,
     };

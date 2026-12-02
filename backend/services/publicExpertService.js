@@ -1,4 +1,5 @@
-import { Availability, Credential, Expert } from '../models/index.js';
+import { Op } from 'sequelize';
+import { Availability, Credential, Expert, ExpertSampleAnswer } from '../models/index.js';
 import { normalizeCategoryKey } from '../utils/expertCategory.js';
 
 function parseJson(value, fallback) {
@@ -80,7 +81,32 @@ function serializeAvailability(availability) {
   };
 }
 
-export function serializePublicExpert(expert, { includeCredentials = true } = {}) {
+function serializePublicSampleAnswers(items = []) {
+  if (!Array.isArray(items)) return [];
+  return [...items]
+    .filter((item) => item && item.isPublished === true)
+    .map((item) => ({
+      id: item.id,
+      question: String(item.question || '').trim(),
+      answer: String(item.answer || '').trim(),
+      publishedAtMs: item.publishedAt ? new Date(item.publishedAt).getTime() : Number.MAX_SAFE_INTEGER,
+      sortOrder: Number.isFinite(Number(item.sortOrder)) ? Number(item.sortOrder) : 0,
+      createdAtMs: item.createdAt ? new Date(item.createdAt).getTime() : 0,
+    }))
+    .filter((item) => item.question.length > 0 && item.answer.length > 0)
+    .sort((a, b) => (
+      a.publishedAtMs - b.publishedAtMs
+      || a.sortOrder - b.sortOrder
+      || a.createdAtMs - b.createdAtMs
+    ))
+    .slice(0, 5)
+    .map(({ id, question, answer }) => ({ id, question, answer }));
+}
+
+export function serializePublicExpert(
+  expert,
+  { includeCredentials = true, includeSampleAnswers = false } = {},
+) {
   const values = publicExpertValues(expert);
   return {
     id: expert.id,
@@ -108,6 +134,9 @@ export function serializePublicExpert(expert, { includeCredentials = true } = {}
       ? (expert.credentials || []).map(serializeCredential)
       : undefined,
     availabilities: (expert.availabilities || []).map(serializeAvailability),
+    sampleAnswers: includeSampleAnswers
+      ? serializePublicSampleAnswers(expert.sampleAnswers || [])
+      : undefined,
   };
 }
 
@@ -299,15 +328,58 @@ export async function findPublicExperts(filters) {
   return response;
 }
 
+function slugifyExpertName(value) {
+  return String(value || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
 export async function findPublicExpertById(expertId) {
+  const identifier = String(expertId || '').trim();
+  if (!identifier) return null;
+
+  const publicWhere = {
+    status: { [Op.in]: ['approved', 'active'] },
+    isBlacklisted: false,
+  };
+  const detailInclude = [
+    { model: Credential, as: 'credentials', required: false },
+    { model: Availability, as: 'availabilities', required: false },
+    {
+      model: ExpertSampleAnswer,
+      as: 'sampleAnswers',
+      where: { isPublished: true },
+      required: false,
+    },
+  ];
+
+  const direct = await Expert.findOne({
+    where: {
+      id: identifier,
+      ...publicWhere,
+    },
+    include: detailInclude,
+  }).catch(() => null);
+  if (direct) return direct;
+
+  const targetSlug = slugifyExpertName(identifier);
+  if (!targetSlug) return null;
+
+  const candidates = await Expert.findAll({
+    attributes: ['id', 'fullName', 'approvedAt', 'updatedAt'],
+    where: publicWhere,
+    order: [['approvedAt', 'DESC'], ['updatedAt', 'DESC']],
+  });
+
+  const match = candidates.find((candidate) => slugifyExpertName(candidate.fullName) === targetSlug);
+  if (!match) return null;
+
   return Expert.findOne({
     where: {
-      id: expertId,
-      status: 'approved',
+      id: match.id,
+      ...publicWhere,
     },
-    include: [
-      { model: Credential, as: 'credentials', required: false },
-      { model: Availability, as: 'availabilities', required: false },
-    ],
+    include: detailInclude,
   });
 }

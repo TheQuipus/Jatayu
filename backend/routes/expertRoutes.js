@@ -30,6 +30,13 @@ import { exportAccountData, logoutCurrentSession, softDeleteAccount } from '../c
 import { getSecurity, updateTwoFactor, updatePassword, logoutOtherSessions, revokeSession, requestContactVerification, verifyContact, getNotificationPreferences, updateNotificationPreferences } from '../controllers/expertSecurityController.js';
 import { calendarCallback, connectCalendar, getCalendarConnections, removeCalendarConnection, syncCalendarNow } from '../controllers/expertCalendarController.js';
 import { getEarnings } from '../controllers/expertEarningsController.js';
+import {
+  createSampleAnswer,
+  deleteSampleAnswer,
+  getSampleAnswers,
+  setSampleAnswerPublishStatus,
+  updateSampleAnswer,
+} from '../controllers/expertSampleAnswerController.js';
 
 const router = express.Router();
 const securityAction = (handler) => async (req, res, next) => {
@@ -80,6 +87,11 @@ const upload = multer({
 
 // Profile endpoints
 router.get('/me', protect, getProfile);
+router.get('/sample-answers', protect, getSampleAnswers);
+router.post('/sample-answers', protect, createSampleAnswer);
+router.put('/sample-answers/:sampleAnswerId', protect, updateSampleAnswer);
+router.patch('/sample-answers/:sampleAnswerId/publish', protect, setSampleAnswerPublishStatus);
+router.delete('/sample-answers/:sampleAnswerId', protect, deleteSampleAnswer);
 router.get('/reviews', protect, reviewAction(expertReviews));
 router.put('/reviews/:reviewId/reply', protect, reviewAction(replyToReview));
 router.get('/security', protect, securityAction(getSecurity));

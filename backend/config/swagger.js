@@ -164,7 +164,18 @@ export const createOpenApiDocument = ({ serverUrl = '/' } = {}) => ({
     ...authPaths('/api/auth', 'Expert Auth'),
     ...authPaths('/api/seeker-auth', 'Seeker Auth'),
     '/api/expert/me': {
-      get: operation({ tag: 'Expert', summary: 'Get authenticated expert profile', security: bearerSecurity }),
+      get: operation({ tag: 'Expert', summary: 'Get authenticated expert profile and sampleAnswersSummary', security: bearerSecurity }),
+    },
+    '/api/expert/sample-answers': {
+      get: operation({ tag: 'Expert', summary: 'List sample answers and initialize 7 AI suggested questions for approved experts', security: bearerSecurity }),
+      post: operation({ tag: 'Expert', summary: 'Save an answer for one of the expert sample question IDs', security: bearerSecurity, requestBody: jsonBody('questionId, answer (20-1000 chars), optional isPublished') }),
+    },
+    '/api/expert/sample-answers/{sampleAnswerId}': {
+      put: operation({ tag: 'Expert', summary: 'Update answer text and optional publish state for an owned sample answer', security: bearerSecurity, parameters: [idParameter('sampleAnswerId', 'Sample answer ID')], requestBody: jsonBody('answer (20-1000 chars), optional isPublished') }),
+      delete: operation({ tag: 'Expert', summary: 'Clear saved answer back to an unanswered suggestion', security: bearerSecurity, parameters: [idParameter('sampleAnswerId', 'Sample answer ID')] }),
+    },
+    '/api/expert/sample-answers/{sampleAnswerId}/publish': {
+      patch: operation({ tag: 'Expert', summary: 'Publish or unpublish an owned sample answer (max 5 published)', security: bearerSecurity, parameters: [idParameter('sampleAnswerId', 'Sample answer ID')], requestBody: jsonBody('isPublished: boolean') }),
     },
     '/api/expert/security': {
       get: operation({ tag: 'Expert Security', summary: 'Get account security, sessions, and login history', security: bearerSecurity }),

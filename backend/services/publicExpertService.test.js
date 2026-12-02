@@ -3,16 +3,23 @@ import { mock, test } from 'node:test';
 
 const experts = {
   findAll: async () => [],
+  findOne: async () => null,
 };
 mock.module('../models/index.js', {
   namedExports: {
     Availability: {},
     Credential: {},
     Expert: experts,
+    ExpertSampleAnswer: {},
   },
 });
 
-const { findPublicExperts, parsePublicExpertListQuery } = await import('./publicExpertService.js');
+const {
+  findPublicExpertById,
+  findPublicExperts,
+  parsePublicExpertListQuery,
+  serializePublicExpert,
+} = await import('./publicExpertService.js');
 
 function expert(id, values = {}) {
   return {
@@ -196,4 +203,123 @@ test('mixed-category regression: filtering by exact expert label returns identic
 
   const customRes = await findPublicExperts(filters({ category: 'Vedic Astrology' }));
   assert.deepEqual(customRes.experts.map((item) => item.id), ['e-custom']);
+});
+
+test('findPublicExpertById resolves UUID and normalized fullName slug for approved/active non-blacklisted experts', async (t) => {
+  const approvedExpert = expert('uuid-1', { fullName: 'Sneha Laxmeshwar', status: 'approved' });
+  const activeExpert = expert('uuid-2', { fullName: 'Arjun Rao', status: 'active' });
+
+  t.mock.method(experts, 'findOne', async (options) => {
+    const id = options?.where?.id;
+    if (id === 'uuid-1') return approvedExpert;
+    if (id === 'uuid-2') return activeExpert;
+    return null;
+  });
+  t.mock.method(experts, 'findAll', async (options) => {
+    assert.deepEqual(options.where.isBlacklisted, false);
+    return [
+      { id: 'uuid-1', fullName: 'Sneha Laxmeshwar' },
+      { id: 'uuid-2', fullName: 'Arjun Rao' },
+    ];
+  });
+
+  const byUuid = await findPublicExpertById('uuid-1');
+  assert.equal(byUuid?.id, 'uuid-1');
+
+  const bySlug = await findPublicExpertById('arjun-rao');
+  assert.equal(bySlug?.id, 'uuid-2');
+
+  const missing = await findPublicExpertById('unknown-expert');
+  assert.equal(missing, null);
+});
+
+test('serializePublicExpert includes at most 5 published sample answers sorted chronologically by publishedAt ASC', () => {
+  const serialized = serializePublicExpert(
+    expert('exp-1', {
+      sampleAnswers: [
+        {
+          id: 'draft-1',
+          question: 'Draft question should not leak?',
+          answer: 'Unpublished draft answer text here.',
+          isPublished: false,
+          sortOrder: 0,
+          publishedAt: null,
+        },
+        {
+          id: 'unanswered-1',
+          question: 'Unanswered suggestion?',
+          answer: null,
+          isPublished: true,
+          sortOrder: 1,
+          publishedAt: '2026-12-01T09:00:00.000Z',
+        },
+        {
+          id: 'pub-3',
+          question: 'Third published question?',
+          answer: 'Third published answer content.',
+          isPublished: true,
+          sortOrder: 0,
+          publishedAt: '2026-12-01T12:00:00.000Z',
+        },
+        {
+          id: 'pub-1',
+          question: 'First published question?',
+          answer: 'First published answer content.',
+          isPublished: true,
+          sortOrder: 5,
+          publishedAt: '2026-12-01T10:00:00.000Z',
+        },
+        {
+          id: 'pub-2b',
+          question: 'Second tie-break B?',
+          answer: 'Second tie-break B answer.',
+          isPublished: true,
+          sortOrder: 2,
+          publishedAt: '2026-12-01T11:00:00.000Z',
+        },
+        {
+          id: 'pub-2a',
+          question: 'Second tie-break A?',
+          answer: 'Second tie-break A answer.',
+          isPublished: true,
+          sortOrder: 1,
+          publishedAt: '2026-12-01T11:00:00.000Z',
+        },
+        {
+          id: 'pub-4',
+          question: 'Fourth published question?',
+          answer: 'Fourth published answer content.',
+          isPublished: true,
+          sortOrder: 0,
+          publishedAt: '2026-12-01T13:00:00.000Z',
+        },
+        {
+          id: 'pub-5',
+          question: 'Fifth published question?',
+          answer: 'Fifth published answer content.',
+          isPublished: true,
+          sortOrder: 0,
+          publishedAt: '2026-12-01T14:00:00.000Z',
+        },
+      ],
+    }),
+    { includeSampleAnswers: true },
+  );
+
+  assert.deepEqual(
+    serialized.sampleAnswers,
+    [
+      { id: 'pub-1', question: 'First published question?', answer: 'First published answer content.' },
+      { id: 'pub-2a', question: 'Second tie-break A?', answer: 'Second tie-break A answer.' },
+      { id: 'pub-2b', question: 'Second tie-break B?', answer: 'Second tie-break B answer.' },
+      { id: 'pub-3', question: 'Third published question?', answer: 'Third published answer content.' },
+      { id: 'pub-4', question: 'Fourth published question?', answer: 'Fourth published answer content.' },
+    ],
+  );
+
+  const directoryItem = serializePublicExpert(
+    expert('exp-2', { sampleAnswers: [{ id: 'p1', question: 'Q?', answer: 'Valid answer text here.', isPublished: true }] }),
+    { includeCredentials: false },
+  );
+  assert.equal(directoryItem.sampleAnswers, undefined);
 });
