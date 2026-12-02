@@ -130,8 +130,8 @@ export default function SeekerDashboard() {
         </header>
 
         <div className={styles.statsGrid}>
-          <article className={problemStyles.scardMini}>
-            <span className={problemStyles.scardMiniLabel}>
+          <article className={`${problemStyles.scardMini} ${styles.statCard}`}>
+            <span className={`${problemStyles.scardMiniLabel} ${styles.statCardLabel}`}>
               <img src="/assets/box.svg" alt="" className="mark" aria-hidden="true" />
               Wallet Balance
             </span>
@@ -147,8 +147,8 @@ export default function SeekerDashboard() {
             />
           </article>
 
-          <article className={problemStyles.scardMini}>
-            <span className={problemStyles.scardMiniLabel}>
+          <article className={`${problemStyles.scardMini} ${styles.statCard}`}>
+            <span className={`${problemStyles.scardMiniLabel} ${styles.statCardLabel}`}>
               <img src="/assets/box.svg" alt="" className="mark" aria-hidden="true" />
               Your Activity
             </span>
@@ -164,8 +164,8 @@ export default function SeekerDashboard() {
             </div>
           </article>
 
-          <article className={problemStyles.scardMini} id="tickets">
-            <span className={problemStyles.scardMiniLabel}>
+          <article className={`${problemStyles.scardMini} ${styles.statCard}`} id="tickets">
+            <span className={`${problemStyles.scardMiniLabel} ${styles.statCardLabel}`}>
               <img src="/assets/box.svg" alt="" className="mark" aria-hidden="true" />
               Open Tickets
             </span>

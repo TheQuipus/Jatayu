@@ -297,3 +297,22 @@
   color: var(--ink);
   font-weight: 600;
 }
+
+/* ===== DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .questionStepTitle {
+    font-size: var(--seeker-text-2xl, 36px);
+    line-height: 1.25;
+  }
+
+  .questionStepSubtitle {
+    font-size: var(--seeker-text-lg, 18px);
+    line-height: 1.5;
+    margin-bottom: var(--seeker-space-lg, 24px);
+  }
+
+  .contextLabel,
+  .proTipText {
+    font-size: var(--seeker-text-sm, 13px);
+  }
+}

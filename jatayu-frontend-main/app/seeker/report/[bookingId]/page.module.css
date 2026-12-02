@@ -414,3 +414,25 @@
 .backHomeBtn:hover {
   background: color-mix(in srgb, var(--ink) 85%, var(--white));
 }
+
+/* ===== MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .backdrop {
+    height: 100vh;
+    height: 100dvh;
+    align-items: safe center;
+    padding: clamp(12px, 3vw, 20px);
+  }
+
+  .backBtn,
+  .closeBtn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .container input,
+  .container textarea,
+  .container select {
+    font-size: 16px;
+  }
+}

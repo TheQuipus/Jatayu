@@ -85,3 +85,31 @@
     font-size: 16px;
   }
 }
+
+/* ===== DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .stepHead {
+    width: 100%;
+    margin-bottom: var(--seeker-space-md, 14px);
+  }
+
+  .stepTitle {
+    font-size: var(--seeker-text-xl, 24px);
+  }
+
+  .stepRuleRow {
+    padding-right: clamp(12px, 1vw, 18px);
+  }
+
+  .stepSubtitle {
+    font-size: var(--seeker-text-md, 16px);
+  }
+}
+
+/* ===== MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .stepHead {
+    width: 100%;
+    max-width: 100%;
+  }
+}

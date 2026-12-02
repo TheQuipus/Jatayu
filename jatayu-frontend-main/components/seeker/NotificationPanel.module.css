@@ -195,3 +195,28 @@
   border-radius: 50%;
   background: var(--pomegranate);
 }
+
+/* ===== MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .trigger {
+    width: 44px;
+    height: 44px;
+  }
+
+  .dropdown {
+    width: min(360px, calc(100vw - 24px));
+    max-height: min(420px, calc(100vh - 96px));
+    max-height: min(420px, calc(100dvh - 96px));
+  }
+
+  .markAllBtn {
+    min-height: 44px;
+    padding: 0 8px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .item {
+    min-height: 44px;
+  }
+}

@@ -206,3 +206,55 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   Desktop Responsive Styles (min-width: 1024px)
+   ========================================================================== */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) and (max-width: 1439px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1440px) {
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* ===== DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .grid {
+    gap: var(--seeker-space-md, 16px);
+  }
+
+  .cardHeader {
+    padding: var(--seeker-space-sm, 12px) var(--seeker-space-md, 20px) var(--seeker-space-md, 16px) clamp(32px, 2.5vw, 44px);
+  }
+
+  .statusText {
+    font-size: var(--seeker-text-xs, 12px);
+  }
+}
+
+/* ===== MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: clamp(12px, 2vw, 16px);
+  }
+
+  .cardBody {
+    padding: clamp(12px, 2.5vw, 16px) clamp(14px, 4vw, 20px) clamp(12px, 2.5vw, 16px) clamp(16px, 5vw, 36px);
+  }
+
+  .cardFooter {
+    padding: 0 clamp(14px, 4vw, 20px) clamp(16px, 4vw, 24px) clamp(16px, 5vw, 36px);
+  }
+}

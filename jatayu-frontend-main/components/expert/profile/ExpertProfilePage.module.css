@@ -122,3 +122,63 @@
   color: var(--white);
   box-shadow: 0 4px 12px color-mix(in srgb, var(--pomegranate) 25%, transparent);
 }
+
+/* ===== EXPERT DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .page {
+    padding: var(--seeker-space-lg, 24px) 0 clamp(64px, 5.5vw, 110px);
+  }
+
+  .pageHeader {
+    margin-bottom: var(--seeker-space-lg, 24px);
+  }
+
+  .pageTitle {
+    font-size: clamp(28px, 2.5vw, 48px);
+  }
+
+  .pageSubtitle {
+    font-size: var(--seeker-text-md, 16px);
+  }
+
+  .headerTop {
+    gap: var(--seeker-space-md, 16px);
+  }
+
+  .headerActions {
+    gap: var(--seeker-space-sm, 10px);
+  }
+
+  .profileAction,
+  .viewPublicProfileBtn,
+  .logoutBtn {
+    min-height: clamp(38px, 2.778vw, 52px);
+    font-size: var(--seeker-text-sm, 13px);
+  }
+}
+
+/* ===== EXPERT MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .page {
+    padding: clamp(16px, 3vw, 24px) 0 clamp(48px, 8vw, 72px);
+  }
+
+  .pageHeader {
+    margin-bottom: var(--exp-m-gap, 20px);
+  }
+
+  .pageTitle {
+    font-size: var(--exp-m-title, clamp(22px, 5.2vw, 34px));
+    overflow-wrap: anywhere;
+  }
+
+  .pageSubtitle {
+    font-size: var(--exp-m-body, 14px);
+  }
+
+  .profileAction,
+  .viewPublicProfileBtn,
+  .logoutBtn {
+    min-height: var(--exp-m-btn-h, 44px);
+  }
+}

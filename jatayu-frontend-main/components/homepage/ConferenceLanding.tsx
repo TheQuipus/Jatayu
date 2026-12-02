@@ -1,8 +1,17 @@
 "use client";
 
 import styles from "./ConferenceLanding.module.css";
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { ALL_EXPERTS, type MenuExpertProfile } from "@/data/menuCategories";
+import { getExpertDetailHref } from "@/lib/experts";
+
+/**
+ * Set to `true` to enable the phone sliding expert pills (replaces the 3D carousel strip on <= 480px).
+ * Set to `false` to restore the original sideways-scrolling 3D carousel strip on phones.
+ */
+export const ENABLE_PHONE_FACE_PILLS = true;
 
 const AVATARS = [
   "https://cdn.prod.website-files.com/6997ed9c377cb53af04778ca/699958ab03c92db0829d26ed_1.avif",
@@ -107,6 +116,54 @@ const CATEGORIES: Record<string, CategoryConfig> = {
     ),
   },
 };
+
+const PHONE_EXPERT_NUM_ROWS =
+  ALL_EXPERTS.length > 6 ? 3 : ALL_EXPERTS.length > 3 ? 2 : 1;
+
+const PHONE_EXPERT_ROWS: MenuExpertProfile[][] = Array.from(
+  { length: PHONE_EXPERT_NUM_ROWS },
+  () => []
+);
+ALL_EXPERTS.forEach((expert, i) => {
+  PHONE_EXPERT_ROWS[i % PHONE_EXPERT_NUM_ROWS].push(expert);
+});
+
+const PHONE_MARQUEE_DURATION = `${Math.min(
+  Math.max(ALL_EXPERTS.length * 2.8, 14),
+  28
+)}s`;
+
+function ExpertPill({
+  expert,
+  isDuplicate = false,
+}: {
+  expert: MenuExpertProfile;
+  isDuplicate?: boolean;
+}) {
+  return (
+    <Link
+      href={getExpertDetailHref(expert.slug || expert.name)}
+      className={`${styles.facePill} ${isDuplicate ? styles.facePillDuplicate : ""}`}
+      aria-label={`View profile for ${expert.name}, ${expert.role}`}
+      aria-hidden={isDuplicate || undefined}
+      tabIndex={isDuplicate ? -1 : undefined}
+    >
+      <div className={styles.pillAvatarWrapper}>
+        <Image
+          src={expert.image}
+          alt={isDuplicate ? "" : expert.name}
+          fill
+          sizes="38px"
+          className={styles.pillAvatarImg}
+        />
+      </div>
+      <div className={styles.pillTextWrapper}>
+        <span className={styles.pillName}>{expert.name}</span>
+        <span className={styles.pillRole}>{expert.role}</span>
+      </div>
+    </Link>
+  );
+}
 
 function CategoryPanel({
   category,
@@ -245,7 +302,12 @@ export default function ConferenceLanding() {
   }, []);
 
   return (
-    <section ref={sectionRef} className={styles.section} data-nav-surface="dark">
+    <section
+      ref={sectionRef}
+      className={styles.section}
+      data-nav-surface="dark"
+      data-phone-pills={ENABLE_PHONE_FACE_PILLS ? "true" : undefined}
+    >
       {/* Decorative vertical grid lines — behind scroll wrap, pointer-events none */}
       <div
         className="section-grid-lines"
@@ -260,6 +322,39 @@ export default function ConferenceLanding() {
         <p className={styles.heroSubtitle}>You are Invited To Our Annual</p>
         <h1 className={styles.heroTitle}>Expert Conference</h1>
       </div>
+
+      {/* Phone-only sliding expert pills marquee (replaces tall 3D carousel on phones) */}
+      {ENABLE_PHONE_FACE_PILLS && (
+        <div
+          className={styles.pillsViewport}
+          aria-label="Featured experts"
+          style={{ "--marquee-duration": PHONE_MARQUEE_DURATION } as CSSProperties}
+        >
+          {PHONE_EXPERT_ROWS.map((rowExperts, rowIdx) => {
+            const rowClass =
+              rowIdx % 2 === 1
+                ? styles.marqueeRowRight
+                : rowIdx === 2
+                  ? `${styles.marqueeRowLeft} ${styles.marqueeRowLeftOffset}`
+                  : styles.marqueeRowLeft;
+
+            return (
+              <div key={`expert-row-${rowIdx}`} className={rowClass}>
+                {rowExperts.map((expert) => (
+                  <ExpertPill key={`r${rowIdx}-${expert.id}`} expert={expert} />
+                ))}
+                {rowExperts.map((expert) => (
+                  <ExpertPill
+                    key={`r${rowIdx}-${expert.id}-dup`}
+                    expert={expert}
+                    isDuplicate
+                  />
+                ))}
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       {/* scroll-wrap — exact reference structure */}
       <div ref={scrollWrapRef} className={styles.scrollWrap} style={{ opacity: 0 }}>

@@ -116,3 +116,20 @@
     gap: 12px;
   }
 }
+
+/* ===== MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .outcomeGrid {
+    gap: clamp(12px, 2vw, 16px);
+  }
+
+  .outcomeCard {
+    padding: clamp(14px, 3vw, 20px);
+  }
+
+  .hopeChip {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+}

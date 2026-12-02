@@ -3705,3 +3705,180 @@
   min-height: 38px !important;
   font-size: 12px !important;
 }
+
+/* ==========================================================================
+   Desktop Responsive Styles (min-width: 1024px)
+   ========================================================================== */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .roomGrid {
+    grid-template-columns: minmax(0, 1fr) minmax(260px, 300px);
+    gap: 16px;
+  }
+
+  .roomMain {
+    min-width: 0;
+  }
+
+  .chatInterface {
+    height: min(640px, calc(100vh - 140px));
+  }
+}
+
+@media (min-width: 1024px) and (max-height: 899px) {
+  .chatInterfaceFullHeight {
+    height: calc(100vh - 120px);
+    min-height: min(520px, calc(100vh - 120px));
+  }
+}
+
+/* ===== DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .sessionRoom {
+    padding: clamp(20px, 1.667vw, 34px) 0;
+  }
+
+  .sessionRoom :global(.container) {
+    width: 100%;
+    max-width: min(94%, 2000px);
+  }
+
+  .roomGrid {
+    grid-template-columns: minmax(0, 1fr) minmax(clamp(280px, 24vw, 480px), 0.36fr);
+    gap: clamp(16px, 1.667vw, 34px);
+  }
+
+  .roomMain {
+    gap: clamp(16px, 1.667vw, 34px);
+    min-width: 0;
+  }
+
+  .videoFeedContainer {
+    margin-bottom: clamp(48px, 4vw, 76px);
+  }
+
+  .videoFeedLabel {
+    font-size: clamp(11px, 0.8vw, 15px);
+  }
+
+  .videoControls {
+    padding: clamp(6px, 0.5vw, 10px) clamp(12px, 1vw, 22px);
+    gap: clamp(8px, 0.7vw, 14px);
+  }
+
+  .controlBtn {
+    width: clamp(36px, 2.5vw, 52px);
+    height: clamp(36px, 2.5vw, 52px);
+  }
+
+  .bookingHeader {
+    padding: clamp(16px, 1.4vw, 28px) clamp(18px, 1.667vw, 32px);
+    min-height: clamp(56px, 4.375vw, 84px);
+  }
+
+  .bookingHeaderTitle {
+    font-size: clamp(15px, 1.11vw, 22px);
+  }
+}
+
+/* ===== MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .roomGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .roomSidebarInner {
+    position: static;
+  }
+
+  .videoFeedContainer:has([class*="overlay"]) {
+    aspect-ratio: auto;
+    height: auto;
+    min-height: clamp(350px, 54vw, 430px);
+  }
+
+  .expertChatInterface {
+    height: min(720px, calc(100vh - 110px));
+    height: min(720px, calc(100dvh - 110px));
+    min-height: 480px;
+  }
+
+  .pipContainer {
+    width: clamp(56px, 16vw, 100px);
+    height: auto;
+    aspect-ratio: 4 / 3;
+    bottom: clamp(8px, 1.5vw, 14px);
+    right: clamp(8px, 1.5vw, 14px);
+  }
+
+  .videoFeedContainer {
+    margin-bottom: clamp(56px, 8vw, 64px);
+  }
+
+  .videoControls {
+    flex-wrap: nowrap;
+    justify-content: center;
+    align-items: center;
+    width: max-content;
+    max-width: calc(100% - clamp(12px, 3vw, 24px));
+    bottom: clamp(-56px, -6vw, -48px);
+    gap: clamp(3px, 1vw, 8px);
+    padding: 4px clamp(6px, 1.5vw, 14px);
+  }
+
+  .controlBtn {
+    position: relative;
+    flex: 0 1 auto;
+    width: clamp(34px, 5vw + 14px, 44px);
+    height: clamp(34px, 5vw + 14px, 44px);
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .controlBtn::after {
+    content: "";
+    position: absolute;
+    inset: -5px -1px;
+  }
+
+  .controlBtnEndCall {
+    position: relative;
+    flex: 0 1 auto;
+    width: clamp(40px, 6vw + 16px, 52px);
+    height: clamp(34px, 5vw + 14px, 44px);
+    min-width: 0;
+    min-height: 0;
+    margin-left: clamp(2px, 0.5vw, 4px);
+  }
+
+  .bottomPackChip,
+  .bottomContinuePayBtn {
+    min-height: 44px;
+  }
+
+  .bottomContinueActionRow {
+    flex-wrap: wrap;
+  }
+
+  @media (orientation: landscape) and (max-height: 500px) {
+    .videoFeedContainer {
+      max-height: 75dvh;
+      width: auto;
+      margin-inline: auto;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .videoFeedContainer {
+      min-height: 240px;
+      margin-bottom: 64px;
+    }
+
+    .videoTopRightBar {
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      justify-content: space-between;
+      gap: 6px;
+    }
+  }
+}
