@@ -976,6 +976,68 @@
     font-size: clamp(12px, 0.972vw, 15px);
   }
 
+  .txCard {
+    padding: clamp(14px, 1.667vw, 28px);
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .txHeaderRow {
+    flex-wrap: wrap;
+    gap: clamp(8px, 0.833vw, 14px);
+    margin-bottom: clamp(12px, 1.389vw, 24px);
+  }
+
+  .txTabs {
+    flex-wrap: wrap;
+    max-width: 100%;
+    gap: clamp(4px, 0.417vw, 8px);
+  }
+
+  .txTab {
+    padding: clamp(4px, 0.417vw, 7px) clamp(8px, 0.972vw, 15px);
+    font-size: clamp(12px, 0.972vw, 15px);
+  }
+
+  .txItem {
+    padding: clamp(10px, 0.972vw, 16px) clamp(10px, 1.111vw, 18px);
+    gap: clamp(8px, 0.833vw, 14px);
+    flex-wrap: wrap;
+  }
+
+  .txLeft {
+    gap: clamp(8px, 0.972vw, 16px);
+    min-width: 0;
+    flex: 1 1 200px;
+  }
+
+  .txIcon {
+    width: clamp(32px, 2.778vw, 44px);
+    height: clamp(32px, 2.778vw, 44px);
+  }
+
+  .txTitle,
+  .txSubtitle {
+    font-size: clamp(12px, 0.972vw, 15px);
+    overflow-wrap: break-word;
+  }
+
+  .txRight {
+    flex-shrink: 0;
+  }
+
+  .txAmountPos,
+  .txAmountNeg {
+    font-size: clamp(13px, 1.042vw, 16px);
+  }
+
+  .tagSuccess,
+  .tagOrange,
+  .tagBlue {
+    padding: clamp(2px, 0.208vw, 4px) clamp(8px, 0.694vw, 12px);
+    font-size: clamp(12px, 0.972vw, 15px);
+  }
+
   .policiesGrid {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, clamp(200px, 16.67vw, 320px)), 1fr));
     gap: var(--admin-space-md, 16px);
