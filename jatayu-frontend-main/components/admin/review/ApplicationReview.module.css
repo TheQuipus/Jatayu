@@ -4944,7 +4944,7 @@
 }
 
 /* ===== ADMIN MOBILE/TABLET (<=1023px) ===== */
-@media (max-width: 1023px) {
+@media (max-width: 1023.98px) {
   .dashboard {
     padding: 0 0 var(--admin-space-xl, 36px);
     margin-top: 0;
@@ -4954,6 +4954,26 @@
     position: relative;
     top: auto;
     padding: var(--admin-space-sm, 10px) 0 var(--admin-space-md, 14px);
+  }
+
+  .pageHeader {
+    gap: var(--admin-space-sm, 12px) var(--admin-space-md, 16px);
+  }
+
+  .pageHeaderText {
+    flex: 1 1 min(100%, 240px);
+    min-width: min(100%, 240px);
+  }
+
+  .pageTitle {
+    font-size: var(--admin-text-2xl, 26px);
+    overflow-wrap: break-word;
+  }
+
+  .headerActions,
+  .followUpCtaWrap {
+    max-width: 100%;
+    flex-wrap: wrap;
   }
 
   .breadcrumbs {
