@@ -950,7 +950,7 @@
 }
 
 /* ===== ADMIN MOBILE/TABLET (<=1023px) ===== */
-@media (max-width: 1023px) {
+@media (max-width: 1023.98px) {
   .dashboard {
     padding: var(--admin-space-md, 16px) 0 var(--admin-space-xl, 36px);
   }
@@ -962,9 +962,30 @@
     margin-bottom: var(--admin-space-md, 16px);
   }
 
+  .pageHeader {
+    align-items: flex-start;
+    gap: var(--admin-space-sm, 12px) var(--admin-space-md, 16px);
+  }
+
+  .pageHeaderText {
+    flex: 1 1 min(100%, 260px);
+    min-width: min(100%, 260px);
+  }
+
   .pageTitle {
-    font-size: var(--admin-text-2xl, 26px);
+    font-size: clamp(20px, 4.4vw, 28px);
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+
+  .ticketNumberAccent {
     overflow-wrap: anywhere;
+  }
+
+  .headerActions {
+    flex-wrap: wrap;
+    max-width: 100%;
+    gap: var(--admin-space-xs, 8px);
   }
 
   .backBtn,
@@ -972,6 +993,21 @@
   .reopenTicketBtn,
   .confirmCancelBtn {
     min-height: var(--admin-btn-h, 44px);
+  }
+
+  .cardHeader {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding: clamp(12px, 2.5vw, 14px) clamp(14px, 3vw, 20px);
+  }
+
+  .subjectPill {
+    white-space: normal;
+    max-width: 100%;
+    font-size: clamp(11.5px, 2.6vw, 13px);
+    padding: clamp(3px, 0.8vw, 4px) clamp(8px, 2vw, 10px);
+    overflow-wrap: break-word;
+    line-height: 1.35;
   }
 
   .contentGrid {
