@@ -223,3 +223,18 @@
     font-size: var(--admin-text-sm);
   }
 }
+
+/* ===== ADMIN MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023.98px) {
+  .sidebarLeft,
+  .navCard {
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .navItem {
+    min-height: var(--admin-btn-h, 44px);
+    font-size: clamp(13px, 3vw, 14px);
+  }
+}

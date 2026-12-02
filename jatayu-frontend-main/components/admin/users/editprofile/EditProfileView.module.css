@@ -280,3 +280,60 @@
     overflow-wrap: anywhere;
   }
 }
+
+/* ===== ADMIN MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023.98px) {
+  .profileMgmtView,
+  .sectionsContainer,
+  .card,
+  .cardHeaderLeft,
+  .profileIdentityDetails,
+  .fieldItem,
+  .readOnlyFieldWrap {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .pageTitle {
+    font-size: clamp(19px, 4.4vw, 22px);
+    overflow-wrap: break-word;
+  }
+
+  .card {
+    padding: clamp(14px, 3.2vw, 24px);
+    gap: var(--admin-space-md, 16px);
+  }
+
+  .cardHeader {
+    flex-wrap: wrap;
+  }
+
+  .cardTitle {
+    font-size: clamp(15px, 3.4vw, 17px);
+  }
+
+  .profileIdentityRow {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .profileFullName {
+    font-size: clamp(16px, 3.6vw, 18px);
+    overflow-wrap: break-word;
+  }
+
+  .profileIdMeta {
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .readOnlyFieldWrap {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .fieldValue {
+    overflow-wrap: anywhere;
+    font-size: clamp(13.5px, 3vw, 15px);
+  }
+}

@@ -950,7 +950,59 @@
 }
 
 /* ===== ADMIN MOBILE/TABLET (<=1023px) ===== */
-@media (max-width: 1023px) {
+@media (max-width: 1023.98px) {
+  .helpView,
+  .openCasesCard,
+  .caseLeft {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .helpHeaderRow {
+    flex-wrap: wrap;
+    gap: var(--admin-space-sm, 12px);
+  }
+
+  .btnCreateCaseTop {
+    min-height: var(--admin-btn-h, 44px);
+    font-size: var(--admin-text-sm, 13px);
+  }
+
+  .helpHeroBanner {
+    padding: clamp(18px, 4vw, 32px) clamp(16px, 3.5vw, 32px);
+  }
+
+  .helpSearchBox {
+    max-width: 100%;
+    flex-wrap: wrap;
+    padding: 6px;
+    gap: 8px;
+  }
+
+  .helpSearchInput {
+    flex: 1 1 160px;
+    min-width: 0;
+    min-height: var(--admin-input-h, 44px);
+    font-size: var(--admin-input-text, max(16px, 1rem));
+  }
+
+  .helpSearchBtn {
+    min-height: var(--admin-btn-h, 44px);
+    flex-shrink: 0;
+  }
+
+  .pillBtn {
+    min-height: 36px;
+    font-size: clamp(12.5px, 2.8vw, 14px);
+  }
+
+  .casesHeaderRow,
+  .caseItemRow,
+  .caseTitleRow {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
   .helpLowerGrid {
     grid-template-columns: 1fr;
     gap: var(--admin-space-md, 16px);
