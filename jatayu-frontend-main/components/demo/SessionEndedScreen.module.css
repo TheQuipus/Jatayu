@@ -1049,3 +1049,81 @@
     font-size: clamp(13px, 0.92vw, 17px);
   }
 }
+
+/* ===== MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .overlay {
+    padding: clamp(8px, 2vw, 16px);
+    overflow-y: visible;
+  }
+
+  .container {
+    width: 100%;
+    max-width: min(100% - clamp(12px, 3vw, 24px), 440px);
+  }
+
+  .header {
+    padding: clamp(6px, 1.4vw, 12px) clamp(12px, 2.5vw, 18px);
+  }
+
+  .headerTitle {
+    font-size: clamp(11px, 2vw, 13px);
+  }
+
+  .body {
+    padding: clamp(10px, 2.2vw, 20px) clamp(12px, 3vw, 24px);
+    gap: clamp(6px, 1.4vw, 12px);
+  }
+
+  .endIconWrapper {
+    width: clamp(32px, 6vw, 44px);
+    height: clamp(32px, 6vw, 44px);
+    margin-bottom: 0;
+  }
+
+  .title {
+    font-size: clamp(18px, 3vw, 22px);
+    line-height: 1.15;
+  }
+
+  .titleRule {
+    margin: clamp(4px, 1vw, 10px) auto;
+  }
+
+  .subtitle {
+    font-size: clamp(12px, 1.8vw, 14px);
+    line-height: 1.35;
+  }
+
+  .ratingSection {
+    padding: 2px 0;
+    gap: clamp(4px, 1vw, 8px);
+  }
+
+  .ratingLabel {
+    font-size: clamp(12px, 2vw, 14px);
+  }
+
+  .starRow {
+    gap: clamp(2px, 1vw, 10px);
+  }
+
+  .starBtn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 6px;
+  }
+
+  .issueInput {
+    font-size: 16px;
+  }
+
+  .issueSubmitBtn,
+  .tertiaryCtaBtn {
+    min-height: 44px;
+  }
+
+  .footer {
+    height: clamp(18px, 3vw, 28px);
+  }
+}

@@ -132,3 +132,17 @@
     gap: 16px;
   }
 }
+
+/* ===== MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .urgencyGrid {
+    gap: clamp(12px, 2.5vw, 20px);
+  }
+
+  .urgencyCard {
+    height: auto;
+    min-height: 140px;
+    padding: clamp(16px, 3vw, 24px);
+    gap: 14px;
+  }
+}

@@ -350,6 +350,15 @@
   padding: 10px 0;
 }
 
+.topBarLeft,
+.mobileMenuBtn,
+.mobileBrand,
+.mobileCloseBtn,
+.tabletCollapseBtn,
+.mobileBackdrop {
+  display: none;
+}
+
 @media (max-width: 900px) {
   .collapseBtn {
     display: none;
@@ -379,6 +388,294 @@
 
   .main {
     --seeker-sticky-top: 52px;
+  }
+}
+
+/* ===== MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .collapseBtn {
+    display: none;
+  }
+
+  .shell {
+    flex-direction: row;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .sidebar,
+  .sidebarCollapsed {
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    width: clamp(200px, 26vw, 260px);
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+    flex-shrink: 0;
+    flex-direction: column;
+    padding: clamp(16px, 2.5vw, 24px) clamp(12px, 1.8vw, 16px) calc(20px + env(safe-area-inset-bottom, 0px));
+    border-right: 1px solid var(--mercury);
+    border-bottom: none;
+    overflow-y: auto;
+    transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1), padding 0.25s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+  }
+
+  .sidebarTabletHidden {
+    width: 0;
+    min-width: 0;
+    padding: 0;
+    border-right: none;
+    overflow: hidden;
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  .tabletCollapseBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--mercury);
+    border-radius: 6px;
+    background: var(--white);
+    color: var(--scorpion);
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .tabletCollapseBtn:hover {
+    background: var(--seashell);
+    color: var(--ink);
+    border-color: var(--silver-chalice);
+  }
+
+  .topBarLeftTabletVisible {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    margin-right: auto;
+  }
+
+  .topBarLeftTabletVisible .mobileMenuBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--mercury);
+    border-radius: 10px;
+    background: var(--white);
+    color: var(--ink);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .topBarLeftTabletVisible .mobileBrand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sidebar,
+    .sidebarCollapsed {
+      transition: none;
+    }
+  }
+
+  .brandContainer,
+  .brandContainerCollapsed {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 0 8px 20px;
+  }
+
+  .brand,
+  .brandCollapsed {
+    width: auto;
+    justify-content: flex-start;
+  }
+
+  .navSection {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+
+  .navLabel {
+    padding: 16px 12px 8px;
+  }
+
+  .navLink,
+  .sidebarCollapsed .navLink {
+    justify-content: flex-start;
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+
+  .userCard,
+  .userCardCollapsed {
+    flex-direction: row;
+    justify-content: space-between;
+    margin-top: auto;
+    padding: 16px 0 0;
+    border-top: none;
+  }
+
+  .userAvatarLinkCollapsed {
+    margin: 0;
+  }
+
+  .userMenuBtn,
+  .userMenuBtnCollapsed {
+    width: 44px;
+    height: 44px;
+    margin: 0;
+  }
+
+  .topBar {
+    padding: clamp(12px, 2vw, 20px) 0 0;
+  }
+
+  .topBarInner {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    min-height: 44px;
+  }
+
+  .main {
+    flex: 1;
+    min-width: 0;
+    --seeker-sticky-top: 52px;
+  }
+
+  @media (max-width: 767px) {
+    .shell {
+      flex-direction: column;
+    }
+
+    .topBar {
+      position: relative;
+      z-index: 40;
+      width: 100%;
+      max-width: 100%;
+      padding: 12px 0 8px;
+    }
+
+    .topBarInner {
+      width: 100%;
+      max-width: 100%;
+      justify-content: space-between;
+    }
+
+    .topBarLeft {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      margin-right: auto;
+    }
+
+    .mobileMenuBtn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--mercury);
+      border-radius: 10px;
+      background: var(--white);
+      color: var(--ink);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .mobileBrand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .mobileCloseBtn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--mercury);
+      border-radius: 8px;
+      background: var(--white);
+      color: var(--scorpion);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .tabletCollapseBtn {
+      display: none;
+    }
+
+    .mobileBackdrop {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 1090;
+      background: rgba(8, 10, 16, 0.55);
+    }
+
+    .sidebar,
+    .sidebarCollapsed {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 1100;
+      width: min(260px, 85vw);
+      height: 100vh;
+      height: 100dvh;
+      max-height: 100dvh;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(20px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-100%);
+      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 16px 48px rgba(8, 10, 16, 0.24);
+      visibility: hidden;
+    }
+
+    .sidebarOpen {
+      transform: translateX(0);
+      visibility: visible;
+    }
+
+    .breadcrumbsSlot {
+      order: 3;
+      flex-basis: 100%;
+    }
+
+    .main {
+      width: 100%;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sidebar,
+      .sidebarCollapsed {
+        transition: none;
+      }
+    }
   }
 }
 

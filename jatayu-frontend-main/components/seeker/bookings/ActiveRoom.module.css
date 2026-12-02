@@ -3779,3 +3779,106 @@
     font-size: clamp(15px, 1.11vw, 22px);
   }
 }
+
+/* ===== MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .roomGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .roomSidebarInner {
+    position: static;
+  }
+
+  .videoFeedContainer:has([class*="overlay"]) {
+    aspect-ratio: auto;
+    height: auto;
+    min-height: clamp(350px, 54vw, 430px);
+  }
+
+  .expertChatInterface {
+    height: min(720px, calc(100vh - 110px));
+    height: min(720px, calc(100dvh - 110px));
+    min-height: 480px;
+  }
+
+  .pipContainer {
+    width: clamp(56px, 16vw, 100px);
+    height: auto;
+    aspect-ratio: 4 / 3;
+    bottom: clamp(8px, 1.5vw, 14px);
+    right: clamp(8px, 1.5vw, 14px);
+  }
+
+  .videoFeedContainer {
+    margin-bottom: clamp(56px, 8vw, 64px);
+  }
+
+  .videoControls {
+    flex-wrap: nowrap;
+    justify-content: center;
+    align-items: center;
+    width: max-content;
+    max-width: calc(100% - clamp(12px, 3vw, 24px));
+    bottom: clamp(-56px, -6vw, -48px);
+    gap: clamp(3px, 1vw, 8px);
+    padding: 4px clamp(6px, 1.5vw, 14px);
+  }
+
+  .controlBtn {
+    position: relative;
+    flex: 0 1 auto;
+    width: clamp(34px, 5vw + 14px, 44px);
+    height: clamp(34px, 5vw + 14px, 44px);
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .controlBtn::after {
+    content: "";
+    position: absolute;
+    inset: -5px -1px;
+  }
+
+  .controlBtnEndCall {
+    position: relative;
+    flex: 0 1 auto;
+    width: clamp(40px, 6vw + 16px, 52px);
+    height: clamp(34px, 5vw + 14px, 44px);
+    min-width: 0;
+    min-height: 0;
+    margin-left: clamp(2px, 0.5vw, 4px);
+  }
+
+  .bottomPackChip,
+  .bottomContinuePayBtn {
+    min-height: 44px;
+  }
+
+  .bottomContinueActionRow {
+    flex-wrap: wrap;
+  }
+
+  @media (orientation: landscape) and (max-height: 500px) {
+    .videoFeedContainer {
+      max-height: 75dvh;
+      width: auto;
+      margin-inline: auto;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .videoFeedContainer {
+      min-height: 240px;
+      margin-bottom: 64px;
+    }
+
+    .videoTopRightBar {
+      top: 8px;
+      left: 8px;
+      right: 8px;
+      justify-content: space-between;
+      gap: 6px;
+    }
+  }
+}

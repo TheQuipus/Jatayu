@@ -1069,3 +1069,149 @@
     padding: var(--seeker-space-md, 20px) var(--seeker-space-lg, 24px);
   }
 }
+
+/* ===== MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .detailSeeker {
+    padding: clamp(16px, 3vw, 25px) 0 clamp(40px, 7vw, 60px);
+  }
+
+  .mainGrid {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+  }
+
+  .leftCol,
+  .centerCol,
+  .rightCol {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    min-width: 0;
+    width: 100%;
+    padding: 0;
+  }
+
+  .portraitCard {
+    width: 100%;
+    max-width: min(100%, 400px);
+    height: auto;
+    aspect-ratio: 340 / 396;
+    margin-inline: auto;
+  }
+
+  .cardOverlay {
+    padding: clamp(14px, 3.5vw, 24px) clamp(14px, 4vw, 32px) clamp(14px, 3.5vw, 24px) clamp(10px, 2.5vw, 14px);
+  }
+
+  .tagListBelow {
+    max-width: min(100%, 400px);
+    gap: clamp(6px, 1.5vw, 10px);
+  }
+
+  .topicTag {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .displayName {
+    font-size: clamp(1.75rem, 1.1rem + 3.2vw, 3rem);
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+    width: 100%;
+    max-width: 100%;
+    word-break: normal;
+    overflow-wrap: break-word;
+  }
+
+  .displayName > span {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .roleSub,
+  .bioText,
+  .starDivider {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .ratingsRow,
+  .metaRow {
+    flex-wrap: wrap;
+    gap: 8px 14px;
+  }
+
+  .reviewsHeader {
+    flex-wrap: wrap;
+    gap: 10px 16px;
+  }
+
+  .relatedCards {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: clamp(12px, 2vw, 16px);
+  }
+
+  .bookingBox,
+  .ctaButtonRow {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-inline: auto;
+  }
+
+  .bookingHeader {
+    padding: clamp(14px, 2.5vw, 20px) clamp(14px, 3vw, 24px);
+    min-height: 54px;
+  }
+
+  .bookingHeaderDots {
+    flex: 1 1 24px;
+    width: auto;
+    min-width: 16px;
+  }
+
+  .bookingOptions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(10px, 2vw, 14px);
+  }
+
+  .optionGroup {
+    min-width: 0;
+    min-height: 44px;
+  }
+
+  .optionHeaderRow {
+    padding: 6px clamp(10px, 2vw, 14px);
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .optionTitle,
+  .optionPrice {
+    font-size: clamp(13px, 1.8vw, 16px);
+    line-height: 1.35;
+  }
+
+  .optionBody {
+    padding: clamp(10px, 2vw, 14px);
+    min-height: auto;
+  }
+
+  .optionDesc {
+    font-size: clamp(13px, 1.8vw, 15px);
+    line-height: 1.4;
+  }
+
+  @media (min-width: 600px) {
+    .bookingOptions {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+      padding: clamp(10px, 2vw, 16px);
+    }
+
+    .optionGroup {
+      border: 1px solid var(--mercury);
+    }
+  }
+}

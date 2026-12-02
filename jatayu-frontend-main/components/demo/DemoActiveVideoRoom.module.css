@@ -276,3 +276,14 @@
     font-size: clamp(13px, 0.95vw, 18px);
   }
 }
+
+/* ===== MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .slideCard {
+    padding: clamp(14px, 3vw, 24px);
+  }
+
+  .slideMetricGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  }
+}

@@ -421,3 +421,58 @@
     font-size: var(--seeker-text-xs, 12px);
   }
 }
+
+/* ===== MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .stepContent {
+    width: 100%;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+
+  .consultationGrid {
+    width: 100%;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: clamp(12px, 2.5vw, 20px);
+    justify-content: center;
+    justify-items: stretch;
+  }
+
+  .consultationCard {
+    width: 100%;
+    max-width: min(100%, 460px);
+    margin-inline: auto;
+  }
+
+  .consultationCardBody,
+  .consultationCardActive .consultationCardBody {
+    padding: clamp(10px, 2.5vw, 14px) clamp(16px, 4vw, 24px) clamp(16px, 4vw, 24px);
+  }
+
+  .consultationLabel {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 10px 10px clamp(16px, 9%, 28px);
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .consultationLabel :global(.mark) {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+  }
+
+  .durationRadioItem,
+  .customDurationBox {
+    min-height: 44px;
+  }
+
+  .customDurationInput {
+    font-size: 16px;
+  }
+}

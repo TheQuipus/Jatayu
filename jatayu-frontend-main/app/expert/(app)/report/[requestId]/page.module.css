@@ -437,3 +437,45 @@
     font-size: var(--seeker-text-base, 14px);
   }
 }
+
+/* ===== EXPERT MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .backdrop {
+    padding: clamp(10px, 3vw, 20px);
+    align-items: flex-start;
+  }
+
+  .container {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .reportHeader {
+    padding: 14px var(--exp-m-card-pad, 16px);
+    min-height: 52px;
+  }
+
+  .closeBtn {
+    min-width: var(--exp-m-btn-h, 44px);
+    min-height: var(--exp-m-btn-h, 44px);
+  }
+
+  .container button,
+  .container input,
+  .container textarea,
+  .container select {
+    min-height: var(--exp-m-btn-h, 44px);
+  }
+
+  .container input,
+  .container textarea,
+  .container select {
+    font-size: 16px;
+    max-width: 100%;
+  }
+
+  .backHomeBtn {
+    width: 100%;
+    min-height: var(--exp-m-btn-h, 44px);
+  }
+}

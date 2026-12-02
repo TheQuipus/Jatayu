@@ -289,3 +289,46 @@
     font-size: var(--seeker-text-sm, 13px);
   }
 }
+
+/* ===== MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .page {
+    padding: clamp(16px, 3vw, 32px) 0 clamp(40px, 7vw, 64px);
+  }
+
+  .headerTop {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .pageTitle {
+    font-size: clamp(24px, 5vw, 32px);
+  }
+
+  .logoutBtn {
+    min-height: 44px;
+  }
+
+  .card {
+    padding: clamp(16px, 4vw, 32px);
+  }
+
+  .photoUploadContainer {
+    flex-wrap: wrap;
+    gap: clamp(12px, 3vw, 20px);
+  }
+
+  .formGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: clamp(14px, 2.5vw, 20px);
+  }
+
+  .textField {
+    font-size: 16px;
+    min-height: 44px;
+  }
+
+  .actions {
+    flex-wrap: wrap;
+  }
+}

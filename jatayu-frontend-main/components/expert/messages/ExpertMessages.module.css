@@ -996,3 +996,62 @@
     font-size: var(--seeker-text-xs, 12px);
   }
 }
+
+/* ===== EXPERT MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .messagesContainer {
+    height: calc(100dvh - 56px);
+    min-height: 480px;
+    max-width: 100%;
+  }
+
+  .leftPanel {
+    width: clamp(220px, 32vw, 300px);
+    min-width: 0;
+  }
+
+  .centerPanel {
+    min-width: 0;
+  }
+
+  .iconBtn,
+  .messagesContainer button {
+    min-width: var(--exp-m-btn-h, 44px);
+    min-height: var(--exp-m-btn-h, 44px);
+  }
+
+  .messagesContainer input,
+  .messagesContainer textarea {
+    font-size: 16px;
+    min-height: var(--exp-m-btn-h, 44px);
+  }
+
+  .messageRow {
+    max-width: min(88%, 68ch);
+  }
+
+  .messageBubble,
+  .bubble {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  @media (max-width: 768px) {
+    .messagesContainer {
+      flex-direction: column;
+      height: auto;
+      min-height: 100dvh;
+    }
+
+    .leftPanel {
+      width: 100%;
+      height: clamp(240px, 38dvh, 340px);
+    }
+
+    .centerPanel {
+      width: 100%;
+      height: clamp(420px, 65dvh, 620px);
+      min-height: 0;
+    }
+  }
+}
