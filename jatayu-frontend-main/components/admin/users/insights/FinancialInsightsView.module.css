@@ -875,10 +875,67 @@
 }
 
 /* ===== ADMIN MOBILE/TABLET (<=1023px) ===== */
-@media (max-width: 1023px) {
+@media (max-width: 1023.98px) {
+  .insightsView,
+  .kpiGrid,
+  .kpiCard,
+  .chartsGrid,
+  .chartCard,
+  .offersSection,
+  .offerFormCard,
+  .offersListCard,
+  .card,
+  .formCol,
+  .formGroup {
+    min-width: 0;
+    max-width: 100%;
+  }
+
   .kpiGrid {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
     gap: var(--admin-space-sm, 12px);
     align-items: stretch;
+  }
+
+  .chartsGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: var(--admin-space-md, 16px);
+  }
+
+  .offersGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: var(--admin-space-md, 16px);
+  }
+
+  .tableWrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: visible;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .offersTable {
+    width: 100%;
+    font-size: clamp(12px, 1.8vw, 13.5px);
+  }
+
+  .offersTable th,
+  .offersTable td {
+    padding: clamp(8px, 1.5vw, 12px) clamp(8px, 1.8vw, 14px);
+    font-size: clamp(12px, 1.8vw, 13.5px);
+    overflow-wrap: anywhere;
+  }
+
+  .copyBtn,
+  .btnSubmitOffer,
+  .presetBtn {
+    min-width: 44px;
+    min-height: var(--admin-btn-h, 44px);
+  }
+
+  .formInput {
+    min-height: var(--admin-input-h, 44px);
+    font-size: var(--admin-input-text, max(16px, 1rem));
   }
 }
