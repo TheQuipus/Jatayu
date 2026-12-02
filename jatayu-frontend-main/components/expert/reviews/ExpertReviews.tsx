@@ -1,20 +1,17 @@
 "use client";
 
-<<<<<<< HEAD
-import React, { useState, useEffect } from "react";
-import { getExpertReviews, replyToReview, type ExpertReviewResponse } from '@/lib/reviewApi';
+
 import { publicApiBase } from "@/lib/publicApiBase";
-=======
 import React, { useState, useEffect, useRef } from "react";
 import {
   getExpertReviews,
+  replyToReview,
   resolveReviewAvatarUrl,
   type ExpertQualityKey,
   type ExpertQualityOption,
   type ExpertReviewResponse,
   type SessionReview,
 } from "@/lib/reviewApi";
->>>>>>> main
 import {
   Award,
   CheckCircle2,
@@ -29,18 +26,14 @@ import {
   TrendingUp,
   ThumbsUp,
   MessageCircle,
-<<<<<<< HEAD
   User,
-=======
   X,
->>>>>>> main
 } from "lucide-react";
 import {
   type ReviewItem,
 } from "@/lib/expertReviewsStore";
 import styles from "./ExpertReviews.module.css";
 
-<<<<<<< HEAD
 function resolveAvatarUrl(raw?: string | null): string {
   const trimmed = String(raw || "").trim();
   if (!trimmed) return "";
@@ -54,7 +47,7 @@ function getClientInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "";
   return parts.slice(0, 2).map((p) => p[0]).join("").toUpperCase();
-=======
+}
 const EXPERT_QUALITY_FIELDS: ReadonlyArray<{ key: ExpertQualityKey; label: string }> = [
   { key: "expertise", label: "Expertise" },
   { key: "communication", label: "Communication" },
@@ -127,7 +120,6 @@ function getRecommendationTierClass(
   if (npsPercent >= 40) return tierStyles.tierGood;
   if (npsPercent >= 0) return tierStyles.tierAverage;
   return tierStyles.tierPoor;
->>>>>>> main
 }
 
 export default function ExpertReviews() {
@@ -149,14 +141,7 @@ export default function ExpertReviews() {
     getExpertReviews(page, activeTab, sort).then((result) => {
       if (!active) return;
       setData(result);
-<<<<<<< HEAD
-      setReviews(result.items.map((item) => ({ id: item.id, clientName: item.clientName || 'Seeker', clientRole: '', clientCompany: '', avatar: resolveAvatarUrl(item.clientAvatar), rating: item.rating,
-        date: new Date(item.createdAt).toLocaleDateString('en-IN'), sessionTitle: item.sessionTitle || 'Consultation', comment: item.comment, tags: [],
-        status: item.reply ? 'Replied' : 'Needs Reply', ...(item.reply ? { reply: { text: item.reply, date: new Date(item.repliedAt || item.createdAt).toLocaleDateString('en-IN') } } : {}),
-      })));
-=======
       setReviews(result.items.map(mapSessionReviewToItem));
->>>>>>> main
     }).catch((error) => { if (active) setError(error.message); }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [page, activeTab, sort]);

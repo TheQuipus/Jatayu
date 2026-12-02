@@ -28,12 +28,9 @@ import {
 } from "lucide-react";
 import { getRequestDetailById, mapExpertRequestDetail, type RequestDetailModel } from "@/lib/expertRequestDetailStore";
 import { getExpertRequestById } from "@/lib/api";
-<<<<<<< HEAD
 import { toggleGlobalSupportForm } from "@/lib/supportApi";
-=======
 import { completeAgoraSession } from "@/lib/agoraSessionApi";
 import { getSessionClosesAtMs } from "@/lib/sessionWindowState";
->>>>>>> main
 import ExpertReportForm from "@/app/expert/(app)/report/[requestId]/ExpertReportForm";
 import AcceptRequestModal from "./AcceptRequestModal";
 import DeclineRequestModal from "./DeclineRequestModal";
