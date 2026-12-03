@@ -13,7 +13,9 @@ mock.module('./settingsHelper.js', {
 
 const {
   AI_FALLBACK_NOTICE,
+  buildLocalImprovedSampleAnswers,
   buildLocalSampleQuestions,
+  improveExpertSampleAnswer,
   sanitizeSampleFocusAreas,
   suggestExpertSampleQuestions,
 } = await import('./aiService.js');
@@ -200,5 +202,106 @@ test('suggestExpertSampleQuestions uses deterministic templates when AI is uncon
   assert.deepEqual(
     buildLocalSampleQuestions({ category: 'Unknown Specialty', skills: ['Supply Chain'] }),
     errorFallback.questions,
+  );
+});
+
+test('improveExpertSampleAnswer validates draftAnswer and returns 3 advisory tones via AI, Gemini fallback, and local templates', async (t) => {
+  await assert.rejects(
+    () => improveExpertSampleAnswer({ question: 'How do I migrate?', draftAnswer: '   ' }),
+    /INVALID_SAMPLE_ANSWER/,
+  );
+  await assert.rejects(
+    () => improveExpertSampleAnswer({ question: 'How do I migrate?', draftAnswer: 'x'.repeat(1001) }),
+    /INVALID_SAMPLE_ANSWER/,
+  );
+
+  settings = {
+    AI_PROVIDER_NAME: 'OpenAI GPT-4o-mini',
+    AI_API_KEY: 'test-openai-key',
+  };
+  const originalFetch = globalThis.fetch;
+  let capturedPrompt = '';
+  t.after(() => {
+    globalThis.fetch = originalFetch;
+  });
+
+  globalThis.fetch = async (_url, options) => {
+    const body = JSON.parse(options.body);
+    capturedPrompt = body.messages[1].content;
+    return openAiJson({
+      casual: 'Great question — I usually audit your hottest read paths before splitting services.',
+      professional: `${'In my advisory work, '.repeat(60)}tailored plan.`,
+      concise: 'Profile read traffic first, add indexes, and slice one module at a time.',
+    });
+  };
+
+  const aiResult = await improveExpertSampleAnswer({
+    question: 'How should I plan a monolith migration?',
+    draftAnswer: 'Start by profiling traffic and isolating the riskiest bounded context.',
+    tone: 'casual',
+    expert: {
+      category: 'Software Engineering',
+      professionalTitle: 'Principal Backend Architect',
+      skills: ['Distributed Systems', 'PostgreSQL'],
+      focusAreas: ['English', 'Zero-downtime Migrations'],
+      languages: ['English'],
+    },
+  });
+
+  assert.equal(aiResult.source, 'ai');
+  assert.equal(aiResult.notice, undefined);
+  assert.equal(aiResult.improved, aiResult.options.casual);
+  assert.ok(aiResult.options.professional.length <= 1000);
+  assert.match(capturedPrompt, /FIRST-PERSON EXPERT ADVISORY VOICE/);
+  assert.match(capturedPrompt, /Principal Backend Architect/);
+  assert.doesNotMatch(capturedPrompt, /Focus Areas:[^\n]*English/);
+
+  settings = {
+    AI_PROVIDER_NAME: 'OpenAI GPT-4o-mini',
+    AI_API_KEY: 'primary-key',
+    GEMINI_API_KEY: 'gemini-fallback-key',
+  };
+  globalThis.fetch = async (url) => {
+    if (String(url).includes('generativelanguage.googleapis.com')) {
+      return geminiJson({
+        casual: 'Warm Gemini mentor version.',
+        professional: 'Structured Gemini advisory version.',
+        concise: 'Short Gemini takeaway.',
+      });
+    }
+    return {
+      ok: false,
+      status: 503,
+      text: async () => 'OpenAI overloaded',
+    };
+  };
+
+  const geminiResult = await improveExpertSampleAnswer({
+    question: 'How should I plan a monolith migration?',
+    draftAnswer: 'Measure database latency before extracting services.',
+    tone: 'concise',
+  });
+  assert.equal(geminiResult.source, 'ai');
+  assert.equal(geminiResult.improved, 'Short Gemini takeaway.');
+
+  settings = {};
+  const offlineResult = await improveExpertSampleAnswer({
+    question: 'How should I plan a monolith migration?',
+    draftAnswer: 'Measure latency first and isolate bounded contexts',
+    tone: 'professional',
+    expert: { professionalTitle: 'Principal Architect', skills: ['Distributed Systems'] },
+  });
+  assert.equal(offlineResult.source, 'fallback');
+  assert.equal(offlineResult.notice, AI_FALLBACK_NOTICE);
+  assert.ok(offlineResult.options.casual.length <= 1000);
+  assert.ok(offlineResult.options.professional.length <= 1000);
+  assert.ok(offlineResult.options.concise.length <= 1000);
+  assert.deepEqual(
+    offlineResult.options,
+    buildLocalImprovedSampleAnswers({
+      question: 'How should I plan a monolith migration?',
+      draftAnswer: 'Measure latency first and isolate bounded contexts',
+      expert: { professionalTitle: 'Principal Architect', skills: ['Distributed Systems'] },
+    }),
   );
 });

@@ -34,6 +34,7 @@ import {
   createSampleAnswer,
   deleteSampleAnswer,
   getSampleAnswers,
+  improveSampleAnswer,
   setSampleAnswerPublishStatus,
   updateSampleAnswer,
 } from '../controllers/expertSampleAnswerController.js';
@@ -88,6 +89,7 @@ const upload = multer({
 // Profile endpoints
 router.get('/me', protect, getProfile);
 router.get('/sample-answers', protect, getSampleAnswers);
+router.post('/sample-answers/ai-improve', protect, improveSampleAnswer);
 router.post('/sample-answers', protect, createSampleAnswer);
 router.put('/sample-answers/:sampleAnswerId', protect, updateSampleAnswer);
 router.patch('/sample-answers/:sampleAnswerId/publish', protect, setSampleAnswerPublishStatus);

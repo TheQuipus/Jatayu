@@ -1,6 +1,6 @@
 import { Op } from 'sequelize';
 import { Expert, ExpertSampleAnswer, expertDb } from '../models/index.js';
-import { suggestExpertSampleQuestions } from '../utils/aiService.js';
+import { improveExpertSampleAnswer, suggestExpertSampleQuestions } from '../utils/aiService.js';
 
 export const APPROVED_EXPERT_STATUSES = new Set(['approved', 'active']);
 export const MAX_PUBLISHED_SAMPLE_ANSWERS = 5;
@@ -441,5 +441,38 @@ export async function clearExpertSampleAnswer(expertId, sampleAnswerId) {
       suggestedQuestion: serializeSuggestionRow(row),
       summary: buildSampleAnswersSummary(rows, true),
     };
+  });
+}
+
+export async function improveExpertSampleAnswerDraft(expertId, payload = {}) {
+  const expert = await Expert.findByPk(expertId);
+  assertEligibleExpert(expert);
+
+  let question = typeof payload?.question === 'string' ? payload.question.trim() : '';
+  const questionId = typeof payload?.questionId === 'string' ? payload.questionId.trim() : '';
+
+  if (questionId) {
+    const row = await ExpertSampleAnswer.findOne({
+      where: { id: questionId, expertId },
+    });
+    if (!row) {
+      throw new Error('SAMPLE_ANSWER_NOT_FOUND');
+    }
+    question = row.question || question;
+  }
+
+  const metadata = parseJsonObject(expert.onboardingMetadata);
+
+  return improveExpertSampleAnswer({
+    question,
+    draftAnswer: payload?.draftAnswer,
+    tone: payload?.tone,
+    expert: {
+      category: expert.category,
+      professionalTitle: expert.professionalTitle,
+      skills: expert.skills,
+      focusAreas: expert.focusAreas,
+      languages: metadata.languages || metadata.selectedLanguages || metadata.spokenLanguages,
+    },
   });
 }

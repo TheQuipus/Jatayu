@@ -2,6 +2,7 @@ import {
   clearExpertSampleAnswer,
   createExpertSampleAnswer,
   getExpertSampleAnswers,
+  improveExpertSampleAnswerDraft,
   setExpertSampleAnswerPublishStatus,
   updateExpertSampleAnswer,
 } from '../services/expertSampleAnswerService.js';
@@ -94,5 +95,20 @@ export async function deleteSampleAnswer(req, res) {
     });
   } catch (error) {
     return handleError(error, res, 'clear sample answer');
+  }
+}
+
+export async function improveSampleAnswer(req, res) {
+  try {
+    const result = await improveExpertSampleAnswerDraft(req.user.id, req.body || {});
+    return res.status(200).json(result);
+  } catch (error) {
+    if (error.message === 'INVALID_SAMPLE_ANSWER') {
+      return res.status(422).json({
+        message: 'Draft answer must be between 1 and 1000 characters.',
+        code: error.message,
+      });
+    }
+    return handleError(error, res, 'improve sample answer');
   }
 }

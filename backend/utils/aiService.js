@@ -1546,3 +1546,174 @@ export async function suggestExpertSampleQuestions(context = {}) {
     };
   }
 }
+
+const SAMPLE_ANSWER_IMPROVE_MAX_CHARS = 1000;
+const SAMPLE_ANSWER_TONES = new Set(['casual', 'professional', 'concise']);
+
+function normalizeSampleAnswerTone(tone) {
+  const normalized = String(tone || '').trim().toLowerCase();
+  return SAMPLE_ANSWER_TONES.has(normalized) ? normalized : 'professional';
+}
+
+function normalizeSampleDraftInput(value) {
+  if (typeof value !== 'string') {
+    throw new Error('INVALID_SAMPLE_ANSWER');
+  }
+  const normalized = value
+    .replace(/\r\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+  if (normalized.length < 1 || normalized.length > SAMPLE_ANSWER_IMPROVE_MAX_CHARS) {
+    throw new Error('INVALID_SAMPLE_ANSWER');
+  }
+  return normalized;
+}
+
+function ensureSentenceEnding(text) {
+  const cleaned = String(text || '').trim();
+  if (!cleaned) return '';
+  return /[.!?]$/.test(cleaned) ? cleaned : `${cleaned}.`;
+}
+
+function cleanImprovedAnswerVariant(value, fallbackValue) {
+  const candidate = typeof value === 'string'
+    ? value.replace(/\r\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim()
+    : '';
+  if (!candidate) {
+    return clip(fallbackValue, SAMPLE_ANSWER_IMPROVE_MAX_CHARS);
+  }
+  return clip(candidate, SAMPLE_ANSWER_IMPROVE_MAX_CHARS);
+}
+
+export function buildLocalImprovedSampleAnswers({ question, draftAnswer, expert = {} } = {}) {
+  const draft = ensureSentenceEnding(clip(draftAnswer, 820));
+  const title = clip(expert?.professionalTitle || expert?.category || 'advisor', 80);
+  const skills = asFlexibleStringList(expert?.skills, 4);
+  const skillHighlight = skills[0] || '';
+  const hasQuestion = typeof question === 'string' && question.trim().length > 0;
+
+  const professionalLead = skillHighlight
+    ? `As a ${title} working closely with ${skillHighlight}, I recommend starting with clear priorities before committing to execution.`
+    : `From my experience advising clients on this, the strongest results come from aligning your constraints and measurable milestones early.`;
+  const professional = clip(
+    `${professionalLead} ${draft} In a consultation, we would map out the immediate trade-offs and a practical action plan tailored to your situation.`,
+    SAMPLE_ANSWER_IMPROVE_MAX_CHARS,
+  );
+
+  const casualLead = hasQuestion
+    ? 'Great question — here is how I usually walk clients through this:'
+    : 'Here is how I usually walk clients through this:';
+  const casual = clip(
+    `${casualLead} ${draft} Happy to dig into your specific setup and help you decide the smartest next move together.`,
+    SAMPLE_ANSWER_IMPROVE_MAX_CHARS,
+  );
+
+  const concise = clip(
+    `${draft} Focus first on the highest-leverage bottleneck, validate assumptions early, and execute in clear, measurable steps.`,
+    SAMPLE_ANSWER_IMPROVE_MAX_CHARS,
+  );
+
+  return { casual, professional, concise };
+}
+
+function buildSampleAnswerImprovePrompt({ question, draftAnswer, tone, expert = {} }) {
+  const title = clip(expert?.professionalTitle, 100);
+  const category = clip(expert?.category, 80);
+  const skills = asFlexibleStringList(expert?.skills, 8);
+  const focusAreas = sanitizeSampleFocusAreas(expert?.focusAreas, expert?.languages);
+
+  return [
+    'You are an editorial writing assistant helping an approved domain expert on a paid consultation marketplace polish a public sample answer.',
+    'Write strictly in the FIRST-PERSON EXPERT ADVISORY VOICE answering a prospective seeker\'s question. NEVER write from the seeker\'s perspective asking for help.',
+    '',
+    question ? `Sample Question Being Answered: "${clip(question, 300)}"` : 'Sample Question Being Answered: General domain advice',
+    category ? `Expert Category: ${category}` : '',
+    title ? `Expert Title: ${title}` : '',
+    skills.length > 0 ? `Expert Skills: ${skills.join(', ')}` : '',
+    focusAreas.length > 0 ? `Focus Areas: ${focusAreas.join(', ')}` : '',
+    `Preferred Default Tone: ${tone}`,
+    `Expert's Draft Answer: "${draftAnswer}"`,
+    '',
+    'Requirements:',
+    '- Preserve the expert\'s core insights, specifics, and intent while improving clarity, structure, credibility, and readability.',
+    '- Write three distinct versions: "casual" (warm, approachable mentor tone), "professional" (polished, authoritative advisory tone), and "concise" (crisp, high-signal takeaway).',
+    '- Each version MUST be natural first-person expert prose with NO headings, NO markdown bullets, and NO metadata labels.',
+    '- Keep each version between 40 and 950 characters (strictly <= 1000 characters).',
+    '- Return strictly a JSON object with keys "casual", "professional", and "concise".',
+  ].filter(Boolean).join('\n');
+}
+
+/**
+ * Improves an expert's sample-answer draft across casual, professional, and concise tones.
+ * Throws INVALID_SAMPLE_ANSWER if draftAnswer is empty or > 1000 characters.
+ * Falls back safely to deterministic advisory templates when AI is unconfigured or unavailable.
+ */
+export async function improveExpertSampleAnswer({
+  question = '',
+  draftAnswer,
+  tone = 'professional',
+  expert = {},
+} = {}) {
+  const normalizedDraft = normalizeSampleDraftInput(draftAnswer);
+  const normalizedTone = normalizeSampleAnswerTone(tone);
+  const cleanQuestion = clip(question, 300);
+  const fallbackOptions = buildLocalImprovedSampleAnswers({
+    question: cleanQuestion,
+    draftAnswer: normalizedDraft,
+    expert,
+  });
+
+  const buildFallbackResult = () => ({
+    improved: fallbackOptions[normalizedTone] || fallbackOptions.professional,
+    options: fallbackOptions,
+    source: 'fallback',
+    notice: AI_FALLBACK_NOTICE,
+  });
+
+  let settings;
+  try {
+    settings = await readAiSettings();
+  } catch {
+    return buildFallbackResult();
+  }
+
+  if (!settings?.configured) {
+    return buildFallbackResult();
+  }
+
+  try {
+    const raw = await completeChat({
+      settings,
+      prompt: buildSampleAnswerImprovePrompt({
+        question: cleanQuestion,
+        draftAnswer: normalizedDraft,
+        tone: normalizedTone,
+        expert,
+      }),
+    });
+    const parsed = parseJsonObject(raw);
+    const hasAiOption = Boolean(
+      (typeof parsed?.casual === 'string' && parsed.casual.trim())
+      || (typeof parsed?.professional === 'string' && parsed.professional.trim())
+      || (typeof parsed?.concise === 'string' && parsed.concise.trim()),
+    );
+
+    if (!hasAiOption) {
+      return buildFallbackResult();
+    }
+
+    const options = {
+      casual: cleanImprovedAnswerVariant(parsed?.casual, fallbackOptions.casual),
+      professional: cleanImprovedAnswerVariant(parsed?.professional || parsed?.prof, fallbackOptions.professional),
+      concise: cleanImprovedAnswerVariant(parsed?.concise || parsed?.con, fallbackOptions.concise),
+    };
+
+    return {
+      improved: options[normalizedTone] || options.professional,
+      options,
+      source: 'ai',
+    };
+  } catch {
+    return buildFallbackResult();
+  }
+}

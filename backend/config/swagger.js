@@ -170,6 +170,9 @@ export const createOpenApiDocument = ({ serverUrl = '/' } = {}) => ({
       get: operation({ tag: 'Expert', summary: 'List sample answers and initialize 7 AI suggested questions for approved experts', security: bearerSecurity }),
       post: operation({ tag: 'Expert', summary: 'Save an answer for one of the expert sample question IDs', security: bearerSecurity, requestBody: jsonBody('questionId, answer (20-1000 chars), optional isPublished') }),
     },
+    '/api/expert/sample-answers/ai-improve': {
+      post: operation({ tag: 'Expert', summary: 'Rewrite a sample answer draft in casual, professional, and concise expert tones', security: bearerSecurity, requestBody: jsonBody('draftAnswer (1-1000 chars), optional questionId, optional question, optional tone') }),
+    },
     '/api/expert/sample-answers/{sampleAnswerId}': {
       put: operation({ tag: 'Expert', summary: 'Update answer text and optional publish state for an owned sample answer', security: bearerSecurity, parameters: [idParameter('sampleAnswerId', 'Sample answer ID')], requestBody: jsonBody('answer (20-1000 chars), optional isPublished') }),
       delete: operation({ tag: 'Expert', summary: 'Clear saved answer back to an unanswered suggestion', security: bearerSecurity, parameters: [idParameter('sampleAnswerId', 'Sample answer ID')] }),

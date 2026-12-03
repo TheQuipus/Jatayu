@@ -6,6 +6,7 @@ const {
   createSampleAnswer,
   deleteSampleAnswer,
   getSampleAnswers,
+  improveSampleAnswer,
   setSampleAnswerPublishStatus,
   updateSampleAnswer,
 } = await import('./expertSampleAnswerController.js');
@@ -107,4 +108,53 @@ test('expertSampleAnswerController maps approval, validation, not-found, and lim
   assert.equal(deleteRes.statusCode, 200);
   assert.equal(deleteRes.body.clearedId, 'sa-1');
   assert.equal(row.answer, null);
+
+  expertRecord = { id: 'exp-ctrl', status: 'pending_review', isBlacklisted: false };
+  const unapprovedImproveRes = mockRes();
+  await improveSampleAnswer({
+    user: { id: 'exp-ctrl' },
+    body: { questionId: 'sa-1', draftAnswer: 'Focus on bottleneck queries first.' },
+  }, unapprovedImproveRes);
+  assert.equal(unapprovedImproveRes.statusCode, 403);
+  assert.equal(unapprovedImproveRes.body.code, 'EXPERT_NOT_APPROVED');
+
+  expertRecord = {
+    id: 'exp-ctrl',
+    status: 'approved',
+    isBlacklisted: false,
+    category: 'Engineering',
+    professionalTitle: 'Staff Architect',
+    skills: ['Databases'],
+  };
+
+  const emptyDraftRes = mockRes();
+  await improveSampleAnswer({
+    user: { id: 'exp-ctrl' },
+    body: { questionId: 'sa-1', draftAnswer: '   ' },
+  }, emptyDraftRes);
+  assert.equal(emptyDraftRes.statusCode, 422);
+  assert.equal(emptyDraftRes.body.code, 'INVALID_SAMPLE_ANSWER');
+
+  const tooLongDraftRes = mockRes();
+  await improveSampleAnswer({
+    user: { id: 'exp-ctrl' },
+    body: { questionId: 'sa-1', draftAnswer: 'a'.repeat(1001) },
+  }, tooLongDraftRes);
+  assert.equal(tooLongDraftRes.statusCode, 422);
+  assert.equal(tooLongDraftRes.body.code, 'INVALID_SAMPLE_ANSWER');
+
+  const okImproveRes = mockRes();
+  await improveSampleAnswer({
+    user: { id: 'exp-ctrl' },
+    body: {
+      questionId: 'sa-1',
+      draftAnswer: 'Audit slow queries and add composite indexes before sharding.',
+      tone: 'concise',
+    },
+  }, okImproveRes);
+  assert.equal(okImproveRes.statusCode, 200);
+  assert.ok(typeof okImproveRes.body.improved === 'string' && okImproveRes.body.improved.length > 0);
+  assert.ok(typeof okImproveRes.body.options?.casual === 'string');
+  assert.ok(typeof okImproveRes.body.options?.professional === 'string');
+  assert.ok(typeof okImproveRes.body.options?.concise === 'string');
 });
