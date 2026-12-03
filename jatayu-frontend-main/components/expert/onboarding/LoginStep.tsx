@@ -122,6 +122,13 @@ export default function LoginStep({
       if (params.get("blocked") === "1") {
         const reason = params.get("reason");
         setSubmitError(reason || "Your profile is Marked as Blacklisted");
+      } else {
+        const reason = params.get("reason");
+        if (reason === "idle_timeout") {
+          setSubmitError("Your session expired due to inactivity. Please sign in again to continue.");
+        } else if (reason === "session_revoked" || reason === "session_expired") {
+          setSubmitError("Your session has ended. Please sign in again.");
+        }
       }
     }
   }, []);

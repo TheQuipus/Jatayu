@@ -236,6 +236,17 @@
   font-weight: 500;
 }
 
+.checklistLink {
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.checklistLink:hover {
+  color: var(--pomegranate);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .cardHint {
   margin: 0 0 16px;
   font-family: var(--font-body);

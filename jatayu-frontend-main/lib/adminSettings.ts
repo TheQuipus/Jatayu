@@ -125,6 +125,8 @@ export type SecuritySettings = {
   adminIdleWarningSeconds: number;
   seekerIdleTimeoutMinutes: number;
   seekerIdleWarningSeconds: number;
+  expertIdleTimeoutMinutes: number;
+  expertIdleWarningSeconds: number;
 };
 
 export const ADMIN_IDLE_TIMEOUT_OPTIONS: { value: number; label: string }[] = [
@@ -182,7 +184,7 @@ export const SETTINGS_SECTIONS: {
   { id: "booking", label: "Booking", description: "Booking request and seeker poke controls" },
   { id: "communication", label: "Communication", description: "Agora voice, video, and live chat configuration" },
   { id: "ai", label: "AI Config", description: "AI provider model name and API credentials" },
-  { id: "security", label: "Security", description: "Admin idle wait timeout and session warning controls" },
+  { id: "security", label: "Security", description: "Admin, Seeker, and Expert idle wait timeout and session warning controls" },
   { id: "templates", label: "Templates", description: "SMS and email notification templates for experts and seekers" },
 ];
 
@@ -342,6 +344,8 @@ export const DEFAULT_ADMIN_SETTINGS: AdminSettings = {
     adminIdleWarningSeconds: 60,
     seekerIdleTimeoutMinutes: 15,
     seekerIdleWarningSeconds: 60,
+    expertIdleTimeoutMinutes: 5,
+    expertIdleWarningSeconds: 60,
   },
   templates: [
     {

@@ -45,6 +45,14 @@ function loadSupportApi(tokens = { seeker: null, expert: null, fallback: null })
         isSeekerIdleExemptPath: () => false,
       };
     }
+    if (id === "@/lib/expertIdleSession") {
+      return {
+        handleExpertApiUnauthorized: () => {},
+        isExpertIdleExemptPath: () => false,
+        isExpertOnboardingPath: () => false,
+        isExpertPortalPath: () => false,
+      };
+    }
     throw new Error(`Unexpected import: ${id}`);
   };
 
@@ -216,6 +224,14 @@ test("toggleGlobalSupportForm dispatches TOGGLE_SUPPORT_FORM_EVENT on window", (
       if (id === "@/lib/emailValidation") return emailModule.exports;
       if (id === "@/lib/publicApiBase") return { publicApiBase: () => "http://localhost:5000" };
       if (id === "@/lib/seekerIdleSession") return { handleSeekerApiUnauthorized: () => {}, isSeekerIdleExemptPath: () => false };
+      if (id === "@/lib/expertIdleSession") {
+        return {
+          handleExpertApiUnauthorized: () => {},
+          isExpertIdleExemptPath: () => false,
+          isExpertOnboardingPath: () => false,
+          isExpertPortalPath: () => false,
+        };
+      }
       throw new Error(`Unexpected import: ${id}`);
     },
     window: {

@@ -53,6 +53,7 @@ test("getExpertReviews supports custom limit parameter and resolveReviewAvatarUr
     "lib/reviewApi.ts",
     {
       "./api": { getToken: () => "jwt-expert" },
+      "./expertIdleSession": { handleExpertApiUnauthorized: () => {} },
       "./publicApiBase": { publicApiBase: () => "http://localhost:5000" },
     },
     { fetch: mockFetch },

@@ -58,7 +58,13 @@ mock.module('../utils/accountLoginLockout.js', {
     clearPasswordLoginIpFailures: async (...args) => expertLoginLockoutState.clearPasswordLoginIpFailures(...args),
   },
 });
-mock.module('../services/expertSessionService.js', { namedExports: { issueExpertToken: async () => 'test-expert-token' } });
+mock.module('../services/expertSessionService.js', {
+  namedExports: {
+    issueExpertToken: async () => 'test-expert-token',
+    getExpertIdleConfig: async () => ({ idleTimeoutMinutes: 5, idleWarningSeconds: 60, effectiveWarningSeconds: 60 }),
+    revokeExpertSession: async () => 1,
+  },
+});
 mock.module('../utils/expertApplicationQueue.js', { namedExports: { promoteExpertToApplicationQueue: async () => {} } });
 
 const resendLimitMap = new Map();

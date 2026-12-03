@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Zap, Calendar, Bell, ShieldCheck, Check, Save } from "lucide-react";
 import { connectExpertCalendar, disconnectExpertCalendar, getExpertCalendarConnections, syncExpertCalendar, updateProfile, type ExpertCalendarConnection } from "@/lib/api";
+import { markExpertOAuthPending } from "@/lib/expertIdleSession";
 import {
   DEFAULT_EXPERT_BOOKING_PREFERENCES,
   fetchExpertProfileRecord,
@@ -52,6 +53,7 @@ export default function BookingPreferences() {
     try {
       if (action === "connect") {
         const result = await connectExpertCalendar(connection.provider);
+        markExpertOAuthPending();
         window.location.assign(result.authorizationUrl);
         return;
       }

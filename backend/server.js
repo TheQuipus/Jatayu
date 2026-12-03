@@ -27,10 +27,11 @@ import notificationRoutes from './routes/notificationRoutes.js';
 import passwordRecoveryRoutes from './routes/passwordRecoveryRoutes.js';
 import supportRoutes from './routes/supportRoutes.js';
 import { sendNotification, sendUpcomingExpertReminders, setNotificationSocketServer } from './services/notificationService.js';
-import { Booking, BookingExtension, Expert, ExpertSession } from './models/index.js';
+import { Booking, BookingExtension, Expert } from './models/index.js';
 import { isExpertBlacklisted, isExpertSuspended } from './controllers/authController.js';
 import { approveExtension } from './services/bookingExtensionService.js';
 import { AdminSessionError, validateAdminSession } from './services/adminSessionService.js';
+import { ExpertSessionError, validateExpertSession } from './services/expertSessionService.js';
 import { SeekerSessionError, validateSeekerSession } from './services/seekerSessionService.js';
 import jwt from 'jsonwebtoken';
 
@@ -158,12 +159,7 @@ const startServer = async () => {
           if (isExpertSuspended(expert)) {
             return next(new Error('ACCOUNT_SUSPENDED'));
           }
-          if (user.jti) {
-            const session = await ExpertSession.findByPk(user.jti);
-            if (!session || session.revokedAt || new Date(session.expiresAt) <= new Date()) {
-              return next(new Error('SESSION_REVOKED'));
-            }
-          }
+          await validateExpertSession(user, { touch: false, exemptIdle: true });
         }
 
         if (user.role === 'admin') {
@@ -177,7 +173,11 @@ const startServer = async () => {
         socket.user = user;
         next();
       } catch (err) {
-        if (err instanceof AdminSessionError || err instanceof SeekerSessionError) {
+        if (
+          err instanceof AdminSessionError ||
+          err instanceof ExpertSessionError ||
+          err instanceof SeekerSessionError
+        ) {
           return next(new Error(err.code));
         }
         const allowedErrors = ['CREDENTIALS_BLACKLISTED', 'ACCOUNT_SUSPENDED'];

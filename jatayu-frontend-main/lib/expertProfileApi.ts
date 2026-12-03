@@ -1,4 +1,9 @@
-import { getDigilockerKycStatus, getProfile, updateProfile } from "@/lib/api";
+import {
+  type ExpertSampleAnswersSummary,
+  getDigilockerKycStatus,
+  getProfile,
+  updateProfile,
+} from "@/lib/api";
 import type { ExperienceLevel, ExpertProfileData } from "@/lib/expertProfile";
 import type { TimeSlot } from "@/lib/expertAvailability";
 import { saveExpertProfile } from "@/lib/expertStore";
@@ -35,6 +40,7 @@ export type BackendExpertProfile = {
   onboardingStep?: string;
   reviewerNote?: string | null;
   submittedAt?: string | null;
+  sampleAnswersSummary?: ExpertSampleAnswersSummary | null;
 };
 
 export type ExpertBookingPreferences = {
@@ -79,6 +85,7 @@ export type ExpertDashboardProfile = {
   reviewStatus: string;
   reviewerNote: string | null;
   submittedAt: string | null;
+  sampleAnswersSummary: ExpertSampleAnswersSummary | null;
   completion: {
     percentage: number;
     checklist: Array<{ id: string; label: string; status: "done" | "pending" }>;
@@ -115,6 +122,13 @@ export function buildExpertProfileCompletion(
     { id: "availability", label: "Availability schedule", status: expert.timezone && expert.availabilities?.length ? "done" : "pending" },
     { id: "review", label: "Review & submit", status: submitted ? "done" : "pending" },
   ];
+  if (expert.sampleAnswersSummary?.eligible === true) {
+    checklist.push({
+      id: "sample-answers",
+      label: "Sample Answers",
+      status: expert.sampleAnswersSummary.completed ? "done" : "pending",
+    });
+  }
   const completedCount = checklist.filter((item) => item.status === "done").length;
   return {
     percentage: Math.round((completedCount / checklist.length) * 100),
@@ -241,8 +255,8 @@ export function mapBackendAvailability(expert: BackendExpertProfile): {
   };
 }
 
-export async function fetchExpertProfileData(): Promise<ExpertProfileData> {
-  const expert = normalizeBackendProfile((await getProfile()) as BackendExpertProfile);
+export async function fetchExpertProfileData(options?: { passive?: boolean }): Promise<ExpertProfileData> {
+  const expert = normalizeBackendProfile((await getProfile(options)) as BackendExpertProfile);
   const mapped = mapBackendProfileToExpertData(expert);
   saveExpertProfile(mapped);
   if (typeof window !== "undefined") {
@@ -251,8 +265,8 @@ export async function fetchExpertProfileData(): Promise<ExpertProfileData> {
   return mapped;
 }
 
-export async function fetchExpertProfileRecord(): Promise<BackendExpertProfile> {
-  return normalizeBackendProfile((await getProfile()) as BackendExpertProfile);
+export async function fetchExpertProfileRecord(options?: { passive?: boolean }): Promise<BackendExpertProfile> {
+  return normalizeBackendProfile((await getProfile(options)) as BackendExpertProfile);
 }
 
 export async function fetchExpertDashboardProfile(): Promise<ExpertDashboardProfile> {
@@ -273,6 +287,7 @@ export async function fetchExpertDashboardProfile(): Promise<ExpertDashboardProf
     reviewStatus: expert.status || "draft",
     reviewerNote: expert.reviewerNote || null,
     submittedAt: expert.submittedAt || null,
+    sampleAnswersSummary: expert.sampleAnswersSummary ?? null,
     completion,
   };
 }

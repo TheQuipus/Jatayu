@@ -1,4 +1,5 @@
 import { getToken } from './api';
+import { handleExpertApiUnauthorized } from './expertIdleSession';
 import { publicApiBase } from './publicApiBase';
 
 export type ExpertQualityKey =
@@ -96,8 +97,13 @@ async function request<T>(path: string, method = 'GET', body?: object): Promise<
     headers: { Authorization: `Bearer ${getToken() || ''}`, 'Content-Type': 'application/json' },
     ...(body ? { body: JSON.stringify(body) } : {}),
   });
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.message || 'Unable to process review');
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    if (path.startsWith('expert/')) {
+      handleExpertApiUnauthorized(response.status, typeof data?.code === 'string' ? data.code : undefined);
+    }
+    throw new Error(data.message || 'Unable to process review');
+  }
   return data;
 }
 

@@ -14,6 +14,7 @@ import {
   saveAdminSettingsToBackend,
 } from "@/lib/adminSettingsSync";
 import { setCachedAdminIdleConfig } from "@/lib/adminIdleSession";
+import { setCachedExpertIdleConfig } from "@/lib/expertIdleSession";
 import { setCachedSeekerIdleConfig } from "@/lib/seekerIdleSession";
 
 export function useAdminSettings() {
@@ -38,6 +39,10 @@ export function useAdminSettings() {
         setCachedSeekerIdleConfig({
           idleTimeoutMinutes: remoteSettings.security.seekerIdleTimeoutMinutes,
           idleWarningSeconds: remoteSettings.security.seekerIdleWarningSeconds,
+        });
+        setCachedExpertIdleConfig({
+          idleTimeoutMinutes: remoteSettings.security.expertIdleTimeoutMinutes,
+          idleWarningSeconds: remoteSettings.security.expertIdleWarningSeconds,
         });
         setSettings(remoteSettings);
       } catch (err) {
@@ -77,6 +82,10 @@ export function useAdminSettings() {
       setCachedSeekerIdleConfig({
         idleTimeoutMinutes: next.security.seekerIdleTimeoutMinutes,
         idleWarningSeconds: next.security.seekerIdleWarningSeconds,
+      });
+      setCachedExpertIdleConfig({
+        idleTimeoutMinutes: next.security.expertIdleTimeoutMinutes,
+        idleWarningSeconds: next.security.expertIdleWarningSeconds,
       });
       setSettings(next);
       setSavedAt(Date.now());
