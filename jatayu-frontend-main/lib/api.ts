@@ -900,6 +900,142 @@ export async function recommendSkillsForCategory(
 }
 
 // ---------------------------------------------------------------------------
+// Expert Sample Answers API
+// ---------------------------------------------------------------------------
+
+export interface ExpertSampleAnswerItem {
+  id: string;
+  question: string;
+  answer: string;
+  isPublished: boolean;
+  source: string;
+  sortOrder: number;
+  publishedAt?: string | null;
+  createdAt?: string | null;
+  updatedAt?: string | null;
+}
+
+export interface ExpertSuggestedQuestionItem {
+  id: string;
+  question: string;
+  source: string;
+  sortOrder: number;
+}
+
+export interface ExpertSampleAnswersSummary {
+  eligible: boolean;
+  publishedCount: number;
+  draftCount: number;
+  suggestedCount: number;
+  maxPublished: number;
+  remainingPublishSlots: number;
+  maxQuestions: number;
+  completed: boolean;
+}
+
+export interface ExpertSampleAnswersResponse {
+  answers: ExpertSampleAnswerItem[];
+  suggestedQuestions: ExpertSuggestedQuestionItem[];
+  summary: ExpertSampleAnswersSummary;
+}
+
+export interface ExpertSampleAnswerMutationResponse {
+  message: string;
+  sampleAnswer: ExpertSampleAnswerItem | ExpertSuggestedQuestionItem;
+  summary: ExpertSampleAnswersSummary;
+}
+
+export interface ExpertSampleAnswerDeleteResponse {
+  message: string;
+  clearedId: string;
+  suggestedQuestion: ExpertSuggestedQuestionItem;
+  summary: ExpertSampleAnswersSummary;
+}
+
+export type ExpertSampleAnswerTone = "casual" | "professional" | "concise";
+
+export interface ExpertSampleAnswerImproveResponse {
+  improved: string;
+  options: {
+    casual: string;
+    professional: string;
+    concise: string;
+  };
+  source: string;
+  notice?: string;
+}
+
+export async function getExpertSampleAnswers(): Promise<ExpertSampleAnswersResponse> {
+  return apiFetch<ExpertSampleAnswersResponse>("/api/expert/sample-answers", {
+    method: "GET",
+    cache: "no-store",
+  });
+}
+
+export async function createExpertSampleAnswer(payload: {
+  questionId: string;
+  answer: string;
+  isPublished?: boolean;
+}): Promise<ExpertSampleAnswerMutationResponse> {
+  return apiFetch<ExpertSampleAnswerMutationResponse>("/api/expert/sample-answers", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function updateExpertSampleAnswer(
+  sampleAnswerId: string,
+  payload: {
+    answer: string;
+    isPublished?: boolean;
+  },
+): Promise<ExpertSampleAnswerMutationResponse> {
+  return apiFetch<ExpertSampleAnswerMutationResponse>(
+    `/api/expert/sample-answers/${encodeURIComponent(sampleAnswerId)}`,
+    {
+      method: "PUT",
+      body: JSON.stringify(payload),
+    },
+  );
+}
+
+export async function setExpertSampleAnswerPublishStatus(
+  sampleAnswerId: string,
+  isPublished: boolean,
+): Promise<ExpertSampleAnswerMutationResponse> {
+  return apiFetch<ExpertSampleAnswerMutationResponse>(
+    `/api/expert/sample-answers/${encodeURIComponent(sampleAnswerId)}/publish`,
+    {
+      method: "PATCH",
+      body: JSON.stringify({ isPublished }),
+    },
+  );
+}
+
+export async function deleteExpertSampleAnswer(
+  sampleAnswerId: string,
+): Promise<ExpertSampleAnswerDeleteResponse> {
+  return apiFetch<ExpertSampleAnswerDeleteResponse>(
+    `/api/expert/sample-answers/${encodeURIComponent(sampleAnswerId)}`,
+    {
+      method: "DELETE",
+    },
+  );
+}
+
+export async function improveExpertSampleAnswer(payload: {
+  questionId?: string;
+  question?: string;
+  draftAnswer: string;
+  tone?: ExpertSampleAnswerTone;
+}): Promise<ExpertSampleAnswerImproveResponse> {
+  return apiFetch<ExpertSampleAnswerImproveResponse>("/api/expert/sample-answers/ai-improve", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+// ---------------------------------------------------------------------------
 // LinkedIn Login API
 // ---------------------------------------------------------------------------
 
@@ -1546,6 +1682,7 @@ export async function getPublicExpert(expertId: string): Promise<Expert | null> 
   try {
     const res = await apiFetch<unknown>(`/api/public/experts/${encodeURIComponent(expertId)}`, {
       method: "GET",
+      cache: "no-store",
     });
     if (res && typeof res === "object") {
       const norm = normalizeExpert(res as Record<string, unknown>);
@@ -1571,6 +1708,7 @@ export async function getPublicExpert(expertId: string): Promise<Expert | null> 
       try {
         const detailRes = await apiFetch<unknown>(`/api/public/experts/${encodeURIComponent(match.id)}`, {
           method: "GET",
+          cache: "no-store",
         });
         if (detailRes && typeof detailRes === "object") {
           return normalizeExpert(detailRes as Record<string, unknown>);
@@ -1618,6 +1756,13 @@ export interface PublicExpertApiItem {
   replyTime?: string | null;
   replyTimeMinutes?: number | null;
   availabilities?: PublicExpertAvailability[];
+  sampleAnswers?: Array<{
+    id?: string;
+    question: string;
+    answer: string;
+    publishedAt?: string | null;
+    sortOrder?: number;
+  }>;
   matchTier?: number;
 }
 

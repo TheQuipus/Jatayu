@@ -16,6 +16,7 @@ import {
   Users,
 } from "lucide-react";
 import PrimaryButton from "@/components/ui/PrimaryButton";
+import type { ExpertSampleAnswersSummary } from "@/lib/api";
 import problemStyles from "@/components/homepage/Problem.module.css";
 import {
   EARNINGS_BY_MONTH,
@@ -256,6 +257,8 @@ export default function ExpertDashboard() {
     percentage: number;
     checklist: Array<{ id: string; label: string; status: "done" | "pending" }>;
   }>({ percentage: 0, checklist: [] });
+  const [sampleAnswersSummary, setSampleAnswersSummary] =
+    useState<ExpertSampleAnswersSummary | null>(null);
   const [completionLoading, setCompletionLoading] = useState(true);
   const [recentReviews, setRecentReviews] = useState<SessionReview[]>([]);
   const [reviewsSummary, setReviewsSummary] = useState<{
@@ -275,13 +278,20 @@ export default function ExpertDashboard() {
 
     const loadDashboard = () => {
       fetchExpertDashboardProfile()
-        .then(({ profile: saved, reviewStatus: status, reviewerNote: note, completion: currentCompletion }) => {
+        .then(({
+          profile: saved,
+          reviewStatus: status,
+          reviewerNote: note,
+          sampleAnswersSummary: nextSampleSummary,
+          completion: currentCompletion,
+        }) => {
           setProfile({
             name: saved.name || EXPERT_PROFILE.name,
             greeting: EXPERT_PROFILE.greeting,
           });
           setReviewStatus(status);
           setReviewerNote(note);
+          setSampleAnswersSummary(nextSampleSummary);
           setCompletion(currentCompletion);
         })
         .catch(handleFailure)
@@ -316,6 +326,17 @@ export default function ExpertDashboard() {
   const firstName = profile.name.split(" ")[0];
   const currentEarnings = EARNINGS_DATA[earningsTimeframe] || EARNINGS_DATA.month;
   const reviewDisplay = getReviewDisplay(reviewStatus, reviewerNote);
+  const nonSampleItemsDone = completion.checklist
+    .filter((item) => item.id !== "sample-answers")
+    .every((item) => item.status === "done");
+  const needsSampleAnswersOnly = Boolean(
+    sampleAnswersSummary?.eligible && !sampleAnswersSummary.completed && nonSampleItemsDone,
+  );
+  const profileCompletionHref = completion.percentage === 100
+    ? EXPERT_PROFILE_HREF
+    : needsSampleAnswersOnly
+      ? "/expert/profile/#sample-answers"
+      : EXPERT_PROFILE_EDIT_HREF;
   const strengthLabel = completion.percentage === 100
     ? "Complete"
     : completion.percentage >= 75 ? "Strong" : completion.percentage >= 50 ? "Good" : "Getting started";
@@ -360,13 +381,22 @@ export default function ExpertDashboard() {
                   ) : (
                     <AlertCircle size={16} className={styles.checkPending} aria-hidden="true" />
                   )}
-                  <span
-                    className={
-                      item.status === "done" ? styles.checklistDone : styles.checklistPending
-                    }
-                  >
-                    {item.label}
-                  </span>
+                  {item.id === "sample-answers" ? (
+                    <Link
+                      href="/expert/profile/#sample-answers"
+                      className={`${item.status === "done" ? styles.checklistDone : styles.checklistPending} ${styles.checklistLink}`}
+                    >
+                      {item.label}
+                    </Link>
+                  ) : (
+                    <span
+                      className={
+                        item.status === "done" ? styles.checklistDone : styles.checklistPending
+                      }
+                    >
+                      {item.label}
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>
@@ -377,7 +407,7 @@ export default function ExpertDashboard() {
                 : <>Complete pending onboarding steps to reach <strong>Verification Ready</strong></>}
             </p>
             <PrimaryButton
-              href={completion.percentage === 100 ? EXPERT_PROFILE_HREF : EXPERT_PROFILE_EDIT_HREF}
+              href={profileCompletionHref}
               label={completion.percentage === 100 ? "View Profile" : "Complete Profile"}
               variant="orange"
               fullWidth

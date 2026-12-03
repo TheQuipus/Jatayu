@@ -18,6 +18,7 @@ import {
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { useSeekerBreadcrumbs } from "@/components/seeker/SeekerShellContext";
 import cardStyles from "@/components/ui/ExpertCard.module.css";
+import ChamferCardBorder from "@/components/ui/ChamferCardBorder";
 import ContactActionButton from "@/components/ui/ContactActionButton";
 import { getExpertCheckoutHref, getRelatedExperts, type Expert } from "@/lib/experts";
 import { useBookmarks } from "@/lib/useBookmarks";
@@ -30,6 +31,19 @@ type ExpertDetailProps = {
 };
 
 export default function ExpertDetail({ expert, seeker = false }: ExpertDetailProps) {
+  const expertKey = String(expert.id ?? expert.name ?? "");
+  const [sampleState, setSampleState] = useState<{
+    expertKey: string;
+    index: number | null;
+  }>(() => ({ expertKey, index: 0 }));
+
+  const openSampleIndex = sampleState.expertKey === expertKey ? sampleState.index : 0;
+
+  const displayedSampleAnswers = useMemo(
+    () => (expert.sampleAnswers ?? []).slice(0, 5),
+    [expert.sampleAnswers],
+  );
+
   const availableFormats = useMemo(() => {
     if (expert.formats && expert.formats.length > 0) {
       return expert.formats;
@@ -350,24 +364,63 @@ export default function ExpertDetail({ expert, seeker = false }: ExpertDetailPro
               ))}
             </div>
 
-            {/* SAMPLE ANSWERS: Spans multiple columns on desktop */}
-            {expert.sampleAnswers && expert.sampleAnswers.length > 0 && (
+            {/* SAMPLE ANSWERS: Spans first two columns on desktop */}
+            {displayedSampleAnswers.length > 0 && (
               <div className={styles.sampleAnswersSection}>
                 <h2 className={styles.sampleAnswersTitle}>Sample Answers</h2>
-                <div className={styles.sampleAnswersList}>
-                  {expert.sampleAnswers.slice(0, 2).map((sample, idx) => (
-                    <div key={idx} className={styles.sampleAnswerCardOuter}>
-                      <div className={styles.sampleAnswerCardInner}>
-                        <h3 className={styles.sampleQuestion}>
-                          &ldquo;{sample.question}&rdquo;
-                        </h3>
-                        <p className={styles.sampleAnswer}>
-                          &ldquo;{sample.answer}&rdquo;
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
+                <ul className={styles.sampleAnswersList}>
+                  {displayedSampleAnswers.map((sample, idx) => {
+                    const isOpen = openSampleIndex === idx;
+                    const panelId = `expert-sample-answer-panel-${idx}`;
+                    return (
+                      <li
+                        key={`${sample.question}-${idx}`}
+                        className={`${styles.sampleAnswerCardOuter} ${isOpen ? styles.sampleAnswerOpen : ""}`}
+                      >
+                        <ChamferCardBorder
+                          variant="trust"
+                          className={styles.sampleAnswerCardBorder}
+                        />
+                        <div className={styles.sampleAnswerCardInner}>
+                          <button
+                            type="button"
+                            className={styles.sampleAnswerBtn}
+                            aria-expanded={isOpen}
+                            aria-controls={panelId}
+                            onClick={() =>
+                              setSampleState((prev) => {
+                                const current = prev.expertKey === expertKey ? prev.index : 0;
+                                return {
+                                  expertKey,
+                                  index: current === idx ? null : idx,
+                                };
+                              })
+                            }
+                          >
+                            <h3 className={styles.sampleQuestion}>{sample.question}</h3>
+                            <span className={styles.sampleAnswerPlus} aria-hidden="true">
+                              <Image
+                                src="/assets/plusicon.svg"
+                                alt=""
+                                width={34}
+                                height={34}
+                              />
+                            </span>
+                          </button>
+
+                          <div
+                            id={panelId}
+                            className={`${styles.sampleAnswerCollapse} ${isOpen ? styles.sampleAnswerCollapseOpen : ""}`}
+                          >
+                            <div className={styles.sampleAnswerCollapseInner}>
+                              <p className={styles.sampleAnswer}>{sample.answer}</p>
+                            </div>
+                          </div>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
             )}
 

@@ -33,6 +33,7 @@ import {
   Pencil,
 } from "lucide-react";
 import WeeklySchedulePanel from "@/components/expert/availability/WeeklySchedulePanel";
+import ExpertSampleAnswersSection from "./ExpertSampleAnswersSection";
 import PrimaryButton from "@/components/ui/PrimaryButton";
 import ConfirmModal from "@/components/ui/ConfirmModal";
 import ShinyText from "@/components/ui/ShinyText";
@@ -96,6 +97,7 @@ import {
   suggestOnboardingIdentityCopy,
   updateProfile as updateExpertProfile,
   type DigilockerKycStatusResponse,
+  type ExpertSampleAnswersSummary,
   type LinkedinConnectResponse,
 } from "@/lib/api";
 
@@ -255,6 +257,8 @@ export default function ExpertProfileEditor() {
   const [timezone, setTimezone] = useState("");
   const [availabilitySlots, setAvailabilitySlots] = useState<TimeSlot[]>([]);
   const [appId, setAppId] = useState("");
+  const [sampleAnswersSummary, setSampleAnswersSummary] =
+    useState<ExpertSampleAnswersSummary | null>(null);
   const [activeSectionTab, setActiveSectionTab] = useState<string>("all");
   const [kycStatus, setKycStatus] = useState<DigilockerKycStatusResponse | null>(null);
   const [kycLoading, setKycLoading] = useState(true);
@@ -355,6 +359,7 @@ export default function ExpertProfileEditor() {
         setRegisteredEmail(getBackendExpertEmail(record));
         setAppId(record.applicationNumber || "");
         setReviewStatus(record.status || "draft");
+        setSampleAnswersSummary(record.sampleAnswersSummary ?? null);
         setSelectedFormats(record.selectedFormats || []);
         setSelectedLengths(record.selectedLengths || []);
         setFormatPrices(record.formatPrices || {});
@@ -532,6 +537,27 @@ export default function ExpertProfileEditor() {
         setCredentialsError("Unable to load saved credentials. Please reload to retry.");
       }).finally(() => setCredentialsLoading(false));
   }, []);
+
+  const isSampleAnswersEligible = Boolean(
+    sampleAnswersSummary?.eligible
+    || ["approved", "active"].includes(String(reviewStatus || "").toLowerCase()),
+  );
+
+  useEffect(() => {
+    if (credentialsLoading || !isSampleAnswersEligible || typeof window === "undefined") {
+      return;
+    }
+    if (window.location.hash !== "#sample-answers") {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      document.getElementById("sample-answers")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }, 120);
+    return () => window.clearTimeout(timer);
+  }, [credentialsLoading, isSampleAnswersEligible]);
 
   const isUploadedPhoto =
     profile.avatar.startsWith("blob:") || profile.avatar.startsWith("data:");
@@ -2608,6 +2634,10 @@ export default function ExpertProfileEditor() {
 
 
       </div>
+
+      {isSampleAnswersEligible && (
+        <ExpertSampleAnswersSection onSummaryChange={setSampleAnswersSummary} />
+      )}
 
       {/* ----------------------------------------------------
           BOTTOM ACTIONS

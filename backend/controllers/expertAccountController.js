@@ -1,7 +1,7 @@
 import { Op } from 'sequelize';
 import {
   Availability, Booking, BookingMessage, BookingPayment, BookingTranscriptSegment,
-  Credential, Expert, ExpertSession, Notification, expertDb,
+  Credential, Expert, ExpertSampleAnswer, ExpertSession, Notification, expertDb,
 } from '../models/index.js';
 
 function safeExpert(expert) {
@@ -17,9 +17,10 @@ function safeExpert(expert) {
 export async function exportAccountData(req, res) {
   const expert = await Expert.findByPk(req.user.id);
   if (!expert) return res.status(404).json({ message: 'Expert not found' });
-  const [credentials, availabilities, sessions, notifications, bookings] = await Promise.all([
+  const [credentials, availabilities, sampleAnswers, sessions, notifications, bookings] = await Promise.all([
     Credential.findAll({ where: { expertId: expert.id } }),
     Availability.findAll({ where: { expertId: expert.id } }),
+    ExpertSampleAnswer.findAll({ where: { expertId: expert.id }, order: [['sortOrder', 'ASC'], ['createdAt', 'ASC']] }),
     ExpertSession.findAll({ where: { expertId: expert.id }, order: [['createdAt', 'DESC']] }),
     Notification.findAll({ where: { recipientType: 'expert', recipientId: expert.id }, order: [['createdAt', 'DESC']] }),
     Booking.findAll({ where: { expertId: expert.id }, order: [['createdAt', 'DESC']] }),
@@ -32,7 +33,7 @@ export async function exportAccountData(req, res) {
   ]) : [[], [], []];
   return res.json({
     exportedAt: new Date().toISOString(),
-    expert: safeExpert(expert), credentials, availabilities,
+    expert: safeExpert(expert), credentials, availabilities, sampleAnswers,
     sessions: sessions.map(({ id, device, loginMethod, lastSeenAt, createdAt, expiresAt, revokedAt }) =>
       ({ id, device, loginMethod, lastSeenAt, createdAt, expiresAt, revokedAt })),
     notifications, bookings: bookings.map((item) => {

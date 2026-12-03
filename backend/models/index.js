@@ -22,6 +22,7 @@ import Notification from './Notification.js';
 import ExpertSession from './ExpertSession.js';
 import ExpertSecurityChallenge from './ExpertSecurityChallenge.js';
 import ExpertCalendarConnection from './ExpertCalendarConnection.js';
+import ExpertSampleAnswer from './ExpertSampleAnswer.js';
 import BookingCalendarEvent from './seeker/BookingCalendarEvent.js';
 import SupportTicket from './SupportTicket.js';
 import SupportReply from './SupportReply.js';
@@ -38,6 +39,8 @@ Expert.hasMany(ExpertSecurityChallenge, { foreignKey: 'expertId', as: 'securityC
 ExpertSecurityChallenge.belongsTo(Expert, { foreignKey: 'expertId', as: 'expert' });
 Expert.hasMany(ExpertCalendarConnection, { foreignKey: 'expertId', as: 'calendarConnections', onDelete: 'CASCADE' });
 ExpertCalendarConnection.belongsTo(Expert, { foreignKey: 'expertId', as: 'expert' });
+Expert.hasMany(ExpertSampleAnswer, { foreignKey: 'expertId', as: 'sampleAnswers', onDelete: 'CASCADE' });
+ExpertSampleAnswer.belongsTo(Expert, { foreignKey: 'expertId', as: 'expert' });
 
 Expert.hasOne(DigilockerVerification, {
   foreignKey: 'expertId',
@@ -119,6 +122,7 @@ export {
   ExpertSession,
   ExpertSecurityChallenge,
   ExpertCalendarConnection,
+  ExpertSampleAnswer,
   BookingCalendarEvent,
   SupportTicket,
   SupportReply,

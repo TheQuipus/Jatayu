@@ -874,13 +874,19 @@ export function normalizeExpert(rawData: Record<string, unknown>): Expert {
   );
 
   const primaryTopic = resolvedTopics[0];
-  const sampleAnswers = (
-    Array.isArray(data.sampleAnswers) && data.sampleAnswers.length > 0
-      ? data.sampleAnswers
-      : primaryTopic && sampleAnswerByTopic[primaryTopic]
-      ? sampleAnswerByTopic[primaryTopic]
-      : undefined
-  ) as { question: string; answer: string }[] | undefined;
+  const sampleAnswers: { question: string; answer: string }[] | undefined = Array.isArray(data.sampleAnswers)
+    ? data.sampleAnswers
+        .map((item) => {
+          if (!item || typeof item !== "object") return null;
+          const record = item as Record<string, unknown>;
+          const question = typeof record.question === "string" ? record.question.trim() : "";
+          const answer = typeof record.answer === "string" ? record.answer.trim() : "";
+          return question && answer ? { question, answer } : null;
+        })
+        .filter((item): item is { question: string; answer: string } => item !== null)
+    : primaryTopic && sampleAnswerByTopic[primaryTopic]
+      ? (sampleAnswerByTopic[primaryTopic] as { question: string; answer: string }[])
+      : undefined;
 
   const reviews = Array.isArray(data.reviews)
     ? (data.reviews as Review[])
