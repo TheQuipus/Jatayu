@@ -1,4 +1,10 @@
 import { getExpertToken, getSeekerToken, getToken } from "@/lib/api";
+import {
+  handleExpertApiUnauthorized,
+  isExpertIdleExemptPath,
+  isExpertOnboardingPath,
+  isExpertPortalPath,
+} from "@/lib/expertIdleSession";
 import { handleSeekerApiUnauthorized, isSeekerIdleExemptPath } from "@/lib/seekerIdleSession";
 import { getEmailValidationError } from "@/lib/emailValidation";
 import { publicApiBase } from "@/lib/publicApiBase";
@@ -291,10 +297,18 @@ export async function getMySupportSummary(
     return { responseReceivedCount: 0 };
   }
 
-  const isSeekerPath =
-    typeof window !== "undefined" && window.location.pathname.startsWith("/seeker/");
+  const currentPath = typeof window !== "undefined" ? window.location.pathname : "";
+  const isSeekerPath = currentPath.startsWith("/seeker/");
+  const isExpertPath = isExpertPortalPath(currentPath) || isExpertOnboardingPath(currentPath);
   const activityHeader = isSeekerPath
-    ? isSeekerIdleExemptPath(window.location.pathname)
+    ? isSeekerIdleExemptPath(currentPath)
+      ? "exempt"
+      : options?.passive
+        ? "passive"
+        : undefined
+    : undefined;
+  const expertActivityHeader = isExpertPath
+    ? isExpertIdleExemptPath(currentPath) || isExpertOnboardingPath(currentPath)
       ? "exempt"
       : options?.passive
         ? "passive"
@@ -307,6 +321,7 @@ export async function getMySupportSummary(
       Authorization: `Bearer ${token}`,
       "Content-Type": "application/json",
       ...(activityHeader ? { "X-Seeker-Activity": activityHeader } : {}),
+      ...(expertActivityHeader ? { "X-Expert-Activity": expertActivityHeader } : {}),
     },
   });
 
@@ -314,6 +329,9 @@ export async function getMySupportSummary(
     const errData = (await response.json().catch(() => ({}))) as { code?: string };
     if (isSeekerPath) {
       handleSeekerApiUnauthorized(response.status, errData?.code);
+    }
+    if (isExpertPath) {
+      handleExpertApiUnauthorized(response.status, errData?.code);
     }
     throw new Error("Unable to load support summary");
   }

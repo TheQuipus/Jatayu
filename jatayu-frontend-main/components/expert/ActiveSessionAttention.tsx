@@ -61,12 +61,15 @@ export default function ActiveSessionAttention() {
 
   const refreshSessions = useCallback(async () => {
     try {
-      const response = await getExpertRequests({
-        status: "accepted",
-        page: 1,
-        limit: 100,
-        sort: "oldest",
-      });
+      const response = await getExpertRequests(
+        {
+          status: "accepted",
+          page: 1,
+          limit: 100,
+          sort: "oldest",
+        },
+        { passive: true },
+      );
       setSessions(response.requests);
     } catch (error) {
       console.error("Could not check upcoming expert sessions:", error);

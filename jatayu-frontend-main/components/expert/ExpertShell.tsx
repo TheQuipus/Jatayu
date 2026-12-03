@@ -26,7 +26,6 @@ import NotificationPanel from "@/components/seeker/NotificationPanel";
 import RealtimeNotificationToast from "@/components/ui/RealtimeNotificationToast";
 import ActiveSessionAttention from "@/components/expert/ActiveSessionAttention";
 import { ExpertShellContext } from "@/components/expert/ExpertShellContext";
-import { EXPERT_LOGIN_HREF } from "@/lib/joinAsExpertNav";
 import {
   EXPERT_PROFILE,
   EXPERT_DASHBOARD_HREF,
@@ -41,7 +40,10 @@ import { getExpertProfile } from "@/lib/expertStore";
 import { fetchExpertProfileData, fetchExpertProfileRecord } from "@/lib/expertProfileApi";
 import { clearAuthSession, getStoredAuthUser } from "@/lib/expertAuth";
 import { getStoredRequests } from "@/lib/expertRequests";
-import { getExpertRequests, getExpertToken } from "@/lib/api";
+import { getExpertRequests, getExpertToken, expertLogout } from "@/lib/api";
+import { useExpertIdleTimeout } from "@/hooks/useExpertIdleTimeout";
+import ExpertIdleWarningModal from "@/components/expert/ExpertIdleWarningModal";
+import { triggerExpertSessionLogout } from "@/lib/expertIdleSession";
 import { fetchNotificationUnreadCount } from "@/lib/notificationApi";
 import {
   getMySupportSummary,
@@ -192,6 +194,14 @@ export default function ExpertShell({ children }: ExpertShellProps) {
   });
   const [bannerNotice, setBannerNotice] = useState<string | null>(null);
   const [isInActiveRoom, setIsInActiveRoom] = useState(false);
+  const {
+    idleTimeoutMinutes,
+    warningOpen,
+    remainingSeconds,
+    isExtending,
+    staySignedIn,
+    logoutNow,
+  } = useExpertIdleTimeout();
   const shellContext = useMemo(() => ({ setBreadcrumbs, setIsInActiveRoom }), []);
 
   const handleToggleCollapse = () => {
@@ -221,7 +231,7 @@ export default function ExpertShell({ children }: ExpertShellProps) {
 
   useEffect(() => {
     let active = true;
-    fetchExpertProfileRecord()
+    fetchExpertProfileRecord({ passive: true })
       .then((record) => {
         if (active) {
           const approved = record.status === "approved";
@@ -265,7 +275,7 @@ export default function ExpertShell({ children }: ExpertShellProps) {
 
   useEffect(() => {
     let isSubscribed = true;
-    getExpertRequests({ status: "all", page: 1, limit: 20, sort: "newest" })
+    getExpertRequests({ status: "all", page: 1, limit: 20, sort: "newest" }, { passive: true })
       .then((res) => {
         if (isSubscribed) {
           setRequestsBadgeCount(res.counts?.all ?? res.pagination.total);
@@ -283,7 +293,7 @@ export default function ExpertShell({ children }: ExpertShellProps) {
   useEffect(() => {
     let isSubscribed = true;
     const refreshCount = () => {
-      void fetchNotificationUnreadCount()
+      void fetchNotificationUnreadCount({ passive: true })
         .then((count) => {
           if (isSubscribed) setNotificationUnreadCount(count);
         })
@@ -310,7 +320,7 @@ export default function ExpertShell({ children }: ExpertShellProps) {
 
     const refreshSupportBadge = () => {
       if (!getExpertToken()) return;
-      getMySupportSummary("/expert/support/")
+      getMySupportSummary("/expert/support/", { passive: true })
         .then((res) => {
           if (isSubscribed) setSupportResponseCount(res.responseReceivedCount);
         })
@@ -391,7 +401,7 @@ export default function ExpertShell({ children }: ExpertShellProps) {
       });
     };
 
-    void fetchExpertProfileData()
+    void fetchExpertProfileData({ passive: true })
       .then((saved) => {
         setProfile({
           name: saved.name || EXPERT_PROFILE.name,
@@ -414,6 +424,14 @@ export default function ExpertShell({ children }: ExpertShellProps) {
   return (
     <ExpertShellContext.Provider value={shellContext}>
       <RealtimeNotificationToast />
+      <ExpertIdleWarningModal
+        isOpen={warningOpen}
+        remainingSeconds={remainingSeconds}
+        idleTimeoutMinutes={idleTimeoutMinutes}
+        isExtending={isExtending}
+        onStaySignedIn={staySignedIn}
+        onLogoutNow={logoutNow}
+      />
       <div className={styles.shell}>
         <aside
           className={`${styles.sidebar} ${isCollapsed ? styles.sidebarCollapsed : ""}`}
@@ -517,8 +535,10 @@ export default function ExpertShell({ children }: ExpertShellProps) {
             <button
               type="button"
               onClick={() => {
-                clearAuthSession();
-                window.location.assign(EXPERT_LOGIN_HREF);
+                void expertLogout().finally(() => {
+                  clearAuthSession();
+                  triggerExpertSessionLogout("manual");
+                });
               }}
               className={`${styles.userMenuBtn} ${
                 isCollapsed ? styles.userMenuBtnCollapsed : ""

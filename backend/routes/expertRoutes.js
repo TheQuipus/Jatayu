@@ -10,7 +10,7 @@ import {
   suggestOnboardingIdentity,
   recommendOnboardingSkills,
 } from '../controllers/expertController.js';
-import { protect } from '../middleware/authMiddleware.js';
+import { protect, protectExpertRoute } from '../middleware/authMiddleware.js';
 import { getRequest, getRequests, updateRequestDecision } from '../controllers/expertRequestController.js';
 import {
   getDigilockerKycStatus,
@@ -78,6 +78,8 @@ const upload = multer({
   }
 });
 
+const protectIdleExempt = protectExpertRoute({ exemptIdle: true });
+
 // Profile endpoints
 router.get('/me', protect, getProfile);
 router.get('/reviews', protect, reviewAction(expertReviews));
@@ -92,7 +94,7 @@ router.post('/security/contact/verify', protect, securityAction(verifyContact));
 router.get('/notification-preferences', protect, securityAction(getNotificationPreferences));
 router.put('/notification-preferences', protect, securityAction(updateNotificationPreferences));
 router.get('/account/export', protect, securityAction(exportAccountData));
-router.post('/account/logout', protect, securityAction(logoutCurrentSession));
+router.post('/account/logout', protectIdleExempt, securityAction(logoutCurrentSession));
 router.delete('/account', protect, securityAction(softDeleteAccount));
 router.get('/earnings', protect, getEarnings);
 router.get('/calendar-connections', protect, getCalendarConnections);
@@ -102,25 +104,25 @@ router.post('/calendar-connections/:provider/sync', protect, syncCalendarNow);
 router.get('/calendar-connections/:provider/callback', calendarCallback);
 router.put('/profile', protect, upload.single('profilePhoto'), updateProfile);
 router.post('/submit', protect, submitOnboarding);
-router.post('/onboarding/ai-suggest', protect, suggestOnboardingIdentity);
-router.post('/ai-suggest', protect, suggestOnboardingIdentity);
-router.post('/onboarding/recommend-skills', protect, recommendOnboardingSkills);
-router.post('/recommend-skills', protect, recommendOnboardingSkills);
-router.post('/onboarding/linkedin/connect', protect, connectLinkedin);
-router.get('/requests', protect, getRequests);
-router.get('/requests/:bookingId', protect, getRequest);
-router.patch('/requests/:bookingId/decision', protect, updateRequestDecision);
-router.post('/requests/:bookingId/session/token', protect, getExpertAgoraSession);
-router.post('/requests/:bookingId/session/complete', protect, completeExpertAgoraSession);
-router.post('/requests/:bookingId/transcription/start', protect, startExpertTranscription);
-router.post('/requests/:bookingId/transcription/stop', protect, stopExpertTranscription);
-router.post('/requests/:bookingId/transcription/segments', protect, storeExpertTranscriptSegment);
-router.get('/requests/:bookingId/transcript', protect, getExpertTranscript);
-router.get('/requests/:bookingId/messages', protect, expertChat.list);
-router.post('/requests/:bookingId/messages', protect, expertChat.send);
-router.patch('/requests/:bookingId/messages/read', protect, expertChat.read);
-router.post('/kyc/digilocker/start', protect, startDigilockerKyc);
-router.get('/kyc/digilocker/status', protect, getDigilockerKycStatus);
+router.post('/onboarding/ai-suggest', protectIdleExempt, suggestOnboardingIdentity);
+router.post('/ai-suggest', protectIdleExempt, suggestOnboardingIdentity);
+router.post('/onboarding/recommend-skills', protectIdleExempt, recommendOnboardingSkills);
+router.post('/recommend-skills', protectIdleExempt, recommendOnboardingSkills);
+router.post('/onboarding/linkedin/connect', protectIdleExempt, connectLinkedin);
+router.get('/requests', protectIdleExempt, getRequests);
+router.get('/requests/:bookingId', protectIdleExempt, getRequest);
+router.patch('/requests/:bookingId/decision', protectIdleExempt, updateRequestDecision);
+router.post('/requests/:bookingId/session/token', protectIdleExempt, getExpertAgoraSession);
+router.post('/requests/:bookingId/session/complete', protectIdleExempt, completeExpertAgoraSession);
+router.post('/requests/:bookingId/transcription/start', protectIdleExempt, startExpertTranscription);
+router.post('/requests/:bookingId/transcription/stop', protectIdleExempt, stopExpertTranscription);
+router.post('/requests/:bookingId/transcription/segments', protectIdleExempt, storeExpertTranscriptSegment);
+router.get('/requests/:bookingId/transcript', protectIdleExempt, getExpertTranscript);
+router.get('/requests/:bookingId/messages', protectIdleExempt, expertChat.list);
+router.post('/requests/:bookingId/messages', protectIdleExempt, expertChat.send);
+router.patch('/requests/:bookingId/messages/read', protectIdleExempt, expertChat.read);
+router.post('/kyc/digilocker/start', protectIdleExempt, startDigilockerKyc);
+router.get('/kyc/digilocker/status', protectIdleExempt, getDigilockerKycStatus);
 router.get('/kyc/digilocker/callback', handleDigilockerCallback);
 
 export default router;
