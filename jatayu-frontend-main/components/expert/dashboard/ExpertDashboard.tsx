@@ -16,6 +16,7 @@ import {
   Users,
 } from "lucide-react";
 import PrimaryButton from "@/components/ui/PrimaryButton";
+import ChamferCardBorder from "@/components/ui/ChamferCardBorder";
 import type { ExpertSampleAnswersSummary } from "@/lib/api";
 import problemStyles from "@/components/homepage/Problem.module.css";
 import {
@@ -639,8 +640,9 @@ export default function ExpertDashboard() {
                       <li key={review.id}>
                         <Link
                           href={`/expert/reviews/?reviewId=${encodeURIComponent(review.id)}#client-testimonials`}
-                          className={`${styles.panelRow} ${styles.panelRowLink}`}
+                          className={`${styles.reviewChamferCard} ${styles.panelRowLink}`}
                         >
+                          <ChamferCardBorder variant="trust" />
                           <Image
                             src={avatarSrc}
                             alt={clientName}

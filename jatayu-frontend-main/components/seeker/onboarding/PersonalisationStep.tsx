@@ -83,7 +83,10 @@ export default function PersonalisationStep({
   );
   const maxPhotoBytes = 5 * 1024 * 1024;
   const isUploadedPhoto =
-    profilePhotoSrc.startsWith("blob:") || profilePhotoSrc.startsWith("data:");
+    profilePhotoSrc.startsWith("blob:") ||
+    profilePhotoSrc.startsWith("data:") ||
+    profilePhotoSrc.startsWith("https://") ||
+    profilePhotoSrc.startsWith("http://");
   const previewLanguages = selectedLanguages.map((langId) => {
     const preset = profileLanguageOptions.find((lang) => lang.id === langId);
     return preset?.label ?? langId;

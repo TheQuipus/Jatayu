@@ -39,6 +39,16 @@
   opacity: 0.85;
 }
 
+.logoStatic {
+  cursor: default;
+  pointer-events: none;
+  user-select: none;
+}
+
+.logoStatic:hover {
+  opacity: 1;
+}
+
 .logoStack {
   position: relative;
   display: block;

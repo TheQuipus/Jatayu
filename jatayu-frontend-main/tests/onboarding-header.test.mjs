@@ -96,5 +96,21 @@ test("TopNavbar renders non-clickable static span logo during minimal onboarding
     "utf8",
   );
   assert.match(navCss, /\.logoStatic\s*\{[^}]*cursor:\s*default;/s);
+  assert.match(navCss, /\.logoStatic\s*\{[^}]*pointer-events:\s*none;/s);
   assert.match(navCss, /\.logoStatic:hover\s*\{[^}]*opacity:\s*1;/s);
+});
+
+test("TopNavbar gates Our Experts, hamburger menuButton, and drawer/overlay behind !isWizardMinimalHeader", () => {
+  const navSource = fs.readFileSync(
+    path.join(import.meta.dirname, "..", "components/ui/TopNavbar.tsx"),
+    "utf8",
+  );
+  assert.match(
+    navSource,
+    /\{!isWizardMinimalHeader && \(\s*<>[\s\S]*Our Experts[\s\S]*styles\.menuButton[\s\S]*<\/>\s*\)\}/,
+  );
+  assert.match(
+    navSource,
+    /\{!isWizardMinimalHeader && \(\s*<>[\s\S]*styles\.overlay[\s\S]*styles\.drawer[\s\S]*<\/>\s*\)\}/,
+  );
 });

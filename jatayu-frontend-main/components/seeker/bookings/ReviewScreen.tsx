@@ -431,11 +431,11 @@ export default function ReviewScreen({
                 </div>
 
                 <div className={styles.questionGroup}>
-                  <span className={styles.questionLabel}>Would you recommend this expert</span>
+                  <span className={styles.questionLabel}>How likely are you to recommend this expert?</span>
                   <div
                     className={styles.npsPillRow}
                     role="radiogroup"
-                    aria-label="Would you recommend this expert"
+                    aria-label="How likely are you to recommend this expert?"
                   >
                     {RECOMMENDATION_SCORES.map((score) => {
                       const isSelected = recommendationScore === score;

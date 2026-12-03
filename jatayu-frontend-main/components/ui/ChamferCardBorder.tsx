@@ -2,6 +2,7 @@ import React from "react";
 import styles from "./ChamferCardBorder.module.css";
 
 export type ChamferCardBorderVariant = "kpi" | "trust";
+export type ChamferCardVariant = ChamferCardBorderVariant;
 
 interface ChamferCardBorderProps {
   className?: string;

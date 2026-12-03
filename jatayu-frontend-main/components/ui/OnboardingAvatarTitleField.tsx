@@ -28,6 +28,10 @@ const TITLE_TEXTFIELD_SX = {
     fontWeight: 600,
     letterSpacing: "0.04em",
   },
+  "& .MuiInputLabel-root.MuiInputLabel-shrink": {
+    fontSize: "12px",
+    transform: "translate(0, -1.5px) scale(1)",
+  },
   "& .MuiInputLabel-root.Mui-focused": {
     color: "#E53B17",
   },
@@ -75,6 +79,10 @@ export default function OnboardingAvatarTitleField({
 }: OnboardingAvatarTitleFieldProps) {
   const [isTitleFocused, setIsTitleFocused] = useState(false);
   const safeTitle = professionalTitle ?? "";
+  const hasCustomPhoto =
+    isRemoteOrUploadedPhoto ||
+    (Boolean(profilePhotoSrc) && profilePhotoSrc !== "/assets/img/manportrait.png");
+  const actionLabel = hasCustomPhoto ? "Replace" : "Upload";
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "Enter") {
@@ -93,7 +101,7 @@ export default function OnboardingAvatarTitleField({
         <label
           htmlFor={inputId}
           className={styles.photoAvatarWrap}
-          aria-label="Upload profile photo"
+          aria-label={hasCustomPhoto ? "Replace profile photo" : "Upload profile photo"}
         >
           <span className={styles.photoAvatarInner}>
             {isRemoteOrUploadedPhoto ? (
@@ -112,13 +120,12 @@ export default function OnboardingAvatarTitleField({
                 className={styles.photoAvatar}
               />
             )}
-            <span className={styles.photoScrim} aria-hidden="true" />
             <span className={styles.uploadOverlayTrigger}>
               <span className={styles.labelText}>
                 <span className={styles.labelTrack}>
-                  <span className={styles.labelUp}>Upload</span>
+                  <span className={styles.labelUp}>{actionLabel}</span>
                   <span className={styles.labelUp} aria-hidden="true">
-                    Upload
+                    {actionLabel}
                   </span>
                 </span>
               </span>
@@ -142,7 +149,7 @@ export default function OnboardingAvatarTitleField({
           <TextField
             id={titleInputId}
             variant="standard"
-            label="PROFESSIONAL TITLE"
+            label="Professional Title"
             placeholder="E.g. Software Engineer"
             multiline
             maxRows={3}
