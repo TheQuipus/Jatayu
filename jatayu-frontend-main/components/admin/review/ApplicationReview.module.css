@@ -4540,3 +4540,479 @@
   opacity: 1;
   transform: translateY(0);
 }
+
+/* Desktop layout */
+@media (min-width: 1024px) {
+  .dashboard {
+    padding: 0 0 var(--admin-space-xl, 48px);
+    --review-tabs-sticky-top: var(--admin-sticky-top, 56px);
+  }
+
+  .stickyTopSection {
+    padding: var(--admin-space-sm, 12px) 0 var(--admin-space-md, 16px) 0;
+  }
+
+  .breadcrumbs {
+    gap: var(--admin-space-xs, 8px);
+    margin-bottom: var(--admin-space-sm, 12px);
+    font-size: var(--admin-text-sm, 14px);
+  }
+
+  .pageHeader {
+    gap: var(--admin-space-md, 16px);
+  }
+
+  .pageTitle {
+    font-size: var(--admin-text-2xl, 32px);
+  }
+
+  .pageSubtitle {
+    font-size: var(--admin-text-base, 14px);
+  }
+
+  .headerActions {
+    gap: var(--admin-space-xs, 8px);
+    max-width: 100%;
+  }
+
+  .followUpPrimaryBtn {
+    font-size: clamp(11px, 0.833vw, 13px);
+    padding: clamp(5px, 0.45vw, 7px) clamp(10px, 0.833vw, 12px) clamp(5px, 0.45vw, 7px) clamp(14px, 1.25vw, 20px);
+    gap: clamp(8px, 0.75vw, 12px);
+  }
+
+  .statusTag {
+    font-size: clamp(11px, 0.833vw, 13px);
+    padding: clamp(6px, 0.5vw, 8px) clamp(12px, 1.111vw, 18px);
+  }
+
+  .threeColumnContainer {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr);
+    gap: clamp(8px, 0.833vw, 16px);
+    padding-top: var(--admin-space-md, 20px);
+  }
+
+  .leftColNav,
+  .centerContentCol,
+  .rightSummaryCol {
+    grid-column: span 1 !important;
+    min-width: 0;
+  }
+
+  .leftColNav,
+  .rightSummaryCol {
+    top: calc(var(--admin-sticky-top, 56px) + clamp(110px, 10vw, 175px));
+    gap: var(--admin-space-md, 16px);
+  }
+
+  .chipsScrollWrapper {
+    padding: clamp(8px, 0.833vw, 16px);
+  }
+
+  .chipsNavHeader {
+    flex-wrap: wrap;
+    gap: clamp(4px, 0.4vw, 8px);
+    padding-bottom: clamp(8px, 0.75vw, 12px);
+    margin-bottom: clamp(8px, 0.75vw, 12px);
+  }
+
+  .chipsNavTitle {
+    font-size: clamp(10px, 0.75vw, 12px);
+  }
+
+  .chipsNavList {
+    --chip-px: clamp(6px, 0.694vw, 12px);
+    --badge-size: clamp(18px, 1.389vw, 24px);
+  }
+
+  .stepperRailLine,
+  .stepperRailLineFilled {
+    left: calc(var(--chip-px) + var(--badge-size) / 2 - 1px);
+  }
+
+  .chipButton {
+    padding: clamp(7px, 0.6vw, 10px) var(--chip-px);
+    gap: clamp(6px, 0.6vw, 10px);
+    font-size: clamp(11.5px, 0.833vw, 13px);
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .checkpointBadge {
+    width: var(--badge-size);
+    height: var(--badge-size);
+    min-width: var(--badge-size);
+    font-size: clamp(10px, 0.75vw, 11px);
+  }
+
+  .cardBody {
+    padding: clamp(14px, 1.5vw, 24px);
+  }
+
+  .slotCard {
+    flex-wrap: wrap;
+    gap: var(--admin-space-sm, 12px);
+    padding: clamp(12px, 1.111vw, 20px);
+  }
+
+  .clockIconWrap {
+    width: clamp(32px, 2.5vw, 42px);
+    height: clamp(32px, 2.5vw, 42px);
+  }
+
+  .slotTimeValue {
+    font-size: clamp(14px, 1.111vw, 18px);
+  }
+
+  .timezoneDisplay {
+    font-size: clamp(12px, 0.903vw, 14px);
+    overflow-wrap: anywhere;
+  }
+
+  .slotDaysCol {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .slotDaysCluster {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: clamp(4px, 0.5vw, 8px);
+    max-width: 100%;
+  }
+
+  .dayCircle {
+    width: clamp(28px, 2.3vw, 44px);
+    height: clamp(28px, 2.3vw, 44px);
+    font-size: clamp(10px, 0.75vw, 12px);
+  }
+
+  .sectionRadioGroup {
+    gap: clamp(8px, 1vw, 16px);
+  }
+
+  .submitContinueBtn {
+    font-size: clamp(12px, 0.903vw, 14px);
+    padding: clamp(8px, 0.65vw, 10px) clamp(14px, 1.389vw, 24px);
+  }
+
+  .finalDecisionRow {
+    flex-wrap: wrap;
+    gap: clamp(8px, 0.833vw, 12px);
+    padding: var(--admin-space-md, 20px) 0 var(--admin-space-sm, 16px);
+    margin-top: var(--admin-space-md, 16px);
+    max-width: 100%;
+  }
+
+  .finalDecisionRow :global(.btn) {
+    font-size: clamp(12px, 0.903vw, 16px);
+    line-height: 1.1;
+    padding: clamp(8px, 0.65vw, 10px) clamp(14px, 1.5vw, 28px);
+    gap: clamp(8px, 0.833vw, 16px);
+  }
+
+  .finalDecisionRow :global(.btn__icon) {
+    width: clamp(20px, 1.667vw, 26px);
+    height: clamp(20px, 1.667vw, 26px);
+  }
+
+  .holdBtn,
+  .rejectBtn {
+    font-size: clamp(12px, 0.903vw, 14px);
+    padding: clamp(8px, 0.65vw, 10px) clamp(12px, 1.2vw, 20px);
+  }
+
+  .summaryHero {
+    grid-template-columns: clamp(190px, 16.67vw, 300px) minmax(0, 1fr) clamp(220px, 19.44vw, 350px);
+    min-height: clamp(320px, 26.39vw, 480px);
+  }
+
+  .summaryPortraitCol {
+    padding: var(--admin-space-md, 16px);
+  }
+
+  .summaryPortraitWrap {
+    min-height: clamp(280px, 23.6vw, 430px);
+  }
+
+  .checkpointTooltip {
+    left: calc(100% + 10px);
+    right: auto;
+    top: 50%;
+    transform: translateY(-50%);
+  }
+
+  .formaSummaryTitleBar {
+    padding: var(--admin-space-md, 16px) var(--admin-space-md, 20px) var(--admin-space-sm, 12px);
+    flex-wrap: wrap;
+    gap: var(--admin-space-xs, 8px);
+  }
+
+  .formaSummaryCard {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .formaStatusBadgePill {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .formaSectionBlock {
+    padding: var(--admin-space-sm, 12px) var(--admin-space-md, 16px);
+  }
+
+  .formaSectionHeaderLine {
+    flex-wrap: wrap;
+    gap: var(--admin-space-xs, 6px);
+  }
+
+  .formaSectionTitleText {
+    white-space: normal;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .formaSummaryTitle {
+    font-size: var(--admin-text-base, 14px);
+  }
+
+  .formaSummaryProfileBox {
+    padding: clamp(10px, 1vw, 16px) clamp(10px, 1.1vw, 20px);
+    gap: clamp(8px, 0.9vw, 16px);
+    flex-wrap: wrap;
+  }
+
+  .formaSummaryAvatarWrap {
+    width: clamp(52px, 4.7vw, 90px);
+    height: clamp(52px, 4.7vw, 90px);
+  }
+
+  .formaSummaryName {
+    font-size: clamp(13.5px, 1.042vw, 16px);
+    overflow-wrap: anywhere;
+  }
+
+  .formaSummaryRole {
+    font-size: clamp(11px, 0.833vw, 12px);
+    overflow-wrap: anywhere;
+  }
+
+  .formaSummaryLine {
+    font-size: clamp(10.5px, 0.764vw, 11.5px);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .formaFieldsRowGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(6px, 0.55vw, 10px);
+  }
+
+  .formaFieldBox {
+    min-width: 0;
+  }
+
+  .formaFieldBoxLabel {
+    font-size: clamp(10px, 0.72vw, 11px);
+  }
+
+  .formaFieldBoxVal {
+    font-size: clamp(11.5px, 0.833vw, 13px);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .actionError {
+    font-size: var(--admin-text-base, 14px);
+    padding: var(--admin-space-sm, 12px) var(--admin-space-md, 16px);
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .formaFieldsRowGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .formaFieldsRowGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .slotCard {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: clamp(12px, 1.25vw, 22px);
+    padding: clamp(14px, 1.25vw, 24px);
+  }
+
+  .slotTimeInfo {
+    flex: 0 1 auto;
+    gap: clamp(10px, 1vw, 16px);
+  }
+
+  .clockIconWrap {
+    width: clamp(36px, 2.75vw, 48px);
+    height: clamp(36px, 2.75vw, 48px);
+  }
+
+  .clockIconWrap svg {
+    width: clamp(18px, 1.389vw, 24px);
+    height: clamp(18px, 1.389vw, 24px);
+  }
+
+  .slotTimeLabel {
+    font-size: clamp(12px, 0.833vw, 14px);
+  }
+
+  .slotTimeValue {
+    font-size: clamp(15px, 1.25vw, 22px);
+  }
+
+  .timezoneDisplay {
+    font-size: clamp(13px, 0.972vw, 16px);
+    margin-bottom: clamp(14px, 1.25vw, 24px);
+  }
+
+  .slotDaysCol {
+    flex: 1 1 320px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    justify-content: stretch;
+  }
+
+  .slotDaysCluster {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: clamp(6px, 0.75vw, 14px);
+    align-items: center;
+  }
+
+  .dayCircle {
+    width: 100%;
+    max-width: clamp(38px, 3.2vw, 56px);
+    height: auto;
+    aspect-ratio: 1;
+    justify-self: center;
+    font-size: clamp(12px, 0.85vw, 15px);
+  }
+
+  .radioOptionBtn {
+    font-size: clamp(13.5px, 1.042vw, 16.5px);
+  }
+
+  .chipsScrollWrapper {
+    padding: clamp(8px, 0.833vw, 16px) clamp(10px, 1vw, 18px);
+  }
+
+  .chipsNavTitle {
+    font-size: clamp(12.5px, 0.88vw, 14px);
+  }
+
+  .chipButton {
+    width: 100%;
+    max-width: 100%;
+    padding: clamp(6px, 0.55vw, 10px) var(--chip-px);
+    font-size: clamp(12.5px, 0.9vw, 15px);
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+
+  .formaSummaryName {
+    font-size: clamp(14px, 1.1vw, 18px);
+  }
+
+  .formaSummaryLine,
+  .formaFieldBoxVal {
+    font-size: clamp(12.5px, 0.9vw, 14.5px);
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+
+  .formaFieldBoxLabel {
+    font-size: clamp(12px, 0.85vw, 13.5px);
+  }
+
+  .formaFieldsRowGrid {
+    column-gap: clamp(12px, 1vw, 18px);
+  }
+}
+
+/* ===== ADMIN MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023.98px) {
+  .dashboard {
+    padding: 0 0 var(--admin-space-xl, 36px);
+    margin-top: 0;
+  }
+
+  .stickyTopSection {
+    position: relative;
+    top: auto;
+    padding: var(--admin-space-sm, 10px) 0 var(--admin-space-md, 14px);
+  }
+
+  .pageHeader {
+    gap: var(--admin-space-sm, 12px) var(--admin-space-md, 16px);
+  }
+
+  .pageHeaderText {
+    flex: 1 1 min(100%, 240px);
+    min-width: min(100%, 240px);
+  }
+
+  .pageTitle {
+    font-size: var(--admin-text-2xl, 26px);
+    overflow-wrap: break-word;
+  }
+
+  .headerActions,
+  .followUpCtaWrap {
+    max-width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .breadcrumbs {
+    font-size: var(--admin-text-sm, 13px);
+    gap: var(--admin-space-xs, 6px);
+  }
+
+  .threeColumnContainer {
+    grid-template-columns: 1fr;
+    gap: var(--admin-space-md, 16px);
+    padding-top: var(--admin-space-md, 16px);
+  }
+
+  .leftColNav,
+  .centerContentCol,
+  .rightSummaryCol {
+    grid-column: 1 / -1 !important;
+    position: static;
+    top: auto;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .cardBody {
+    padding: var(--admin-space-md, 16px);
+  }
+
+  .summaryHero {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .summaryPortraitWrap {
+    min-height: clamp(200px, 50vw, 300px);
+    aspect-ratio: 4 / 5;
+  }
+
+  .chipButton,
+  .submitContinueBtn {
+    min-height: var(--admin-btn-h, 44px);
+  }
+}

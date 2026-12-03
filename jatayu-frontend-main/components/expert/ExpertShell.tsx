@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, useRef, useMemo, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, useRef, useMemo, useCallback, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
   AlertCircle,
@@ -15,6 +15,7 @@ import {
   Inbox,
   LayoutDashboard,
   LogOut,
+  Menu,
   PanelLeftClose,
   PanelLeftOpen,
   Settings,
@@ -95,12 +96,14 @@ function NavLink({
   currentHash,
   isCollapsed,
   isApproved,
+  onNavigate,
 }: {
   item: ExpertNavItem;
   pathname: string;
   currentHash: string;
   isCollapsed?: boolean;
   isApproved: boolean;
+  onNavigate?: () => void;
 }) {
   const Icon = NAV_ICONS[item.id as keyof typeof NAV_ICONS] ?? LayoutDashboard;
   const isActive = isNavItemActive(item.id, pathname, item.href, currentHash);
@@ -160,6 +163,7 @@ function NavLink({
       className={`${styles.navLink} ${isActive ? styles.navLinkActive : ""} ${isCollapsed ? styles.navLinkCollapsed : ""
         }`}
       title={isCollapsed ? item.label : undefined}
+      onClick={onNavigate}
     >
       <Icon size={16} aria-hidden="true" />
       {!isCollapsed && <span>{item.label}</span>}
@@ -202,7 +206,102 @@ export default function ExpertShell({ children }: ExpertShellProps) {
     staySignedIn,
     logoutNow,
   } = useExpertIdleTimeout();
+  const [openPathname, setOpenPathname] = useState<string | null>(null);
+  const isMobileOpen = openPathname === pathname;
+  const [isTabletHidden, setIsTabletHidden] = useState(false);
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
+  const [isCompactViewport, setIsCompactViewport] = useState(false);
+  const isTabletViewport = isCompactViewport && !isMobileViewport;
+  const sidebarRef = useRef<HTMLElement>(null);
+  const mobileToggleRef = useRef<HTMLButtonElement>(null);
+  const mobileCloseRef = useRef<HTMLButtonElement>(null);
+  const tabletCollapseRef = useRef<HTMLButtonElement>(null);
   const shellContext = useMemo(() => ({ setBreadcrumbs, setIsInActiveRoom }), []);
+
+  const effectiveCollapsed = isCompactViewport ? false : isCollapsed;
+
+  const closeMobileMenu = useCallback((returnFocus = false) => {
+    setOpenPathname(null);
+    if (returnFocus) {
+      requestAnimationFrame(() => {
+        mobileToggleRef.current?.focus();
+      });
+    }
+  }, []);
+
+  const handleToggleTabletSidebar = useCallback(() => {
+    setIsTabletHidden((prev) => {
+      const next = !prev;
+      requestAnimationFrame(() => {
+        if (next) {
+          mobileToggleRef.current?.focus();
+        } else {
+          tabletCollapseRef.current?.focus();
+        }
+      });
+      return next;
+    });
+  }, []);
+
+  useEffect(() => {
+    const mobileMq = window.matchMedia("(max-width: 767px)");
+    const compactMq = window.matchMedia("(max-width: 1023px)");
+    const syncViewport = () => {
+      setIsMobileViewport(mobileMq.matches);
+      setIsCompactViewport(compactMq.matches);
+      if (!mobileMq.matches) {
+        setOpenPathname(null);
+      }
+    };
+    syncViewport();
+    mobileMq.addEventListener("change", syncViewport);
+    compactMq.addEventListener("change", syncViewport);
+    return () => {
+      mobileMq.removeEventListener("change", syncViewport);
+      compactMq.removeEventListener("change", syncViewport);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isMobileOpen || !isMobileViewport) return;
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    requestAnimationFrame(() => {
+      mobileCloseRef.current?.focus();
+    });
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closeMobileMenu(true);
+        return;
+      }
+
+      if (e.key === "Tab" && sidebarRef.current) {
+        const focusables = sidebarRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        );
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isMobileOpen, isMobileViewport, closeMobileMenu]);
 
   const handleToggleCollapse = () => {
     setIsCollapsed((prev) => {
@@ -433,35 +532,69 @@ export default function ExpertShell({ children }: ExpertShellProps) {
         onLogoutNow={logoutNow}
       />
       <div className={styles.shell}>
+        {isMobileOpen && (
+          <div
+            className={styles.mobileBackdrop}
+            aria-hidden="true"
+            onClick={() => closeMobileMenu(true)}
+          />
+        )}
         <aside
-          className={`${styles.sidebar} ${isCollapsed ? styles.sidebarCollapsed : ""}`}
+          id="expert-mobile-sidebar"
+          ref={sidebarRef}
+          className={`${styles.sidebar} ${effectiveCollapsed ? styles.sidebarCollapsed : ""} ${isMobileOpen ? styles.sidebarOpen : ""} ${isTabletViewport && isTabletHidden ? styles.sidebarTabletHidden : ""}`.trim()}
           aria-label="Expert navigation"
+          role={isMobileViewport && isMobileOpen ? "dialog" : undefined}
+          aria-modal={isMobileViewport && isMobileOpen ? true : undefined}
+          inert={isTabletViewport && isTabletHidden ? true : undefined}
         >
           <div
             className={`${styles.brandRow} ${
-              isCollapsed ? styles.brandRowCollapsed : ""
+              effectiveCollapsed ? styles.brandRowCollapsed : ""
             }`}
           >
             <Link
               href={EXPERT_DASHBOARD_HREF}
-              className={`${styles.brand} ${isCollapsed ? styles.brandCollapsed : ""}`}
+              className={`${styles.brand} ${effectiveCollapsed ? styles.brandCollapsed : ""}`}
               title="Jatayu Expert"
+              onClick={() => setOpenPathname(null)}
             >
               <span className={styles.brandMark} aria-hidden="true">
                 J
               </span>
-              {!isCollapsed && <span>Jatayu</span>}
+              {!effectiveCollapsed && <span>Jatayu</span>}
             </Link>
             <button
               type="button"
               onClick={handleToggleCollapse}
               className={`${styles.collapseToggleBtn} ${
-                isCollapsed ? styles.collapseToggleBtnCollapsed : ""
+                effectiveCollapsed ? styles.collapseToggleBtnCollapsed : ""
               }`}
-              title={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
-              aria-label={isCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+              title={effectiveCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+              aria-label={effectiveCollapsed ? "Expand sidebar" : "Collapse sidebar"}
             >
-              {isCollapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+              {effectiveCollapsed ? <PanelLeftOpen size={16} /> : <PanelLeftClose size={16} />}
+            </button>
+            <button
+              ref={tabletCollapseRef}
+              type="button"
+              className={styles.tabletCollapseBtn}
+              onClick={handleToggleTabletSidebar}
+              aria-label="Hide navigation sidebar"
+              aria-expanded={!isTabletHidden}
+              aria-controls="expert-mobile-sidebar"
+              title="Hide sidebar"
+            >
+              <PanelLeftClose size={16} aria-hidden="true" />
+            </button>
+            <button
+              ref={mobileCloseRef}
+              type="button"
+              className={styles.mobileCloseBtn}
+              onClick={() => closeMobileMenu(true)}
+              aria-label="Close navigation menu"
+            >
+              <X size={18} aria-hidden="true" />
             </button>
           </div>
 
@@ -472,30 +605,33 @@ export default function ExpertShell({ children }: ExpertShellProps) {
                 item={item}
                 pathname={pathname}
                 currentHash={currentHash}
-                isCollapsed={isCollapsed}
+                isCollapsed={effectiveCollapsed}
                 isApproved={isApproved}
+                onNavigate={() => setOpenPathname(null)}
               />
             ))}
             <NavLink
               item={SETTINGS_NAV}
               pathname={pathname}
               currentHash={currentHash}
-              isCollapsed={isCollapsed}
+              isCollapsed={effectiveCollapsed}
               isApproved={isApproved}
+              onNavigate={() => setOpenPathname(null)}
             />
           </nav>
 
           <div
             className={`${styles.userCard} ${
-              isCollapsed ? styles.userCardCollapsed : ""
+              effectiveCollapsed ? styles.userCardCollapsed : ""
             }`}
           >
             <Link
               href={EXPERT_PROFILE_HREF}
               className={`${styles.userAvatarLink} ${
-                isCollapsed ? styles.userAvatarLinkCollapsed : ""
+                effectiveCollapsed ? styles.userAvatarLinkCollapsed : ""
               }`}
               title={profile.name || "Expert Profile"}
+              onClick={() => setOpenPathname(null)}
             >
               {hasValidPhoto ? (
                 profile.avatar.startsWith("blob:") || profile.avatar.startsWith("data:") ? (
@@ -526,8 +662,8 @@ export default function ExpertShell({ children }: ExpertShellProps) {
                 </div>
               )}
             </Link>
-            {!isCollapsed && (
-              <Link href={EXPERT_PROFILE_HREF} className={styles.userMeta} title={profile.name}>
+            {!effectiveCollapsed && (
+              <Link href={EXPERT_PROFILE_HREF} className={styles.userMeta} title={profile.name} onClick={() => setOpenPathname(null)}>
                 <span className={styles.userName}>{profile.name}</span>
                 <span className={styles.userRole}>{profile.role}</span>
               </Link>
@@ -541,12 +677,12 @@ export default function ExpertShell({ children }: ExpertShellProps) {
                 });
               }}
               className={`${styles.userMenuBtn} ${
-                isCollapsed ? styles.userMenuBtnCollapsed : ""
+                effectiveCollapsed ? styles.userMenuBtnCollapsed : ""
               }`}
               aria-label="Logout"
               title="Logout"
             >
-              <LogOut size={isCollapsed ? 18 : 20} aria-hidden="true" />
+              <LogOut size={effectiveCollapsed ? 18 : 20} aria-hidden="true" />
             </button>
           </div>
         </aside>
@@ -571,6 +707,47 @@ export default function ExpertShell({ children }: ExpertShellProps) {
             <div className={styles.topBar}>
               <div className="container">
                 <div className={styles.topBarInner}>
+                  <div
+                    className={`${styles.topBarLeft} ${
+                      isTabletViewport && isTabletHidden ? styles.topBarLeftTabletVisible : ""
+                    }`.trim()}
+                  >
+                    <button
+                      ref={mobileToggleRef}
+                      type="button"
+                      className={styles.mobileMenuBtn}
+                      onClick={() => {
+                        if (isMobileViewport) {
+                          setOpenPathname((prev) => (prev === pathname ? null : pathname));
+                        } else {
+                          handleToggleTabletSidebar();
+                        }
+                      }}
+                      aria-label={
+                        isMobileViewport
+                          ? isMobileOpen
+                            ? "Close navigation menu"
+                            : "Open navigation menu"
+                          : isTabletHidden
+                            ? "Show navigation sidebar"
+                            : "Hide navigation sidebar"
+                      }
+                      aria-expanded={isMobileViewport ? isMobileOpen : !isTabletHidden}
+                      aria-controls="expert-mobile-sidebar"
+                    >
+                      <Menu size={20} aria-hidden="true" />
+                    </button>
+                    <Link
+                      href={EXPERT_DASHBOARD_HREF}
+                      className={styles.mobileBrand}
+                      title="Jatayu Expert"
+                    >
+                      <span className={styles.brandMark} aria-hidden="true">
+                        J
+                      </span>
+                      <span>Jatayu</span>
+                    </Link>
+                  </div>
                   <div className={styles.breadcrumbsSlot}>{breadcrumbs}</div>
                   <NotificationPanel />
                 </div>

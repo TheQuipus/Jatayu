@@ -60,3 +60,43 @@
     transform: translateY(0);
   }
 }
+
+/* ===== DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .tabHeader {
+    margin-bottom: var(--seeker-space-lg, 24px);
+  }
+
+  .tabGroup {
+    gap: var(--seeker-space-lg, 24px);
+  }
+
+  .tabBtn {
+    font-size: var(--seeker-text-base, 14px);
+    height: clamp(40px, 3.056vw, 58px);
+  }
+}
+
+/* ===== MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .tabHeader {
+    margin-bottom: clamp(16px, 3vw, 24px);
+  }
+
+  .tabGroup {
+    gap: clamp(14px, 4vw, 24px);
+    overflow-x: auto;
+    max-width: 100%;
+    scrollbar-width: none;
+  }
+
+  .tabGroup::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tabBtn {
+    min-height: 44px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+}

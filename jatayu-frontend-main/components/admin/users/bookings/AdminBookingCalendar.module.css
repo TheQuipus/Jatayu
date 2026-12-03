@@ -615,3 +615,182 @@
     min-width: 800px;
   }
 }
+
+/* Desktop layout */
+@media (min-width: 1024px) {
+  .calendarWrapper {
+    gap: clamp(14px, 1.389vw, 26px);
+  }
+
+  .headerRow {
+    gap: var(--admin-space-md);
+  }
+
+  .breadcrumb,
+  .statLabel,
+  .sessionDetailRef {
+    font-size: clamp(12px, 0.833vw, 15px);
+  }
+
+  .pageTitle {
+    font-size: var(--admin-text-xl);
+  }
+
+  .pageSubtitle {
+    font-size: var(--admin-text-sm);
+  }
+
+  .statsRow {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--admin-space-sm);
+    align-items: stretch;
+  }
+
+  .statCard {
+    padding: var(--admin-space-sm) var(--admin-space-md);
+    gap: var(--admin-space-sm);
+    min-width: 0;
+  }
+
+  .statIconWrap {
+    width: clamp(32px, 2.639vw, 50px);
+    height: clamp(32px, 2.639vw, 50px);
+  }
+
+  .statVal {
+    font-size: var(--admin-text-lg);
+  }
+
+  .toolbarCard {
+    gap: var(--admin-space-sm);
+    padding: var(--admin-space-sm) var(--admin-space-md);
+  }
+
+  .calendarShell {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .weekBoard {
+    width: 100%;
+    min-width: 0;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    overflow-x: visible;
+  }
+
+  .dayHeader {
+    height: auto;
+    min-height: clamp(36px, 3.056vw, 48px);
+    padding: clamp(6px, 0.556vw, 10px) clamp(3px, 0.417vw, 8px);
+    font-size: clamp(11px, 0.903vw, 13px);
+    line-height: 1.25;
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+
+  .dayContent {
+    padding: clamp(8px, 0.833vw, 14px) clamp(4px, 0.556vw, 10px);
+    gap: clamp(8px, 0.833vw, 14px);
+  }
+
+  .bookingCard {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .bookingMetaRow {
+    padding: clamp(6px, 0.556vw, 10px) clamp(6px, 0.694vw, 12px) clamp(4px, 0.417vw, 8px);
+    gap: clamp(3px, 0.278vw, 6px);
+    font-size: clamp(11px, 0.764vw, 12px);
+  }
+
+  .metaRowTop {
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .consultationLabelText,
+  .statusBadge {
+    font-size: clamp(11px, 0.833vw, 13px);
+  }
+
+  .statusBadgeWrap {
+    gap: 3px;
+  }
+
+  .bookingTime {
+    font-size: clamp(11px, 0.764vw, 12px);
+    margin-bottom: clamp(4px, 0.556vw, 8px);
+  }
+
+  .bookingThumb {
+    width: calc(100% - clamp(8px, 1.111vw, 16px));
+    margin: 0 clamp(4px, 0.556vw, 8px);
+    aspect-ratio: 1.35;
+  }
+
+  .bookingName {
+    margin: clamp(6px, 0.556vw, 10px) clamp(4px, 0.556vw, 8px) 0;
+    font-size: clamp(12px, 1.042vw, 15px);
+    overflow-wrap: break-word;
+  }
+
+  .bookingType {
+    margin: clamp(3px, 0.278vw, 5px) clamp(4px, 0.556vw, 8px) clamp(6px, 0.556vw, 10px);
+    font-size: clamp(11px, 0.903vw, 13px);
+  }
+}
+
+/* ===== ADMIN MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023.98px) {
+  .calendarWrapper,
+  .toolbarCard,
+  .calendarShell {
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .statsRow {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+    gap: var(--admin-space-sm, 10px);
+  }
+
+  .calendarShell {
+    overflow-x: auto;
+    overflow-y: visible;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+  }
+
+  .calendarShell:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  .weekBoard {
+    grid-template-columns: repeat(7, minmax(150px, 1fr));
+    min-width: max(100%, 1050px);
+    overflow-x: visible;
+  }
+
+  .dayColumn {
+    scroll-snap-align: start;
+    min-width: 0;
+  }
+
+  .bookingName {
+    font-size: clamp(13px, 3vw, 15px);
+    overflow-wrap: break-word;
+  }
+
+  .bookingTime {
+    font-size: clamp(11px, 2.5vw, 12px);
+  }
+
+  .navBtn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

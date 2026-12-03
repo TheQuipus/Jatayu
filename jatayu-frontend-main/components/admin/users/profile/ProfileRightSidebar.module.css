@@ -209,3 +209,84 @@
 .trustCheck {
   color: #22c55e;
 }
+
+/* Desktop layout */
+@media (min-width: 1024px) {
+  .sidebarRight {
+    gap: var(--admin-space-md);
+  }
+
+  .sectionTitle {
+    font-size: clamp(14px, 1.181vw, 22px);
+    margin-bottom: clamp(10px, 0.972vw, 18px);
+  }
+
+  .walletCard,
+  .actionCard {
+    padding: clamp(14px, 1.389vw, 26px);
+  }
+
+  .walletHeader {
+    margin-bottom: var(--admin-space-sm);
+  }
+
+  .walletTag {
+    font-size: clamp(12px, 0.833vw, 14px);
+  }
+
+  .walletIconBox,
+  .trustIcon {
+    width: clamp(26px, 2.222vw, 44px);
+    height: clamp(26px, 2.222vw, 44px);
+    flex-shrink: 0;
+  }
+
+  .walletAmount {
+    font-size: var(--admin-text-2xl);
+  }
+
+  .walletSub {
+    font-size: clamp(12px, 0.833vw, 16px);
+    margin: 4px 0 var(--admin-space-md);
+  }
+
+  .walletActions {
+    gap: clamp(8px, 0.694vw, 14px);
+    flex-wrap: wrap;
+  }
+
+  .walletBtnAdd,
+  .walletBtnHistory {
+    padding: clamp(7px, 0.625vw, 12px) var(--admin-space-sm);
+    min-height: var(--admin-btn-h);
+    font-size: clamp(12px, 0.833vw, 16px);
+  }
+
+  .actionRow {
+    padding: clamp(8px, 0.694vw, 14px);
+    font-size: var(--admin-text-sm);
+    gap: var(--admin-space-xs);
+  }
+
+  .actionLeft {
+    gap: clamp(8px, 0.694vw, 14px);
+    min-width: 0;
+  }
+
+  .trustList {
+    gap: var(--admin-space-sm);
+  }
+
+  .trustMeta {
+    gap: clamp(8px, 0.694vw, 14px);
+    min-width: 0;
+  }
+
+  .trustTitle {
+    font-size: clamp(12px, 0.833vw, 16px);
+  }
+
+  .trustDetail {
+    font-size: clamp(12px, 0.833vw, 14px);
+  }
+}

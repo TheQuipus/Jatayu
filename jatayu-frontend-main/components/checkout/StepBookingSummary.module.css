@@ -267,3 +267,31 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .layoutSummary,
+  .summaryLeft,
+  .summaryRight,
+  .priceBreakdownBox {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-inline: auto;
+  }
+
+  .invoiceTotalRow .totalLabel {
+    font-size: clamp(18px, 5.5vw, 28px);
+  }
+
+  .invoiceTotalRow strong {
+    font-size: clamp(18px, 5vw, 24px);
+  }
+
+  .confirmPayBtn {
+    white-space: normal;
+    text-align: center;
+    word-spacing: normal;
+    letter-spacing: normal;
+  }
+}

@@ -1144,3 +1144,256 @@
 .reportLink:hover {
   color: var(--thunderbird);
 }
+
+/* ==========================================================================
+   Desktop Responsive Styles (min-width: 1024px)
+   ========================================================================== */
+@media (min-width: 1024px) {
+  .calendarToolbar {
+    flex-wrap: wrap;
+    height: auto;
+    min-height: 52px;
+    gap: 10px;
+  }
+
+  .weekBoard {
+    min-width: 0;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
+
+/* ===== DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .calendarToolbar {
+    min-height: clamp(48px, 3.6vw, 68px);
+    padding: 0 var(--seeker-space-md, 16px);
+    gap: var(--seeker-space-sm, 12px);
+  }
+
+  .teamsTodayBtn {
+    height: clamp(30px, 2.2vw, 42px);
+    font-size: var(--seeker-text-sm, 13px);
+  }
+
+  .teamsDateTitle {
+    font-size: var(--seeker-text-md, 15px);
+  }
+
+  .dayHeader {
+    height: auto;
+    min-height: clamp(38px, 2.9vw, 54px);
+    padding: clamp(8px, 0.7vw, 14px) clamp(4px, 0.45vw, 10px);
+    font-size: clamp(11px, 0.88vw, 17px);
+    line-height: 1.2;
+    white-space: normal;
+    overflow-wrap: break-word;
+    text-overflow: clip;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .dayContent {
+    padding: clamp(20px, 2vw, 36px) clamp(5px, 0.55vw, 12px) clamp(14px, 1.25vw, 24px);
+  }
+
+  .bookingEvent {
+    overflow: visible;
+  }
+
+  .bookingMetaRow {
+    padding: clamp(6px, 0.5vw, 10px) clamp(6px, 0.55vw, 12px) clamp(4px, 0.4vw, 8px);
+    gap: 4px;
+  }
+
+  .metaRowTop {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 3px 6px;
+    min-width: 0;
+  }
+
+  .consultationTag {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .consultationLabelText {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: clamp(11px, 0.85vw, 15px);
+  }
+
+  .statusBadgeWrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+    margin-left: auto;
+    max-width: 100%;
+  }
+
+  .statusBadge {
+    white-space: nowrap;
+    font-size: clamp(11px, 0.85vw, 15px);
+  }
+
+  .bookingTime {
+    font-size: clamp(10.5px, 0.78vw, 14px);
+  }
+
+  .bookingName {
+    font-size: clamp(13.5px, 1.04vw, 20px);
+    margin: clamp(6px, 0.55vw, 12px) clamp(6px, 0.55vw, 12px) 0;
+  }
+
+  .bookingType {
+    font-size: clamp(11.5px, 0.88vw, 16px);
+    margin: 4px clamp(6px, 0.55vw, 12px) 0;
+  }
+
+  .bookingSummary {
+    font-size: clamp(11px, 0.83vw, 15px);
+    margin: 5px clamp(6px, 0.55vw, 12px) 0;
+  }
+
+  .pokeForm {
+    container-type: inline-size;
+    container-name: poke-pill;
+    overflow: visible;
+    padding: 0 clamp(6px, 0.55vw, 12px) clamp(8px, 0.65vw, 14px);
+  }
+
+  .pokeBtnDisabled,
+  .pokeBtn {
+    height: clamp(32px, 2.3vw, 44px);
+    font-size: clamp(11px, 0.82vw, 15px);
+    padding: 0 8px;
+  }
+
+  .pokeForm .joinBtn {
+    width: 100%;
+    min-width: 0;
+    min-height: clamp(34px, 2.5vw, 46px);
+    padding: 0 clamp(8px, 0.85vw, 18px);
+    gap: 6px;
+    overflow: hidden;
+    justify-content: center;
+    font-size: clamp(11px, 0.85vw, 15px);
+  }
+
+  .pokeForm .joinBtn:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  .pokeForm .joinBtn > img {
+    flex-shrink: 0;
+  }
+
+  @container poke-pill (max-width: 132px) {
+    .pokeForm .joinBtn {
+      justify-content: flex-start;
+      padding: 0 10px;
+    }
+
+    .pokeForm .joinBtn > img,
+    .pokeForm .joinBtn > span {
+      animation: seekerPokeSlide 7s ease-in-out infinite;
+      will-change: transform;
+    }
+
+    .pokeForm .joinBtn:hover > img,
+    .pokeForm .joinBtn:hover > span,
+    .pokeForm .joinBtn:focus-visible > img,
+    .pokeForm .joinBtn:focus-visible > span {
+      animation-play-state: paused;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    @container poke-pill (max-width: 132px) {
+      .pokeForm .joinBtn {
+        justify-content: center;
+        padding: 0 8px;
+      }
+
+      .pokeForm .joinBtn > img,
+      .pokeForm .joinBtn > span {
+        animation: none;
+      }
+
+      .pokeForm .joinBtn > span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+      }
+    }
+  }
+}
+
+@keyframes seekerPokeSlide {
+  0%,
+  16% {
+    transform: translateX(0);
+  }
+  44%,
+  64% {
+    transform: translateX(-34px);
+  }
+  90%,
+  100% {
+    transform: translateX(0);
+  }
+}
+
+/* ===== MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .calendarShell {
+    min-height: auto;
+    overflow-x: auto;
+    overflow-y: visible;
+  }
+
+  .calendarToolbar {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .teamsTodayBtn {
+    min-height: 44px;
+  }
+
+  .weekBoard {
+    min-width: 720px;
+    min-height: 460px;
+    overflow-x: visible;
+  }
+
+  .dayContent {
+    min-height: 360px;
+  }
+
+  .emptyDay {
+    min-height: 180px;
+  }
+
+  .reportLink {
+    min-height: 44px;
+  }
+}
+
+/* ===== 1024x1366 PORTRAIT RULE ===== */
+@media (min-width: 1024px) and (max-width: 1100px) and (orientation: portrait) {
+  .calendarShell {
+    overflow-x: auto;
+  }
+}

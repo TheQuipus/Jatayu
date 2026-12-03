@@ -99,4 +99,97 @@
 .breakdownItem strong {
   color: var(--ink);
   font-weight: 700;
+}
+
+/* Desktop layout */
+@media (min-width: 1024px) {
+  .kpiRow {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--admin-space-md);
+    align-items: stretch;
+  }
+
+  .kpiCard {
+    min-height: clamp(110px, 9.375vw, 180px);
+    padding: clamp(14px, 1.25vw, 24px) clamp(14px, 1.389vw, 26px);
+    clip-path: polygon(0 0, calc(100% - clamp(9px, 0.833vw, 16px)) 0, 100% clamp(9px, 0.833vw, 16px), 100% 100%, 0 100%);
+    -webkit-clip-path: polygon(0 0, calc(100% - clamp(9px, 0.833vw, 16px)) 0, 100% clamp(9px, 0.833vw, 16px), 100% 100%, 0 100%);
+  }
+
+  .kpiHeader {
+    gap: var(--admin-space-sm);
+    margin-bottom: var(--admin-space-sm);
+  }
+
+  .kpiLabel {
+    font-size: var(--admin-text-base);
+  }
+
+  .kpiIconBox svg {
+    width: var(--admin-icon-sm);
+    height: var(--admin-icon-sm);
+  }
+
+  .kpiValue {
+    font-size: clamp(24px, 2.361vw, 46px);
+  }
+
+  .kpiSubDetail {
+    font-size: var(--admin-text-base);
+  }
+
+  .breakdownRow {
+    font-size: var(--admin-text-sm);
+    gap: clamp(4px, 0.417vw, 8px) var(--admin-space-sm);
+  }
+}
+
+@media (min-width: 1440px) {
+  .kpiRow {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, clamp(160px, 13.89vw, 260px)), 1fr));
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .kpiRow {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(8px, 0.833vw, 14px);
+  }
+
+  .kpiCard {
+    min-width: 0;
+    padding: clamp(10px, 1vw, 16px);
+  }
+
+  .kpiHeader {
+    gap: clamp(4px, 0.5vw, 10px);
+    margin-bottom: clamp(6px, 0.7vw, 12px);
+  }
+
+  .kpiLabel {
+    font-size: clamp(12px, 0.972vw, 14px);
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  .kpiValue {
+    font-size: clamp(20px, 1.9vw, 34px);
+    overflow-wrap: anywhere;
+  }
+
+  .kpiSubDetail {
+    font-size: clamp(12px, 0.9vw, 14px);
+    overflow-wrap: break-word;
+  }
+
+  .breakdownRow {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    font-size: clamp(12px, 0.85vw, 13px);
+  }
+
+  .breakdownItem {
+    white-space: normal;
+  }
 }

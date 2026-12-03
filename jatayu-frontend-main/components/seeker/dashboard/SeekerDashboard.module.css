@@ -50,7 +50,7 @@
   margin-bottom: 48px;
 }
 
-.statsGrid > * {
+.statsGrid>* {
   grid-column: span 1;
   min-width: 0;
 }
@@ -386,4 +386,199 @@
 .recommendedRetryBtn:hover {
   background: var(--pomegranate);
   color: var(--white);
+}
+
+/* ==========================================================================
+   Desktop Responsive Styles (min-width: 1024px)
+   ========================================================================== */
+@media (min-width: 1024px) {
+  .sectionHeaderRow,
+  .featuredHeaderRow {
+    flex-wrap: wrap;
+  }
+
+  .panelTitle,
+  .activityLabel,
+  .activityValue {
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .welcomeBlock {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+  }
+
+  .pageTitle {
+    grid-column: 1 / 2;
+  }
+
+  .pageSubtitle {
+    grid-column: 2 / 3;
+  }
+
+  .statsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .recommendedGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ===== DESKTOP (>=1024px) FLUID ===== */
+@media (min-width: 1024px) {
+  .dashboard .statsGrid {
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+
+  .dashboard .statCard {
+    clip-path: polygon(
+      28px 10px,
+      36px 0%,
+      calc(100% - 28px) 0%,
+      calc(100% - 10px) 14px,
+      calc(100% - 10px) 54%,
+      100% 58%,
+      100% calc(100% - 16px),
+      calc(100% - 16px) 100%,
+      0% 100%,
+      0% 52px,
+      28px 24px,
+      28px 10px
+    );
+    -webkit-clip-path: polygon(
+      28px 10px,
+      36px 0%,
+      calc(100% - 28px) 0%,
+      calc(100% - 10px) 14px,
+      calc(100% - 10px) 54%,
+      100% 58%,
+      100% calc(100% - 16px),
+      calc(100% - 16px) 100%,
+      0% 100%,
+      0% 52px,
+      28px 24px,
+      28px 10px
+    );
+    padding: 20px 26px 24px 40px;
+  }
+
+  .dashboard .statCardLabel {
+    padding: 0 0 12px 0;
+  }
+
+  .dashboard .scardMiniAction {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .dashboard {
+    padding: var(--seeker-space-lg, 24px) 0 var(--seeker-space-xl, 32px);
+  }
+
+  .dashboard .pageTitle {
+    font-size: var(--seeker-text-2xl, 32px);
+  }
+
+  .dashboard .pageSubtitle {
+    font-size: var(--seeker-text-md, 15px);
+  }
+
+  .dashboard .sectionTitle {
+    font-size: var(--seeker-text-xl, 22px);
+  }
+
+  .dashboard .categoryPill {
+    font-size: var(--seeker-text-sm, 13px);
+    padding: var(--seeker-space-xs, 8px) var(--seeker-space-md, 16px);
+  }
+
+  .dashboard .recommendedGrid {
+    gap: var(--seeker-space-md, 16px);
+  }
+
+  .dashboard .bottomGrid {
+    gap: var(--seeker-space-md, 16px);
+  }
+
+  .dashboard .panelRow {
+    padding: var(--seeker-space-sm, 12px) var(--seeker-space-md, 16px);
+    gap: var(--seeker-space-sm, 12px);
+  }
+
+  .dashboard .panelAvatar {
+    width: var(--seeker-avatar, 40px);
+    height: var(--seeker-avatar, 40px);
+  }
+}
+
+/* ===== MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023px) {
+  .dashboard {
+    padding: clamp(16px, 3vw, 24px) 0 clamp(48px, 8vw, 80px);
+  }
+
+  .welcomeBlock {
+    gap: clamp(10px, 2vw, 16px);
+    margin-bottom: clamp(24px, 4vw, 36px);
+  }
+
+  .pageTitle {
+    font-size: clamp(24px, 5vw, 36px);
+    letter-spacing: -0.03em;
+  }
+
+  .pageSubtitle {
+    font-size: clamp(15px, 2.2vw, 18px);
+  }
+
+  .statsGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: clamp(12px, 2vw, 16px);
+    margin-bottom: clamp(28px, 5vw, 48px);
+  }
+
+  .recommendedGrid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: clamp(12px, 2vw, 16px);
+  }
+
+  .contentSection,
+  .featuredSection {
+    margin-bottom: clamp(28px, 5vw, 48px);
+  }
+
+  .sectionHeaderRow,
+  .featuredHeaderRow {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  .categoryPill {
+    min-height: 44px;
+  }
+
+  .panelRow {
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    padding: clamp(12px, 2.5vw, 14px) clamp(12px, 2.5vw, 16px);
+  }
+
+  .panelTop {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+  }
+
+  .panelTitle {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .panelAction {
+    min-height: 44px;
+    padding: 0 14px;
+  }
 }

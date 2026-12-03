@@ -1193,3 +1193,42 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Desktop layout */
+@media (min-width: 1024px) {
+  .columnsLayout {
+    grid-template-columns: clamp(160px, 16.67vw, 320px) clamp(200px, 22.22vw, 420px) minmax(0, 1fr);
+    min-height: clamp(440px, 38.89vw, 760px);
+  }
+
+  .editorSplitLayout {
+    grid-template-columns: minmax(0, 1fr) clamp(200px, 19.444vw, 360px);
+    gap: var(--admin-space-lg, 24px);
+  }
+
+  .modalBodySplit {
+    grid-template-columns: minmax(0, 1fr) clamp(220px, 22.22vw, 400px);
+    gap: var(--admin-space-xl);
+    padding: var(--admin-space-lg) clamp(20px, 1.944vw, 38px);
+    max-height: 75vh;
+    max-height: 75dvh;
+  }
+}
+
+/* ===== ADMIN MOBILE/TABLET (<=1023px) ===== */
+@media (max-width: 1023.98px) {
+  .editorSplitLayout,
+  .columnsLayout,
+  .modalBodySplit {
+    grid-template-columns: 1fr;
+    gap: var(--admin-space-md, 16px);
+  }
+
+  .channelColumn,
+  .templateNameColumn,
+  .editorColumn {
+    padding: 0;
+    border-right: none;
+    min-width: 0;
+  }
+}
