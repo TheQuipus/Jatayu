@@ -2,6 +2,10 @@ import { getAdminToken } from "@/lib/api";
 import { handleAdminApiUnauthorized } from "@/lib/adminIdleSession";
 import type { SeekerUser, UserStatus } from "@/lib/adminUserManagement";
 import type { SeekerOnboardingAnalytics } from "@/lib/seekerDropoutTracker";
+import type {
+  ExpertTimelineFilterCategory,
+  ExpertTimelineResponse,
+} from "@/lib/adminExpertApi";
 import { publicApiBase } from "@/lib/publicApiBase";
 
 export type AdminSeekersResponse = {
@@ -64,6 +68,7 @@ export type AdminSeekerBooking = {
 export type AdminSeekerDetail = {
   seeker: SeekerUser;
   onboardingAnalytics?: SeekerOnboardingAnalytics;
+  timeline?: ExpertTimelineResponse;
   bookings: AdminSeekerBooking[];
   metrics: {
     completedBookings: number;
@@ -97,6 +102,20 @@ export type AdminSeekerDetail = {
 
 export const getAdminSeeker = (id: string) =>
   adminSeekerRequest<AdminSeekerDetail>(`/${encodeURIComponent(id)}`);
+
+export function getAdminSeekerTimeline(
+  id: string,
+  params: { category?: ExpertTimelineFilterCategory; limit?: number; offset?: number } = {},
+) {
+  const query = new URLSearchParams();
+  if (params.category && params.category !== "all") query.set("category", params.category);
+  if (typeof params.limit === "number") query.set("limit", String(params.limit));
+  if (typeof params.offset === "number") query.set("offset", String(params.offset));
+  const qs = query.toString();
+  return adminSeekerRequest<ExpertTimelineResponse>(
+    `/${encodeURIComponent(id)}/timeline${qs ? `?${qs}` : ""}`,
+  );
+}
 
 export function grantAdminSeekerCredits(id: string, amount: number, description?: string) {
   return adminSeekerRequest<{ message: string; credits: number; transaction: AdminSeekerDetail["credits"]["transactions"][number] }>(`/${encodeURIComponent(id)}/credits`, {

@@ -24,6 +24,7 @@ import {
   analyzeExpertSections,
   synthesizeOnboardingMilestoneLogs,
 } from '../utils/expertDropoutAnalysis.js';
+import { recordExpertLifecycleEvent } from '../services/expert/expertTimelineService.js';
 
 const FRONTEND_TO_BACKEND_STATUS = {
   not_submitted: 'draft',
@@ -373,6 +374,22 @@ export const updateApplicationStatus = async (req, res) => {
         'CREDENTIALS_BLACKLISTED',
         'Your profile is Marked as Blacklisted',
       );
+
+      if (expert.approvedAt) {
+        void recordExpertLifecycleEvent({
+          expertId: expert.id,
+          category: 'account',
+          eventType: 'account_blacklisted',
+          title: 'Account Blacklisted',
+          badgeLabel: 'BLACKLISTED',
+          description: reviewerNote || 'Expert account blacklisted by administrator.',
+          actorType: 'admin',
+          actorId: req.admin?.id || null,
+          actorName: req.admin?.fullName || 'Admin',
+          actorRole: req.admin?.role || 'Admin',
+          dedupeKey: `blacklist:${expert.id}:${Math.floor(Date.now() / 2000)}`,
+        });
+      }
     } else if (shouldUnblacklist) {
       expert.isBlacklisted = false;
       expert.blacklistedAt = null;

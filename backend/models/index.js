@@ -2,6 +2,7 @@ import { expertDb, seekerDb, adminDb, sequelize } from '../config/db/index.js';
 import Expert from './Expert.js';
 import Seeker from './seeker/Seeker.js';
 import SeekerSession from './seeker/SeekerSession.js';
+import SeekerLifecycleEvent from './seeker/SeekerLifecycleEvent.js';
 import Credential from './Credential.js';
 import Availability from './Availability.js';
 import Setting from './Setting.js';
@@ -22,6 +23,7 @@ import Notification from './Notification.js';
 import ExpertSession from './ExpertSession.js';
 import ExpertSecurityChallenge from './ExpertSecurityChallenge.js';
 import ExpertCalendarConnection from './ExpertCalendarConnection.js';
+import ExpertLifecycleEvent from './ExpertLifecycleEvent.js';
 import BookingCalendarEvent from './seeker/BookingCalendarEvent.js';
 import SupportTicket from './SupportTicket.js';
 import SupportReply from './SupportReply.js';
@@ -38,6 +40,8 @@ Expert.hasMany(ExpertSecurityChallenge, { foreignKey: 'expertId', as: 'securityC
 ExpertSecurityChallenge.belongsTo(Expert, { foreignKey: 'expertId', as: 'expert' });
 Expert.hasMany(ExpertCalendarConnection, { foreignKey: 'expertId', as: 'calendarConnections', onDelete: 'CASCADE' });
 ExpertCalendarConnection.belongsTo(Expert, { foreignKey: 'expertId', as: 'expert' });
+Expert.hasMany(ExpertLifecycleEvent, { foreignKey: 'expertId', as: 'lifecycleEvents', onDelete: 'CASCADE' });
+ExpertLifecycleEvent.belongsTo(Expert, { foreignKey: 'expertId', as: 'expert' });
 
 Expert.hasOne(DigilockerVerification, {
   foreignKey: 'expertId',
@@ -67,6 +71,12 @@ Seeker.hasMany(SeekerSession, {
   onDelete: 'CASCADE',
 });
 SeekerSession.belongsTo(Seeker, { foreignKey: 'seekerId', as: 'seeker' });
+Seeker.hasMany(SeekerLifecycleEvent, {
+  foreignKey: 'seekerId',
+  as: 'lifecycleEvents',
+  onDelete: 'CASCADE',
+});
+SeekerLifecycleEvent.belongsTo(Seeker, { foreignKey: 'seekerId', as: 'seeker' });
 
 Seeker.hasMany(Booking, { foreignKey: 'seekerId', as: 'bookings', onDelete: 'CASCADE' });
 Booking.belongsTo(Seeker, { foreignKey: 'seekerId', as: 'seeker' });
@@ -99,6 +109,7 @@ export {
   Expert,
   Seeker,
   SeekerSession,
+  SeekerLifecycleEvent,
   Credential,
   Availability,
   Setting,
@@ -119,6 +130,7 @@ export {
   ExpertSession,
   ExpertSecurityChallenge,
   ExpertCalendarConnection,
+  ExpertLifecycleEvent,
   BookingCalendarEvent,
   SupportTicket,
   SupportReply,

@@ -15,8 +15,8 @@ import {
   listApplicationDigilockerDocuments,
 } from '../controllers/adminDigilockerDocumentController.js';
 import { getAdminTranscript } from '../controllers/agoraTranscriptionController.js';
-import { adminSeekerAction, getAdminSeeker, grantAdminSeekerCredits, listAdminSeekerNotifications, listAdminSeekers, markAdminSeekerNotificationRead, updateAdminSeekerStatus } from '../controllers/adminSeekerController.js';
-import { adminExpertAction, listAdminExperts, getAdminExpert, updateAdminExpertStatus } from '../controllers/adminExpertController.js';
+import { adminSeekerAction, getAdminSeeker, getAdminSeekerTimeline, grantAdminSeekerCredits, listAdminSeekerNotifications, listAdminSeekers, markAdminSeekerNotificationRead, updateAdminSeekerStatus } from '../controllers/adminSeekerController.js';
+import { adminExpertAction, listAdminExperts, getAdminExpert, getAdminExpertTimeline, updateAdminExpertStatus } from '../controllers/adminExpertController.js';
 import {
   closeAdminSupportTicket,
   getAdminSupportTicket,
@@ -39,11 +39,13 @@ router.get('/bookings/:bookingId/transcript', protectAdmin, getAdminTranscript);
 // Managed Experts (User Management -> Expert)
 router.get('/experts', protectAdmin, adminExpertAction(listAdminExperts));
 router.get('/experts/:expertId', protectAdmin, adminExpertAction(getAdminExpert));
+router.get('/experts/:expertId/timeline', protectAdmin, adminExpertAction(getAdminExpertTimeline));
 router.patch('/experts/:expertId/status', protectAdmin, adminExpertAction(updateAdminExpertStatus));
 
 // Managed Seekers (User Management -> Seeker)
 router.get('/seekers', protectAdmin, adminSeekerAction(listAdminSeekers));
 router.get('/seekers/:seekerId', protectAdmin, adminSeekerAction(getAdminSeeker));
+router.get('/seekers/:seekerId/timeline', protectAdmin, adminSeekerAction(getAdminSeekerTimeline));
 router.patch('/seekers/:seekerId/status', protectAdmin, adminSeekerAction(updateAdminSeekerStatus));
 router.post('/seekers/:seekerId/credits', protectAdmin, adminSeekerAction(grantAdminSeekerCredits));
 router.get('/seekers/:seekerId/notifications', protectAdmin, adminSeekerAction(listAdminSeekerNotifications));

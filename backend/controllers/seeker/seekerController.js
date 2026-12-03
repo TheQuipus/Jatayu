@@ -14,6 +14,7 @@ import {
   hasCompletedSeekerStep,
 } from '../../utils/seekerOnboardingProgress.js';
 import { getSeekerIdleConfig } from '../../services/seekerSessionService.js';
+import { recordSeekerLifecycleEvent } from '../../services/seeker/seekerLifecycleRecorder.js';
 
 
 const ONBOARDING_STEPS = new Set([
@@ -294,6 +295,23 @@ export const updateProfile = async (req, res) => {
       return res.status(404).json({ message: 'Seeker not found' });
     }
 
+    if (result.seeker.status === 'active' || Boolean(result.seeker.onboardingCompletedAt)) {
+      const minuteBucket = Math.floor(Date.now() / 60000);
+      void recordSeekerLifecycleEvent({
+        seekerId: result.seeker.id,
+        category: 'profile',
+        eventType: 'profile_updated',
+        title: 'Profile Details Updated',
+        badgeLabel: 'PROFILE UPDATED',
+        description: 'Seeker updated profile preferences or contact details.',
+        actorType: 'seeker',
+        actorId: result.seeker.id,
+        actorName: result.seeker.fullName,
+        actorRole: 'Seeker',
+        dedupeKey: `seeker_profile:${result.seeker.id}:${minuteBucket}`,
+      });
+    }
+
     return res.status(200).json({
       message: 'Profile updated successfully',
       seeker: serializeSeeker(result.seeker),
@@ -356,7 +374,7 @@ export const submitOnboarding = async (req, res) => {
       seeker.status = 'active';
       seeker.onboardingStep = null;
       seeker.termsAcceptedAt = seeker.termsAcceptedAt || new Date();
-      seeker.onboardingCompletedAt = new Date();
+      seeker.onboardingCompletedAt = seeker.onboardingCompletedAt || new Date();
       await seeker.save({ transaction });
       return { seeker, creditAward };
     });

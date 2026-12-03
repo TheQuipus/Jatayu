@@ -12,6 +12,16 @@ import {
   UserCheck,
   Wallet,
 } from "lucide-react";
+import type {
+  ExpertTimelineEvent,
+  ExpertTimelineFilterCategory,
+  ExpertTimelineResponse,
+} from "@/lib/adminExpertApi";
+import {
+  SEEKER_TIMELINE_FILTER_TABS,
+  TIMELINE_FILTER_TABS,
+} from "@/lib/expertTimelineUtils";
+import ExpertActivityTimeline from "./ExpertActivityTimeline";
 import styles from "./ProfileLeftSidebar.module.css";
 
 type ProfileLeftSidebarProps = {
@@ -21,6 +31,13 @@ type ProfileLeftSidebarProps = {
   isExpert?: boolean;
   status?: string;
   handleToggleStatus?: () => void;
+  timeline?: ExpertTimelineResponse;
+  timelineFilter?: ExpertTimelineFilterCategory;
+  onTimelineFilterChange?: (filter: ExpertTimelineFilterCategory) => void;
+  timelineLoading?: boolean;
+  timelineLoadingMore?: boolean;
+  onLoadMoreTimeline?: () => void;
+  onSelectTimelineEvent?: (event: ExpertTimelineEvent) => void;
 };
 
 export default function ProfileLeftSidebar({
@@ -28,8 +45,13 @@ export default function ProfileLeftSidebar({
   setActiveTab,
   totalSessionsCount,
   isExpert = false,
-  status,
-  handleToggleStatus,
+  timeline,
+  timelineFilter = "all",
+  onTimelineFilterChange,
+  timelineLoading = false,
+  timelineLoadingMore = false,
+  onLoadMoreTimeline,
+  onSelectTimelineEvent,
 }: ProfileLeftSidebarProps) {
   return (
     <aside className={styles.sidebarLeft}>
@@ -153,6 +175,25 @@ export default function ProfileLeftSidebar({
           </li>
         </ul>
       </div>
+
+      {onTimelineFilterChange && (
+        <ExpertActivityTimeline
+          timeline={timeline}
+          activeFilter={timelineFilter}
+          onFilterChange={onTimelineFilterChange}
+          subtitle={
+            isExpert
+              ? "Onboarding, approval & live activity rail"
+              : "Onboarding, credits & session activity rail"
+          }
+          filterTabs={isExpert ? TIMELINE_FILTER_TABS : SEEKER_TIMELINE_FILTER_TABS}
+          highlightEventTypes={isExpert ? ["application_approved"] : ["onboarding_completed"]}
+          loading={timelineLoading}
+          loadingMore={timelineLoadingMore}
+          onLoadMore={onLoadMoreTimeline}
+          onSelectEvent={onSelectTimelineEvent}
+        />
+      )}
     </aside>
   );
 }

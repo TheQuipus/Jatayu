@@ -10,6 +10,10 @@ import {
 } from "../models/index.js";
 import { analyzeSeekerDropout } from "../utils/seekerDropoutAnalysis.js";
 import { forceDisconnectUser } from "../services/notificationService.js";
+import {
+  getSeekerFullTimeline,
+  recordSeekerLifecycleEvent,
+} from "../services/seeker/seekerTimelineService.js";
 const ADMIN_SEEKER_STATUSES = new Set([
   "active",
   "suspended",
@@ -226,9 +230,15 @@ export async function getAdminSeeker(req, res) {
       ),
     0,
   );
+  const timeline = await getSeekerFullTimeline(seeker, {
+    preloadedBookings: bookings,
+    preloadedCreditTransactions: creditTransactions,
+  });
+
   return res.json({
     seeker: serialize(seeker, bookingStats(bookings)),
     onboardingAnalytics: analyzeSeekerDropout(seeker),
+    timeline,
     bookings: bookings.map((item) => ({
       id: item.id,
       expertId: item.expertId,
@@ -296,6 +306,17 @@ export async function getAdminSeeker(req, res) {
     engagement: { savedExperts: [], recentlyViewed: [], automatedOffers: [] },
   });
 }
+
+export async function getAdminSeekerTimeline(req, res) {
+  const seeker = await Seeker.findByPk(req.params.seekerId);
+  if (!seeker) return res.status(404).json({ message: "Seeker not found" });
+  const timeline = await getSeekerFullTimeline(seeker, {
+    category: req.query.category,
+    limit: req.query.limit,
+    offset: req.query.offset,
+  });
+  return res.json(timeline);
+}
 export async function updateAdminSeekerStatus(req, res) {
   const status = String(req.body.status || "");
   if (!["active", "suspended", "flagged"].includes(status))
@@ -327,6 +348,8 @@ export async function updateAdminSeekerStatus(req, res) {
     metadata = {};
   }
 
+  const previousStatus = seeker.status;
+
   if (status === "suspended") {
     metadata.suspendedAt = new Date().toISOString();
     seeker.onboardingMetadata = metadata;
@@ -347,6 +370,44 @@ export async function updateAdminSeekerStatus(req, res) {
   } else {
     seeker.status = status;
     await seeker.save();
+  }
+
+  if (previousStatus !== status) {
+    const statusMap = {
+      suspended: {
+        eventType: "account_suspended",
+        title: "Account Suspended",
+        badgeLabel: "SUSPENDED",
+        description: "Seeker account suspended by administrator.",
+      },
+      active: {
+        eventType: "account_reactivated",
+        title: "Account Reactivated",
+        badgeLabel: "REACTIVATED",
+        description: "Seeker account reactivated by administrator.",
+      },
+      flagged: {
+        eventType: "account_flagged",
+        title: "Account Flagged",
+        badgeLabel: "FLAGGED",
+        description: "Seeker account flagged for review by administrator.",
+      },
+    };
+    const meta = statusMap[status];
+    if (meta) {
+      const bucket = Math.floor(Date.now() / 2000);
+      await recordSeekerLifecycleEvent({
+        seekerId: seeker.id,
+        category: "account",
+        ...meta,
+        actorType: "admin",
+        actorId: req.admin?.id || null,
+        actorName: req.admin?.fullName || "Admin",
+        actorRole: req.admin?.role || "Admin",
+        metadata: { previousStatus, nextStatus: status },
+        dedupeKey: `seeker_status:${seeker.id}:${status}:${bucket}`,
+      });
+    }
   }
 
   return res.json({

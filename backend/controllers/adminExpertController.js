@@ -8,6 +8,7 @@ import {
   Notification,
 } from '../models/index.js';
 import { revokeAndExpelExpertSessions } from '../services/expertSessionService.js';
+import { getExpertFullTimeline, recordExpertLifecycleEvent } from '../services/expert/expertTimelineService.js';
 
 const MANAGED_EXPERT_STATUSES = ['approved', 'active', 'on_hold', 'suspended'];
 
@@ -311,6 +312,8 @@ export async function getAdminExpert(req, res) {
     totalEarningsPaise,
   };
 
+  const timeline = await getExpertFullTimeline(expert, { preloadedBookings: bookings });
+
   return res.json({
     expert: serializeExpertUser(expert, stats),
     bookings: bookings.map((item) => ({
@@ -328,7 +331,32 @@ export async function getAdminExpert(req, res) {
     })),
     credentials: expert.credentials || [],
     availabilities: expert.availabilities || [],
+    timeline,
   });
+}
+
+/**
+ * Paginated / filtered timeline for /admin/users/experts/:expertId/timeline
+ */
+export async function getAdminExpertTimeline(req, res) {
+  const { expertId } = req.params;
+  const expert = await Expert.findOne({
+    where: {
+      [Op.or]: [{ id: expertId }, { applicationNumber: expertId }],
+    },
+  });
+
+  if (!expert) {
+    return res.status(404).json({ message: 'Expert not found' });
+  }
+
+  const timeline = await getExpertFullTimeline(expert, {
+    category: req.query.category,
+    limit: req.query.limit,
+    offset: req.query.offset,
+  });
+
+  return res.json(timeline);
 }
 
 /**
@@ -365,6 +393,7 @@ export async function updateAdminExpertStatus(req, res) {
     metadata = {};
   }
 
+  const previousStatus = expert.status;
   expert.status = status;
 
   if (status === 'suspended') {
@@ -386,6 +415,44 @@ export async function updateAdminExpertStatus(req, res) {
   } else {
     expert.onboardingMetadata = metadata;
     await expert.save();
+  }
+
+  if (previousStatus !== status) {
+    const statusMap = {
+      suspended: {
+        eventType: 'account_suspended',
+        title: 'Account Suspended',
+        badgeLabel: 'SUSPENDED',
+        description: 'Expert profile suspended by administrator. Active sessions revoked.',
+      },
+      active: {
+        eventType: 'account_reactivated',
+        title: 'Account Reactivated',
+        badgeLabel: 'REACTIVATED',
+        description: 'Expert profile reactivated by administrator.',
+      },
+      on_hold: {
+        eventType: 'account_on_hold',
+        title: 'Account Placed on Hold',
+        badgeLabel: 'ON HOLD',
+        description: 'Expert profile placed on hold by administrator.',
+      },
+    };
+    const meta = statusMap[status];
+    if (meta) {
+      const bucket = Math.floor(Date.now() / 2000);
+      await recordExpertLifecycleEvent({
+        expertId: expert.id,
+        category: 'account',
+        ...meta,
+        actorType: 'admin',
+        actorId: req.admin?.id || null,
+        actorName: req.admin?.fullName || 'Admin',
+        actorRole: req.admin?.role || 'Admin',
+        metadata: { previousStatus, nextStatus: status },
+        dedupeKey: `status:${expert.id}:${status}:${bucket}`,
+      });
+    }
   }
 
   return res.json({
