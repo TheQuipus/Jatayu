@@ -1,7 +1,8 @@
 import jwt from 'jsonwebtoken';
-import { Expert, ExpertSession } from '../models/index.js';
+import { Expert } from '../models/index.js';
 import { isExpertBlacklisted, isExpertSuspended } from '../controllers/authController.js';
 import { AdminSessionError, validateAdminSession } from '../services/adminSessionService.js';
+import { ExpertSessionError, validateExpertSession } from '../services/expertSessionService.js';
 import { SeekerSessionError, validateSeekerSession } from '../services/seekerSessionService.js';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'super_secret_jwt_key_change_me_in_production';
@@ -33,12 +34,11 @@ export async function protectNotification(req, res, next) {
           code: 'ACCOUNT_SUSPENDED',
         });
       }
-      if (user.jti) {
-        const session = await ExpertSession.findByPk(user.jti);
-        if (!session || session.revokedAt || new Date(session.expiresAt) <= new Date()) {
-          return res.status(401).json({ message: 'Session has expired or was revoked' });
-        }
-      }
+      const activityHeader = String(req.get?.('x-expert-activity') || '').toLowerCase();
+      await validateExpertSession(user, {
+        touch: activityHeader !== 'passive',
+        exemptIdle: activityHeader === 'exempt',
+      });
     }
 
     if (user.role === 'admin') {
@@ -57,7 +57,11 @@ export async function protectNotification(req, res, next) {
     req.user = user;
     return next();
   } catch (error) {
-    if (error instanceof AdminSessionError || error instanceof SeekerSessionError) {
+    if (
+      error instanceof AdminSessionError ||
+      error instanceof ExpertSessionError ||
+      error instanceof SeekerSessionError
+    ) {
       return res.status(401).json({ message: error.message, code: error.code });
     }
     return res.status(401).json({ message: 'Not authorized' });
