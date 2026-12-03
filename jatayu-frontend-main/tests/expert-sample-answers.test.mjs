@@ -114,6 +114,12 @@ test("sample answers API helpers call backend endpoints and getPublicExpert uses
       "@/lib/adminIdleSession": {
         handleAdminApiUnauthorized: () => {},
       },
+      "@/lib/expertIdleSession": {
+        handleExpertApiUnauthorized: () => {},
+        isExpertIdleExemptPath: () => false,
+        isExpertOnboardingPath: () => false,
+        isExpertPortalPath: () => false,
+      },
       "@/lib/seekerIdleSession": {
         handleSeekerApiUnauthorized: () => {},
         isSeekerIdleExemptPath: () => false,
