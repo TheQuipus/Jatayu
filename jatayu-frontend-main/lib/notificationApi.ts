@@ -1,5 +1,11 @@
 import { getAdminToken, getToken } from "@/lib/api";
 import { handleAdminApiUnauthorized } from "@/lib/adminIdleSession";
+import {
+  handleExpertApiUnauthorized,
+  isExpertIdleExemptPath,
+  isExpertOnboardingPath,
+  isExpertPortalPath,
+} from "@/lib/expertIdleSession";
 import { handleSeekerApiUnauthorized, isSeekerIdleExemptPath } from "@/lib/seekerIdleSession";
 import { publicApiBase } from "@/lib/publicApiBase";
 export type AppNotification = {
@@ -25,11 +31,20 @@ function resolveNotificationAuthToken(): string {
 }
 
 async function call(path: string, init?: RequestInit & { passive?: boolean }) {
-  const isAdminPath = typeof window !== "undefined" && window.location.pathname.startsWith("/admin");
-  const isSeekerPath = typeof window !== "undefined" && window.location.pathname.startsWith("/seeker/");
+  const currentPath = typeof window !== "undefined" ? window.location.pathname : "";
+  const isAdminPath = currentPath.startsWith("/admin");
+  const isSeekerPath = currentPath.startsWith("/seeker/");
+  const isExpertPath = isExpertPortalPath(currentPath) || isExpertOnboardingPath(currentPath);
   const { passive, ...fetchInit } = init || {};
   const seekerActivityHeader = isSeekerPath
-    ? isSeekerIdleExemptPath(window.location.pathname)
+    ? isSeekerIdleExemptPath(currentPath)
+      ? "exempt"
+      : passive
+        ? "passive"
+        : undefined
+    : undefined;
+  const expertActivityHeader = isExpertPath
+    ? isExpertIdleExemptPath(currentPath) || isExpertOnboardingPath(currentPath)
       ? "exempt"
       : passive
         ? "passive"
@@ -42,6 +57,7 @@ async function call(path: string, init?: RequestInit & { passive?: boolean }) {
       "Content-Type": "application/json",
       ...(isAdminPath && passive ? { "X-Admin-Activity": "passive" } : {}),
       ...(seekerActivityHeader ? { "X-Seeker-Activity": seekerActivityHeader } : {}),
+      ...(expertActivityHeader ? { "X-Expert-Activity": expertActivityHeader } : {}),
       ...(fetchInit.headers || {}),
     },
   });
@@ -53,6 +69,9 @@ async function call(path: string, init?: RequestInit & { passive?: boolean }) {
     if (isSeekerPath) {
       handleSeekerApiUnauthorized(response.status, typeof data?.code === "string" ? data.code : undefined);
     }
+    if (isExpertPath) {
+      handleExpertApiUnauthorized(response.status, typeof data?.code === "string" ? data.code : undefined);
+    }
     throw new Error(data.message || "Notification request failed");
   }
   return data;
@@ -60,8 +79,8 @@ async function call(path: string, init?: RequestInit & { passive?: boolean }) {
 
 export const fetchNotifications = (page = 1, limit = 50, options?: { passive?: boolean }) =>
   call(`?page=${page}&limit=${limit}`, { passive: options?.passive }) as Promise<NotificationsResponse>;
-export const fetchNotificationUnreadCount = async () =>
-  Number((await fetchNotifications(1, 1)).unreadCount) || 0;
+export const fetchNotificationUnreadCount = async (options?: { passive?: boolean }) =>
+  Number((await fetchNotifications(1, 1, options)).unreadCount) || 0;
 export const readNotification = (id: string) =>
   call(`/${encodeURIComponent(id)}/read`, { method: "PATCH" });
 export const readAllNotifications = () => call("/read-all", { method: "PATCH" });

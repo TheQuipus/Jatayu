@@ -26,6 +26,12 @@ import {
 import { EXPERT_DASHBOARD_HREF, EXPERT_ONBOARDING_HREF } from "@/lib/expertDashboard";
 import { EXPERT_SIGNUP_HREF } from "@/lib/joinAsExpertNav";
 import {
+  recordExpertActivity,
+  sanitizeExpertNextPath,
+  setCachedExpertIdleConfig,
+  type ExpertIdleConfig,
+} from "@/lib/expertIdleSession";
+import {
   recordSeekerActivity,
   sanitizeSeekerNextPath,
   setCachedSeekerIdleConfig,
@@ -119,11 +125,19 @@ function LoginPageContent({
     clearPendingExpertOtpSession();
     setPendingExpertOtp(null);
     const user = persistExpertAuthSession(response);
+    if (response.idleConfig) {
+      setCachedExpertIdleConfig(response.idleConfig as ExpertIdleConfig);
+    }
+    recordExpertActivity(true);
     const destination = getPostAuthDestination(user);
+    const nextParam =
+      typeof window !== "undefined"
+        ? sanitizeExpertNextPath(new URLSearchParams(window.location.search).get("next"))
+        : null;
     if (isNavigationHref(destination)) {
-      window.location.assign(destination);
+      window.location.assign(nextParam ?? destination);
     } else if (destination === "success") {
-      window.location.assign(EXPERT_DASHBOARD_HREF);
+      window.location.assign(nextParam ?? EXPERT_DASHBOARD_HREF);
     } else {
       window.location.assign(EXPERT_ONBOARDING_HREF);
     }

@@ -241,8 +241,8 @@ export function mapBackendAvailability(expert: BackendExpertProfile): {
   };
 }
 
-export async function fetchExpertProfileData(): Promise<ExpertProfileData> {
-  const expert = normalizeBackendProfile((await getProfile()) as BackendExpertProfile);
+export async function fetchExpertProfileData(options?: { passive?: boolean }): Promise<ExpertProfileData> {
+  const expert = normalizeBackendProfile((await getProfile(options)) as BackendExpertProfile);
   const mapped = mapBackendProfileToExpertData(expert);
   saveExpertProfile(mapped);
   if (typeof window !== "undefined") {
@@ -251,8 +251,8 @@ export async function fetchExpertProfileData(): Promise<ExpertProfileData> {
   return mapped;
 }
 
-export async function fetchExpertProfileRecord(): Promise<BackendExpertProfile> {
-  return normalizeBackendProfile((await getProfile()) as BackendExpertProfile);
+export async function fetchExpertProfileRecord(options?: { passive?: boolean }): Promise<BackendExpertProfile> {
+  return normalizeBackendProfile((await getProfile(options)) as BackendExpertProfile);
 }
 
 export async function fetchExpertDashboardProfile(): Promise<ExpertDashboardProfile> {

@@ -11,6 +11,13 @@ import { publicApiBase } from "@/lib/publicApiBase";
 import { parseUtcDate, formatUtcToLocalDate, formatUtcToLocalTime, formatUtcRelativeTime } from "@/lib/dateTimeUtils";
 import { handleAdminApiUnauthorized, type AdminIdleConfig } from "@/lib/adminIdleSession";
 import {
+  handleExpertApiUnauthorized,
+  isExpertIdleExemptPath,
+  isExpertOnboardingPath,
+  isExpertPortalPath,
+  type ExpertIdleConfig,
+} from "@/lib/expertIdleSession";
+import {
   handleSeekerApiUnauthorized,
   isSeekerIdleExemptPath,
   type SeekerIdleConfig,
@@ -264,6 +271,17 @@ async function apiFetch<T>(
     headers["X-Seeker-Activity"] = headers["X-Seeker-Activity"] || "exempt";
   }
 
+  if (
+    typeof window !== "undefined" &&
+    (isExpertIdleExemptPath(window.location.pathname) || isExpertOnboardingPath(window.location.pathname)) &&
+    (path.startsWith("/api/expert/") ||
+      path === "/api/auth/heartbeat" ||
+      path.startsWith("/api/notifications") ||
+      path.startsWith("/api/support"))
+  ) {
+    headers["X-Expert-Activity"] = headers["X-Expert-Activity"] || "exempt";
+  }
+
   // Only set Content-Type for non-FormData bodies
   if (!(options.body instanceof FormData)) {
     headers["Content-Type"] = "application/json";
@@ -306,6 +324,15 @@ async function apiFetch<T>(
             window.location.pathname.startsWith("/seeker/")));
       if (response.status === 401 && isProtectedSeekerRequest) {
         handleSeekerApiUnauthorized(response.status, code);
+      }
+
+      const isProtectedExpertRequest =
+        path.startsWith("/api/expert/") ||
+        path === "/api/auth/heartbeat" ||
+        ((path.startsWith("/api/notifications") || path.startsWith("/api/support")) &&
+          isExpertPortalPath(window.location.pathname));
+      if (response.status === 401 && isProtectedExpertRequest) {
+        handleExpertApiUnauthorized(response.status, code);
       }
 
       const isSeekerRoute = path.startsWith("/api/seeker/") || path.startsWith("/api/seeker-auth/");
@@ -455,7 +482,7 @@ export interface AuthResponse {
   message?: string;
   token: string;
   user: AuthUser;
-  idleConfig?: SeekerIdleConfig;
+  idleConfig?: SeekerIdleConfig | ExpertIdleConfig;
 }
 
 export async function verifyOtp(payload: VerifyOtpPayload): Promise<AuthResponse> {
@@ -706,9 +733,10 @@ export async function submitOnboarding(): Promise<SubmitOnboardingResponse> {
 
 // ---------------------------------------------------------------------------
 
-export async function getProfile(): Promise<Record<string, unknown>> {
+export async function getProfile(options?: { passive?: boolean }): Promise<Record<string, unknown>> {
   return apiFetch<Record<string, unknown>>("/api/expert/me", {
     method: "GET",
+    ...(options?.passive ? { headers: { "X-Expert-Activity": "passive" } } : {}),
   });
 }
 
@@ -1003,12 +1031,38 @@ export interface PublicConfig {
   googleClientId?: string;
   linkedinClientId?: string;
   seekerIdleConfig?: SeekerIdleConfig;
+  expertIdleConfig?: ExpertIdleConfig;
 }
 
 export async function getPublicConfig(): Promise<PublicConfig> {
   return apiFetch<PublicConfig>("/api/auth/config", {
     method: "GET",
   });
+}
+
+export async function expertHeartbeat(options?: {
+  signal?: AbortSignal;
+  exempt?: boolean;
+}): Promise<{
+  ok: boolean;
+  lastActivityAt: string;
+  idleConfig: ExpertIdleConfig;
+}> {
+  return apiFetch("/api/auth/heartbeat", {
+    method: "POST",
+    ...(options?.exempt ? { headers: { "X-Expert-Activity": "exempt" } } : {}),
+    ...(options?.signal ? { signal: options.signal } : {}),
+  });
+}
+
+export async function expertLogout(): Promise<void> {
+  try {
+    await apiFetch<{ ok: boolean }>("/api/auth/logout", {
+      method: "POST",
+    });
+  } catch {
+    // Best-effort revocation; client clears local session anyway.
+  }
 }
 
 export async function getSettings(): Promise<SettingItem[]> {
@@ -1915,7 +1969,8 @@ export function normalizeClientRequest(item: Record<string, unknown>): ClientReq
 }
 
 export async function getExpertRequests(
-  params: ExpertRequestsQueryParams = {}
+  params: ExpertRequestsQueryParams = {},
+  options?: { passive?: boolean },
 ): Promise<ExpertRequestsResponse> {
   const urlParams = new URLSearchParams();
   urlParams.set("status", params.status || "all");
@@ -1926,6 +1981,7 @@ export async function getExpertRequests(
   const queryString = urlParams.toString();
   const res = await apiFetch<Record<string, unknown>>(`/api/expert/requests?${queryString}`, {
     method: "GET",
+    ...(options?.passive ? { headers: { "X-Expert-Activity": "passive" } } : {}),
   });
 
   const rawList = (

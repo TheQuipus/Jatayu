@@ -69,6 +69,12 @@ const authPaths = (prefix, tag) => ({
   [`${prefix}/config`]: {
     get: operation({ tag, summary: 'Get public authentication configuration' }),
   },
+  [`${prefix}/heartbeat`]: {
+    post: operation({ tag, summary: 'Refresh active session activity timestamp', security: bearerSecurity }),
+  },
+  [`${prefix}/logout`]: {
+    post: operation({ tag, summary: 'Revoke the current authenticated session', security: bearerSecurity }),
+  },
 });
 
 export const createOpenApiDocument = ({ serverUrl = '/' } = {}) => ({

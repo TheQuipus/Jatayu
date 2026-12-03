@@ -265,11 +265,19 @@
   border-color: rgba(255, 255, 255, 0.4);
 }
 
-.customDurationBoxActive,
-.customDurationBox:focus-within {
+.customDurationBoxActive {
   border-color: var(--white);
   background: rgba(255, 255, 255, 0.12);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25);
+}
+
+.customDurationBox:has(.customDurationInput:focus-visible),
+.customDurationBox:focus-within {
+  border-color: var(--pomegranate);
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: none;
+  outline: 2px solid var(--pomegranate);
+  outline-offset: 0;
 }
 
 .customDurationInput {
@@ -284,6 +292,12 @@
   outline: none;
   padding: 0;
   -moz-appearance: textfield;
+}
+
+.customDurationInput:focus,
+.customDurationInput:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
 }
 
 .customDurationInput::-webkit-outer-spin-button,

@@ -26,7 +26,11 @@ import {
   createOtpCooldownTracker,
   mapRegistrationUniqueError,
 } from '../utils/authRegistrationGuard.js';
-import { issueExpertToken } from '../services/expertSessionService.js';
+import {
+  getExpertIdleConfig,
+  issueExpertToken,
+  revokeExpertSession,
+} from '../services/expertSessionService.js';
 import {
   buildPasswordLoginLockedResponse,
   buildPasswordLoginRateLimitResponse,
@@ -382,11 +386,15 @@ export const verifyOtp = async (req, res) => {
         console.warn('[OTP Resend Limit] Failed to clear expert resend limits after verification');
       }
 
-      const token = await issueExpertToken(expert, req, 'otp');
+      const [token, idleConfig] = await Promise.all([
+        issueExpertToken(expert, req, 'otp'),
+        getExpertIdleConfig(),
+      ]);
 
       return res.status(200).json({
         message: 'Account verified successfully',
         token,
+        idleConfig,
         user: serializeAuthUser(expert),
       });
     });
@@ -617,9 +625,13 @@ export const login = async (req, res) => {
       });
     }
 
-    const token = await issueExpertToken(expert, req, 'password');
+    const [token, idleConfig] = await Promise.all([
+      issueExpertToken(expert, req, 'password'),
+      getExpertIdleConfig(),
+    ]);
     return res.status(200).json({
       token,
+      idleConfig,
       user: serializeAuthUser(expert),
     });
   } catch (error) {
@@ -688,10 +700,14 @@ export const googleLogin = async (req, res) => {
       await expert.save();
     }
 
-    const token = await issueExpertToken(expert, req, 'google');
+    const [token, idleConfig] = await Promise.all([
+      issueExpertToken(expert, req, 'google'),
+      getExpertIdleConfig(),
+    ]);
 
     return res.status(200).json({
       token,
+      idleConfig,
       user: serializeAuthUser(expert),
     });
   } catch (error) {
@@ -765,10 +781,14 @@ export const linkedinLogin = async (req, res) => {
     }
 
     // Generate JWT
-    const token = await issueExpertToken(expert, req, 'linkedin');
+    const [token, idleConfig] = await Promise.all([
+      issueExpertToken(expert, req, 'linkedin'),
+      getExpertIdleConfig(),
+    ]);
 
     return res.status(200).json({
       token,
+      idleConfig,
       user: serializeAuthUser(expert)
     });
   } catch (error) {
@@ -786,6 +806,7 @@ export const getPublicConfig = async (req, res) => {
     const smsEnabled = await getSettingBool('SMS_ENABLED', true);
     const linkedin = await getLinkedinAuthConfig();
     const google = await getGoogleAuthConfig();
+    const idleConfig = await getExpertIdleConfig();
 
     return res.status(200).json({
       emailEnabled,
@@ -793,10 +814,35 @@ export const getPublicConfig = async (req, res) => {
       googleLoginEnabled: google.enabled,
       linkedinLoginEnabled: linkedin.enabled,
       googleClientId: google.enabled ? google.clientId : '',
-      linkedinClientId: linkedin.enabled ? linkedin.clientId : ''
+      linkedinClientId: linkedin.enabled ? linkedin.clientId : '',
+      expertIdleConfig: idleConfig,
     });
   } catch (error) {
     console.error('Get Public Config Error:', error);
     return res.status(500).json({ message: 'Server error retrieving configuration', error: error.message });
+  }
+};
+
+export const expertHeartbeat = async (req, res) => {
+  try {
+    const idleConfig = req.expertIdleConfig || (await getExpertIdleConfig());
+    return res.status(200).json({
+      ok: true,
+      lastActivityAt: req.expertSession?.lastSeenAt || new Date().toISOString(),
+      idleConfig,
+    });
+  } catch (error) {
+    console.error('Expert Heartbeat Error:', error);
+    return res.status(500).json({ message: 'Server error extending expert session', error: error.message });
+  }
+};
+
+export const expertLogout = async (req, res) => {
+  try {
+    await revokeExpertSession(req.user?.jti);
+    return res.status(200).json({ ok: true, message: 'Expert session ended' });
+  } catch (error) {
+    console.error('Expert Logout Error:', error);
+    return res.status(500).json({ message: 'Server error closing expert session', error: error.message });
   }
 };

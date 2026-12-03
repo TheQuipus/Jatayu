@@ -40,6 +40,14 @@ export default function SecuritySettingsPanel({ draft, onChange }: Props) {
   );
   const seekerWarnAfter = Math.max(0, seekerTimeout * 60 - seekerEffectiveWarn);
 
+  const expertTimeout = draft.expertIdleTimeoutMinutes;
+  const expertDisabled = expertTimeout === 0;
+  const expertEffectiveWarn = getEffectiveAdminWarningSeconds(
+    expertTimeout,
+    draft.expertIdleWarningSeconds,
+  );
+  const expertWarnAfter = Math.max(0, expertTimeout * 60 - expertEffectiveWarn);
+
   return (
     <div className={panelStyles.panelGrid}>
       <section className={styles.sectionBlock} aria-labelledby="admin-timeout-heading">
@@ -186,6 +194,80 @@ export default function SecuritySettingsPanel({ draft, onChange }: Props) {
             {seekerDisabled
               ? "Seeker sessions will remain active until manual logout or 30-day JWT expiration."
               : `Seekers on non-booking pages will see a ${seekerEffectiveWarn}-second warning countdown after ${formatDurationSummary(seekerWarnAfter)} of inactivity and be signed out at ${seekerTimeout} min. /seeker/bookings/*, checkout, and report pages are never timed out.`}
+          </p>
+        </div>
+      </section>
+
+      <section className={styles.sectionBlock} aria-labelledby="expert-timeout-heading">
+        <div className={styles.sectionHeader}>
+          <h4 id="expert-timeout-heading" className={styles.sectionTitle}>
+            Expert Portal Session Timeout
+          </h4>
+          <span className={`${styles.summaryBadge} ${expertDisabled ? styles.summaryBadgeMuted : ""}`}>
+            {expertDisabled ? "DISABLED" : `${expertTimeout} MIN ACTIVE`}
+          </span>
+        </div>
+
+        <div className={panelStyles.fieldRow}>
+          <Field
+            label="Expert Idle Wait Timeout"
+            hint="Applies to authenticated Expert Portal routes. /expert/requests/*, messages, client reports, and onboarding remain exempt."
+          >
+            <select
+              id="expert-idle-wait-timeout"
+              className={panelStyles.select}
+              value={String(draft.expertIdleTimeoutMinutes)}
+              onChange={(event) => {
+                const nextMinutes = Number(event.target.value);
+                onChange({
+                  ...draft,
+                  expertIdleTimeoutMinutes: Number.isInteger(nextMinutes) ? nextMinutes : 5,
+                });
+              }}
+            >
+              {ADMIN_IDLE_TIMEOUT_OPTIONS.map((option) => (
+                <option key={option.value} value={String(option.value)}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </Field>
+
+          <Field
+            label="Expert Warning Window"
+            hint={
+              expertDisabled
+                ? "Warning modal is inactive while Expert Idle Wait Timeout is Disabled."
+                : "Countdown modal shown before automatic Expert sign-out (clamped automatically for 1 min testing)."
+            }
+          >
+            <select
+              id="expert-idle-warning-seconds"
+              className={panelStyles.select}
+              disabled={expertDisabled}
+              value={String(draft.expertIdleWarningSeconds)}
+              onChange={(event) => {
+                const nextSeconds = Number(event.target.value);
+                onChange({
+                  ...draft,
+                  expertIdleWarningSeconds: Number.isInteger(nextSeconds) ? nextSeconds : 60,
+                });
+              }}
+            >
+              {ADMIN_IDLE_WARNING_OPTIONS.map((option) => (
+                <option key={option.value} value={String(option.value)}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </Field>
+        </div>
+
+        <div className={styles.summaryCard} role="status" aria-live="polite">
+          <p className={styles.summaryText}>
+            {expertDisabled
+              ? "Expert sessions will remain active until manual logout or 30-day JWT expiration."
+              : `Experts on timed portal pages will see a ${expertEffectiveWarn}-second warning countdown after ${formatDurationSummary(expertWarnAfter)} of inactivity and be signed out at ${expertTimeout} min. /expert/requests/*, messages, report, and onboarding pages are never timed out.`}
           </p>
         </div>
       </section>

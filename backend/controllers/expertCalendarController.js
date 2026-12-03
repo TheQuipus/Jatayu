@@ -6,6 +6,7 @@ import {
   listCalendarConnections,
   syncConfirmedBookings,
 } from '../services/expertCalendarService.js';
+import { touchExpertSessions } from '../services/expertSessionService.js';
 
 const providerOf = (req) => String(req.params.provider || '').toLowerCase();
 
@@ -26,7 +27,10 @@ export async function calendarCallback(req, res) {
   const provider = providerOf(req);
   try {
     if (req.query.error) throw new Error(String(req.query.error_description || req.query.error));
-    await completeCalendarConnection(provider, String(req.query.state || ''), String(req.query.code || ''));
+    const connection = await completeCalendarConnection(provider, String(req.query.state || ''), String(req.query.code || ''));
+    if (connection?.expertId) {
+      await touchExpertSessions(connection.expertId).catch(() => {});
+    }
     res.redirect(await calendarFrontendReturn(provider, 'connected'));
   } catch (error) {
     console.error(`${provider} calendar callback error:`, error.message);
