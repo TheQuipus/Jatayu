@@ -14,6 +14,7 @@ export type SlotExpiredModalProps = {
   isOpen: boolean;
   reason: SlotExpiryReason;
   expiredScheduleLabel?: string;
+  presentTimeLabel?: string;
   minimumLeadTimeMinutes?: number;
   onClose: () => void;
 };
@@ -22,6 +23,7 @@ export default function SlotExpiredModal({
   isOpen,
   reason,
   expiredScheduleLabel,
+  presentTimeLabel,
   minimumLeadTimeMinutes,
   onClose,
 }: SlotExpiredModalProps) {
@@ -59,6 +61,15 @@ export default function SlotExpiredModal({
   const isLeadTime = reason === "lead_time_not_met";
   const noticeText = formatNoticeWindow(minimumLeadTimeMinutes);
   const hasSchedule = Boolean(expiredScheduleLabel && expiredScheduleLabel !== "—");
+  const resolvedPresentTime =
+    presentTimeLabel ||
+    new Intl.DateTimeFormat("en-IN", {
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    }).format(new Date());
 
   const headerTitle = isLeadTime
     ? "MINIMUM NOTICE PERIOD MISSED"
@@ -95,16 +106,10 @@ export default function SlotExpiredModal({
     </>
   ) : (
     <>
-      {hasSchedule ? (
-        <>
-          The session start time you selected (
-          <strong>{expiredScheduleLabel}</strong>) has already passed.
-        </>
-      ) : (
-        <>The session start time you selected has already passed.</>
-      )}{" "}
-      Please select a new available slot from the calendar to continue your
-      booking.
+      Slot start time:{" "}
+      <strong>{hasSchedule ? expiredScheduleLabel : "—"}</strong>. Present Time:{" "}
+      <strong>{resolvedPresentTime}</strong>. Please select a new available slot
+      from the calendar to continue your booking.
     </>
   );
 

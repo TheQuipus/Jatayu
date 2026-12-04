@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import {
@@ -28,8 +28,21 @@ import WalletView from "./wallet/WalletView";
 import AdminBookingCalendar from "./bookings/AdminBookingCalendar";
 import FinancialInsightsView from "./insights/FinancialInsightsView";
 import styles from "./UserProfileDetail.module.css";
-import { getAdminSeeker, updateAdminSeekerStatus, type AdminSeekerDetail } from "@/lib/adminSeekerApi";
-import { getAdminExpert, updateAdminExpertStatus, type AdminExpertDetail } from "@/lib/adminExpertApi";
+import {
+  getAdminSeeker,
+  getAdminSeekerTimeline,
+  updateAdminSeekerStatus,
+  type AdminSeekerDetail,
+} from "@/lib/adminSeekerApi";
+import {
+  getAdminExpert,
+  getAdminExpertTimeline,
+  updateAdminExpertStatus,
+  type AdminExpertDetail,
+  type ExpertTimelineEvent,
+  type ExpertTimelineFilterCategory,
+  type ExpertTimelineResponse,
+} from "@/lib/adminExpertApi";
 
 type UserProfileDetailProps = {
   userId: string;
@@ -44,9 +57,20 @@ export default function UserProfileDetail({ userId, userType }: UserProfileDetai
   const [detailState, setDetailState] = useState<{ id: string; detail: AdminSeekerDetail | null; error: string } | null>(null);
   const [expertDetailState, setExpertDetailState] = useState<{ id: string; detail: AdminExpertDetail | null; error: string } | null>(null);
   const [actionError, setActionError] = useState("");
+  const [timelineFilter, setTimelineFilter] = useState<ExpertTimelineFilterCategory>("all");
+  const [timelineState, setTimelineState] = useState<{ id: string; filter: ExpertTimelineFilterCategory; data: ExpertTimelineResponse } | null>(null);
+  const [timelineLoading, setTimelineLoading] = useState(false);
+  const [timelineLoadingMore, setTimelineLoadingMore] = useState(false);
+  const timelineReqSeqRef = useRef(0);
 
   const seekerDetail = detailState?.id === userId ? detailState.detail : null;
   const expertDetail = expertDetailState?.id === userId ? expertDetailState.detail : null;
+  const activeTimeline: ExpertTimelineResponse | undefined =
+    timelineState?.id === userId && timelineState.filter === timelineFilter
+      ? timelineState.data
+      : userType === "expert"
+        ? expertDetail?.timeline
+        : seekerDetail?.timeline;
 
   const detailLoading =
     (userType === "seeker" && detailState?.id !== userId) ||
@@ -172,7 +196,15 @@ export default function UserProfileDetail({ userId, userType }: UserProfileDetai
       try {
         const result = await updateAdminExpertStatus(userId, nextStatus as any);
         setExpertStatus(result.expert.status);
-        if (expertDetailState) {
+        const refreshed = await getAdminExpert(userId).catch(() => null);
+        if (refreshed) {
+          setExpertDetailState({ id: userId, detail: refreshed, error: "" });
+          if (refreshed.timeline && timelineFilter === "all") {
+            setTimelineState({ id: userId, filter: "all", data: refreshed.timeline });
+          } else {
+            void handleTimelineFilterChange(timelineFilter);
+          }
+        } else if (expertDetailState) {
           setExpertDetailState({
             ...expertDetailState,
             detail: expertDetailState.detail
@@ -187,9 +219,87 @@ export default function UserProfileDetail({ userId, userType }: UserProfileDetai
     }
     try {
       const result = await updateAdminSeekerStatus(userId, nextStatus);
-      if (seekerDetail) setSeekerDetail({ ...seekerDetail, seeker: result.seeker });
+      const refreshed = await getAdminSeeker(userId).catch(() => null);
+      if (refreshed) {
+        setSeekerDetail(refreshed);
+        if (refreshed.timeline && timelineFilter === "all") {
+          setTimelineState({ id: userId, filter: "all", data: refreshed.timeline });
+        } else {
+          void handleTimelineFilterChange(timelineFilter);
+        }
+      } else if (seekerDetail) {
+        setSeekerDetail({ ...seekerDetail, seeker: result.seeker });
+      }
     } catch (error) {
       setActionError(error instanceof Error ? error.message : "Unable to update seeker status");
+    }
+  };
+
+  const handleTimelineFilterChange = async (nextFilter: ExpertTimelineFilterCategory) => {
+    setTimelineFilter(nextFilter);
+    const seq = ++timelineReqSeqRef.current;
+    setTimelineLoading(true);
+    try {
+      const res = isExpert
+        ? await getAdminExpertTimeline(userId, { category: nextFilter, limit: 50, offset: 0 })
+        : await getAdminSeekerTimeline(userId, { category: nextFilter, limit: 50, offset: 0 });
+      if (timelineReqSeqRef.current === seq) {
+        setTimelineState({ id: userId, filter: nextFilter, data: res });
+      }
+    } catch {
+      // Fallback to client-side filtering of already loaded timeline items
+    } finally {
+      if (timelineReqSeqRef.current === seq) {
+        setTimelineLoading(false);
+      }
+    }
+  };
+
+  const handleLoadMoreTimeline = async () => {
+    if (timelineLoadingMore || !activeTimeline?.hasMore) return;
+    const seq = ++timelineReqSeqRef.current;
+    const currentFilter = timelineFilter;
+    const currentItems = activeTimeline.items || [];
+    setTimelineLoadingMore(true);
+    try {
+      const params = {
+        category: currentFilter,
+        limit: 50,
+        offset: currentItems.length,
+      };
+      const res = isExpert
+        ? await getAdminExpertTimeline(userId, params)
+        : await getAdminSeekerTimeline(userId, params);
+      if (timelineReqSeqRef.current === seq) {
+        const seen = new Set(currentItems.map((item) => item.id));
+        const merged = [...currentItems, ...res.items.filter((item) => !seen.has(item.id))];
+        setTimelineState({
+          id: userId,
+          filter: currentFilter,
+          data: {
+            ...res,
+            items: merged,
+            hasMore: merged.length < res.total,
+          },
+        });
+      }
+    } catch {
+      // Keep existing loaded items if pagination fails
+    } finally {
+      if (timelineReqSeqRef.current === seq) {
+        setTimelineLoadingMore(false);
+      }
+    }
+  };
+
+  const handleSelectTimelineEvent = (event: ExpertTimelineEvent) => {
+    if (event.bookingId) {
+      setSelectedBookingId(event.bookingId);
+      handleSelectTab("activity");
+      return;
+    }
+    if (event.filterGroup === "wallet") {
+      handleSelectTab("payments");
     }
   };
 
@@ -224,6 +334,13 @@ export default function UserProfileDetail({ userId, userType }: UserProfileDetai
           isExpert={isExpert}
           status={status}
           handleToggleStatus={handleToggleStatus}
+          timeline={activeTimeline}
+          timelineFilter={timelineFilter}
+          onTimelineFilterChange={handleTimelineFilterChange}
+          timelineLoading={timelineLoading}
+          timelineLoadingMore={timelineLoadingMore}
+          onLoadMoreTimeline={handleLoadMoreTimeline}
+          onSelectTimelineEvent={handleSelectTimelineEvent}
         />
 
         {/* Tab Content Area */}
@@ -244,7 +361,15 @@ export default function UserProfileDetail({ userId, userType }: UserProfileDetai
               seekerId={isExpert ? undefined : userId}
               credits={seekerDetail?.credits}
               onCreditsAdded={async () => {
-                if (!isExpert) setSeekerDetail(await getAdminSeeker(userId));
+                if (!isExpert) {
+                  const refreshed = await getAdminSeeker(userId);
+                  setSeekerDetail(refreshed);
+                  if (refreshed.timeline && timelineFilter === "all") {
+                    setTimelineState({ id: userId, filter: "all", data: refreshed.timeline });
+                  } else {
+                    void handleTimelineFilterChange(timelineFilter);
+                  }
+                }
               }}
             />
           </div>

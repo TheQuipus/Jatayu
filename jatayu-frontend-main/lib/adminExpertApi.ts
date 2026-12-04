@@ -14,6 +14,56 @@ export type AdminExpertsResponse = {
   pagination: { page: number; limit: number; total: number; totalPages: number };
 };
 
+export type ExpertTimelinePhase = "pre_approval" | "approval" | "post_approval";
+
+export type ExpertTimelineFilterCategory =
+  | "all"
+  | "pre_approval"
+  | "onboarding"
+  | "sessions"
+  | "wallet"
+  | "account";
+
+export type ExpertTimelineEvent = {
+  id: string;
+  phase: ExpertTimelinePhase;
+  category: string;
+  filterGroup: Exclude<ExpertTimelineFilterCategory, "all">;
+  eventType: string;
+  title: string;
+  badgeLabel: string;
+  action: string;
+  timestamp: string;
+  actor: {
+    id?: string | number | null;
+    name: string;
+    role: string;
+  };
+  description: string;
+  sectionId?: string;
+  bookingId?: string;
+  ticketId?: string;
+  amountPaise?: number;
+  amountDisplay?: string;
+  amountTone?: "positive" | "negative" | "neutral";
+  metadata?: Record<string, unknown>;
+};
+
+export type ExpertTimelineCounts = Partial<Record<ExpertTimelineFilterCategory, number>> & {
+  all: number;
+  sessions: number;
+  wallet: number;
+  account: number;
+};
+
+export type ExpertTimelineResponse = {
+  items: ExpertTimelineEvent[];
+  total: number;
+  hasMore: boolean;
+  counts: ExpertTimelineCounts;
+  warnings?: string[];
+};
+
 export type AdminExpertDetail = {
   expert: ExpertUser;
   bookings: Array<{
@@ -44,6 +94,7 @@ export type AdminExpertDetail = {
     endTime: string;
     isAvailable: boolean;
   }>;
+  timeline?: ExpertTimelineResponse;
 };
 
 async function adminExpertRequest<T>(path: string, init?: RequestInit): Promise<T> {
@@ -71,6 +122,20 @@ export function getAdminExperts({ page = 1, limit = 100, search = "", status = "
 
 export function getAdminExpert(expertId: string) {
   return adminExpertRequest<AdminExpertDetail>(`/${encodeURIComponent(expertId)}`);
+}
+
+export function getAdminExpertTimeline(
+  expertId: string,
+  params: { category?: ExpertTimelineFilterCategory; limit?: number; offset?: number } = {},
+) {
+  const query = new URLSearchParams();
+  if (params.category && params.category !== "all") query.set("category", params.category);
+  if (typeof params.limit === "number") query.set("limit", String(params.limit));
+  if (typeof params.offset === "number") query.set("offset", String(params.offset));
+  const qs = query.toString();
+  return adminExpertRequest<ExpertTimelineResponse>(
+    `/${encodeURIComponent(expertId)}/timeline${qs ? `?${qs}` : ""}`,
+  );
 }
 
 export function updateAdminExpertStatus(id: string, status: UserStatus) {

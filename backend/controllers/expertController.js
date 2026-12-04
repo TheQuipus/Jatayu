@@ -14,6 +14,7 @@ import {
 import { triggerNotification } from '../utils/templateNotificationService.js';
 import { sendNotification } from '../services/notificationService.js';
 import { appendSectionAuditEvent } from '../utils/applicationAuditLog.js';
+import { recordExpertLifecycleEvent } from '../services/expert/expertTimelineService.js';
 import {
   getExpertSampleAnswersSummary,
   isExpertEligibleForSampleAnswers,
@@ -416,6 +417,59 @@ export const updateProfile = async (req, res) => {
         { model: Availability, as: 'availabilities' }
       ]
     });
+
+    if (updatedProfile && ['approved', 'active'].includes(updatedProfile.status)) {
+      const minuteBucket = Math.floor(Date.now() / 60000);
+      const pricingChanged = formatPrices !== undefined || selectedFormats !== undefined || selectedLengths !== undefined;
+      const availabilityChanged = availabilitySlots !== undefined || timezone !== undefined || Boolean(onboardingMetadata && Object.hasOwn(onboardingMetadata, 'timeOff'));
+      const profileChanged = fullName !== undefined || professionalTitle !== undefined || tagLine !== undefined || bio !== undefined || Boolean(req.file);
+
+      if (pricingChanged) {
+        void recordExpertLifecycleEvent({
+          expertId: updatedProfile.id,
+          category: 'profile',
+          eventType: 'pricing_updated',
+          title: 'Pricing & Formats Updated',
+          badgeLabel: 'PRICING UPDATED',
+          description: 'Expert updated consultation formats or pricing.',
+          actorType: 'expert',
+          actorId: updatedProfile.id,
+          actorName: updatedProfile.fullName,
+          actorRole: 'Expert',
+          dedupeKey: `pricing:${updatedProfile.id}:${minuteBucket}`,
+        });
+      }
+      if (availabilityChanged) {
+        void recordExpertLifecycleEvent({
+          expertId: updatedProfile.id,
+          category: 'profile',
+          eventType: 'availability_updated',
+          title: 'Availability Updated',
+          badgeLabel: 'SCHEDULE UPDATED',
+          description: 'Expert updated weekly availability, timezone, or time off.',
+          actorType: 'expert',
+          actorId: updatedProfile.id,
+          actorName: updatedProfile.fullName,
+          actorRole: 'Expert',
+          dedupeKey: `availability:${updatedProfile.id}:${minuteBucket}`,
+        });
+      }
+      if (profileChanged && !pricingChanged && !availabilityChanged) {
+        void recordExpertLifecycleEvent({
+          expertId: updatedProfile.id,
+          category: 'profile',
+          eventType: 'profile_updated',
+          title: 'Profile Details Updated',
+          badgeLabel: 'PROFILE UPDATED',
+          description: 'Expert updated public profile details.',
+          actorType: 'expert',
+          actorId: updatedProfile.id,
+          actorName: updatedProfile.fullName,
+          actorRole: 'Expert',
+          dedupeKey: `profile:${updatedProfile.id}:${minuteBucket}`,
+        });
+      }
+    }
 
     return res.status(200).json({
       message: 'Profile updated successfully',
