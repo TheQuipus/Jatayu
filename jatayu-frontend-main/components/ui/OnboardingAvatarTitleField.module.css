@@ -45,35 +45,31 @@
   border-radius: 50%;
 }
 
-.photoScrim {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: rgba(11, 13, 20, 0.48);
-  transition: background-color 0.2s ease;
-  pointer-events: none;
-}
-
-.photoAvatarWrap:hover .photoScrim {
-  background: rgba(11, 13, 20, 0.62);
-}
-
 .uploadOverlayTrigger {
   position: absolute;
-  inset: 0;
+  left: 0;
+  right: 0;
+  top: 32px;
+  height: 16px;
+  background: rgba(17, 17, 17, 0.8);
   display: flex;
   align-items: center;
   justify-content: center;
   font-family: var(--font-body);
-  color: #e53b17;
+  color: #E53B17;
   text-transform: uppercase;
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 20px;
-  padding: 6px 0;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 0.04em;
+  padding: 0;
   pointer-events: none;
   z-index: 2;
+  transition: background-color 0.2s ease;
+}
+
+.photoAvatarWrap:hover .uploadOverlayTrigger {
+  background: rgba(17, 17, 17, 0.9);
 }
 
 .labelText {

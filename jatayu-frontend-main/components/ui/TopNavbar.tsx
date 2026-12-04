@@ -233,6 +233,29 @@ export default function TopNavbar() {
     return null;
   }
 
+  const logoContent = (
+    <>
+      <span className={styles.logoStack}>
+        <Image
+          src="/assets/img/jatayu-logo-white.svg"
+          alt="JATAYU"
+          fill
+          priority
+          className={`${styles.logoImg} ${onDark ? styles.logoImgVisible : styles.logoImgHidden}`}
+        />
+        <Image
+          src="/assets/img/jatayu-logo-black.png"
+          alt=""
+          fill
+          priority
+          aria-hidden="true"
+          className={`${styles.logoImg} ${onDark ? styles.logoImgHidden : styles.logoImgVisible}`}
+        />
+      </span>
+      <sup className={styles.logoMark}>®</sup>
+    </>
+  );
+
   return (
     <>
       {/* Main Top Navigation Header */}
@@ -242,31 +265,22 @@ export default function TopNavbar() {
         }`}
       >
         <div className={`container ${styles.inner}`}>
-          <Link
-            href="/"
-            className={styles.logo}
-            aria-label="Go to homepage"
-          >
-            <span className={styles.logoStack}>
-              <Image
-                src="/assets/img/jatayu-logo-white.svg"
-                alt="JATAYU"
-                fill
-                priority
-                className={`${styles.logoImg} ${onDark ? styles.logoImgVisible : styles.logoImgHidden}`}
-              />
-              <Image
-                src="/assets/img/jatayu-logo-black.png"
-                alt=""
-                fill
-                priority
-                aria-hidden="true"
-                className={`${styles.logoImg} ${onDark ? styles.logoImgHidden : styles.logoImgVisible}`}
-              />
+          {isWizardMinimalHeader ? (
+            <span className={`${styles.logo} ${styles.logoStatic}`}>
+              {logoContent}
             </span>
-            <sup className={styles.logoMark}>®</sup>
-          </Link>
+          ) : (
+            <Link
+              href="/"
+              className={styles.logo}
+              aria-label="Go to homepage"
+            >
+              {logoContent}
+            </Link>
+          )}
 
+          {!isWizardMinimalHeader && (
+            <>
               {isExpertPage ? (
                 <div
                   className={`${styles.ourExpertsBtn} ${styles.ourExpertsBtnStatic} ${
@@ -311,28 +325,32 @@ export default function TopNavbar() {
                 <span />
                 <span />
               </button>
+            </>
+          )}
           
         </div>
       </header>
 
-      {/* Dimmed Backdrop Overlay */}
-      <div
-        className={`${styles.overlay} ${
-          isOpen ? styles.overlayVisible : ""
-        }`}
-        onClick={() => setIsOpen(false)}
-        aria-hidden="true"
-      />
+      {!isWizardMinimalHeader && (
+        <>
+          {/* Dimmed Backdrop Overlay */}
+          <div
+            className={`${styles.overlay} ${
+              isOpen ? styles.overlayVisible : ""
+            }`}
+            onClick={() => setIsOpen(false)}
+            aria-hidden="true"
+          />
 
-      {/* Slide-out Menu Drawer */}
-      <div
-        className={`${styles.drawer} ${
-          isOpen ? styles.drawerOpen : ""
-        }`}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Site Navigation Menu"
-      >
+          {/* Slide-out Menu Drawer */}
+          <div
+            className={`${styles.drawer} ${
+              isOpen ? styles.drawerOpen : ""
+            }`}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Site Navigation Menu"
+          >
         <div className={`container ${styles.drawerContainer}`}>
           {/* Expert Conference Category View (Columns 1 to 7) - Image 1 */}
           <div className={styles.categoryPanelCol}>
@@ -583,6 +601,8 @@ export default function TopNavbar() {
           </div>
         </div>
       </div>
+        </>
+      )}
     </>
   );
 }

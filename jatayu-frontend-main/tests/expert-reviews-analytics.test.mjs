@@ -15,38 +15,38 @@ test("Recommendation KPI card binds to npsSummary.npsPercent with —% fallback 
   assert.ok(source.includes('<div className={styles.kpiValue}>{REVIEWS_SUMMARY.responseRatePercent}%</div>'));
 });
 
-test("Rating Breakdown card removes bottomStatsGrid footer while keeping topRowGrid stretch alignment", () => {
+test("Rating Breakdown card removes bottomStatsGrid footer, uses solid #E53B17 bars, and keeps topRowGrid stretch alignment", () => {
   const source = readFrontendFile("components/expert/reviews/ExpertReviews.tsx");
   const css = readFrontendFile("components/expert/reviews/ExpertReviews.module.css");
 
   assert.equal(source.includes("bottomStatsGrid"), false);
   assert.equal(source.includes("avgReplyTimeHours}h"), false);
   assert.match(css, /\.ratingSummaryCard > div[\s\S]*height:\s*100%/);
+  assert.match(css, /\.starBarFill\s*\{[^}]*background:\s*#E53B17;/s);
+  assert.doesNotMatch(css, /\.starBarFill\s*\{[^}]*linear-gradient/s);
 });
 
-test("Performance Insights wires 6 category bars, distinct rating tier colors, and aligned 7th Would you recommend this expert bar", () => {
+test("Performance Insights removes Session feedback badge, wires 6 category bars + 7th recommendation bar in solid #E53B17 with black labels", () => {
   const source = readFrontendFile("components/expert/reviews/ExpertReviews.tsx");
   const css = readFrontendFile("components/expert/reviews/ExpertReviews.module.css");
 
   assert.ok(source.includes("data?.categoryInsights"));
   assert.ok(source.includes('hasData ? cat.label : `${cat.label} (not collected)`'));
   assert.ok(source.includes('hasData && cat.ratingLabel ? cat.ratingLabel : "-"'));
-  assert.ok(source.includes("Would you recommend this expert"));
-  assert.ok(source.includes("Would you recommend this expert (not collected)"));
+  assert.ok(source.includes("How likely are you to recommend this expert?"));
+  assert.ok(source.includes("How likely are you to recommend this expert? (not collected)"));
+  assert.equal(source.includes("Would you recommend this expert"), false);
+  assert.equal(source.includes("Session feedback"), false);
+  assert.equal(source.includes("topExpertBadge"), false);
   assert.ok(source.includes("categoryItemFull"));
-  assert.ok(source.includes("getRatingTierClass"));
-  assert.ok(source.includes("getRecommendationTierClass"));
   assert.match(source, /Math\.max\(0,\s*Math\.min\(100,\s*npsSummary\.npsPercent \?\? 0\)\)/);
 
   assert.match(css, /\.categoryItemFull[\s\S]*grid-column:\s*1\s*\/\s*-1/);
-  assert.match(css, /\.tierExcellent[\s\S]*--tier-color:\s*#10b981/);
-  assert.match(css, /\.tierGood[\s\S]*--tier-color:\s*#2563eb/);
-  assert.match(css, /\.tierAverage[\s\S]*--tier-color:\s*#f59e0b/);
-  assert.match(css, /\.tierPoor[\s\S]*--tier-color:\s*#ef4444/);
-  assert.match(css, /\.tierNeutral[\s\S]*--tier-color:[\s\S]*#94a3b8/);
+  assert.match(css, /\.categoryScoreVal\s*\{[^}]*color:\s*var\(--ink\);/s);
+  assert.match(css, /\.categoryBarFill\s*\{[^}]*background:\s*#E53B17;/s);
 });
 
-test("Rating Trend uses full 1.0 - 5.0 Y-axis ticks, full-width SVG, aligned gutter padding, and skips empty 0-rating buckets", () => {
+test("Rating Trend uses full 1.0 - 5.0 black Y-axis ticks, full-width SVG, aligned gutter padding, and skips empty 0-rating buckets", () => {
   const source = readFrontendFile("components/expert/reviews/ExpertReviews.tsx");
   const css = readFrontendFile("components/expert/reviews/ExpertReviews.module.css");
 
@@ -54,6 +54,8 @@ test("Rating Trend uses full 1.0 - 5.0 Y-axis ticks, full-width SVG, aligned gut
   assert.ok(source.includes("const minVal = 0.5;"));
   assert.ok(source.includes("const padLeft = 56;"));
   assert.ok(source.includes("x={padLeft - 10}"));
+  assert.ok(source.includes('fill="var(--ink, #111111)"'));
+  assert.equal(source.includes('fill="#d97706"'), false);
   assert.ok(source.includes("validPts.length >= 2"));
   assert.match(css, /\.svgElement[\s\S]*width:\s*100%[\s\S]*height:\s*165px[\s\S]*display:\s*block/);
   assert.match(css, /\.chartLabelsRow[\s\S]*padding:\s*10px 14px 0 56px/);

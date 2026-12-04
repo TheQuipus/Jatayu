@@ -26,7 +26,9 @@ export const getPublicExpert = async (req, res) => {
       return res.status(404).json({ message: 'Expert not found' });
     }
 
-    return res.status(200).json({ expert: serializePublicExpert(expert) });
+    return res.status(200).json({
+      expert: serializePublicExpert(expert, { includeCredentials: true, includeSampleAnswers: true }),
+    });
   } catch (error) {
     console.error('Get Public Expert Error:', error);
     return res.status(500).json({

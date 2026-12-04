@@ -15,6 +15,10 @@ import { triggerNotification } from '../utils/templateNotificationService.js';
 import { sendNotification } from '../services/notificationService.js';
 import { appendSectionAuditEvent } from '../utils/applicationAuditLog.js';
 import { recordExpertLifecycleEvent } from '../services/expert/expertTimelineService.js';
+import {
+  getExpertSampleAnswersSummary,
+  isExpertEligibleForSampleAnswers,
+} from '../services/expertSampleAnswerService.js';
 
 function publicExpert(expert) {
   const data = expert?.toJSON ? expert.toJSON() : { ...expert };
@@ -51,9 +55,12 @@ export const getProfile = async (req, res) => {
       return res.status(404).json({ message: 'Expert not found' });
     }
 
+    const sampleAnswersSummary = await getExpertSampleAnswersSummary(expert);
+
     return res.status(200).json({
       ...publicExpert(expert),
-      onboardingComplete: expert.status === 'approved' || expert.onboardingStep === 'success',
+      onboardingComplete: isExpertEligibleForSampleAnswers(expert) || expert.onboardingStep === 'success',
+      sampleAnswersSummary,
     });
   } catch (error) {
     console.error('Get Profile Error:', error);

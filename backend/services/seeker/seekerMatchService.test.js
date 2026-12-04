@@ -5,7 +5,14 @@ const expertModel = { findAll: async () => [] };
 const seekerModel = { findByPk: async () => null };
 
 mock.module('../../models/index.js', {
-  namedExports: { Expert: expertModel, Seeker: seekerModel, Availability: {}, Credential: {}, Setting: {} },
+  namedExports: {
+    Expert: expertModel,
+    Seeker: seekerModel,
+    Availability: {},
+    Credential: {},
+    ExpertSampleAnswer: {},
+    Setting: {},
+  },
 });
 
 const seekerMatchModule = await import('./seekerMatchService.js');
