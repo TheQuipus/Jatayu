@@ -345,14 +345,13 @@ export default function ExpertActiveVideoRoom({
               </button>
             </div>
 
-            {extensionMessagesVisible ? (
-              <ExtendSessionChatOverlay role="expert" bookingId={requestId} expertName="You (Expert)"
-                expertImage="/assets/img/team1.png" clientName={clientName}
-                clientImage={clientAvatar || "/assets/img/manportrait.png"}
-                onExtensionActivated={agora.applyExtendedEndAt}
-                onExtendSessionAdded={(secs) => setSecondsRemaining((prev) => prev + secs)}
-                channelName={`jatayu_session_${requestId || "agora"}`} />
-            ) : null}
+            <ExtendSessionChatOverlay role="expert" bookingId={requestId} expertName="You (Expert)"
+              isVisible={extensionMessagesVisible}
+              expertImage="/assets/img/team1.png" clientName={clientName}
+              clientImage={clientAvatar || "/assets/img/manportrait.png"}
+              onExtensionActivated={agora.applyExtendedEndAt}
+              onExtendSessionAdded={(secs) => setSecondsRemaining((prev) => prev + secs)}
+              channelName={`jatayu_session_${requestId || "agora"}`} />
 
             {/* Live AI Transcript Panel */}
             {isTranscriptVisible && (

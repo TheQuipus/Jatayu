@@ -209,6 +209,12 @@ const startServer = async () => {
               bookingId: booking.id,
               minutes: extension.requestedMinutes,
             });
+          } else if (socket.user.role === 'seeker' && extension.status === 'requested') {
+            socket.emit('session:extension:state', {
+              bookingId: booking.id,
+              status: 'requested',
+              requestedMinutes: extension.requestedMinutes,
+            });
           } else if (socket.user.role === 'seeker' && extension.status !== 'requested') {
             socket.emit('session:extension:decision', {
               bookingId: booking.id,
@@ -238,7 +244,7 @@ const startServer = async () => {
           const booking = await Booking.findOne({ where: { id: bookingId, seekerId: socket.user.id, status: 'confirmed' } });
           if (!booking) throw new Error('BOOKING_NOT_FOUND');
           if (Date.now() > new Date(booking.scheduledEndAt).getTime()) throw new Error('SESSION_CLOSED');
-          const [extension] = await BookingExtension.findOrCreate({
+          const [extension, created] = await BookingExtension.findOrCreate({
             where: { bookingId: booking.id },
             defaults: {
               bookingId: booking.id,
@@ -247,6 +253,14 @@ const startServer = async () => {
               originalEndAt: booking.scheduledEndAt,
             },
           });
+          if (!created && extension.status === 'requested') {
+            socket.emit('session:extension:state', {
+              bookingId: booking.id,
+              status: 'requested',
+              requestedMinutes: extension.requestedMinutes,
+            });
+            return;
+          }
           if (extension.status === 'payment_pending' && extension.razorpayOrderId) {
             socket.emit('session:extension:decision', {
               bookingId: booking.id,
@@ -258,14 +272,10 @@ const startServer = async () => {
           }
           if (extension.status === 'paid') throw new Error('EXTENSION_ALREADY_PAID');
           if (extension.status !== 'requested') {
-            await extension.update({ status: 'requested', approvedMinutes: null, razorpayOrderId: null,
-              razorpayPaymentId: null, consultationFee: null, gst: null, totalAmount: null,
+            await extension.update({ status: 'requested', requestedMinutes, requestedAt: new Date(),
+              approvedMinutes: null, razorpayOrderId: null, razorpayPaymentId: null,
+              consultationFee: null, gst: null, totalAmount: null,
               respondedAt: null, paidAt: null, extendedEndAt: null });
-          }
-          if (extension.status === 'requested') {
-            extension.requestedMinutes = requestedMinutes;
-            extension.requestedAt = new Date();
-            await extension.save();
           }
           io.to(`notifications:expert:${booking.expertId}`).emit('session:extension:request', {
             bookingId: booking.id,

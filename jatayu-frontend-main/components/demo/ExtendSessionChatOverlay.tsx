@@ -10,6 +10,7 @@ import styles from "@/components/seeker/bookings/ActiveRoom.module.css";
 export type ExtendSessionChatOverlayProps = {
   role: "seeker" | "expert";
   isOpen?: boolean;
+  isVisible?: boolean;
   expertName?: string;
   expertImage?: string;
   clientName?: string;
@@ -19,6 +20,7 @@ export type ExtendSessionChatOverlayProps = {
   onExtensionConfirmed?: (mins: number, amount: number) => void;
   onPaymentRequired?: (order: { id: string; amount: number; currency: string }) => void;
   onExtensionActivated?: (extendedEndAt: string) => void;
+  onPendingExtensionSync?: () => void;
   channelName?: string;
   bookingId?: string;
 };
@@ -28,6 +30,7 @@ const DEFAULT_CHANNEL_NAME = "jatayu_demo_sync_v1";
 export default function ExtendSessionChatOverlay({
   role,
   isOpen = false,
+  isVisible = true,
   expertName = "Dr. Ananya Sharma",
   expertImage = "/assets/img/team1.png",
   clientName = "Rahul Sharma",
@@ -37,10 +40,17 @@ export default function ExtendSessionChatOverlay({
   onExtensionConfirmed,
   onPaymentRequired,
   onExtensionActivated,
+  onPendingExtensionSync,
   channelName = DEFAULT_CHANNEL_NAME,
   bookingId,
 }: ExtendSessionChatOverlayProps) {
   const chatLogRef = useRef<HTMLDivElement>(null);
+  const onPaymentRequiredRef = useRef(onPaymentRequired);
+  onPaymentRequiredRef.current = onPaymentRequired;
+  const onExtensionActivatedRef = useRef(onExtensionActivated);
+  onExtensionActivatedRef.current = onExtensionActivated;
+  const onPendingExtensionSyncRef = useRef(onPendingExtensionSync);
+  onPendingExtensionSyncRef.current = onPendingExtensionSync;
 
   // Seeker states
   const [selectedExtension, setSelectedExtension] = useState<number | null>(null);
@@ -192,7 +202,18 @@ export default function ExtendSessionChatOverlay({
       if (role !== "seeker" || data.bookingId !== bookingId || !data.decision) return;
       setExtensionChatStatus(data.decision);
       setSeekerReceivedReplyMins(Number(data.minutes) || 0);
-      if (data.order && data.decision !== "declined") onPaymentRequired?.(data.order);
+      if (data.decision !== "declined") onPendingExtensionSyncRef.current?.();
+      if (data.order && data.decision !== "declined") onPaymentRequiredRef.current?.(data.order);
+    };
+    const onState = (data: { bookingId?: string; status?: string; requestedMinutes?: number }) => {
+      if (role !== "seeker" || data.bookingId !== bookingId) return;
+      if (data.status === "requested" && data.requestedMinutes) {
+        setSelectedExtension(Number(data.requestedMinutes));
+        setExtensionChatStatus("requesting");
+        setIsDismissed(false);
+        setIsFadingOut(false);
+        onPendingExtensionSyncRef.current?.();
+      }
     };
     const onError = (data: { bookingId?: string; code?: string }) => {
       if (data.bookingId !== bookingId) return;
@@ -202,21 +223,24 @@ export default function ExtendSessionChatOverlay({
     };
     socket.on("session:extension:request", onRequest);
     socket.on("session:extension:decision", onDecision);
+    socket.on("session:extension:state", onState);
     socket.on("session:extension:error", onError);
     const onActivated = (data: { bookingId?: string; extendedEndAt?: string }) => {
-      if (data.bookingId === bookingId && data.extendedEndAt) onExtensionActivated?.(data.extendedEndAt);
+      if (data.bookingId === bookingId && data.extendedEndAt) onExtensionActivatedRef.current?.(data.extendedEndAt);
     };
     socket.on("session:extension:activated", onActivated);
     socket.emit("session:extension:subscribe", { bookingId });
     return () => {
       socket.off("session:extension:request", onRequest);
       socket.off("session:extension:decision", onDecision);
+      socket.off("session:extension:state", onState);
       socket.off("session:extension:error", onError);
       socket.off("session:extension:activated", onActivated);
     };
-  }, [bookingId, onExtensionActivated, onPaymentRequired, role]);
+  }, [bookingId, role]);
 
   const handleSelectExtension = (mins: number) => {
+    if (selectedExtension !== null || extensionChatStatus !== "idle") return;
     setSelectedExtension(mins);
     if (isExpertBooked) {
       setExtensionChatStatus("expert_booked");
@@ -326,7 +350,7 @@ export default function ExtendSessionChatOverlay({
     if (!isOpen || isDismissed) return null;
 
     return (
-      <div className={`${styles.extendChatOverlay} ${isFadingOut ? styles.extendChatOverlayFadingOut : ""}`}>
+      <div className={`${styles.extendChatOverlay} ${isFadingOut ? styles.extendChatOverlayFadingOut : ""} ${!isVisible ? styles.extendChatOverlayHidden : ""}`}>
         <div ref={chatLogRef} className={styles.extendChatLog}>
           {realtimeError ? <div className={styles.extendChatMsgBubbleSystem}>Unable to continue: {realtimeError}</div> : null}
           {isExpertBooked ? (
@@ -521,7 +545,7 @@ export default function ExtendSessionChatOverlay({
   if (!expertHasRequest || isDismissed) return null;
 
   return (
-    <div className={`${styles.extendChatOverlay} ${isFadingOut ? styles.extendChatOverlayFadingOut : ""}`}>
+    <div className={`${styles.extendChatOverlay} ${isFadingOut ? styles.extendChatOverlayFadingOut : ""} ${!isVisible ? styles.extendChatOverlayHidden : ""}`}>
       <div ref={chatLogRef} className={styles.extendChatLog}>
         {realtimeError ? <div className={styles.extendChatMsgBubbleSystem}>Unable to continue: {realtimeError}</div> : null}
         {/* Seeker Message Row */}

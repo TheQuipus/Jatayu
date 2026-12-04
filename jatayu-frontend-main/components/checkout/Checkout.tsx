@@ -196,6 +196,7 @@ export default function Checkout({ expert, seeker = false }: CheckoutProps) {
     isOpen: boolean;
     reason: SlotExpiryReason;
     scheduleLabel: string;
+    presentTimeLabel?: string;
     minimumLeadTimeMinutes?: number;
   }>({
     isOpen: false,
@@ -711,10 +712,36 @@ export default function Checkout({ expert, seeker = false }: CheckoutProps) {
     latestSelectedDateRef.current = nextDateId;
     setSelectedDate(nextDateId);
 
+    const referenceTimezone =
+      bookingOptions?.timezone || bookingExpert.timezone || "Asia/Kolkata";
+    const presentTimeFormatted = (() => {
+      try {
+        const parts = new Intl.DateTimeFormat("en-US", {
+          timeZone: referenceTimezone,
+          month: "short",
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: true,
+        }).formatToParts(new Date(referenceNowMs));
+        const get = (type: string) => parts.find((p) => p.type === type)?.value || "";
+        return `${get("month").toUpperCase()} ${get("day")}, ${get("hour")}:${get("minute")} ${get("dayPeriod").toUpperCase()}`;
+      } catch {
+        return new Intl.DateTimeFormat("en-IN", {
+          month: "short",
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+          hour12: true,
+        }).format(new Date(referenceNowMs));
+      }
+    })();
+
     setSlotExpiredModal({
       isOpen: true,
       reason: params.reason,
       scheduleLabel: params.previousScheduleLabel,
+      presentTimeLabel: presentTimeFormatted,
       minimumLeadTimeMinutes:
         params.minimumLeadTimeMinutes ?? bookingOptions?.minimumLeadTimeMinutes,
     });
@@ -1282,6 +1309,7 @@ export default function Checkout({ expert, seeker = false }: CheckoutProps) {
         isOpen={slotExpiredModal.isOpen}
         reason={slotExpiredModal.reason}
         expiredScheduleLabel={slotExpiredModal.scheduleLabel}
+        presentTimeLabel={slotExpiredModal.presentTimeLabel}
         minimumLeadTimeMinutes={slotExpiredModal.minimumLeadTimeMinutes}
         onClose={() =>
           setSlotExpiredModal((prev) => ({

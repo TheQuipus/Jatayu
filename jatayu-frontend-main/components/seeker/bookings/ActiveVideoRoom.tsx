@@ -370,14 +370,14 @@ export default function ActiveVideoRoom({
               ) : null}
             </div>
 
-            {extensionMessagesVisible ? (
-              <ExtendSessionChatOverlay role="seeker" bookingId={booking.id} isOpen={isExtendChatOpen}
-                expertName={booking.expert.name} expertImage={booking.expert.image} clientName="You"
-                clientImage="/assets/img/manportrait.png" onPaymentRequired={handleExtensionPayment}
-                onExtensionActivated={agora.applyExtendedEndAt}
-                onExtendSessionAdded={(secs) => setSecondsRemaining((prev) => prev + secs)}
-                channelName={`jatayu_session_${booking.id || "agora"}`} />
-            ) : null}
+            <ExtendSessionChatOverlay role="seeker" bookingId={booking.id} isOpen={isExtendChatOpen}
+              isVisible={extensionMessagesVisible}
+              expertName={booking.expert.name} expertImage={booking.expert.image} clientName="You"
+              clientImage="/assets/img/manportrait.png" onPaymentRequired={handleExtensionPayment}
+              onExtensionActivated={agora.applyExtendedEndAt}
+              onPendingExtensionSync={() => setIsExtendChatOpen(true)}
+              onExtendSessionAdded={(secs) => setSecondsRemaining((prev) => prev + secs)}
+              channelName={`jatayu_session_${booking.id || "agora"}`} />
 
             {extensionPaymentOrder ? (
               <aside className={styles.extensionPaymentDrawer} role="dialog" aria-label="Pay for session extension">
