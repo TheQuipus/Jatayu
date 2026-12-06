@@ -1,7 +1,9 @@
 export type SessionWindowInput = {
+  status?: string | null;
   sessionAccess?: {
     opensAt?: string | null;
     closesAt?: string | null;
+    joinBeforeMinutes?: number | null;
   } | null;
   scheduledStartAt?: string | null;
   scheduledAt?: string | null;
@@ -76,4 +78,41 @@ export function isSessionWindowExpired(
 ): boolean {
   const closesAtMs = getSessionClosesAtMs(input);
   return closesAtMs !== null && nowMs >= closesAtMs;
+}
+
+export function isBookingCancellable(
+  input: SessionWindowInput,
+  nowMs: number = Date.now(),
+): boolean {
+  const normalizedStatus = String(input.status || "").toLowerCase();
+  if (
+    normalizedStatus !== "pending"
+    && normalizedStatus !== "awaiting_expert"
+    && normalizedStatus !== "confirmed"
+  ) {
+    return false;
+  }
+
+  const startMs = parseScheduledStartMs(input);
+  if (startMs === null || nowMs >= startMs) {
+    return false;
+  }
+
+  if (normalizedStatus === "confirmed") {
+    const rawOpensAt = input.sessionAccess?.opensAt;
+    const parsedOpensAt = rawOpensAt ? new Date(rawOpensAt).getTime() : Number.NaN;
+    const joinBeforeMinutes = typeof input.sessionAccess?.joinBeforeMinutes === "number"
+      && input.sessionAccess.joinBeforeMinutes > 0
+      ? input.sessionAccess.joinBeforeMinutes
+      : 15;
+    const opensAtMs = Number.isNaN(parsedOpensAt)
+      ? startMs - joinBeforeMinutes * 60 * 1000
+      : parsedOpensAt;
+
+    if (nowMs >= opensAtMs) {
+      return false;
+    }
+  }
+
+  return true;
 }

@@ -4,6 +4,7 @@ import Booking from '../models/seeker/Booking.js';
 import { Op } from 'sequelize';
 import { sendGenericEmail } from '../utils/emailService.js';
 import { sendSms } from '../utils/smsService.js';
+import { triggerNotification } from '../utils/templateNotificationService.js';
 import { normalizeExpertNotificationPreferences } from '../config/expertNotificationPreferences.js';
 
 let socketServer = null;
@@ -25,7 +26,7 @@ export function forceDisconnectUser(recipientType, recipientId, eventData = { re
 }
 
 export function expertNotificationCategory(eventType) {
-  if (/^(booking\.(requested|poked|confirmed)|session\.extension_requested)/.test(eventType)) return 'sessionRequests';
+  if (/^(booking\.(requested|poked|confirmed|cancelled)|session\.extension_requested)/.test(eventType)) return 'sessionRequests';
   if (/^(session\.(reminder|starting|completed))/.test(eventType)) return 'reminders';
   if (/^(chat\.|message\.)/.test(eventType)) return 'messages';
   if (/^(payout\.|settlement\.|earning\.)/.test(eventType)) return 'payouts';
@@ -37,6 +38,16 @@ function escapeHtml(value) {
 }
 
 async function deliverExpertChannels(expert, category, preference, input) {
+  if (input.templateTriggerKey) {
+    await triggerNotification(input.templateTriggerKey, {
+      email: preference.email && expert.isEmailVerified ? expert.email : null,
+      phone: preference.sms && expert.isPhoneVerified ? expert.phone : null,
+      name: expert.fullName || 'Expert',
+      data: input.templateData || {},
+    });
+    return;
+  }
+
   const tasks = [];
   if (preference.email && expert.isEmailVerified && expert.email) {
     tasks.push(sendGenericEmail({

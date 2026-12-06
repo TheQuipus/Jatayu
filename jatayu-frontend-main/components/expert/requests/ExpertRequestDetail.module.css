@@ -638,6 +638,51 @@
   color: var(--dove-gray);
 }
 
+.manageDisabledNotice {
+  margin: 0 0 14px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.45;
+  color: #b45309;
+}
+
+.cancelDetailsList {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+
+.cancelDetailItem {
+  position: relative;
+  padding-left: 16px;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--bunker);
+  overflow-wrap: anywhere;
+}
+
+.cancelDetailItem::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 8px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pomegranate);
+}
+
+.cancelDetailLabel {
+  color: var(--ink);
+  font-weight: 600;
+}
+
 .policyBox {
   display: flex;
   gap: 10px;

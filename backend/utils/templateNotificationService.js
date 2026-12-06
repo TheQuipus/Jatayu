@@ -140,6 +140,35 @@ export const DEFAULT_TEMPLATES = {
     `,
     smsBody: 'Hi {{name}}, finish your Jatayu account signup today to claim your free welcome credits!',
   },
+
+  // --- Booking Cancellation Templates ---
+  BOOKING_CANCELLED_SEEKER: {
+    subject: 'Your Jatayu booking has been cancelled',
+    emailBody: `
+      <p>Hello {{name}},</p>
+      <p>Your <strong>{{session_type}}</strong> consultation with <strong>{{expert_name}}</strong> scheduled for <strong>{{scheduled_at}}</strong> has been cancelled.</p>
+      <p><strong>Refund Summary:</strong> {{refund_summary}}</p>
+      <p><strong>Reason:</strong> {{reason}}</p>
+      <div style="text-align: center; margin: 28px 0;">
+        <a href="{{booking_link}}" style="background-color: #111111; color: #ffffff; padding: 12px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">View Booking Details</a>
+      </div>
+    `,
+    smsBody: 'Hi {{name}}, your Jatayu {{session_type}} session with {{expert_name}} ({{scheduled_at}}) is cancelled. {{refund_summary}}',
+  },
+
+  BOOKING_CANCELLED_EXPERT: {
+    subject: 'A seeker cancelled their scheduled consultation',
+    emailBody: `
+      <p>Hello {{name}},</p>
+      <p><strong>{{seeker_name}}</strong> cancelled their <strong>{{session_type}}</strong> consultation scheduled for <strong>{{scheduled_at}}</strong>.</p>
+      <p><strong>Reason:</strong> {{reason}}</p>
+      <p>This time slot has been released and is available for new bookings.</p>
+      <div style="text-align: center; margin: 28px 0;">
+        <a href="{{booking_link}}" style="background-color: #111111; color: #ffffff; padding: 12px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">View Request Details</a>
+      </div>
+    `,
+    smsBody: 'Hi {{name}}, {{seeker_name}} cancelled their {{session_type}} session on {{scheduled_at}}. Your slot is now open.',
+  },
 };
 
 /**

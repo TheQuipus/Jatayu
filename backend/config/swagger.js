@@ -356,6 +356,23 @@ export const createOpenApiDocument = ({ serverUrl = '/' } = {}) => ({
         parameters: [idParameter('bookingId', 'Booking ID')],
       }),
     },
+    '/api/seeker/bookings/{bookingId}/cancellation-preview': {
+      get: operation({
+        tag: 'Bookings',
+        summary: 'Preview seeker booking cancellation eligibility and refund breakdown',
+        security: bearerSecurity,
+        parameters: [idParameter('bookingId', 'Booking ID')],
+      }),
+    },
+    '/api/seeker/bookings/{bookingId}/cancel': {
+      post: operation({
+        tag: 'Bookings',
+        summary: 'Cancel a seeker booking, release slot, and initiate refund',
+        security: bearerSecurity,
+        parameters: [idParameter('bookingId', 'Booking ID')],
+        requestBody: jsonBody('reasonCode (schedule_conflict, found_alternative, booked_by_mistake, expert_unresponsive, other), optional reasonNotes (required for other), optional idempotencyKey'),
+      }),
+    },
     '/api/seeker/bookings/{bookingId}/verify-payment': {
       post: operation({
         tag: 'Bookings', summary: 'Verify Razorpay payment and finalize booking payment', security: bearerSecurity,

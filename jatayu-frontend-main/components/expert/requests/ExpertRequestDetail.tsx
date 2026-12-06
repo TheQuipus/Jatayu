@@ -478,20 +478,44 @@ export default function ExpertRequestDetail({ requestId }: { requestId?: string 
 
             {/* Status Chewy Banner Anchor matched 1:1 with BookingDetailInfo */}
             <div className={styles.badgeFloatAnchor}>
-              {requestStatus === "declined" || requestStatus === "cancelled" ? (
-                <div className={styles.completedBadgeWrap}>
-                  <div className={styles.chewyCard}>
-                    <div className={`${styles.chewyTopHeader} ${styles.chewyTopHeaderRed}`}>
-                      <span>Session Cancelled</span>
-                    </div>
-                    <div className={styles.chewyBody}>
-                      <p className={styles.chewyDesc}>
-                        This session is cancelled and is retained in your session history.
-                      </p>
+              {requestStatus === "declined" || requestStatus === "cancelled" ? (() => {
+                const isSeekerCancelled = requestStatus === "cancelled" || data.cancelledByRole === "seeker";
+                const reasonLabel = data.cancellationReasonLabel || data.cancellationReason || null;
+                const trimmedNote = data.cancellationNotes?.trim() || null;
+                const showNote = Boolean(trimmedNote && trimmedNote !== reasonLabel);
+
+                return (
+                  <div className={styles.completedBadgeWrap}>
+                    <div className={styles.chewyCard}>
+                      <div className={`${styles.chewyTopHeader} ${styles.chewyTopHeaderRed}`}>
+                        <span>
+                          {isSeekerCancelled ? "Cancelled by Seeker" : "Session Cancelled"}
+                        </span>
+                      </div>
+                      <div className={styles.chewyBody}>
+                        <ul className={styles.cancelDetailsList}>
+                          <li className={styles.cancelDetailItem}>
+                            <strong className={styles.cancelDetailLabel}>Cancelled by:</strong>{" "}
+                            {isSeekerCancelled ? "Seeker" : "You (Expert)"}
+                          </li>
+                          {reasonLabel && (
+                            <li className={styles.cancelDetailItem}>
+                              <strong className={styles.cancelDetailLabel}>Reason:</strong>{" "}
+                              {reasonLabel}
+                            </li>
+                          )}
+                          {showNote && (
+                            <li className={styles.cancelDetailItem}>
+                              <strong className={styles.cancelDetailLabel}>Note:</strong>{" "}
+                              {trimmedNote}
+                            </li>
+                          )}
+                        </ul>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ) : requestStatus === "completed" || (requestStatus === "accepted" && isExpiredSession) ? (
+                );
+              })() : requestStatus === "completed" || (requestStatus === "accepted" && isExpiredSession) ? (
                 <div className={styles.completedBadgeWrap}>
                   <div className={styles.chewyCard}>
                     <div className={styles.chewyTopHeader}>

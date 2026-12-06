@@ -183,6 +183,55 @@ export async function syncBookingToExternalCalendars(bookingOrId) {
   }));
 }
 
+async function deleteOneCalendarEvent(connection, calendarEvent) {
+  const token = await accessToken(connection);
+  const url = connection.provider === 'google'
+    ? `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(calendarEvent.externalCalendarId || connection.calendarId || 'primary')}/events/${encodeURIComponent(calendarEvent.externalEventId)}`
+    : `https://graph.microsoft.com/v1.0/me/events/${encodeURIComponent(calendarEvent.externalEventId)}`;
+
+  try {
+    await requestJson(url, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  } catch (error) {
+    if (error.status !== 404 && error.status !== 410) {
+      throw error;
+    }
+  }
+
+  calendarEvent.status = 'cancelled';
+  calendarEvent.lastSyncedAt = new Date();
+  calendarEvent.lastError = null;
+  await calendarEvent.save();
+}
+
+export async function cancelBookingExternalCalendars(bookingOrId) {
+  const booking = typeof bookingOrId === 'string' ? await Booking.findByPk(bookingOrId) : bookingOrId;
+  if (!booking) return;
+  const [events, connections] = await Promise.all([
+    BookingCalendarEvent.findAll({ where: { bookingId: booking.id, status: 'synced' } }),
+    ExpertCalendarConnection.findAll({ where: { expertId: booking.expertId, status: 'connected' } }),
+  ]);
+  if (!events.length) return;
+  const connectionByProvider = new Map(connections.map((item) => [item.provider, item]));
+  await Promise.allSettled(events.map(async (calendarEvent) => {
+    const connection = connectionByProvider.get(calendarEvent.provider);
+    if (!connection) return;
+    try {
+      await deleteOneCalendarEvent(connection, calendarEvent);
+    } catch (error) {
+      calendarEvent.lastError = error.message;
+      await calendarEvent.save();
+      if (error.message === 'CALENDAR_RECONNECT_REQUIRED') {
+        connection.status = 'error';
+      }
+      connection.lastError = error.message;
+      await connection.save();
+    }
+  }));
+}
+
 export async function syncConfirmedBookings(expertId, provider) {
   const connection = await ExpertCalendarConnection.findOne({ where: { expertId, provider, status: 'connected' } });
   if (!connection) throw new Error('CALENDAR_NOT_CONNECTED');

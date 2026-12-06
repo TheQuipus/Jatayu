@@ -38,6 +38,15 @@ export type BookingAttachment = {
   kind: "pdf" | "docx" | "image";
 };
 
+export type BookingPaymentStatus =
+  | "paid"
+  | "paid_with_credits"
+  | "pending"
+  | "refund_pending"
+  | "refunded"
+  | "partially_refunded"
+  | "refund_failed";
+
 export type BookingDetail = CalendarBooking & {
   referenceId: string;
   consultationType: ConsultationType;
@@ -46,7 +55,7 @@ export type BookingDetail = CalendarBooking & {
   scheduledDateLabel: string;
   scheduledTimeLabel: string;
   durationLabel: string;
-  paymentStatus: "paid" | "pending";
+  paymentStatus: BookingPaymentStatus;
   consultationFee: number;
   platformFee: number;
   gst: number;
@@ -59,6 +68,17 @@ export type BookingDetail = CalendarBooking & {
   attachments: BookingAttachment[];
   placedDaysAgo: number;
   cancellationReason?: string;
+  cancellationReasonLabel?: string;
+  cancelledAt?: string | null;
+  cancelledByRole?: string | null;
+  cancellationReasonCode?: string | null;
+  cancellationNotes?: string | null;
+  cancellationTier?: string | null;
+  refundPercentage?: number | null;
+  refundCashAmount?: number;
+  refundCreditsAmount?: number;
+  refundReviewStatus?: string | null;
+  refundStatus?: string | null;
   sessionAccess?: {
     enabled: boolean;
     opensAt: string;

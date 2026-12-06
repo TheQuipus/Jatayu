@@ -1,6 +1,6 @@
 import { getSeekerToken } from "@/lib/api";
 import { generateUUID } from "@/lib/uuid";
-import type { CalendarBooking, BookingDetail } from "@/lib/seekerDashboard";
+import type { CalendarBooking, BookingDetail, BookingPaymentStatus } from "@/lib/seekerDashboard";
 import type { ExpertiseTag } from "@/lib/experts";
 import type { ConsultationType } from "@/lib/booking";
 import { publicApiBase } from "@/lib/publicApiBase";
@@ -51,6 +51,61 @@ export type SeekerBookingPayment = {
   updatedAt?: string;
 };
 
+export type CancellationReasonCode =
+  | "schedule_conflict"
+  | "found_alternative"
+  | "booked_by_mistake"
+  | "expert_unresponsive"
+  | "other";
+
+export type CancellationPreviewAmounts = {
+  consultationFee: number;
+  platformFee: number;
+  gst: number;
+  totalAmount: number;
+  payableAmount: number;
+  creditsUsed: number;
+  creditAmount: number;
+  refundCashPaise: number;
+  refundCredits: number;
+  refundCreditAmountPaise: number;
+  deductionPaise: number;
+  currency: string;
+  unit: string;
+};
+
+export type CancellationPreview = {
+  bookingId: string;
+  status: string;
+  eligible: boolean;
+  ineligibleReasonCode: string | null;
+  tier: "free_window" | "late_window" | "provider_cancelled" | null;
+  refundPercentage: number;
+  freeWindowHours: number;
+  hoursUntilStart: number;
+  cutoffAt: string;
+  amounts: CancellationPreviewAmounts;
+  refundCashPaise: number;
+  refundCredits: number;
+  refundCreditAmountPaise: number;
+  deductionPaise: number;
+  refundMethod: "razorpay" | "wallet" | "mixed" | "none";
+  processingEstimate: string;
+};
+
+export type CancelBookingRequest = {
+  reasonCode: CancellationReasonCode;
+  reasonNotes?: string;
+  idempotencyKey?: string;
+};
+
+export type CancelBookingResponse = {
+  message: string;
+  booking: SeekerBooking;
+  refundOutcome: "completed" | "pending" | "retry_pending" | "not_applicable";
+  reused: boolean;
+};
+
 export type SeekerBooking = {
   id: string;
   seekerId?: string;
@@ -78,6 +133,16 @@ export type SeekerBooking = {
   expertRespondedAt?: string | null;
   declineReasonCode?: string | null;
   declineReasonNotes?: string | null;
+  cancelledAt?: string | null;
+  cancelledByRole?: string | null;
+  cancelledById?: string | null;
+  cancellationReasonCode?: string | null;
+  cancellationNotes?: string | null;
+  cancellationTier?: string | null;
+  refundPercentage?: number | null;
+  refundCashAmount?: number;
+  refundCreditsAmount?: number;
+  refundReviewStatus?: string | null;
   confirmedAt?: string | null;
   expiresAt?: string | null;
   createdAt?: string;
@@ -131,6 +196,16 @@ export function normalizeSeekerBooking(item: Record<string, unknown>): SeekerBoo
     expertRespondedAt: item.expertRespondedAt ? String(item.expertRespondedAt) : null,
     declineReasonCode: item.declineReasonCode ? String(item.declineReasonCode) : null,
     declineReasonNotes: item.declineReasonNotes ? String(item.declineReasonNotes) : null,
+    cancelledAt: item.cancelledAt ? String(item.cancelledAt) : null,
+    cancelledByRole: item.cancelledByRole ? String(item.cancelledByRole) : null,
+    cancelledById: item.cancelledById ? String(item.cancelledById) : null,
+    cancellationReasonCode: item.cancellationReasonCode ? String(item.cancellationReasonCode) : null,
+    cancellationNotes: item.cancellationNotes ? String(item.cancellationNotes) : null,
+    cancellationTier: item.cancellationTier ? String(item.cancellationTier) : null,
+    refundPercentage: typeof item.refundPercentage === "number" ? item.refundPercentage : null,
+    refundCashAmount: typeof item.refundCashAmount === "number" ? item.refundCashAmount : 0,
+    refundCreditsAmount: typeof item.refundCreditsAmount === "number" ? item.refundCreditsAmount : 0,
+    refundReviewStatus: item.refundReviewStatus ? String(item.refundReviewStatus) : null,
     confirmedAt: item.confirmedAt ? String(item.confirmedAt) : null,
     expiresAt: item.expiresAt ? String(item.expiresAt) : null,
     createdAt: item.createdAt ? String(item.createdAt) : new Date().toISOString(),
@@ -163,6 +238,7 @@ export type CreateBookingResponse = {
 };
 export type RazorpayCheckoutResult = {
   razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string;
+  cutoffAt?: string;
 };
 
 export class BookingApiError extends Error {
@@ -174,6 +250,7 @@ export class BookingApiError extends Error {
   latestStartAt?: string;
   advanceBookingWindowDays?: number;
   nextAllowedAt?: string;
+  cutoffAt?: string;
 
   constructor(
     message: string,
@@ -186,6 +263,7 @@ export class BookingApiError extends Error {
       latestStartAt?: string;
       advanceBookingWindowDays?: number;
       nextAllowedAt?: string;
+      cutoffAt?: string;
     },
   ) {
     super(message);
@@ -199,6 +277,7 @@ export class BookingApiError extends Error {
     this.latestStartAt = details.latestStartAt;
     this.advanceBookingWindowDays = details.advanceBookingWindowDays;
     this.nextAllowedAt = details.nextAllowedAt;
+    this.cutoffAt = details.cutoffAt;
   }
 }
 
@@ -222,6 +301,7 @@ async function bookingFetch<T>(path: string, options: RequestInit = {}): Promise
     latestStartAt?: string;
     advanceBookingWindowDays?: number;
     nextAllowedAt?: string;
+    cutoffAt?: string;
   };
   if (!response.ok) {
     throw new BookingApiError(data.message || "Booking request failed", {
@@ -233,6 +313,7 @@ async function bookingFetch<T>(path: string, options: RequestInit = {}): Promise
       latestStartAt: data.latestStartAt,
       advanceBookingWindowDays: data.advanceBookingWindowDays,
       nextAllowedAt: data.nextAllowedAt,
+      cutoffAt: data.cutoffAt,
     });
   }
   return data as T;
@@ -368,6 +449,37 @@ export async function pokeBookingExpert(bookingId: string): Promise<SeekerBookin
   return normalizeSeekerBooking(response.booking);
 }
 
+export async function fetchCancellationPreview(bookingId: string): Promise<CancellationPreview> {
+  const response = await bookingFetch<{ preview: CancellationPreview }>(
+    `/api/seeker/bookings/${encodeURIComponent(bookingId)}/cancellation-preview`,
+  );
+  return response.preview;
+}
+
+export async function cancelSeekerBooking(
+  bookingId: string,
+  payload: CancelBookingRequest,
+): Promise<CancelBookingResponse> {
+  const response = await bookingFetch<{
+    message: string;
+    booking: Record<string, unknown>;
+    refundOutcome: CancelBookingResponse["refundOutcome"];
+    reused: boolean;
+  }>(
+    `/api/seeker/bookings/${encodeURIComponent(bookingId)}/cancel`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    },
+  );
+  return {
+    message: response.message,
+    booking: normalizeSeekerBooking(response.booking || {}),
+    refundOutcome: response.refundOutcome,
+    reused: Boolean(response.reused),
+  };
+}
+
 export const getSeekerBookingById = fetchBooking;
 
 export function toCalendarBooking(b: SeekerBooking): CalendarBooking {
@@ -429,6 +541,38 @@ export function toCalendarBooking(b: SeekerBooking): CalendarBooking {
   };
 }
 
+const VALID_PAYMENT_STATUSES = new Set<BookingPaymentStatus>([
+  "paid",
+  "paid_with_credits",
+  "pending",
+  "refund_pending",
+  "refunded",
+  "partially_refunded",
+  "refund_failed",
+]);
+
+function normalizePaymentStatus(rawStatus: string | undefined): BookingPaymentStatus {
+  const normalized = String(rawStatus || "pending").toLowerCase() as BookingPaymentStatus;
+  return VALID_PAYMENT_STATUSES.has(normalized) ? normalized : "pending";
+}
+
+const CANCELLATION_REASON_LABELS: Record<string, string> = {
+  schedule_conflict: "Schedule conflict",
+  found_alternative: "No longer need this session",
+  booked_by_mistake: "Wrong date or Session type",
+  expert_unresponsive: "Expert hasn't responded yet",
+  scheduling_conflict: "Scheduling conflict",
+  outside_expertise: "Outside expertise",
+  fee_mismatch: "Fee mismatch",
+  insufficient_notice: "Insufficient notice",
+  other: "Other",
+};
+
+export function formatCancellationReasonCode(code?: string | null): string | undefined {
+  if (!code) return undefined;
+  return CANCELLATION_REASON_LABELS[code] || code.replaceAll("_", " ");
+}
+
 function amountInRupees(amount: number, unit?: string): number {
   return String(unit || "paise").toLowerCase() === "paise" ? amount / 100 : amount;
 }
@@ -478,6 +622,17 @@ export function toBookingDetail(b: SeekerBooking): BookingDetail {
     amountUnit,
   );
 
+  const seekerReasonLabel = formatCancellationReasonCode(b.cancellationReasonCode);
+  const expertReasonLabel = formatCancellationReasonCode(b.declineReasonCode);
+  const trimmedCancelNotes = b.cancellationNotes ? b.cancellationNotes.trim() : undefined;
+  const trimmedDeclineNotes = b.declineReasonNotes ? b.declineReasonNotes.trim() : undefined;
+  const resolvedReasonLabel = b.cancelledByRole === "seeker"
+    ? seekerReasonLabel
+    : (expertReasonLabel || seekerReasonLabel);
+  const resolvedNotes = b.cancelledByRole === "seeker"
+    ? trimmedCancelNotes
+    : (trimmedDeclineNotes || trimmedCancelNotes);
+
   return {
     ...baseCalendar,
     referenceId: `REF-${b.id.slice(0, 8).toUpperCase()}`,
@@ -487,7 +642,7 @@ export function toBookingDetail(b: SeekerBooking): BookingDetail {
     scheduledDateLabel: formattedDate,
     scheduledTimeLabel: formattedTime,
     durationLabel: `${baseCalendar.durationMinutes} minutes`,
-    paymentStatus: b.paymentStatus === "paid" ? "paid" : "pending",
+    paymentStatus: normalizePaymentStatus(b.paymentStatus),
     consultationFee,
     platformFee,
     gst,
@@ -499,7 +654,18 @@ export function toBookingDetail(b: SeekerBooking): BookingDetail {
     context: b.context || "No context provided.",
     attachments: [],
     placedDaysAgo,
-    cancellationReason: b.declineReasonNotes || b.declineReasonCode || undefined,
+    cancellationReason: resolvedNotes || resolvedReasonLabel,
+    cancellationReasonLabel: resolvedReasonLabel,
+    cancelledAt: b.cancelledAt ?? null,
+    cancelledByRole: b.cancelledByRole ?? null,
+    cancellationReasonCode: b.cancellationReasonCode ?? null,
+    cancellationNotes: resolvedNotes ?? null,
+    cancellationTier: b.cancellationTier ?? null,
+    refundPercentage: b.refundPercentage ?? null,
+    refundCashAmount: typeof b.refundCashAmount === "number" ? amountInRupees(b.refundCashAmount, amountUnit) : 0,
+    refundCreditsAmount: typeof b.refundCreditsAmount === "number" ? b.refundCreditsAmount : 0,
+    refundReviewStatus: b.refundReviewStatus ?? null,
+    refundStatus: b.refundStatus ?? null,
     sessionAccess: b.sessionAccess,
   };
 }

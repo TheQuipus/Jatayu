@@ -1,4 +1,5 @@
 import { getStoredRequests, formatRequestPrice } from "./expertRequests";
+import { formatCancellationReasonCode } from "./seekerBookingApi";
 import { formatUtcRelativeTime, formatUtcToLocalDate, formatUtcToLocalTime, parseUtcDate } from "./dateTimeUtils";
 
 export type RequestDetailAttachment = {
@@ -73,6 +74,10 @@ export type RequestDetailModel = {
   };
   scheduledEndAt?: string;
   scheduledStartAt?: string;
+  cancelledByRole?: string | null;
+  cancellationReason?: string | null;
+  cancellationReasonLabel?: string | null;
+  cancellationNotes?: string | null;
   paymentStatus: string;
   paymentDetails?: {
     consultationFee: string;
@@ -229,7 +234,20 @@ export function mapExpertRequestDetail(raw: Record<string, unknown>): RequestDet
   const history: RequestDetailHistoryEvent[] = [{ id: "submitted", title: "Request submitted", timestamp: formatTimestamp(submittedAt), description: `${clientName} submitted this booking request.`, actor: clientName }];
   if (payment.status || raw.paymentStatus) history.push({ id: "payment", title: "Payment updated", timestamp: formatTimestamp(payment.paidAt || payment.verifiedAt || raw.createdAt), description: `Payment status: ${String(raw.paymentStatus || payment.status).replaceAll("_", " ")}.`, actor: "System" });
   if (raw.expertRespondedAt) history.push({ id: "response", title: status === "declined" ? "Request declined" : "Request accepted", timestamp: formatTimestamp(raw.expertRespondedAt), description: status === "declined" ? String(raw.declineReasonNotes || raw.declineReasonCode || "Request declined by expert.") : "The expert accepted and confirmed the session.", actor: "Expert" });
+  if (raw.cancelledAt) history.push({ id: "cancelled", title: raw.cancelledByRole === "seeker" ? "Cancelled by Seeker" : "Booking cancelled", timestamp: formatTimestamp(raw.cancelledAt), description: String(raw.cancellationNotes || (raw.cancellationReasonCode ? String(raw.cancellationReasonCode).replaceAll("_", " ") : "Booking cancelled.")), actor: raw.cancelledByRole === "seeker" ? clientName : "System" });
   if (status === "completed") history.push({ id: "completed", title: "Session completed", timestamp: formatTimestamp(raw.scheduledEndAt), description: "The scheduled consultation duration ended.", actor: "System" });
+  const reasonCode = raw.cancellationReasonCode
+    ? String(raw.cancellationReasonCode)
+    : raw.declineReasonCode
+      ? String(raw.declineReasonCode)
+      : null;
+  const reasonNotes = raw.cancellationNotes
+    ? String(raw.cancellationNotes).trim() || null
+    : raw.declineReasonNotes
+      ? String(raw.declineReasonNotes).trim() || null
+      : null;
+  const reasonLabel = formatCancellationReasonCode(reasonCode) || null;
+
   return {
     id: String(raw.id),
     expertProfessionalTitle: String(raw.expertProfessionalTitle || ""),
@@ -253,6 +271,10 @@ export function mapExpertRequestDetail(raw: Record<string, unknown>): RequestDet
     sessionAccess: raw.sessionAccess && typeof raw.sessionAccess === "object" ? raw.sessionAccess as RequestDetailModel["sessionAccess"] : undefined,
     scheduledStartAt: raw.scheduledStartAt ? String(raw.scheduledStartAt) : undefined,
     scheduledEndAt: raw.scheduledEndAt ? String(raw.scheduledEndAt) : undefined,
+    cancelledByRole: raw.cancelledByRole ? String(raw.cancelledByRole) : null,
+    cancellationReason: reasonNotes || reasonLabel || null,
+    cancellationReasonLabel: reasonLabel,
+    cancellationNotes: reasonNotes,
     paymentStatus: String(raw.paymentStatus || payment.status || "not available").replaceAll("_", " "),
     paymentDetails: {
       consultationFee: formatRequestPrice(Number(amounts.consultationFee || 0) / 100),

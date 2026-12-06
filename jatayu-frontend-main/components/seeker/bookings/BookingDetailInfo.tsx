@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useCallback } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
@@ -43,12 +43,14 @@ import Lottie from "lottie-react";
 import coinAnimation from "@/public/Lottie/coin_p.json";
 import ReportForm from "@/app/seeker/report/[bookingId]/ReportForm";
 import SeekerRescheduleModal from "./SeekerRescheduleModal";
+import SeekerCancelModal from "./SeekerCancelModal";
 import { formatCurrency, getPokeState, savePokeState, type BookingDetail } from "@/lib/seekerDashboard";
 import { toggleGlobalSupportForm } from "@/lib/supportApi";
 import type { ConsultationType } from "@/lib/booking";
 import { pokeBookingExpert } from "@/lib/seekerBookingApi";
 import { fetchBookingTranscript, type TranscriptSegment } from "@/lib/agoraTranscriptApi";
-import { getSessionClosesAtMs } from "@/lib/sessionWindowState";
+import { getSessionClosesAtMs, isBookingCancellable } from "@/lib/sessionWindowState";
+import { formatUtcToLocalDate, formatUtcToLocalTime, parseUtcDate } from "@/lib/dateTimeUtils";
 import type { ReviewFeedbackDetails } from "@/lib/reviewApi";
 import styles from "./BookingDetailInfo.module.css";
 
@@ -57,6 +59,7 @@ type BookingDetailInfoProps = {
   sessionState: "detail" | "active" | "review" | "completed";
   onJoinSession: () => void;
   onSubmitReview: (rating: number, comment: string, details?: ReviewFeedbackDetails) => Promise<number>;
+  onRefreshBooking?: () => Promise<void>;
   canReview?: boolean;
   submittedReview: {
     reply?: string | null;
@@ -86,6 +89,7 @@ export default function BookingDetailInfo({
   sessionState,
   onJoinSession,
   onSubmitReview,
+  onRefreshBooking,
   submittedReview,
   canReview = false,
   notes,
@@ -97,6 +101,7 @@ export default function BookingDetailInfo({
   const isEffectiveAdmin = Boolean(isAdmin || pathname?.startsWith("/admin"));
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
   const [showRescheduleModal, setShowRescheduleModal] = useState(false);
+  const [showCancelModal, setShowCancelModal] = useState(false);
   const [rescheduledSlotNotice, setRescheduledSlotNotice] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
 
@@ -162,6 +167,14 @@ export default function BookingDetailInfo({
     count: 0,
     lastPokedAt: null,
   });
+
+  const handleCloseCancelModal = useCallback(() => {
+    setShowCancelModal(false);
+  }, []);
+
+  const handleBookingCancelled = useCallback(async () => {
+    await onRefreshBooking?.();
+  }, [onRefreshBooking]);
 
   const handleCloseReviewModal = () => {
     setIsReviewModalOpen(false);
@@ -392,6 +405,12 @@ ${notes || `1. Valuation & Cap Table:
     booking.status === "completed" ||
     timeStatus === "completed" ||
     (sessionState === "completed" && !isWithinActiveWindow);
+  const canCancelBooking =
+    timeStatus !== "active" &&
+    isBookingCancellable(booking, currentTime);
+  const isRefundReviewRequired =
+    booking.refundReviewStatus === "review_required" ||
+    booking.paymentStatus === "refund_failed";
 
   const countdownText = useMemo(() => {
     if (isCompletedSession || timeStatus !== "upcoming" || fastForwarded) {
@@ -753,42 +772,97 @@ ${notes || `1. Valuation & Cap Table:
 
             {!isEffectiveAdmin && (
               <div className={styles.badgeFloatAnchor}>
-                {booking.status === "cancelled" ? (
-                  <div className={styles.completedBadgeWrap}>
-                    <div className={styles.chewyCard}>
-                      <div className={`${styles.chewyTopHeader} ${styles.chewyTopHeaderRed}`}>
-                        <span>Session Cancelled</span>
-                      </div>
+                {booking.status === "cancelled" ? (() => {
+                  const reasonLabel = booking.cancellationReasonLabel || booking.cancellationReason || null;
+                  const trimmedNote = booking.cancellationNotes?.trim() || null;
+                  const showNote = Boolean(trimmedNote && trimmedNote !== reasonLabel);
+                  const cancelledAtDate = booking.cancelledAt ? parseUtcDate(booking.cancelledAt) : null;
+                  const cancelledOnLabel = cancelledAtDate
+                    ? `${formatUtcToLocalDate(cancelledAtDate, { day: "numeric", month: "short", year: "numeric" })} at ${formatUtcToLocalTime(cancelledAtDate)}`
+                    : null;
 
-                      <div className={styles.chewyBody}>
-                        <p className={styles.chewyDesc}>
-                          Reason: {booking.cancellationReason || "Cancelled due to an unforeseen schedule conflict by the expert."}
-                        </p>
+                  return (
+                    <div className={styles.completedBadgeWrap}>
+                      <div className={styles.chewyCard}>
+                        <div className={`${styles.chewyTopHeader} ${styles.chewyTopHeaderRed}`}>
+                          <span>
+                            {booking.cancelledByRole === "seeker" ? "Cancelled by You" : "Session Cancelled"}
+                          </span>
+                        </div>
 
-                        {canReview && !submittedReview && (
-                          <>
-                            <div className={styles.reviewEarnNotice}>
-                              Review now and earn 15 credits
-                              <span className={styles.coinLottieWrap}>
-                                <Lottie
-                                  animationData={coinAnimation}
-                                  loop={true}
-                                  autoplay={true}
-                                  style={{ width: 28, height: 28 }}
-                                />
+                        <div className={styles.chewyBody}>
+                          <ul className={styles.cancelDetailsList}>
+                            <li className={styles.cancelDetailItem}>
+                              <strong className={styles.cancelDetailLabel}>Cancelled by:</strong>{" "}
+                              {booking.cancelledByRole === "seeker" ? "You" : "Expert"}
+                            </li>
+                            {reasonLabel && (
+                              <li className={styles.cancelDetailItem}>
+                                <strong className={styles.cancelDetailLabel}>Reason:</strong>{" "}
+                                {reasonLabel}
+                              </li>
+                            )}
+                            {showNote && (
+                              <li className={styles.cancelDetailItem}>
+                                <strong className={styles.cancelDetailLabel}>Note:</strong>{" "}
+                                {trimmedNote}
+                              </li>
+                            )}
+                            {cancelledOnLabel && (
+                              <li className={styles.cancelDetailItem}>
+                                <strong className={styles.cancelDetailLabel}>Cancelled on:</strong>{" "}
+                                {cancelledOnLabel}
+                              </li>
+                            )}
+                          </ul>
+
+                          <div className={styles.cancelRefundSummaryBox}>
+                            <div className={styles.cancelRefundRow}>
+                              <span>Refund Status</span>
+                              <span
+                                className={`${styles.cancelRefundBadge} ${
+                                  isRefundReviewRequired
+                                    ? styles.cancelRefundBadgeWarn
+                                    : booking.paymentStatus === "refunded" || booking.paymentStatus === "partially_refunded"
+                                      ? styles.cancelRefundBadgeOk
+                                      : styles.cancelRefundBadgePending
+                                }`}
+                              >
+                                {isRefundReviewRequired
+                                  ? "Refund Under Review"
+                                  : booking.paymentStatus === "partially_refunded"
+                                    ? "50% Refunded"
+                                    : booking.paymentStatus === "refunded"
+                                      ? "Refunded"
+                                      : booking.paymentStatus === "refund_pending"
+                                        ? "Refund Processing"
+                                        : "No Refund Due"}
                               </span>
                             </div>
-                            <ContinueButton
-                              label="Review now and earn 15 credits"
-                              onClick={() => setIsReviewModalOpen(true)}
-                              className={styles.giveReviewBtn}
-                            />
-                          </>
-                        )}
+                            {(booking.refundCashAmount || 0) > 0 && (
+                              <div className={styles.cancelRefundRow}>
+                                <span>Gateway Refund</span>
+                                <strong>{formatCurrency(booking.refundCashAmount || 0)}</strong>
+                              </div>
+                            )}
+                            {(booking.refundCreditsAmount || 0) > 0 && (
+                              <div className={styles.cancelRefundRow}>
+                                <span>Wallet Credits Restored</span>
+                                <strong>{booking.refundCreditsAmount} credits</strong>
+                              </div>
+                            )}
+                            {isRefundReviewRequired && (
+                              <Link href="/seeker/support/" className={styles.cancelSupportLink}>
+                                <Headphones size={13} aria-hidden="true" />
+                                Contact Support about this refund
+                              </Link>
+                            )}
+                          </div>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ) : (isCompletedSession || submittedReview) ? (
+                  );
+                })() : (isCompletedSession || submittedReview) ? (
                   <div className={styles.completedBadgeWrap}>
                     <div className={styles.chewyCard}>
                       <div className={styles.chewyTopHeader}>
@@ -1382,12 +1456,25 @@ ${notes || `1. Valuation & Cap Table:
                   <div className={styles.paymentHead}>
                     <span className={styles.paymentStatusLabel}>Status</span>
                     <span
-                      className={`${styles.paymentBadge} ${booking.paymentStatus === "paid"
-                        ? styles.paymentBadgePaid
-                        : styles.paymentBadgePending
-                        }`}
+                      className={`${styles.paymentBadge} ${
+                        booking.paymentStatus === "paid" ||
+                        booking.paymentStatus === "paid_with_credits" ||
+                        booking.paymentStatus === "refunded"
+                          ? styles.paymentBadgePaid
+                          : styles.paymentBadgePending
+                      }`}
                     >
-                      {booking.paymentStatus === "paid" ? "Paid" : "Pending"}
+                      {booking.paymentStatus === "paid" || booking.paymentStatus === "paid_with_credits"
+                        ? "Paid"
+                        : booking.paymentStatus === "refunded"
+                          ? "Refunded"
+                          : booking.paymentStatus === "partially_refunded"
+                            ? "50% Refunded"
+                            : booking.paymentStatus === "refund_pending"
+                              ? "Refund Processing"
+                              : booking.paymentStatus === "refund_failed"
+                                ? "Refund Review"
+                                : "Pending"}
                     </span>
                   </div>
 
@@ -1431,7 +1518,7 @@ ${notes || `1. Valuation & Cap Table:
                 <div className={styles.bookingFooter} aria-hidden="true" />
               </div>
 
-              {sessionState !== "completed" && (
+              {sessionState !== "completed" && !isCompletedSession && booking.status !== "cancelled" && (
                 <div className={styles.bookingBox}>
                   <div className={styles.bookingHeader}>
                     <span className={styles.bookingHeaderTitle}>Manage Booking</span>
@@ -1448,46 +1535,71 @@ ${notes || `1. Valuation & Cap Table:
                     <div className={styles.manageActions}>
                       <button
                         type="button"
-                        className={styles.manageAction}
-                        onClick={() => setShowRescheduleModal(true)}
+                        disabled={timeStatus === "active"}
+                        className={`${styles.manageAction} ${
+                          timeStatus === "active" ? styles.manageActionDisabled : ""
+                        }`}
+                        onClick={() => {
+                          if (timeStatus !== "active") setShowRescheduleModal(true);
+                        }}
                       >
                         <span className={styles.manageActionIcon} aria-hidden="true">
                           <CalendarClock size={18} />
                         </span>
                         <span className={styles.manageActionCopy}>
                           <strong>Reschedule Session</strong>
-                          <span>{rescheduledSlotNotice ? `Proposed: ${rescheduledSlotNotice}` : "Change date or time (48h slots available)"}</span>
+                          <span>
+                            {rescheduledSlotNotice
+                              ? `Proposed: ${rescheduledSlotNotice}`
+                              : "Change date or time (48h slots available)"}
+                          </span>
                         </span>
                       </button>
-                      {booking.status !== "cancelled" && (
-                        <button type="button" className={styles.manageAction}>
-                          <span
-                            className={`${styles.manageActionIcon} ${styles.manageActionIconDanger}`}
-                            aria-hidden="true"
-                          >
-                            <X size={18} />
+
+                      <button
+                        type="button"
+                        disabled={!canCancelBooking}
+                        className={`${styles.manageAction} ${
+                          !canCancelBooking ? styles.manageActionDisabled : ""
+                        }`}
+                        onClick={() => {
+                          if (canCancelBooking) setShowCancelModal(true);
+                        }}
+                      >
+                        <span
+                          className={`${styles.manageActionIcon} ${styles.manageActionIconDanger}`}
+                          aria-hidden="true"
+                        >
+                          <X size={18} />
+                        </span>
+                        <span className={styles.manageActionCopy}>
+                          <strong>Cancel Booking</strong>
+                          <span>
+                            {timeStatus === "active"
+                              ? "Cancellation unavailable during active session"
+                              : "Review cancellation policy before proceeding"}
                           </span>
-                          <span className={styles.manageActionCopy}>
-                            <strong>Cancel Booking</strong>
-                            <span>Review cancellation policy before proceeding</span>
-                          </span>
-                        </button>
-                      )}
+                        </span>
+                      </button>
                     </div>
 
-                    {booking.status !== "cancelled" && (
-                      <div className={styles.policyBox}>
-                        <Info size={16} className={styles.policyIcon} aria-hidden="true" />
-                        <p className={styles.policyText}>
-                          <strong>Cancellation Policy:</strong> Free cancellation up to 24
-                          hours before the session. 50% refund within 24 hours. No-shows
-                          are non-refundable.{" "}
-                          <Link href="/terms-of-service/" className={styles.policyLink}>
-                            Read full policy
-                          </Link>
-                        </p>
-                      </div>
+                    {timeStatus === "active" && (
+                      <p className={styles.manageDisabledNotice}>
+                        Unavailable — the live session join window is open. Join your session now or contact support for urgent help.
+                      </p>
                     )}
+
+                    <div className={styles.policyBox}>
+                      <Info size={16} className={styles.policyIcon} aria-hidden="true" />
+                      <p className={styles.policyText}>
+                        <strong>Cancellation Policy:</strong> Free cancellation up to 24
+                        hours before the session. 50% refund within 24 hours. No-shows
+                        are non-refundable.{" "}
+                        <Link href="/terms/#cancellations" className={styles.policyLink}>
+                          Read full policy
+                        </Link>
+                      </p>
+                    </div>
                   </div>
 
                   <div className={styles.bookingFooter} aria-hidden="true" />
@@ -1524,7 +1636,7 @@ ${notes || `1. Valuation & Cap Table:
                       </button>
                     </li>
                     <li>
-                      <Link href="/terms-of-service/" className={styles.helpLink}>
+                      <Link href="/terms/#cancellations" className={styles.helpLink}>
                         <Shield size={14} aria-hidden="true" />
                         Quality Assurance Policy
                       </Link>
@@ -1563,6 +1675,14 @@ ${notes || `1. Valuation & Cap Table:
           onConfirmReschedule={(_id, slotLabel) => {
             setRescheduledSlotNotice(slotLabel);
           }}
+        />
+      )}
+
+      {showCancelModal && (
+        <SeekerCancelModal
+          booking={booking}
+          onClose={handleCloseCancelModal}
+          onCancelled={handleBookingCancelled}
         />
       )}
 

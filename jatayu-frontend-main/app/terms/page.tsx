@@ -70,7 +70,9 @@ export default function TermsPage() {
                 <ul className={styles.list}>
                   <li className={styles.listItem}><strong>Expert Guidance:</strong> Opinions and recommendations provided by Experts are their own and do not constitute formal legal, medical, or financial advice unless explicitly governed by professional regulations.</li>
                   <li className={styles.listItem}><strong>Pricing & Payments:</strong> Consultation rates are specified on the Expert’s profile or at checkout. All payments are processed securely via verified payment gateways (e.g. Razorpay).</li>
-                  <li className={styles.listItem}><strong>Cancellations & Refunds:</strong> Cancellation and refund policies apply based on session scheduling and format guidelines.</li>
+                  <li id="cancellations" className={styles.listItem}>
+                    <strong>Cancellations &amp; Refunds:</strong> Seekers receive a 100% refund when cancelling at least 24 hours before the scheduled session start time (or at any time before start if the Expert has not yet accepted the request). Cancellations of confirmed sessions made within 24 hours of the scheduled start time and before the session join window opens receive a 50% refund across gateway payments and wallet credits. Once the session join window opens, or in the event of a seeker no-show, sessions are non-refundable. Gateway refunds typically settle within 5–7 business days; wallet credits are restored immediately.
+                  </li>
                 </ul>
               </section>
 
