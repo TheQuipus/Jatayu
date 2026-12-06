@@ -293,13 +293,14 @@ export default function UserProfileDetail({ userId, userType }: UserProfileDetai
   };
 
   const handleSelectTimelineEvent = (event: ExpertTimelineEvent) => {
-    if (event.bookingId) {
-      setSelectedBookingId(event.bookingId);
-      handleSelectTab("activity");
+    if (event.filterGroup === "wallet") {
+      setSelectedBookingId(null);
+      handleSelectTab("payments");
       return;
     }
-    if (event.filterGroup === "wallet") {
-      handleSelectTab("payments");
+    if (event.filterGroup === "sessions" || event.bookingId) {
+      setSelectedBookingId(null);
+      handleSelectTab("activity");
     }
   };
 

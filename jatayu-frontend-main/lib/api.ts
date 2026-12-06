@@ -796,6 +796,21 @@ export const connectExpertCalendar = (provider: "google" | "microsoft") => apiFe
 export const disconnectExpertCalendar = (provider: "google" | "microsoft") => apiFetch<{ message: string }>(`/api/expert/calendar-connections/${provider}`, { method: "DELETE" });
 export const syncExpertCalendar = (provider: "google" | "microsoft") => apiFetch<{ message: string; syncedBookings: number }>(`/api/expert/calendar-connections/${provider}/sync`, { method: "POST" });
 
+export type ExpertDashboardSummaryResponse = {
+  kpis: {
+    sessionsDone: { value: number; deltaPercent: number | null };
+    avgRating: { value: number | null; totalReviews: number; delta: number | null };
+    totalClients: { value: number; newLast30Days: number };
+    pendingRequests: { value: number; newCount: number };
+    weeklyHours: { value: number };
+    avgResponseMinutes: { value: number | null };
+    bookingRatePercent: { value: number | null };
+  };
+};
+
+export const getExpertDashboardSummary = () =>
+  apiFetch<ExpertDashboardSummaryResponse>("/api/expert/dashboard-summary", { method: "GET" });
+
 export type ExpertEarningsResponse = {
   expertName: string;
   summary: {

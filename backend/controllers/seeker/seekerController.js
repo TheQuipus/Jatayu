@@ -211,6 +211,7 @@ function serializeSeeker(seeker) {
   const onboarding = getSeekerOnboardingProgress(seeker);
   return {
     ...data,
+    credits: Number(data.credits || 0),
     completedSteps: onboarding.completedSteps,
     resumeStep: onboarding.resumeStep,
     onboardingComplete: onboarding.onboardingComplete,

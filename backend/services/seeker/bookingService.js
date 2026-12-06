@@ -20,6 +20,7 @@ import {
 import { getAgoraSessionAccess } from '../agoraService.js';
 import { sendNotification } from '../notificationService.js';
 import { syncBookingToExternalCalendars } from '../expertCalendarService.js';
+import { creditWalletFromRazorpay } from './seekerWalletService.js';
 import {
   DEFAULT_BOOKING_POKE_CONFIG,
   getBookingPokeConfig,
@@ -660,6 +661,22 @@ export async function processBookingWebhook(payload) {
   const paymentEntity = payload?.payload?.payment?.entity;
   const orderEntity = payload?.payload?.order?.entity;
   const orderId = paymentEntity?.order_id || orderEntity?.id;
+  const notes = paymentEntity?.notes || orderEntity?.notes || {};
+  if (
+    (payload.event === 'payment.captured' || payload.event === 'order.paid')
+    && notes?.type === 'wallet_topup'
+    && notes?.seekerId
+    && paymentEntity?.id
+  ) {
+    await creditWalletFromRazorpay({
+      seekerId: notes.seekerId,
+      paymentId: paymentEntity.id,
+      orderId,
+      amountPaise: paymentEntity.amount,
+      notes,
+    });
+    return { processed: true };
+  }
   if (!orderId) return { processed: false, reason: 'No Razorpay order ID in event' };
   const payment = await BookingPayment.findOne({ where: { razorpayOrderId: orderId } });
   if (!payment) return { processed: false, reason: 'No booking payment matches this order' };

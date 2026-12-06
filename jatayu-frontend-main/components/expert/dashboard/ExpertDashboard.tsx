@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -17,22 +17,24 @@ import {
 } from "lucide-react";
 import PrimaryButton from "@/components/ui/PrimaryButton";
 import ChamferCardBorder from "@/components/ui/ChamferCardBorder";
-import type { ExpertSampleAnswersSummary } from "@/lib/api";
+import {
+  getExpertDashboardSummary,
+  getExpertEarnings,
+  getExpertRequests,
+  type ExpertDashboardSummaryResponse,
+  type ExpertEarningsResponse,
+  type ExpertSampleAnswersSummary,
+} from "@/lib/api";
+import type { ClientRequest } from "@/lib/expertRequests";
 import problemStyles from "@/components/homepage/Problem.module.css";
 import {
-  EARNINGS_BY_MONTH,
-  EARNINGS_DATA,
-  EARNINGS_DELTA,
-  EARNINGS_TOTAL,
   EXPERT_PROFILE,
   EXPERT_PROFILE_HREF,
   EXPERT_PROFILE_EDIT_HREF,
-  EXPERT_STATS,
-  RECENT_SESSIONS,
-  UPCOMING_SESSIONS,
   formatExpertCurrency,
   type EarningsDataPoint,
   type EarningsTimeframe,
+  type ExpertStat,
 } from "@/lib/expertDashboard";
 import { getExpertProfile } from "@/lib/expertStore";
 import { fetchExpertDashboardProfile } from "@/lib/expertProfileApi";
@@ -119,6 +121,128 @@ function getReviewDisplay(status: string, reviewerNote?: string | null): ReviewD
         note: "Complete your expert profile and submit it to begin the review process.",
       };
   }
+}
+
+function getTimeGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 17) return "Good afternoon";
+  return "Good evening";
+}
+
+function formatSessionDayLabel(iso: string): { dayLabel: string; isToday: boolean } {
+  const target = new Date(iso);
+  const now = new Date();
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const startOfTarget = new Date(target.getFullYear(), target.getMonth(), target.getDate());
+  const diffDays = Math.round((startOfTarget.getTime() - startOfToday.getTime()) / 86_400_000);
+  if (diffDays === 0) return { dayLabel: "Today", isToday: true };
+  if (diffDays === 1) return { dayLabel: "Tomorrow", isToday: false };
+  return {
+    dayLabel: target.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" }),
+    isToday: false,
+  };
+}
+
+function formatSessionTimeLabel(iso: string): string {
+  return new Date(iso).toLocaleTimeString("en-IN", {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  });
+}
+
+function formatSessionDuration(startIso: string, endIso: string): string {
+  const mins = Math.max(0, Math.round((new Date(endIso).getTime() - new Date(startIso).getTime()) / 60_000));
+  return `${mins} mins`;
+}
+
+function formatResponseMinutes(minutes: number | null): string {
+  if (minutes === null || !Number.isFinite(minutes)) return "—";
+  if (minutes < 15) return "< 15m";
+  if (minutes < 30) return "< 30m";
+  if (minutes < 60) return `${Math.round(minutes)}m`;
+  const hours = Math.floor(minutes / 60);
+  const rem = Math.round(minutes % 60);
+  return rem > 0 ? `${hours}h ${rem}m` : `${hours}h`;
+}
+
+function buildDashboardKpiCards(
+  summary: ExpertDashboardSummaryResponse | null,
+  loading: boolean,
+): ExpertStat[] {
+  const kpis = summary?.kpis;
+  const placeholder = loading ? "…" : "0";
+
+  const sessionsDelta = kpis?.sessionsDone.deltaPercent;
+  const ratingDelta = kpis?.avgRating.delta;
+  const newClients = kpis?.totalClients.newLast30Days ?? 0;
+  const newRequests = kpis?.pendingRequests.newCount ?? 0;
+
+  return [
+    {
+      id: "sessions",
+      label: "Sessions Done",
+      value: kpis ? String(kpis.sessionsDone.value) : placeholder,
+      delta: typeof sessionsDelta === "number" && sessionsDelta !== 0
+        ? `${sessionsDelta > 0 ? "+" : ""}${sessionsDelta}%`
+        : "",
+      deltaType: typeof sessionsDelta === "number" && sessionsDelta > 0 ? "positive" : "neutral",
+      icon: "calendar",
+    },
+    {
+      id: "rating",
+      label: "Avg Rating",
+      value: kpis ? (kpis.avgRating.value !== null ? kpis.avgRating.value.toFixed(1) : "—") : (loading ? "…" : "—"),
+      delta: typeof ratingDelta === "number" && ratingDelta !== 0
+        ? `${ratingDelta > 0 ? "+" : ""}${ratingDelta.toFixed(1)}`
+        : "",
+      deltaType: typeof ratingDelta === "number" && ratingDelta > 0 ? "positive" : "neutral",
+      icon: "star",
+    },
+    {
+      id: "clients",
+      label: "Total Clients",
+      value: kpis ? String(kpis.totalClients.value) : placeholder,
+      delta: newClients > 0 ? `+${newClients}` : "",
+      deltaType: newClients > 0 ? "positive" : "neutral",
+      icon: "users",
+    },
+    {
+      id: "requests",
+      label: "Pending Requests",
+      value: kpis ? String(kpis.pendingRequests.value) : placeholder,
+      delta: newRequests > 0 ? `${newRequests} New` : "",
+      deltaType: newRequests > 0 ? "alert" : "neutral",
+      icon: "inbox",
+    },
+    {
+      id: "weekly-hours",
+      label: "Weekly hours",
+      value: kpis ? `${kpis.weeklyHours.value} hrs` : (loading ? "…" : "0 hrs"),
+      delta: "",
+      deltaType: "neutral",
+      icon: "clock",
+    },
+    {
+      id: "avg-response",
+      label: "Average response",
+      value: kpis ? formatResponseMinutes(kpis.avgResponseMinutes.value) : (loading ? "…" : "—"),
+      delta: "",
+      deltaType: "neutral",
+      icon: "timer",
+    },
+    {
+      id: "booking-rate",
+      label: "Booking rate",
+      value: kpis
+        ? (kpis.bookingRatePercent.value !== null ? `${kpis.bookingRatePercent.value}%` : "—")
+        : (loading ? "…" : "—"),
+      delta: "",
+      deltaType: "neutral",
+      icon: "trend",
+    },
+  ];
 }
 
 function formatShortMoney(amount: number): string {
@@ -249,9 +373,19 @@ function EarningsChart({ points }: EarningsChartProps) {
 export default function ExpertDashboard() {
   const [profile, setProfile] = useState({
     name: EXPERT_PROFILE.name,
-    greeting: EXPERT_PROFILE.greeting,
+    greeting: getTimeGreeting(),
   });
+  const [dashboardSummary, setDashboardSummary] = useState<ExpertDashboardSummaryResponse | null>(null);
+  const [summaryLoading, setSummaryLoading] = useState(true);
+  const loadSeqRef = useRef(0);
   const [earningsTimeframe, setEarningsTimeframe] = useState<EarningsTimeframe>("month");
+  const [earnings, setEarnings] = useState<ExpertEarningsResponse | null>(null);
+  const [earningsLoading, setEarningsLoading] = useState(true);
+  const [upcomingSessions, setUpcomingSessions] = useState<ClientRequest[]>([]);
+  const [upcomingLoading, setUpcomingLoading] = useState(true);
+  const [recentSessions, setRecentSessions] = useState<ClientRequest[]>([]);
+  const [completedSessionsCount, setCompletedSessionsCount] = useState(0);
+  const [recentSessionsLoading, setRecentSessionsLoading] = useState(true);
   const [reviewStatus, setReviewStatus] = useState("draft");
   const [reviewerNote, setReviewerNote] = useState<string | null>(null);
   const [completion, setCompletion] = useState<{
@@ -269,15 +403,34 @@ export default function ExpertDashboard() {
   const [reviewsLoading, setReviewsLoading] = useState(true);
 
   useEffect(() => {
+    let active = true;
+
     const handleFailure = () => {
       const saved = getExpertProfile();
       setProfile({
         name: saved.name || EXPERT_PROFILE.name,
-        greeting: EXPERT_PROFILE.greeting,
+        greeting: getTimeGreeting(),
       });
     };
 
     const loadDashboard = () => {
+      const seq = ++loadSeqRef.current;
+      const isLatest = () => active && seq === loadSeqRef.current;
+
+      getExpertDashboardSummary()
+        .then((res) => {
+          if (!isLatest()) return;
+          setDashboardSummary(res);
+        })
+        .catch(() => {
+          if (!isLatest()) return;
+          setDashboardSummary(null);
+        })
+        .finally(() => {
+          if (!isLatest()) return;
+          setSummaryLoading(false);
+        });
+
       fetchExpertDashboardProfile()
         .then(({
           profile: saved,
@@ -286,20 +439,28 @@ export default function ExpertDashboard() {
           sampleAnswersSummary: nextSampleSummary,
           completion: currentCompletion,
         }) => {
+          if (!isLatest()) return;
           setProfile({
             name: saved.name || EXPERT_PROFILE.name,
-            greeting: EXPERT_PROFILE.greeting,
+            greeting: getTimeGreeting(),
           });
           setReviewStatus(status);
           setReviewerNote(note);
           setSampleAnswersSummary(nextSampleSummary);
           setCompletion(currentCompletion);
         })
-        .catch(handleFailure)
-        .finally(() => setCompletionLoading(false));
+        .catch(() => {
+          if (!isLatest()) return;
+          handleFailure();
+        })
+        .finally(() => {
+          if (!isLatest()) return;
+          setCompletionLoading(false);
+        });
 
       getExpertReviews(1, "all", "recent", 3)
         .then((res) => {
+          if (!isLatest()) return;
           setRecentReviews((res.items || []).slice(0, 3));
           setReviewsSummary({
             overallRating: res.summary?.overallRating ?? 0,
@@ -307,9 +468,61 @@ export default function ExpertDashboard() {
           });
         })
         .catch(() => {
+          if (!isLatest()) return;
           setRecentReviews([]);
         })
-        .finally(() => setReviewsLoading(false));
+        .finally(() => {
+          if (!isLatest()) return;
+          setReviewsLoading(false);
+        });
+
+      getExpertEarnings()
+        .then((res) => {
+          if (!isLatest()) return;
+          setEarnings(res);
+        })
+        .catch(() => {
+          if (!isLatest()) return;
+          setEarnings(null);
+        })
+        .finally(() => {
+          if (!isLatest()) return;
+          setEarningsLoading(false);
+        });
+
+      getExpertRequests({ status: "upcoming", sort: "oldest", limit: 10 })
+        .then((res) => {
+          if (!isLatest()) return;
+          const nowMs = Date.now();
+          const activeUpcoming = (res.requests || [])
+            .filter((req) => Boolean(req.scheduledEndAt) && new Date(req.scheduledEndAt as string).getTime() > nowMs)
+            .slice(0, 3);
+          setUpcomingSessions(activeUpcoming);
+        })
+        .catch(() => {
+          if (!isLatest()) return;
+          setUpcomingSessions([]);
+        })
+        .finally(() => {
+          if (!isLatest()) return;
+          setUpcomingLoading(false);
+        });
+
+      getExpertRequests({ status: "completed", sort: "newest", limit: 5 })
+        .then((res) => {
+          if (!isLatest()) return;
+          setRecentSessions((res.requests || []).slice(0, 5));
+          setCompletedSessionsCount(res.counts?.completed ?? (res.requests || []).length);
+        })
+        .catch(() => {
+          if (!isLatest()) return;
+          setRecentSessions([]);
+          setCompletedSessionsCount(0);
+        })
+        .finally(() => {
+          if (!isLatest()) return;
+          setRecentSessionsLoading(false);
+        });
     };
 
     loadDashboard();
@@ -318,6 +531,7 @@ export default function ExpertDashboard() {
       window.addEventListener("expert-profile-updated", loadDashboard);
     }
     return () => {
+      active = false;
       if (typeof window !== "undefined") {
         window.removeEventListener("expert-profile-updated", loadDashboard);
       }
@@ -325,7 +539,17 @@ export default function ExpertDashboard() {
   }, []);
 
   const firstName = profile.name.split(" ")[0];
-  const currentEarnings = EARNINGS_DATA[earningsTimeframe] || EARNINGS_DATA.month;
+  const rawChartPoints = earnings?.charts?.[earningsTimeframe] || [];
+  const chartPoints: EarningsDataPoint[] = rawChartPoints.map((pt) => ({
+    label: pt.label,
+    amount: Math.round((pt.amount || 0) / 100),
+  }));
+  const totalEarnedRupees = Math.round((earnings?.summary?.totalEarned || 0) / 100);
+  const growthPercent = earnings?.summary?.growthPercent;
+  const earningsDeltaLabel =
+    earningsTimeframe === "month" && typeof growthPercent === "number"
+      ? `${growthPercent >= 0 ? "+" : ""}${growthPercent}% this month`
+      : null;
   const reviewDisplay = getReviewDisplay(reviewStatus, reviewerNote);
   const nonSampleItemsDone = completion.checklist
     .filter((item) => item.id !== "sample-answers")
@@ -460,7 +684,7 @@ export default function ExpertDashboard() {
         </div>
 
         <div className={styles.statsGrid}>
-          {EXPERT_STATS.map((stat) => {
+          {buildDashboardKpiCards(dashboardSummary, summaryLoading).map((stat) => {
             const Icon = STAT_ICONS[stat.icon];
             return (
               <article key={stat.id} className={styles.statCard}>
@@ -472,17 +696,19 @@ export default function ExpertDashboard() {
                 </div>
                 <div className={styles.statFooter}>
                   <p className={styles.statValue}>{stat.value}</p>
-                  <span
-                    className={`${styles.statDelta} ${
-                      stat.deltaType === "positive"
-                        ? styles.statDeltaPositive
-                        : stat.deltaType === "alert"
-                          ? styles.statDeltaAlert
-                          : ""
-                    }`}
-                  >
-                    {stat.delta}
-                  </span>
+                  {stat.delta ? (
+                    <span
+                      className={`${styles.statDelta} ${
+                        stat.deltaType === "positive"
+                          ? styles.statDeltaPositive
+                          : stat.deltaType === "alert"
+                            ? styles.statDeltaAlert
+                            : ""
+                      }`}
+                    >
+                      {stat.delta}
+                    </span>
+                  ) : null}
                 </div>
               </article>
             );
@@ -494,9 +720,11 @@ export default function ExpertDashboard() {
             <div className={styles.cardHeader}>
               <div className={styles.cardHeaderTitleGroup}>
                 <h2 className={styles.cardTitle}>Earnings Snapshot</h2>
-                <span className={`${styles.statDelta} ${styles.statDeltaPositive}`}>
-                  {currentEarnings.delta}
-                </span>
+                {earningsDeltaLabel ? (
+                  <span className={`${styles.statDelta} ${styles.statDeltaPositive}`}>
+                    {earningsDeltaLabel}
+                  </span>
+                ) : null}
               </div>
               <div className={styles.timeframeSelectWrapper}>
                 <select
@@ -513,9 +741,15 @@ export default function ExpertDashboard() {
             </div>
             <p className={styles.earningsTotal}>
               Total Earned{" "}
-              <strong>{formatExpertCurrency(currentEarnings.total)}</strong>
+              <strong>{earningsLoading ? "Loading…" : formatExpertCurrency(totalEarnedRupees)}</strong>
             </p>
-            <EarningsChart points={currentEarnings.points} />
+            {chartPoints.length > 0 ? (
+              <EarningsChart points={chartPoints} />
+            ) : (
+              <p className={styles.panelCopy} style={{ padding: "24px 0" }}>
+                {earningsLoading ? "Loading earnings chart…" : "No completed earnings yet."}
+              </p>
+            )}
           </article>
 
           <article className={styles.card}>
@@ -525,28 +759,47 @@ export default function ExpertDashboard() {
                 View All
               </Link>
             </div>
-            <ul className={styles.sessionList}>
-              {UPCOMING_SESSIONS.map((session) => (
-                <li
-                  key={session.id}
-                  className={`${styles.sessionRow} ${session.isToday ? styles.sessionRowToday : ""}`}
-                >
-                  <div className={styles.sessionBody}>
-                    <div className={styles.sessionTop}>
-                      <span className={styles.sessionTitle}>{session.title}</span>
-                      <span
-                        className={`${styles.sessionDay} ${session.isToday ? styles.sessionDayToday : ""}`}
+            {!upcomingLoading && upcomingSessions.length === 0 ? (
+              <p className={styles.panelCopy} style={{ padding: "18px 0" }}>
+                No upcoming sessions scheduled.
+              </p>
+            ) : (
+              <ul className={styles.sessionList}>
+                {upcomingSessions.map((session) => {
+                  const { dayLabel, isToday } = session.scheduledStartAt
+                    ? formatSessionDayLabel(session.scheduledStartAt)
+                    : { dayLabel: session.dateLabel || "Upcoming", isToday: false };
+                  const timeLabel = session.scheduledStartAt
+                    ? formatSessionTimeLabel(session.scheduledStartAt)
+                    : "";
+                  const clientName = session.clientName || "Seeker";
+                  return (
+                    <li
+                      key={session.id}
+                      className={`${styles.sessionRow} ${isToday ? styles.sessionRowToday : ""}`}
+                    >
+                      <Link
+                        href={`/expert/requests/${encodeURIComponent(session.id)}/`}
+                        className={styles.sessionBody}
+                        style={{ textDecoration: "none", color: "inherit", display: "block" }}
                       >
-                        {session.dayLabel}
-                      </span>
-                    </div>
-                    <p className={styles.sessionClient}>
-                      with {session.client} · {session.timeLabel}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ul>
+                        <div className={styles.sessionTop}>
+                          <span className={styles.sessionTitle}>{session.title || "Consultation"}</span>
+                          <span
+                            className={`${styles.sessionDay} ${isToday ? styles.sessionDayToday : ""}`}
+                          >
+                            {dayLabel}
+                          </span>
+                        </div>
+                        <p className={styles.sessionClient}>
+                          with {clientName}{timeLabel ? ` · ${timeLabel}` : ""}
+                        </p>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </article>
         </div>
 
@@ -558,35 +811,69 @@ export default function ExpertDashboard() {
                 View All
               </Link>
             </div>
-            <p className={styles.unreadHint}>24 completed sessions</p>
+            <p className={styles.unreadHint}>
+              {recentSessionsLoading
+                ? "Loading completed sessions…"
+                : `${completedSessionsCount} completed ${completedSessionsCount === 1 ? "session" : "sessions"}`}
+            </p>
             <div className={styles.panel}>
-              <ul className={styles.panelList}>
-                {RECENT_SESSIONS.map((session) => (
-                  <li key={session.id} className={styles.panelRow}>
-                    <Image
-                      src={session.avatar}
-                      alt={session.client}
-                      width={40}
-                      height={40}
-                      className={styles.panelAvatar}
-                    />
-                    <div className={styles.panelBody}>
-                      <div className={styles.panelTop}>
-                        <span className={styles.panelTitle}>{session.client}</span>
-                        <span className={styles.sessionStatusPill}>{session.status}</span>
-                      </div>
-                      <p className={styles.panelCopy}>{session.sessionTitle}</p>
-                      <div className={styles.sessionMetaRow}>
-                        <span>{session.dateLabel}</span>
-                        <span className={styles.metaDot}>•</span>
-                        <span>{session.durationLabel}</span>
-                        <span className={styles.metaDot}>•</span>
-                        <span className={styles.sessionPayoutVal}>{session.payout}</span>
-                      </div>
-                    </div>
-                  </li>
-                ))}
-              </ul>
+              {!recentSessionsLoading && recentSessions.length === 0 ? (
+                <p className={styles.panelCopy} style={{ padding: "18px 16px" }}>
+                  No completed sessions yet.
+                </p>
+              ) : (
+                <ul className={styles.panelList}>
+                  {recentSessions.map((session) => {
+                    const clientName = session.clientName || "Seeker";
+                    const avatarSrc = resolveReviewAvatarUrl(session.clientAvatar);
+                    const dateLabel = session.scheduledStartAt
+                      ? new Date(session.scheduledStartAt).toLocaleDateString("en-IN", {
+                          day: "numeric",
+                          month: "short",
+                          year: "numeric",
+                        })
+                      : session.dateLabel;
+                    const durationLabel =
+                      session.scheduledStartAt && session.scheduledEndAt
+                        ? formatSessionDuration(session.scheduledStartAt, session.scheduledEndAt)
+                        : session.durationLabel;
+                    const payoutRupees = session.price || 0;
+                    return (
+                      <li key={session.id}>
+                        <Link
+                          href={`/expert/requests/${encodeURIComponent(session.id)}/`}
+                          className={`${styles.panelRow} ${styles.panelRowLink}`}
+                        >
+                          <Image
+                            src={avatarSrc}
+                            alt={clientName}
+                            width={40}
+                            height={40}
+                            unoptimized
+                            className={styles.panelAvatar}
+                          />
+                          <div className={styles.panelBody}>
+                            <div className={styles.panelTop}>
+                              <span className={styles.panelTitle}>{clientName}</span>
+                              <span className={styles.sessionStatusPill}>Completed</span>
+                            </div>
+                            <p className={styles.panelCopy}>{session.title || "Consultation"}</p>
+                            <div className={styles.sessionMetaRow}>
+                              <span>{dateLabel}</span>
+                              <span className={styles.metaDot}>•</span>
+                              <span>{durationLabel}</span>
+                              <span className={styles.metaDot}>•</span>
+                              <span className={styles.sessionPayoutVal}>
+                                {formatExpertCurrency(payoutRupees)}
+                              </span>
+                            </div>
+                          </div>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
             </div>
           </section>
 
