@@ -10,6 +10,15 @@ import {
 } from '../../controllers/seeker/seekerController.js';
 import { protectSeeker, optionalProtectSeeker } from '../../middleware/seeker/seekerAuthMiddleware.js';
 import { getFeaturedMatches, getSeekerDiscover } from '../../controllers/seeker/seekerMatchController.js';
+import {
+  getDashboardSummary,
+  getTrendingCategoriesHandler,
+} from '../../controllers/seeker/seekerDashboardController.js';
+import {
+  createTopupOrder,
+  getWallet,
+  verifyTopupPayment,
+} from '../../controllers/seeker/seekerWalletController.js';
 
 const router = express.Router();
 
@@ -44,6 +53,11 @@ const upload = multer({
 });
 
 router.get('/me', protectSeeker, getProfile);
+router.get('/dashboard-summary', protectSeeker, getDashboardSummary);
+router.get('/trending-categories', protectSeeker, getTrendingCategoriesHandler);
+router.get('/wallet', protectSeeker, getWallet);
+router.post('/wallet/topup/order', protectSeeker, createTopupOrder);
+router.post('/wallet/topup/verify', protectSeeker, verifyTopupPayment);
 router.get('/featured-matches', protectSeeker, getFeaturedMatches);
 router.get('/discover', protectSeeker, getSeekerDiscover);
 router.put('/profile', protectSeeker, upload.single('profilePhoto'), updateProfile);

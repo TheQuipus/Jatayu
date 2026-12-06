@@ -30,6 +30,7 @@ import { exportAccountData, logoutCurrentSession, softDeleteAccount } from '../c
 import { getSecurity, updateTwoFactor, updatePassword, logoutOtherSessions, revokeSession, requestContactVerification, verifyContact, getNotificationPreferences, updateNotificationPreferences } from '../controllers/expertSecurityController.js';
 import { calendarCallback, connectCalendar, getCalendarConnections, removeCalendarConnection, syncCalendarNow } from '../controllers/expertCalendarController.js';
 import { getEarnings } from '../controllers/expertEarningsController.js';
+import { getDashboardSummary } from '../controllers/expertDashboardController.js';
 import {
   createSampleAnswer,
   deleteSampleAnswer,
@@ -90,6 +91,7 @@ const protectIdleExempt = protectExpertRoute({ exemptIdle: true });
 
 // Profile endpoints
 router.get('/me', protect, getProfile);
+router.get('/dashboard-summary', protect, getDashboardSummary);
 router.get('/sample-answers', protect, getSampleAnswers);
 router.post('/sample-answers/ai-improve', protect, improveSampleAnswer);
 router.post('/sample-answers', protect, createSampleAnswer);

@@ -169,7 +169,9 @@ export default function ExpertActivityTimeline({
               const isApproval = highlightEventTypes.includes(entry.eventType);
               const isInteractive = Boolean(
                 onSelectEvent &&
-                (entry.bookingId || entry.filterGroup === "wallet"),
+                (entry.filterGroup === "wallet" ||
+                  entry.filterGroup === "sessions" ||
+                  entry.bookingId),
               );
               const amountLabel = entry.amountDisplay || formatTimelineAmount(entry.amountPaise);
               const amountToneClass = entry.amountTone
@@ -203,9 +205,9 @@ export default function ExpertActivityTimeline({
                     }}
                     title={
                       isInteractive
-                        ? entry.bookingId
-                          ? "View booking in Session History"
-                          : "View Wallet & Credits"
+                        ? entry.filterGroup === "wallet"
+                          ? "View Wallet & Credits"
+                          : "View in Session History"
                         : undefined
                     }
                   >
