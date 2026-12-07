@@ -188,7 +188,7 @@ export default function RegisterStep({
     <section className={register.registerCard}>
       <RegisterLeftPanel />
 
-      <div className={register.registerRight}>
+      <div className={`${register.registerRight} ${register.registerRightScroll} ${styles.registerPanel}`}>
         <p className={styles.registerFormIntro}>
           Enter your details to register as a seeker
         </p>
