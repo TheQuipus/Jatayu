@@ -699,10 +699,15 @@ export default function Expert({
     if (seeker || normalizedPath !== "/expert") return;
 
     if (window.location.hash === "#from-home") {
+      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+      const frame = window.requestAnimationFrame(() => {
+        window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+      });
       setTimeout(() => {
         setShouldShowBreadcrumb(true);
       }, 0);
       window.history.replaceState(null, "", window.location.pathname);
+      return () => window.cancelAnimationFrame(frame);
     }
   }, [seeker]);
 

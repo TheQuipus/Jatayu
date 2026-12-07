@@ -67,7 +67,12 @@ export default function TopNavbar() {
 
   const handleOurExpertsClick = () => {
     setIsOpen(false);
-    router.push("/expert/#from-home");
+    const normalizedPath = pathname?.replace(/\/$/, "") ?? "";
+    if (normalizedPath === "/expert") {
+      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+      return;
+    }
+    router.push("/expert/#from-home", { scroll: true });
   };
 
   const onboarding = isOnboardingPath(pathname);
