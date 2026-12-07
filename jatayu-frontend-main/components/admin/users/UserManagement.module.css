@@ -846,11 +846,16 @@
   .table th {
     padding: var(--admin-table-cell-y, 10px) var(--admin-table-cell-x, 14px);
     font-size: var(--admin-text-xs, 12px);
+    white-space: nowrap;
+    word-break: normal;
+    overflow-wrap: normal;
   }
 
   .table td {
     padding: var(--admin-table-cell-y, 10px) var(--admin-table-cell-x, 14px);
     font-size: var(--admin-text-base, 14px);
+    word-break: normal;
+    overflow-wrap: break-word;
   }
 
   .thFilterSelect {
@@ -1050,10 +1055,27 @@
     -webkit-overflow-scrolling: touch;
   }
 
+  .table {
+    width: max-content;
+    min-width: 100%;
+  }
+
   .table th,
   .table td {
     padding: var(--admin-table-cell-y, 10px) var(--admin-table-cell-x, 12px);
-    font-size: var(--admin-text-sm, 13px);
+  }
+
+  .table th {
+    white-space: nowrap;
+    word-break: normal;
+    overflow-wrap: normal;
+    font-size: clamp(10px, 1.5vw, 12px);
+  }
+
+  .table td {
+    word-break: normal;
+    overflow-wrap: break-word;
+    font-size: clamp(12px, 1.8vw, 13px);
   }
 
   .thFilterSelect {
