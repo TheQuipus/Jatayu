@@ -68,7 +68,7 @@ export default async function SeekerExpertPage({ params }: SeekerExpertPageProps
       <SectionWithGrid color="#fff">
         <ExpertDetail expert={expert} seeker />
       </SectionWithGrid>
-      <SectionWithGrid color="#17191E">
+      <SectionWithGrid color="#fff">
         <RelatedExperts expert={expert} seeker />
       </SectionWithGrid>
     </main>

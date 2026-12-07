@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import ExpertCard from "@/components/ui/ExpertCard";
+import HeroLines from "@/components/ui/HeroLines";
 import { getRelatedExperts, expertiseTags, type Expert, type ExpertiseTag } from "@/lib/experts";
 import { useBookmarks } from "@/lib/useBookmarks";
 import styles from "@/components/homepage/Services.module.css";
@@ -88,8 +89,8 @@ export default function RelatedExperts({ expert, seeker = false }: RelatedExpert
   return (
     <>
       <section
-        className={`${styles.services} ${seeker ? styles.servicesSeeker : ""} dark`}
-        data-nav-surface="dark"
+        className={`${styles.services} ${seeker ? styles.servicesSeeker : ""} lightfold`}
+        data-nav-surface="light"
       >
         <div className={`container ${styles.servicesInner}`}>
           <div className={`${styles.speaks} ${styles.speaksFirst}`}>
@@ -147,6 +148,7 @@ export default function RelatedExperts({ expert, seeker = false }: RelatedExpert
           </div>
         </div>
       </section>
+      {!seeker && <HeroLines rotate180 color="#D63614" />}
     </>
   );
 }
