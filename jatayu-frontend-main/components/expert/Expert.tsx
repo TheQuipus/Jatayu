@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Bookmark, ChevronDown, Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import ExpertCard from "../ui/ExpertCard";
+import HeroLines from "../ui/HeroLines";
 import ExpertFilterSection from "./ExpertFilterSection";
 import PriceFilterSection from "./PriceFilterSection";
 
@@ -1066,6 +1067,7 @@ export default function Expert({
           </div>
         </div>
       </section>
+      {!seeker && <HeroLines rotate180 color="#D63614" />}
     </>
   );
 }
