@@ -269,6 +269,23 @@ export const createOpenApiDocument = ({ serverUrl = '/' } = {}) => ({
         parameters: [idParameter('bookingId', 'Booking/request ID')], requestBody: jsonBody(),
       }),
     },
+    '/api/expert/requests/{bookingId}/cancellation-preview': {
+      get: operation({
+        tag: 'Expert',
+        summary: 'Preview expert session cancellation eligibility, notice warning, and client refund breakdown',
+        security: bearerSecurity,
+        parameters: [idParameter('bookingId', 'Confirmed booking ID')],
+      }),
+    },
+    '/api/expert/requests/{bookingId}/cancel': {
+      post: operation({
+        tag: 'Expert',
+        summary: 'Cancel an accepted session as the assigned expert, release slot, and refund seeker',
+        security: bearerSecurity,
+        parameters: [idParameter('bookingId', 'Confirmed booking ID')],
+        requestBody: jsonBody('reasonCode (scheduling_conflict, emergency_unavailability, technical_issue, outside_expertise, other), reasonNotes (required), optional idempotencyKey'),
+      }),
+    },
     '/api/expert/requests/{bookingId}/transcription/start': {
       post: operation({
         tag: 'Transcription', summary: 'Start Agora live transcription as the assigned expert', security: bearerSecurity,

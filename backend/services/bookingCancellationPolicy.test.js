@@ -41,6 +41,35 @@ test('getBookingCancellationConfig reads admin Settings and falls back on invali
     freeWindowHours: 36,
     freeRefundPercent: 95,
     lateRefundPercent: DEFAULT_BOOKING_CANCELLATION_CONFIG.lateRefundPercent,
+    seeker: {
+      freeWindowHours: 36,
+      freeRefundPercent: 95,
+      lateRefundPercent: DEFAULT_BOOKING_CANCELLATION_CONFIG.seeker.lateRefundPercent,
+    },
+    expert: {
+      minNoticeHours: DEFAULT_BOOKING_CANCELLATION_CONFIG.expert.minNoticeHours,
+      allowInsideJoinWindow: DEFAULT_BOOKING_CANCELLATION_CONFIG.expert.allowInsideJoinWindow,
+      seekerRefundPercent: DEFAULT_BOOKING_CANCELLATION_CONFIG.expert.seekerRefundPercent,
+      penaltyEnabled: DEFAULT_BOOKING_CANCELLATION_CONFIG.expert.penaltyEnabled,
+    },
+  });
+});
+
+test('getBookingCancellationConfig loads EXPERT_CANCELLATION_* settings and falls back cleanly', async (t) => {
+  t.mock.method(Setting, 'findByPk', async (key) => {
+    if (key === 'EXPERT_CANCELLATION_MIN_NOTICE_HOURS') return { value: '12' };
+    if (key === 'EXPERT_CANCELLATION_ALLOW_INSIDE_JOIN_WINDOW') return { value: 'true' };
+    if (key === 'EXPERT_CANCELLATION_SEEKER_REFUND_PERCENT') return { value: '80' };
+    if (key === 'EXPERT_CANCELLATION_PENALTY_ENABLED') return { value: 'invalid-bool' };
+    return null;
+  });
+
+  const cfg = await getBookingCancellationConfig();
+  assert.deepEqual(cfg.expert, {
+    minNoticeHours: 12,
+    allowInsideJoinWindow: true,
+    seekerRefundPercent: 80,
+    penaltyEnabled: DEFAULT_BOOKING_CANCELLATION_CONFIG.expert.penaltyEnabled,
   });
 });
 
@@ -191,18 +220,79 @@ test('calculateCancellationPolicy performs proportional 50/50 split with seeker-
   assert.equal(floorPolicy.refundCashPaise, 100);
 });
 
-test('calculateCancellationPolicy supports modular provider override (expert/admin 100%)', () => {
+test('calculateCancellationPolicy supports modular expert/provider cancellation rules, join-window lock, and notice metadata', () => {
   const startMs = Date.parse('2026-12-10T12:00:00.000Z');
   const booking = makeBooking({ scheduledStartAt: new Date(startMs).toISOString() });
-  const policy = calculateCancellationPolicy({
+
+  // Confirmed booking 20m before start (before 15m join window, inside 24h notice) -> eligible + penaltyFlagged
+  const lateNotice = calculateCancellationPolicy({
+    booking,
+    now: new Date(startMs - 20 * 60_000),
+    actorRole: 'expert',
+  });
+  assert.equal(lateNotice.eligible, true);
+  assert.equal(lateNotice.tier, 'provider_cancelled');
+  assert.equal(lateNotice.refundPercentage, 100);
+  assert.equal(lateNotice.refundCashPaise, 59000);
+  assert.equal(lateNotice.isLateCancellation, true);
+  assert.equal(lateNotice.penaltyFlagged, true);
+
+  // Confirmed booking 30h before start (outside 24h notice) -> eligible + not late
+  const earlyNotice = calculateCancellationPolicy({
+    booking,
+    now: new Date(startMs - 30 * 3600_000),
+    actorRole: 'expert',
+  });
+  assert.equal(earlyNotice.eligible, true);
+  assert.equal(earlyNotice.isLateCancellation, false);
+  assert.equal(earlyNotice.penaltyFlagged, false);
+
+  // Inside 15m join window with default allowInsideJoinWindow=false -> BOOKING_SESSION_ACTIVE
+  const lockedInsideJoin = calculateCancellationPolicy({
     booking,
     now: new Date(startMs - 5 * 60_000),
     actorRole: 'expert',
   });
-  assert.equal(policy.eligible, true);
-  assert.equal(policy.tier, 'provider_cancelled');
-  assert.equal(policy.refundPercentage, 100);
-  assert.equal(policy.refundCashPaise, 59000);
+  assert.equal(lockedInsideJoin.eligible, false);
+  assert.equal(lockedInsideJoin.ineligibleReasonCode, 'BOOKING_SESSION_ACTIVE');
+
+  // Inside 15m join window when allowInsideJoinWindow=true -> eligible
+  const allowedInsideJoin = calculateCancellationPolicy({
+    booking,
+    now: new Date(startMs - 5 * 60_000),
+    actorRole: 'expert',
+    config: {
+      ...DEFAULT_BOOKING_CANCELLATION_CONFIG,
+      expert: {
+        ...DEFAULT_BOOKING_CANCELLATION_CONFIG.expert,
+        allowInsideJoinWindow: true,
+        penaltyEnabled: false,
+      },
+    },
+  });
+  assert.equal(allowedInsideJoin.eligible, true);
+  assert.equal(allowedInsideJoin.tier, 'provider_cancelled');
+  assert.equal(allowedInsideJoin.isLateCancellation, true);
+  assert.equal(allowedInsideJoin.penaltyFlagged, false);
+
+  // Pending / awaiting_expert request -> BOOKING_USE_DECLINE_FLOW
+  const awaitingExpert = calculateCancellationPolicy({
+    booking: makeBooking({ status: 'awaiting_expert', scheduledStartAt: new Date(startMs).toISOString() }),
+    now: new Date(startMs - 30 * 3600_000),
+    actorRole: 'expert',
+  });
+  assert.equal(awaitingExpert.eligible, false);
+  assert.equal(awaitingExpert.ineligibleReasonCode, 'BOOKING_USE_DECLINE_FLOW');
+
+  // Admin override remains eligible inside join window
+  const adminPolicy = calculateCancellationPolicy({
+    booking,
+    now: new Date(startMs - 5 * 60_000),
+    actorRole: 'admin',
+  });
+  assert.equal(adminPolicy.eligible, true);
+  assert.equal(adminPolicy.tier, 'provider_cancelled');
+  assert.equal(adminPolicy.refundPercentage, 100);
 });
 
 test('expertNotificationCategory routes booking.cancelled to sessionRequests', () => {

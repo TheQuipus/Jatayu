@@ -324,6 +324,8 @@ test("SeekerCancelModal implements preview, reason codes, mandatory Other notes,
   assert.equal(src.includes("Original Paid"), false);
   assert.ok(src.includes("Paid Amount"));
   assert.ok(src.includes("Wrong date or Session type"));
+  assert.equal(src.includes("Gateway"), false);
+  assert.equal(src.includes("gateway"), false);
 });
 
 test("BookingDetailInfo, BookingDetail, Terms, ExpertRequestDetail, and BookingCalendar wire cancellation cleanly", () => {
@@ -346,6 +348,8 @@ test("BookingDetailInfo, BookingDetail, Terms, ExpertRequestDetail, and BookingC
   assert.ok(detailInfo.includes("Note:"));
   assert.ok(detailInfo.includes("Cancelled on:"));
   assert.match(detailInfo, /showNote &&/);
+  assert.ok(detailInfo.includes("Refund Amount"));
+  assert.equal(detailInfo.includes("Gateway Refund"), false);
   assert.doesNotMatch(detailInfo, /\/terms-of-service\//);
   assert.ok(detailInfo.includes("/terms/#cancellations"));
   assert.doesNotMatch(detailInfo, /Cancelled due to an unforeseen schedule conflict by the expert\./);

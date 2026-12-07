@@ -51,6 +51,16 @@ export type BookingSettings = {
   pokeMaxCount: number;
 };
 
+export type CancellationPolicySettings = {
+  seekerFreeWindowHours: number;
+  seekerFreeRefundPercent: number;
+  seekerLateRefundPercent: number;
+  expertMinNoticeHours: number;
+  expertAllowInsideJoinWindow: boolean;
+  expertSeekerRefundPercent: number;
+  expertPenaltyEnabled: boolean;
+};
+
 export type CommunicationSettings = {
   agoraEnabled: boolean;
   agoraAppId: string;
@@ -150,6 +160,7 @@ export type AdminSettings = {
   smtp: SmtpSettings;
   payment: PaymentSettings;
   booking: BookingSettings;
+  cancellationPolicy: CancellationPolicySettings;
   communication: CommunicationSettings;
   auth: AuthCredentialsSettings;
   ai: AiSettings;
@@ -163,6 +174,7 @@ export type SettingsSection =
   | "auth"
   | "payment"
   | "booking"
+  | "cancellation-policy"
   | "communication"
   | "ai"
   | "security"
@@ -182,6 +194,11 @@ export const SETTINGS_SECTIONS: {
   },
   { id: "payment", label: "Payment", description: "Gateway keys, webhooks, and payout mode" },
   { id: "booking", label: "Booking", description: "Booking request and seeker poke controls" },
+  {
+    id: "cancellation-policy",
+    label: "Cancellation Policy",
+    description: "Seeker refund tiers, cancellation cutoffs, and expert cancellation rules",
+  },
   { id: "communication", label: "Communication", description: "Agora voice, video, and live chat configuration" },
   { id: "ai", label: "AI Config", description: "AI provider model name and API credentials" },
   { id: "security", label: "Security", description: "Admin, Seeker, and Expert idle wait timeout and session warning controls" },
@@ -274,6 +291,15 @@ export const DEFAULT_ADMIN_SETTINGS: AdminSettings = {
     pokeInitialDelayHours: 1,
     pokeCooldownHours: 4,
     pokeMaxCount: 2,
+  },
+  cancellationPolicy: {
+    seekerFreeWindowHours: 24,
+    seekerFreeRefundPercent: 100,
+    seekerLateRefundPercent: 50,
+    expertMinNoticeHours: 24,
+    expertAllowInsideJoinWindow: false,
+    expertSeekerRefundPercent: 100,
+    expertPenaltyEnabled: true,
   },
   communication: {
     agoraEnabled: false,
@@ -515,6 +541,7 @@ function mergeWithDefaults(partial: Partial<AdminSettings>): AdminSettings {
     smtp: { ...DEFAULT_ADMIN_SETTINGS.smtp, ...partial.smtp },
     payment: { ...DEFAULT_ADMIN_SETTINGS.payment, ...partial.payment },
     booking: { ...DEFAULT_ADMIN_SETTINGS.booking, ...partial.booking },
+    cancellationPolicy: { ...DEFAULT_ADMIN_SETTINGS.cancellationPolicy, ...partial.cancellationPolicy },
     communication: { ...DEFAULT_ADMIN_SETTINGS.communication, ...partial.communication },
     auth: {
       google: { ...DEFAULT_ADMIN_SETTINGS.auth.google, ...partial.auth?.google },

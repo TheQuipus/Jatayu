@@ -831,7 +831,7 @@ ${notes || `1. Valuation & Cap Table:
                                 {isRefundReviewRequired
                                   ? "Refund Under Review"
                                   : booking.paymentStatus === "partially_refunded"
-                                    ? "50% Refunded"
+                                    ? `${booking.refundPercentage ?? 50}% Refunded`
                                     : booking.paymentStatus === "refunded"
                                       ? "Refunded"
                                       : booking.paymentStatus === "refund_pending"
@@ -841,7 +841,7 @@ ${notes || `1. Valuation & Cap Table:
                             </div>
                             {(booking.refundCashAmount || 0) > 0 && (
                               <div className={styles.cancelRefundRow}>
-                                <span>Gateway Refund</span>
+                                <span>Refund Amount</span>
                                 <strong>{formatCurrency(booking.refundCashAmount || 0)}</strong>
                               </div>
                             )}
@@ -1469,7 +1469,7 @@ ${notes || `1. Valuation & Cap Table:
                         : booking.paymentStatus === "refunded"
                           ? "Refunded"
                           : booking.paymentStatus === "partially_refunded"
-                            ? "50% Refunded"
+                            ? `${booking.refundPercentage ?? 50}% Refunded`
                             : booking.paymentStatus === "refund_pending"
                               ? "Refund Processing"
                               : booking.paymentStatus === "refund_failed"

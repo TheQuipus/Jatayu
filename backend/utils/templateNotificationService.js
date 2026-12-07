@@ -169,6 +169,36 @@ export const DEFAULT_TEMPLATES = {
     `,
     smsBody: 'Hi {{name}}, {{seeker_name}} cancelled their {{session_type}} session on {{scheduled_at}}. Your slot is now open.',
   },
+
+  BOOKING_CANCELLED_BY_EXPERT_SEEKER: {
+    subject: 'Your Jatayu session was cancelled by {{expert_name}}',
+    emailBody: `
+      <p>Hello {{name}},</p>
+      <p>We are sorry for the inconvenience — <strong>{{expert_name}}</strong> had to cancel your <strong>{{session_type}}</strong> consultation scheduled for <strong>{{scheduled_at}}</strong>.</p>
+      <p><strong>Refund Summary:</strong> {{refund_summary}}</p>
+      <p><strong>Reason:</strong> {{reason}}</p>
+      <div style="text-align: center; margin: 28px 0;">
+        <a href="{{booking_link}}" style="background-color: #111111; color: #ffffff; padding: 12px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">View Booking Details</a>
+      </div>
+    `,
+    smsBody: 'Hi {{name}}, {{expert_name}} cancelled your Jatayu {{session_type}} session ({{scheduled_at}}). {{refund_summary}}',
+  },
+
+  BOOKING_CANCELLED_BY_EXPERT_EXPERT: {
+    subject: 'Booking cancellation confirmed — {{session_type}} on {{scheduled_at}}',
+    emailBody: `
+      <p>Hello {{name}},</p>
+      <p>Your cancellation of the <strong>{{session_type}}</strong> consultation with <strong>{{seeker_name}}</strong> scheduled for <strong>{{scheduled_at}}</strong> has been confirmed.</p>
+      <p><strong>Client Refund:</strong> {{refund_summary}}</p>
+      <p><strong>Reason:</strong> {{reason}}</p>
+      {{late_notice_warning}}
+      <p>The scheduled time slot has been released.</p>
+      <div style="text-align: center; margin: 28px 0;">
+        <a href="{{booking_link}}" style="background-color: #111111; color: #ffffff; padding: 12px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">View Request Details</a>
+      </div>
+    `,
+    smsBody: 'Hi {{name}}, your cancellation of the {{session_type}} session with {{seeker_name}} ({{scheduled_at}}) is confirmed. {{refund_summary}}',
+  },
 };
 
 /**

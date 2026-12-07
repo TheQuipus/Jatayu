@@ -359,7 +359,7 @@ export default function SeekerCancelModal({
                 </h3>
                 <p className={styles.outcomeDesc}>
                   {isReviewRequired
-                    ? "Your booking has been cancelled and the slot has been released. Any wallet credits used have been restored, and your payment gateway refund has been queued for manual review."
+                    ? "Your booking has been cancelled and the slot has been released. Any wallet credits used have been restored, and your payment refund has been queued for manual review."
                     : cancelResult.message}
                 </p>
 

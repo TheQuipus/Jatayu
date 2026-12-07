@@ -10,6 +10,9 @@ export function formatBookingSessionActiveMessage(joinBeforeMinutes = 15) {
 export const BOOKING_ALREADY_STARTED_MESSAGE =
   'This session has already started and can no longer be cancelled. Please contact support if you need assistance.';
 
+export const BOOKING_USE_DECLINE_FLOW_MESSAGE =
+  'Pending booking requests must be declined using the Decline Request action instead of cancelling a confirmed session.';
+
 export const SEEKER_CANCEL_REASON_CODES = new Set([
   'schedule_conflict',
   'found_alternative',
@@ -18,13 +21,60 @@ export const SEEKER_CANCEL_REASON_CODES = new Set([
   'other',
 ]);
 
+export const EXPERT_CANCEL_REASON_CODES = new Set([
+  'scheduling_conflict',
+  'emergency_unavailability',
+  'technical_issue',
+  'outside_expertise',
+  'other',
+]);
+
 export const CANCELLATION_REASON_LABELS = {
   schedule_conflict: 'Schedule changed / conflict',
   found_alternative: 'No longer need the session',
   booked_by_mistake: 'Wrong date or Session type',
   expert_unresponsive: 'Expert has not responded yet',
+  scheduling_conflict: 'Scheduling conflict',
+  emergency_unavailability: 'Emergency / personal unavailability',
+  technical_issue: 'Technical or connectivity issue',
+  outside_expertise: 'Outside my area of expertise',
   other: 'Other',
 };
+
+function resolvePolicyConfig(config = {}) {
+  const defaultSeeker = DEFAULT_BOOKING_CANCELLATION_CONFIG.seeker;
+  const defaultExpert = DEFAULT_BOOKING_CANCELLATION_CONFIG.expert;
+  const seekerSource = config?.seeker || config || {};
+  const expertSource = config?.expert || {};
+
+  return {
+    seeker: {
+      freeWindowHours: Number.isFinite(Number(seekerSource.freeWindowHours))
+        ? Number(seekerSource.freeWindowHours)
+        : defaultSeeker.freeWindowHours,
+      freeRefundPercent: Number.isFinite(Number(seekerSource.freeRefundPercent))
+        ? Number(seekerSource.freeRefundPercent)
+        : defaultSeeker.freeRefundPercent,
+      lateRefundPercent: Number.isFinite(Number(seekerSource.lateRefundPercent))
+        ? Number(seekerSource.lateRefundPercent)
+        : defaultSeeker.lateRefundPercent,
+    },
+    expert: {
+      minNoticeHours: Number.isFinite(Number(expertSource.minNoticeHours))
+        ? Number(expertSource.minNoticeHours)
+        : defaultExpert.minNoticeHours,
+      allowInsideJoinWindow: typeof expertSource.allowInsideJoinWindow === 'boolean'
+        ? expertSource.allowInsideJoinWindow
+        : defaultExpert.allowInsideJoinWindow,
+      seekerRefundPercent: Number.isFinite(Number(expertSource.seekerRefundPercent))
+        ? Number(expertSource.seekerRefundPercent)
+        : defaultExpert.seekerRefundPercent,
+      penaltyEnabled: typeof expertSource.penaltyEnabled === 'boolean'
+        ? expertSource.penaltyEnabled
+        : defaultExpert.penaltyEnabled,
+    },
+  };
+}
 
 function computeTenderSplit(booking, refundPercentage) {
   const consultationFee = Math.max(0, Number(booking.consultationFee || 0));
@@ -109,13 +159,33 @@ export function calculateCancellationPolicy({
   agoraConfig = { joinBeforeMinutes: 15 },
   actorRole = 'seeker',
 }) {
+  const { seeker: seekerConfig, expert: expertConfig } = resolvePolicyConfig(config);
   const nowMs = now instanceof Date ? now.getTime() : new Date(now).getTime();
   const scheduledStartMs = new Date(booking.scheduledStartAt).getTime();
   const scheduledEndMs = new Date(booking.scheduledEndAt).getTime();
   const parsedJoinBefore = Number(agoraConfig?.joinBeforeMinutes);
   const joinBeforeMinutes = Number.isFinite(parsedJoinBefore) && parsedJoinBefore > 0 ? parsedJoinBefore : 15;
   const opensAtMs = scheduledStartMs - joinBeforeMinutes * 60_000;
-  const cutoffMs = booking.status === 'confirmed' ? opensAtMs : scheduledStartMs;
+  const cutoffMs = actorRole === 'expert'
+    ? (expertConfig.allowInsideJoinWindow ? scheduledStartMs : opensAtMs)
+    : (booking.status === 'confirmed' ? opensAtMs : scheduledStartMs);
+  const rawHoursUntilStart = Number.isFinite(scheduledStartMs)
+    ? Math.max(0, Number(((scheduledStartMs - nowMs) / 3600_000).toFixed(2)))
+    : 0;
+  const expertMeta = actorRole === 'expert'
+    ? {
+      minNoticeHours: expertConfig.minNoticeHours,
+      allowInsideJoinWindow: expertConfig.allowInsideJoinWindow,
+      isLateCancellation: Number.isFinite(scheduledStartMs)
+        ? Math.max(0, scheduledStartMs - nowMs) < expertConfig.minNoticeHours * 3600_000
+        : false,
+      penaltyFlagged: Boolean(
+        expertConfig.penaltyEnabled
+        && Number.isFinite(scheduledStartMs)
+        && Math.max(0, scheduledStartMs - nowMs) < expertConfig.minNoticeHours * 3600_000,
+      ),
+    }
+    : {};
 
   if (booking.status === 'cancelled') {
     return {
@@ -123,9 +193,10 @@ export function calculateCancellationPolicy({
       ineligibleReasonCode: 'BOOKING_ALREADY_CANCELLED',
       tier: booking.cancellationTier || null,
       refundPercentage: booking.refundPercentage ?? 0,
-      freeWindowHours: config.freeWindowHours,
+      freeWindowHours: seekerConfig.freeWindowHours,
       hoursUntilStart: 0,
       cutoffAt: new Date(cutoffMs).toISOString(),
+      ...expertMeta,
       ...computeTenderSplit(booking, 0),
     };
   }
@@ -135,9 +206,10 @@ export function calculateCancellationPolicy({
       ineligibleReasonCode: 'BOOKING_ALREADY_COMPLETED',
       tier: null,
       refundPercentage: 0,
-      freeWindowHours: config.freeWindowHours,
+      freeWindowHours: seekerConfig.freeWindowHours,
       hoursUntilStart: 0,
       cutoffAt: new Date(cutoffMs).toISOString(),
+      ...expertMeta,
       ...computeTenderSplit(booking, 0),
     };
   }
@@ -147,35 +219,53 @@ export function calculateCancellationPolicy({
       ineligibleReasonCode: 'BOOKING_ALREADY_DECLINED',
       tier: null,
       refundPercentage: 0,
-      freeWindowHours: config.freeWindowHours,
+      freeWindowHours: seekerConfig.freeWindowHours,
       hoursUntilStart: 0,
       cutoffAt: new Date(cutoffMs).toISOString(),
+      ...expertMeta,
       ...computeTenderSplit(booking, 0),
     };
   }
-  if (!['awaiting_expert', 'confirmed'].includes(booking.status)) {
+  if (actorRole === 'expert' && booking.status === 'awaiting_expert') {
+    return {
+      eligible: false,
+      ineligibleReasonCode: 'BOOKING_USE_DECLINE_FLOW',
+      ineligibleMessage: BOOKING_USE_DECLINE_FLOW_MESSAGE,
+      tier: null,
+      refundPercentage: 0,
+      freeWindowHours: seekerConfig.freeWindowHours,
+      hoursUntilStart: rawHoursUntilStart,
+      cutoffAt: new Date(cutoffMs).toISOString(),
+      ...expertMeta,
+      ...computeTenderSplit(booking, 0),
+    };
+  }
+  const allowedStatuses = actorRole === 'expert' ? ['confirmed'] : ['awaiting_expert', 'confirmed'];
+  if (!allowedStatuses.includes(booking.status)) {
     return {
       eligible: false,
       ineligibleReasonCode: 'BOOKING_NOT_CANCELLABLE',
       tier: null,
       refundPercentage: 0,
-      freeWindowHours: config.freeWindowHours,
+      freeWindowHours: seekerConfig.freeWindowHours,
       hoursUntilStart: 0,
       cutoffAt: new Date(cutoffMs).toISOString(),
+      ...expertMeta,
       ...computeTenderSplit(booking, 0),
     };
   }
 
-  if (actorRole === 'seeker') {
+  if (actorRole === 'seeker' || actorRole === 'expert') {
     if (Number.isFinite(scheduledEndMs) && nowMs >= scheduledEndMs && booking.status === 'confirmed') {
       return {
         eligible: false,
         ineligibleReasonCode: 'BOOKING_ALREADY_COMPLETED',
         tier: null,
         refundPercentage: 0,
-        freeWindowHours: config.freeWindowHours,
+        freeWindowHours: seekerConfig.freeWindowHours,
         hoursUntilStart: 0,
         cutoffAt: new Date(opensAtMs).toISOString(),
+        ...expertMeta,
         ...computeTenderSplit(booking, 0),
       };
     }
@@ -188,14 +278,16 @@ export function calculateCancellationPolicy({
         joinBeforeMinutes,
         tier: null,
         refundPercentage: 0,
-        freeWindowHours: config.freeWindowHours,
+        freeWindowHours: seekerConfig.freeWindowHours,
         hoursUntilStart: 0,
         cutoffAt: new Date(cutoffMs).toISOString(),
+        ...expertMeta,
         ...computeTenderSplit(booking, 0),
       };
     }
 
-    if (booking.status === 'confirmed' && nowMs >= opensAtMs) {
+    const lockJoinWindow = actorRole === 'seeker' || !expertConfig.allowInsideJoinWindow;
+    if (lockJoinWindow && booking.status === 'confirmed' && nowMs >= opensAtMs) {
       return {
         eligible: false,
         ineligibleReasonCode: 'BOOKING_SESSION_ACTIVE',
@@ -203,9 +295,10 @@ export function calculateCancellationPolicy({
         joinBeforeMinutes,
         tier: null,
         refundPercentage: 0,
-        freeWindowHours: config.freeWindowHours,
-        hoursUntilStart: Math.max(0, Number(((scheduledStartMs - nowMs) / 3600_000).toFixed(2))),
+        freeWindowHours: seekerConfig.freeWindowHours,
+        hoursUntilStart: rawHoursUntilStart,
         cutoffAt: new Date(opensAtMs).toISOString(),
+        ...expertMeta,
         ...computeTenderSplit(booking, 0),
       };
     }
@@ -213,19 +306,22 @@ export function calculateCancellationPolicy({
 
   const msUntilStart = Math.max(0, scheduledStartMs - nowMs);
   const hoursUntilStart = Number((msUntilStart / 3600_000).toFixed(2));
-  const freeWindowMs = config.freeWindowHours * 3600_000;
+  const freeWindowMs = seekerConfig.freeWindowHours * 3600_000;
 
   let tier;
   let refundPercentage;
-  if (actorRole !== 'seeker') {
+  if (actorRole === 'expert') {
     tier = 'provider_cancelled';
-    refundPercentage = config.freeRefundPercent;
+    refundPercentage = expertConfig.seekerRefundPercent;
+  } else if (actorRole !== 'seeker') {
+    tier = 'provider_cancelled';
+    refundPercentage = seekerConfig.freeRefundPercent;
   } else if (booking.status === 'awaiting_expert' || msUntilStart > freeWindowMs) {
     tier = 'free_window';
-    refundPercentage = config.freeRefundPercent;
+    refundPercentage = seekerConfig.freeRefundPercent;
   } else {
     tier = 'late_window';
-    refundPercentage = config.lateRefundPercent;
+    refundPercentage = seekerConfig.lateRefundPercent;
   }
 
   return {
@@ -235,9 +331,10 @@ export function calculateCancellationPolicy({
     joinBeforeMinutes,
     tier,
     refundPercentage,
-    freeWindowHours: config.freeWindowHours,
+    freeWindowHours: seekerConfig.freeWindowHours,
     hoursUntilStart,
     cutoffAt: new Date(cutoffMs).toISOString(),
+    ...expertMeta,
     ...computeTenderSplit(booking, refundPercentage),
   };
 }

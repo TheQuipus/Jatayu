@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
+  Ban,
   Bot,
   CalendarClock,
   CheckCircle2,
@@ -27,6 +28,9 @@ import AiSettingsPanel from "./AiSettingsPanel";
 import AuthCredentialsPanel from "./AuthCredentialsPanel";
 import PaymentSettingsPanel from "./PaymentSettingsPanel";
 import BookingSettingsPanel from "./BookingSettingsPanel";
+import CancellationPolicySettingsPanel, {
+  getCancellationPolicyValidationError,
+} from "./CancellationPolicySettingsPanel";
 import CommunicationSettingsPanel from "./CommunicationSettingsPanel";
 import SmsSettingsPanel from "./SmsSettingsPanel";
 import SmtpSettingsPanel from "./SmtpSettingsPanel";
@@ -83,6 +87,13 @@ export default function AdminSettings({ section }: { section: SettingsSection })
 
   const handleSave = async () => {
     setSaveError(null);
+    if (activeSection === "cancellation-policy") {
+      const validationMsg = getCancellationPolicyValidationError(draft.cancellationPolicy);
+      if (validationMsg) {
+        setSaveError(validationMsg);
+        return;
+      }
+    }
     try {
       if (activeSection === "security") {
         recordAdminActivity(true);
@@ -160,7 +171,7 @@ export default function AdminSettings({ section }: { section: SettingsSection })
             <p className={styles.pageSubtitle}>{sectionMeta.description}</p>
           </div>
           <div className={styles.headerActions}>
-            {activeSection !== "templates" && activeSection !== "security" ? (
+            {activeSection !== "templates" && activeSection !== "security" && activeSection !== "cancellation-policy" ? (
               <SecondaryCTA
                 label="Send Test"
                 showArrow={false}
@@ -231,6 +242,7 @@ export default function AdminSettings({ section }: { section: SettingsSection })
                   {activeSection === "auth" && <KeyRound size={18} />}
                   {activeSection === "payment" && <CreditCard size={18} />}
                   {activeSection === "booking" && <CalendarClock size={18} />}
+                  {activeSection === "cancellation-policy" && <Ban size={18} />}
                   {activeSection === "communication" && <Radio size={18} />}
                   {activeSection === "ai" && <Bot size={18} />}
                   {activeSection === "security" && <ShieldCheck size={18} />}
@@ -276,6 +288,15 @@ export default function AdminSettings({ section }: { section: SettingsSection })
               <BookingSettingsPanel
                 draft={draft.booking}
                 onChange={(booking) => setDraft((current) => ({ ...current, booking }))}
+              />
+            ) : null}
+
+            {activeSection === "cancellation-policy" ? (
+              <CancellationPolicySettingsPanel
+                draft={draft.cancellationPolicy}
+                onChange={(cancellationPolicy) =>
+                  setDraft((current) => ({ ...current, cancellationPolicy }))
+                }
               />
             ) : null}
 

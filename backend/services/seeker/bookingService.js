@@ -811,7 +811,7 @@ function formatRupees(paise) {
   return `₹${(Number(paise || 0) / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
 }
 
-function buildRefundSummaryText(booking, refundOutcome) {
+function buildRefundSummaryText(booking, refundOutcome, walletOwner = 'your Jatayu Wallet') {
   const parts = [];
   if (Number(booking.refundCashAmount || 0) > 0) {
     if (refundOutcome === 'retry_pending') {
@@ -823,7 +823,7 @@ function buildRefundSummaryText(booking, refundOutcome) {
     }
   }
   if (Number(booking.refundCreditsAmount || 0) > 0) {
-    parts.push(`${booking.refundCreditsAmount} credits restored to your Jatayu Wallet`);
+    parts.push(`${booking.refundCreditsAmount} credits restored to ${walletOwner}`);
   }
   return parts.length ? parts.join(' and ') : 'No refund applicable under cancellation policy';
 }
@@ -927,6 +927,96 @@ async function sendBookingCancellationNotifications(booking, { reasonCode, reaso
   await Promise.allSettled(tasks);
 }
 
+async function sendExpertCancellationNotifications(
+  booking,
+  { reasonCode, reasonNotes, refundOutcome, penaltyFlagged = false, minNoticeHours = 24 },
+) {
+  const [seeker, expert] = await Promise.all([
+    Seeker.findByPk(booking.seekerId, { attributes: ['id', 'fullName', 'email', 'phone'] }),
+    Expert.findByPk(booking.expertId, { attributes: ['id', 'fullName'] }),
+  ]);
+  const frontendBase = String(process.env.FRONTEND_URL || process.env.CORS_ORIGIN || 'https://jatayuconnect.in')
+    .split(',')[0]
+    .replace(/\/$/, '');
+  const expertDisplayName = expert?.fullName || booking.expertName || 'your expert';
+  const seekerDisplayName = seeker?.fullName || 'Client';
+  const reasonLabel = CANCELLATION_REASON_LABELS[reasonCode] || reasonCode;
+  const reasonDisplay = reasonNotes ? `${reasonLabel}: ${reasonNotes}` : reasonLabel;
+  const seekerRefundSummary = buildRefundSummaryText(booking, refundOutcome);
+  const expertRefundSummary = buildRefundSummaryText(booking, refundOutcome, "the seeker's Jatayu Wallet");
+  const scheduledAtText = new Date(booking.scheduledStartAt).toLocaleString('en-IN', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: booking.timezone || 'Asia/Kolkata',
+  });
+  const lateNoticeWarning = penaltyFlagged
+    ? `<p style="color: #b45309;"><strong>Late Cancellation Notice:</strong> This session was cancelled within ${minNoticeHours} hours of the scheduled start time and has been logged under platform reliability rules.</p>`
+    : '';
+
+  const tasks = [
+    sendNotification({
+      recipientType: 'seeker',
+      recipientId: booking.seekerId,
+      eventType: 'booking.cancelled',
+      dedupeKey: `booking.cancelled:seeker:${booking.id}`,
+      title: 'Session cancelled by expert',
+      body: `${expertDisplayName} cancelled your ${booking.consultationType} consultation scheduled for ${scheduledAtText}. ${seekerRefundSummary}.`,
+      href: `/seeker/bookings/${booking.id}/`,
+      data: {
+        bookingId: booking.id,
+        status: booking.status,
+        cancelledByRole: 'expert',
+        refundOutcome,
+        refundCashAmount: booking.refundCashAmount,
+        refundCreditsAmount: booking.refundCreditsAmount,
+      },
+    }),
+    sendNotification({
+      recipientType: 'expert',
+      recipientId: booking.expertId,
+      eventType: 'booking.cancelled',
+      dedupeKey: `booking.cancelled:expert:${booking.id}`,
+      title: 'Session cancellation confirmed',
+      body: `You cancelled your ${booking.consultationType} consultation with ${seekerDisplayName} scheduled for ${scheduledAtText}. ${expertRefundSummary}.`,
+      href: `/expert/requests/${booking.id}/`,
+      data: {
+        bookingId: booking.id,
+        status: booking.status,
+        cancelledByRole: 'expert',
+        penaltyFlagged: Boolean(penaltyFlagged),
+      },
+      templateTriggerKey: 'BOOKING_CANCELLED_BY_EXPERT_EXPERT',
+      templateData: {
+        seeker_name: seekerDisplayName,
+        session_type: booking.consultationType,
+        scheduled_at: scheduledAtText,
+        refund_summary: expertRefundSummary,
+        reason: reasonDisplay,
+        late_notice_warning: lateNoticeWarning,
+        booking_link: `${frontendBase}/expert/requests/${booking.id}/`,
+      },
+    }),
+  ];
+
+  if (seeker?.email || seeker?.phone) {
+    tasks.push(triggerNotification('BOOKING_CANCELLED_BY_EXPERT_SEEKER', {
+      email: seeker.email || null,
+      phone: seeker.phone || null,
+      name: seeker.fullName || 'there',
+      data: {
+        expert_name: expertDisplayName,
+        session_type: booking.consultationType,
+        scheduled_at: scheduledAtText,
+        refund_summary: seekerRefundSummary,
+        reason: reasonDisplay,
+        booking_link: `${frontendBase}/seeker/bookings/${booking.id}/`,
+      },
+    }));
+  }
+
+  await Promise.allSettled(tasks);
+}
+
 export async function getSeekerCancellationPreview(seekerId, bookingId) {
   const booking = await Booking.findOne({ where: { id: bookingId, seekerId } });
   if (!booking) throw new Error('BOOKING_NOT_FOUND');
@@ -948,41 +1038,35 @@ export async function getSeekerCancellationPreview(seekerId, bookingId) {
   };
 }
 
-export async function cancelSeekerBooking(seekerId, bookingId, input = {}) {
-  const reasonCode = String(input.reasonCode || '').trim().toLowerCase();
-  const reasonNotes = String(input.reasonNotes || '').trim();
-  const idempotencyKey = input.idempotencyKey ? String(input.idempotencyKey).trim().slice(0, 100) : null;
-
-  if (!SEEKER_CANCEL_REASON_CODES.has(reasonCode)) {
-    throw new Error('INVALID_CANCEL_REASON');
-  }
-  if (reasonCode === 'other' && !reasonNotes) {
-    throw new Error('CANCEL_NOTES_REQUIRED');
-  }
-  if (reasonNotes.length > 1000) {
-    throw new Error('CANCEL_NOTES_TOO_LONG');
-  }
-
-  const [config, agoraConfig, pokeConfig] = await Promise.all([
+export async function executeBookingCancellation({
+  bookingWhere,
+  actorRole,
+  actorId,
+  reasonCode,
+  reasonNotes = '',
+  idempotencyKey = null,
+}) {
+  const [config, agoraConfig] = await Promise.all([
     getBookingCancellationConfig(),
     getAgoraConfig(),
-    getBookingPokeConfig(),
   ]);
 
+  let bookingId = bookingWhere.id;
   let reused = false;
   let needsGatewayRefund = false;
   let policy = null;
 
   await seekerDb.transaction(async (transaction) => {
     const booking = await Booking.findOne({
-      where: { id: bookingId, seekerId },
+      where: bookingWhere,
       transaction,
       lock: transaction.LOCK.UPDATE,
     });
-    if (!booking) throw new Error('BOOKING_NOT_FOUND');
+    if (!booking) throw new Error(actorRole === 'expert' ? 'REQUEST_NOT_FOUND' : 'BOOKING_NOT_FOUND');
+    bookingId = booking.id;
 
     if (booking.status === 'cancelled') {
-      if (booking.cancelledByRole === 'seeker'
+      if (booking.cancelledByRole === actorRole
         && (!idempotencyKey || booking.cancellationIdempotencyKey === idempotencyKey)) {
         reused = true;
         return;
@@ -995,11 +1079,13 @@ export async function cancelSeekerBooking(seekerId, bookingId, input = {}) {
       now: new Date(),
       config,
       agoraConfig,
-      actorRole: 'seeker',
+      actorRole,
     });
     if (!policy.eligible) {
       const error = new Error(policy.ineligibleReasonCode);
       error.cutoffAt = policy.cutoffAt;
+      error.joinBeforeMinutes = policy.joinBeforeMinutes;
+      error.policyMessage = policy.ineligibleMessage;
       throw error;
     }
 
@@ -1007,8 +1093,8 @@ export async function cancelSeekerBooking(seekerId, bookingId, input = {}) {
     booking.status = 'cancelled';
     booking.activeSlotKey = null;
     booking.cancelledAt = new Date();
-    booking.cancelledByRole = 'seeker';
-    booking.cancelledById = seekerId;
+    booking.cancelledByRole = actorRole;
+    booking.cancelledById = actorId;
     booking.cancellationReasonCode = reasonCode;
     booking.cancellationNotes = reasonNotes || null;
     booking.cancellationIdempotencyKey = idempotencyKey;
@@ -1018,7 +1104,12 @@ export async function cancelSeekerBooking(seekerId, bookingId, input = {}) {
     booking.refundCreditsAmount = policy.refundCredits;
 
     if (policy.refundCredits > 0) {
-      await refundBookingCredits(booking, transaction, 'seeker_cancelled', policy.refundCredits);
+      await refundBookingCredits(
+        booking,
+        transaction,
+        actorRole === 'expert' ? 'expert_cancelled' : 'seeker_cancelled',
+        policy.refundCredits,
+      );
     }
 
     if (policy.refundCashPaise > 0) {
@@ -1047,8 +1138,8 @@ export async function cancelSeekerBooking(seekerId, bookingId, input = {}) {
     await booking.save({ transaction });
     await BookingAuditLog.create({
       bookingId: booking.id,
-      actorRole: 'seeker',
-      actorId: seekerId,
+      actorRole,
+      actorId,
       action: 'booking.cancelled',
       previousStatus,
       newStatus: 'cancelled',
@@ -1061,6 +1152,11 @@ export async function cancelSeekerBooking(seekerId, bookingId, input = {}) {
         refundCredits: policy.refundCredits,
         deductionPaise: policy.deductionPaise,
         idempotencyKey,
+        ...(actorRole === 'expert' ? {
+          minNoticeHours: policy.minNoticeHours,
+          isLateCancellation: policy.isLateCancellation,
+          penaltyFlagged: policy.penaltyFlagged,
+        } : {}),
       },
     }, { transaction });
   });
@@ -1073,7 +1169,7 @@ export async function cancelSeekerBooking(seekerId, bookingId, input = {}) {
   }
 
   const refreshed = await Booking.findOne({
-    where: { id: bookingId, seekerId },
+    where: bookingWhere,
     include: ['payments'],
   });
 
@@ -1095,14 +1191,56 @@ export async function cancelSeekerBooking(seekerId, bookingId, input = {}) {
     void cancelBookingExternalCalendars(refreshed).catch((error) => {
       console.error('Calendar cancel sync error:', error.message);
     });
-    void sendBookingCancellationNotifications(refreshed, {
-      reasonCode,
-      reasonNotes,
-      refundOutcome,
-    }).catch((error) => {
+    const notifyPromise = actorRole === 'expert'
+      ? sendExpertCancellationNotifications(refreshed, {
+        reasonCode,
+        reasonNotes,
+        refundOutcome,
+        penaltyFlagged: policy?.penaltyFlagged,
+        minNoticeHours: policy?.minNoticeHours,
+      })
+      : sendBookingCancellationNotifications(refreshed, {
+        reasonCode,
+        reasonNotes,
+        refundOutcome,
+      });
+    void notifyPromise.catch((error) => {
       console.error('Cancellation notification error:', error.message);
     });
   }
+
+  return {
+    booking: refreshed,
+    refundOutcome,
+    reused,
+    policy,
+  };
+}
+
+export async function cancelSeekerBooking(seekerId, bookingId, input = {}) {
+  const reasonCode = String(input.reasonCode || '').trim().toLowerCase();
+  const reasonNotes = String(input.reasonNotes || '').trim();
+  const idempotencyKey = input.idempotencyKey ? String(input.idempotencyKey).trim().slice(0, 100) : null;
+
+  if (!SEEKER_CANCEL_REASON_CODES.has(reasonCode)) {
+    throw new Error('INVALID_CANCEL_REASON');
+  }
+  if (reasonCode === 'other' && !reasonNotes) {
+    throw new Error('CANCEL_NOTES_REQUIRED');
+  }
+  if (reasonNotes.length > 1000) {
+    throw new Error('CANCEL_NOTES_TOO_LONG');
+  }
+
+  const pokeConfig = await getBookingPokeConfig();
+  const { booking: refreshed, refundOutcome, reused } = await executeBookingCancellation({
+    bookingWhere: { id: bookingId, seekerId },
+    actorRole: 'seeker',
+    actorId: seekerId,
+    reasonCode,
+    reasonNotes,
+    idempotencyKey,
+  });
 
   return {
     booking: {

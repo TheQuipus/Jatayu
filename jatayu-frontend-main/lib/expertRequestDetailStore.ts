@@ -234,7 +234,28 @@ export function mapExpertRequestDetail(raw: Record<string, unknown>): RequestDet
   const history: RequestDetailHistoryEvent[] = [{ id: "submitted", title: "Request submitted", timestamp: formatTimestamp(submittedAt), description: `${clientName} submitted this booking request.`, actor: clientName }];
   if (payment.status || raw.paymentStatus) history.push({ id: "payment", title: "Payment updated", timestamp: formatTimestamp(payment.paidAt || payment.verifiedAt || raw.createdAt), description: `Payment status: ${String(raw.paymentStatus || payment.status).replaceAll("_", " ")}.`, actor: "System" });
   if (raw.expertRespondedAt) history.push({ id: "response", title: status === "declined" ? "Request declined" : "Request accepted", timestamp: formatTimestamp(raw.expertRespondedAt), description: status === "declined" ? String(raw.declineReasonNotes || raw.declineReasonCode || "Request declined by expert.") : "The expert accepted and confirmed the session.", actor: "Expert" });
-  if (raw.cancelledAt) history.push({ id: "cancelled", title: raw.cancelledByRole === "seeker" ? "Cancelled by Seeker" : "Booking cancelled", timestamp: formatTimestamp(raw.cancelledAt), description: String(raw.cancellationNotes || (raw.cancellationReasonCode ? String(raw.cancellationReasonCode).replaceAll("_", " ") : "Booking cancelled.")), actor: raw.cancelledByRole === "seeker" ? clientName : "System" });
+  if (raw.cancelledAt) {
+    const cancelActor = raw.cancelledByRole === "expert"
+      ? "Expert"
+      : raw.cancelledByRole === "seeker"
+        ? "Seeker"
+        : "System";
+    const cancelTitle = raw.cancelledByRole === "seeker"
+      ? "Cancelled by Seeker"
+      : raw.cancelledByRole === "expert"
+        ? "Cancelled by Expert"
+        : "Booking cancelled";
+    history.push({
+      id: "cancelled",
+      title: cancelTitle,
+      timestamp: formatTimestamp(raw.cancelledAt),
+      description: String(
+        raw.cancellationNotes
+        || (raw.cancellationReasonCode ? formatCancellationReasonCode(String(raw.cancellationReasonCode)) : "Booking cancelled."),
+      ),
+      actor: cancelActor,
+    });
+  }
   if (status === "completed") history.push({ id: "completed", title: "Session completed", timestamp: formatTimestamp(raw.scheduledEndAt), description: "The scheduled consultation duration ended.", actor: "System" });
   const reasonCode = raw.cancellationReasonCode
     ? String(raw.cancellationReasonCode)

@@ -8,6 +8,7 @@ import {
 } from '../../models/index.js';
 import {
   completeEndedBookings,
+  executeBookingCancellation,
   refundBookingCredits,
   requestBookingRefund,
 } from '../seeker/bookingService.js';
@@ -15,7 +16,12 @@ import {
   EXPERT_REQUEST_NEW_WINDOW_MS,
   EXPERT_REQUEST_RESPONSE_WINDOW_MS,
 } from '../../config/expertRequests.js';
-import { getAgoraSessionAccess } from '../agoraService.js';
+import { getBookingCancellationConfig } from '../../config/bookingCancellation.js';
+import { getAgoraConfig, getAgoraSessionAccess } from '../agoraService.js';
+import {
+  EXPERT_CANCEL_REASON_CODES,
+  calculateCancellationPolicy,
+} from '../bookingCancellationPolicy.js';
 import { syncBookingToExternalCalendars } from '../expertCalendarService.js';
 
 const DECLINE_REASON_CODES = new Set([
@@ -265,6 +271,67 @@ export async function decideExpertRequest(expertId, bookingId, input) {
   return {
     ...serializeExpertRequest(booking),
     sessionAccess: await getAgoraSessionAccess(booking),
+  };
+}
+
+export async function getExpertCancellationPreview(expertId, bookingId) {
+  await ensureExpert(expertId);
+  const booking = await Booking.findOne({ where: { id: bookingId, expertId } });
+  if (!booking) throw new Error('REQUEST_NOT_FOUND');
+
+  const [config, agoraConfig] = await Promise.all([
+    getBookingCancellationConfig(),
+    getAgoraConfig(),
+  ]);
+
+  const policy = calculateCancellationPolicy({
+    booking,
+    now: new Date(),
+    config,
+    agoraConfig,
+    actorRole: 'expert',
+  });
+
+  return {
+    bookingId: booking.id,
+    status: booking.status,
+    ...policy,
+  };
+}
+
+export async function cancelExpertBooking(expertId, bookingId, input = {}) {
+  await ensureExpert(expertId);
+  const reasonCode = String(input.reasonCode || '').trim().toLowerCase();
+  const reasonNotes = String(input.reasonNotes || '').trim();
+  const idempotencyKey = input.idempotencyKey ? String(input.idempotencyKey).trim().slice(0, 100) : null;
+
+  if (!EXPERT_CANCEL_REASON_CODES.has(reasonCode)) {
+    throw new Error('INVALID_CANCEL_REASON');
+  }
+  if (!reasonNotes) {
+    throw new Error('CANCEL_NOTES_REQUIRED');
+  }
+  if (reasonNotes.length > 1000) {
+    throw new Error('CANCEL_NOTES_TOO_LONG');
+  }
+
+  const { refundOutcome, reused } = await executeBookingCancellation({
+    bookingWhere: { id: bookingId, expertId },
+    actorRole: 'expert',
+    actorId: expertId,
+    reasonCode,
+    reasonNotes,
+    idempotencyKey,
+  });
+
+  const booking = await loadExpertRequest(expertId, bookingId);
+  return {
+    request: {
+      ...serializeExpertRequest(booking),
+      sessionAccess: await getAgoraSessionAccess(booking),
+    },
+    refundOutcome,
+    reused,
   };
 }
 
