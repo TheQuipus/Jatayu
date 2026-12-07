@@ -4,6 +4,10 @@
   padding: 24px;
   font-family: var(--font-body);
   color: var(--ink);
+  width: 100%;
+  min-width: 0;
+  container-type: inline-size;
+  container-name: profile-detail;
 }
 
 .topBar {

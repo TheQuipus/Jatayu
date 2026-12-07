@@ -68,7 +68,7 @@ export default async function ExpertDetailPage({ params }: ExpertDetailPageProps
       <SectionWithGrid color="#fff">
         <ExpertDetail expert={expert} />
       </SectionWithGrid>
-      <SectionWithGrid color="#17191E">
+      <SectionWithGrid color="#fff">
         <RelatedExperts expert={expert} />
       </SectionWithGrid>
       <SectionWithGrid color="#FF551D">

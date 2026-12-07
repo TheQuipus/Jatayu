@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Bookmark, ChevronDown, Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import ExpertCard from "../ui/ExpertCard";
+import HeroLines from "../ui/HeroLines";
 import ExpertFilterSection from "./ExpertFilterSection";
 import PriceFilterSection from "./PriceFilterSection";
 
@@ -699,10 +700,15 @@ export default function Expert({
     if (seeker || normalizedPath !== "/expert") return;
 
     if (window.location.hash === "#from-home") {
+      window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+      const frame = window.requestAnimationFrame(() => {
+        window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+      });
       setTimeout(() => {
         setShouldShowBreadcrumb(true);
       }, 0);
       window.history.replaceState(null, "", window.location.pathname);
+      return () => window.cancelAnimationFrame(frame);
     }
   }, [seeker]);
 
@@ -1061,6 +1067,7 @@ export default function Expert({
           </div>
         </div>
       </section>
+      {!seeker && <HeroLines rotate180 color="#D63614" />}
     </>
   );
 }

@@ -1206,6 +1206,47 @@
     gap: var(--admin-space-lg, 24px);
   }
 
+  .editorColumn {
+    min-width: 0;
+  }
+
+  .editorHeaderRow {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: clamp(10px, 1vw, 14px) clamp(12px, 1.2vw, 16px);
+    max-width: 100%;
+  }
+
+  .editorHeaderLeft {
+    flex: 1 1 clamp(160px, 20vw, 240px);
+    min-width: 0;
+  }
+
+  .editorMainTitle,
+  .editorSubTitle {
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+
+  .editorHeaderActions {
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    max-width: 100%;
+  }
+
+  .statusToggleContainer {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .btnCancelOutline,
+  .btnSavePrimary {
+    white-space: nowrap;
+    max-width: 100%;
+  }
+
   .modalBodySplit {
     grid-template-columns: minmax(0, 1fr) clamp(220px, 22.22vw, 400px);
     gap: var(--admin-space-xl);
@@ -1230,5 +1271,44 @@
     padding: 0;
     border-right: none;
     min-width: 0;
+  }
+
+  .editorHeaderRow {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: clamp(10px, 2.5vw, 14px) clamp(12px, 3vw, 16px);
+    max-width: 100%;
+  }
+
+  .editorHeaderLeft {
+    flex: 1 1 clamp(180px, 45%, 280px);
+    min-width: 0;
+  }
+
+  .editorMainTitle,
+  .editorSubTitle {
+    overflow-wrap: break-word;
+    word-break: normal;
+  }
+
+  .editorHeaderActions {
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    max-width: 100%;
+  }
+
+  .statusToggleContainer {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+    min-height: var(--admin-btn-h, 44px);
+  }
+
+  .btnCancelOutline,
+  .btnSavePrimary {
+    min-height: var(--admin-btn-h, 44px);
+    white-space: nowrap;
+    max-width: 100%;
   }
 }

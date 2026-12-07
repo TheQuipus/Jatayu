@@ -907,6 +907,34 @@
     min-height: var(--exp-m-btn-h, 44px);
   }
 
+  .page .toggleSwitch {
+    width: 48px;
+    height: 26px;
+    min-height: 26px;
+    padding: 0;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  .page .toggleSwitch::before {
+    content: "";
+    position: absolute;
+    inset: -9px -4px;
+  }
+
+  .page .btnAction {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 18px;
+    min-height: var(--exp-m-btn-h, 44px);
+    border-radius: 8px;
+    white-space: nowrap;
+    flex: 0 0 auto;
+    max-width: 100%;
+  }
+
   .page select,
   .page input,
   .page textarea {
