@@ -842,8 +842,9 @@ export default function ExpertDashboard() {
                       <li key={session.id}>
                         <Link
                           href={`/expert/requests/${encodeURIComponent(session.id)}/`}
-                          className={`${styles.panelRow} ${styles.panelRowLink}`}
+                          className={`${styles.reviewChamferCard} ${styles.panelRowLink}`}
                         >
+                          <ChamferCardBorder variant="trust" />
                           <Image
                             src={avatarSrc}
                             alt={clientName}

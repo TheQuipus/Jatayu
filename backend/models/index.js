@@ -26,6 +26,8 @@ import ExpertCalendarConnection from './ExpertCalendarConnection.js';
 import ExpertLifecycleEvent from './ExpertLifecycleEvent.js';
 import ExpertSampleAnswer from './ExpertSampleAnswer.js';
 import BookingCalendarEvent from './seeker/BookingCalendarEvent.js';
+import BookingDispute from './seeker/BookingDispute.js';
+import ExpertPayout from './seeker/ExpertPayout.js';
 import SupportTicket from './SupportTicket.js';
 import SupportReply from './SupportReply.js';
 
@@ -97,6 +99,10 @@ Booking.hasMany(BookingMessage, { foreignKey: 'bookingId', as: 'messages', onDel
 BookingMessage.belongsTo(Booking, { foreignKey: 'bookingId', as: 'booking' });
 Booking.hasMany(BookingCalendarEvent, { foreignKey: 'bookingId', as: 'calendarEvents', onDelete: 'CASCADE' });
 BookingCalendarEvent.belongsTo(Booking, { foreignKey: 'bookingId', as: 'booking' });
+Booking.hasMany(BookingDispute, { foreignKey: 'bookingId', as: 'disputes', onDelete: 'CASCADE' });
+BookingDispute.belongsTo(Booking, { foreignKey: 'bookingId', as: 'booking' });
+Booking.hasOne(ExpertPayout, { foreignKey: 'bookingId', as: 'payout', onDelete: 'CASCADE' });
+ExpertPayout.belongsTo(Booking, { foreignKey: 'bookingId', as: 'booking' });
 
 // Admin-module relationships (same database connection)
 Admin.hasMany(AdminSession, { foreignKey: 'adminId', as: 'sessions', onDelete: 'CASCADE' });
@@ -136,6 +142,8 @@ export {
   ExpertLifecycleEvent,
   ExpertSampleAnswer,
   BookingCalendarEvent,
+  BookingDispute,
+  ExpertPayout,
   SupportTicket,
   SupportReply,
 };

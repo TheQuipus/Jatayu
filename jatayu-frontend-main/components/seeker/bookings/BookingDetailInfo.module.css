@@ -890,6 +890,37 @@
   text-underline-offset: 2px;
 }
 
+.helpList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.helpItem {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--mercury);
+  background: var(--white);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.helpItem:hover {
+  border-color: var(--ink);
+  background: var(--seashell);
+}
+
 /* ==========================================================================
    Details Page Completed State Displays
    ========================================================================== */
@@ -2294,14 +2325,16 @@
 
     .rightColInner {
       position: static;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+      display: flex;
+      flex-direction: column;
       gap: var(--booking-detail-gap);
       align-items: stretch;
     }
 
     .bookingBox {
-      height: 100%;
+      width: 100%;
+      max-width: none;
+      height: auto;
     }
   }
 
@@ -2454,22 +2487,10 @@
   }
 
   .rightColInner {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    display: flex;
+    flex-direction: column;
     gap: clamp(12px, 2vw, 20px);
     align-items: stretch;
-  }
-
-  @container (min-width: 480px) {
-    .rightColInner {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @container (min-width: 720px) {
-    .rightColInner {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
   }
 
   .rightColInner > .bookingBox {
@@ -2478,7 +2499,7 @@
     margin: 0;
     display: flex;
     flex-direction: column;
-    height: 100%;
+    height: auto;
   }
 
   .rightColInner > .bookingBox > .panelBody {

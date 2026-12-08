@@ -93,7 +93,7 @@ export default function BookingDetailView({ booking, onRefreshBooking }: Booking
     getBookingReview(booking.id).then(({ review, canReview }) => {
       if (active) setCanReview(canReview);
       if (active && review) setSubmittedReview({ rating: review.rating, comment: review.comment, date: new Date(review.createdAt).toLocaleDateString('en-IN'), reply: review.reply });
-    }).catch((error) => console.error('Unable to load review:', error.message));
+    }).catch((error) => console.warn('Unable to load review:', error.message));
     return () => { active = false; };
   }, [booking.id, booking.status, sessionState]);
 

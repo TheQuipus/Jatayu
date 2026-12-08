@@ -173,6 +173,8 @@ npm run migrate:booking-extensions
 npm run migrate:notifications
 npm run migrate:booking-messages
 npm run migrate:admin-sessions
+npm run migrate:booking-disputes
+npm run migrate:expert-payouts
 ```
 
 Back up populated databases before running migrations. In particular, the
