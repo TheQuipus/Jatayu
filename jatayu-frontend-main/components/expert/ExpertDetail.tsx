@@ -316,7 +316,7 @@ export default function ExpertDetail({ expert, seeker = false }: ExpertDetailPro
                                 if (opt.id === "video") return Math.round(expert.price * 1.5).toLocaleString("en-IN");
                                 if (opt.id === "live") return Math.round(expert.price * 2.5).toLocaleString("en-IN");
                                 return expert.price.toLocaleString("en-IN");
-                              })()}
+                              })()}/min
                             </span>
                           </div>
 
@@ -489,7 +489,7 @@ export default function ExpertDetail({ expert, seeker = false }: ExpertDetailPro
         </div>
 
       </section>
-      <HeroLines rotate180={true} />
+      <HeroLines rotate180={true} collapseOnRetract />
     </>
 
   );

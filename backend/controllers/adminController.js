@@ -106,6 +106,58 @@ export const updateSettings = async (req, res) => {
       }
     }
 
+    const percentPolicyKeys = [
+      'BOOKING_CANCELLATION_FREE_REFUND_PERCENT',
+      'BOOKING_CANCELLATION_LATE_REFUND_PERCENT',
+      'EXPERT_CANCELLATION_SEEKER_REFUND_PERCENT',
+    ];
+    for (const key of percentPolicyKeys) {
+      if (key in settings) {
+        const raw = String(settings[key]).trim();
+        const parsed = Number(raw);
+        if (raw === '' || !Number.isFinite(parsed) || parsed < 0 || parsed > 100) {
+          return res.status(400).json({
+            message: `${key} must be a number between 0 and 100.`,
+          });
+        }
+      }
+    }
+
+    if ('BOOKING_CANCELLATION_FREE_WINDOW_HOURS' in settings) {
+      const raw = String(settings.BOOKING_CANCELLATION_FREE_WINDOW_HOURS).trim();
+      const parsed = Number(raw);
+      if (raw === '' || !Number.isFinite(parsed) || parsed < 1 || parsed > 720) {
+        return res.status(400).json({
+          message: 'BOOKING_CANCELLATION_FREE_WINDOW_HOURS must be a number between 1 and 720.',
+        });
+      }
+    }
+
+    if ('EXPERT_CANCELLATION_MIN_NOTICE_HOURS' in settings) {
+      const raw = String(settings.EXPERT_CANCELLATION_MIN_NOTICE_HOURS).trim();
+      const parsed = Number(raw);
+      if (raw === '' || !Number.isFinite(parsed) || parsed < 0 || parsed > 720) {
+        return res.status(400).json({
+          message: 'EXPERT_CANCELLATION_MIN_NOTICE_HOURS must be a number between 0 and 720.',
+        });
+      }
+    }
+
+    const booleanPolicyKeys = [
+      'EXPERT_CANCELLATION_ALLOW_INSIDE_JOIN_WINDOW',
+      'EXPERT_CANCELLATION_PENALTY_ENABLED',
+    ];
+    for (const key of booleanPolicyKeys) {
+      if (key in settings) {
+        const normalized = String(settings[key]).trim().toLowerCase();
+        if (normalized !== 'true' && normalized !== 'false') {
+          return res.status(400).json({
+            message: `${key} must be 'true' or 'false'.`,
+          });
+        }
+      }
+    }
+
     for (const [key, value] of Object.entries(settings)) {
       if (key.startsWith(ADMIN_OTP_PREFIX)) continue;
       if (key.startsWith(PASSWORD_RESET_PREFIX)) continue;

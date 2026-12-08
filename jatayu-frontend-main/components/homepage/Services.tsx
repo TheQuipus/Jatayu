@@ -110,7 +110,7 @@ export default function Services() {
 
   return (
     <>
-
+      <HeroLines />
       <section className={`${styles.services} lightfold`} data-nav-surface="light">
         <div className={`container ${styles.servicesInner}`}>
           <div className={`${styles.speaks} ${styles.speaksFirst}`}>

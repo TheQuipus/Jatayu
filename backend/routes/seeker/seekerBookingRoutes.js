@@ -2,9 +2,11 @@ import express from 'express';
 import { reviewAction, getBookingReview, submitReview } from '../../controllers/reviewController.js';
 import { protectSeekerRoute } from '../../middleware/seeker/seekerAuthMiddleware.js';
 import {
+  cancelBooking,
   createOrder,
   getBooking,
   getBookingOptions,
+  getCancellationPreview,
   listBookings,
   pokeBookingExpert,
   verifyPayment,
@@ -32,6 +34,8 @@ router.get('/experts/:expertId/booking-options', getBookingOptions);
 router.get('/bookings', listBookings);
 router.post('/bookings/orders', createOrder);
 router.get('/bookings/:bookingId', getBooking);
+router.get('/bookings/:bookingId/cancellation-preview', getCancellationPreview);
+router.post('/bookings/:bookingId/cancel', cancelBooking);
 router.post('/bookings/:bookingId/poke', pokeBookingExpert);
 router.post('/bookings/:bookingId/session/token', getSeekerAgoraSession);
 router.post('/bookings/:bookingId/session/complete', completeSeekerAgoraSession);

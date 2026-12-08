@@ -38,6 +38,18 @@ const Booking = seekerDb.define('Booking', {
   expiresAt: { type: DataTypes.DATE, allowNull: true },
   pokeCount: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, defaultValue: 0 },
   lastPokedAt: { type: DataTypes.DATE, allowNull: true },
+  cancelledAt: { type: DataTypes.DATE, allowNull: true },
+  cancelledByRole: { type: DataTypes.STRING(20), allowNull: true },
+  cancelledById: { type: DataTypes.UUID, allowNull: true },
+  cancellationReasonCode: { type: DataTypes.STRING(50), allowNull: true },
+  cancellationNotes: { type: DataTypes.TEXT, allowNull: true },
+  expertCancellationNotes: { type: DataTypes.TEXT, allowNull: true },
+  cancellationIdempotencyKey: { type: DataTypes.STRING(100), allowNull: true },
+  cancellationTier: { type: DataTypes.STRING(30), allowNull: true },
+  refundPercentage: { type: DataTypes.INTEGER.UNSIGNED, allowNull: true },
+  refundCashAmount: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, defaultValue: 0 },
+  refundCreditsAmount: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, defaultValue: 0 },
+  refundReviewStatus: { type: DataTypes.STRING(30), allowNull: true },
 }, {
   timestamps: true,
   indexes: [
@@ -54,6 +66,7 @@ const Booking = seekerDb.define('Booking', {
     { name: 'bookings_seeker_created_at', fields: ['seekerId', 'createdAt'] },
     { name: 'bookings_expert_status_start', fields: ['expertId', 'status', 'scheduledStartAt'] },
     { name: 'bookings_expert_requested_at', fields: ['expertId', 'expertRequestedAt'] },
+    { name: 'bookings_cancel_idempotency_key', fields: ['id', 'cancellationIdempotencyKey'] },
   ],
 });
 

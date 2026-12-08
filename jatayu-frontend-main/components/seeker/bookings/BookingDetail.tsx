@@ -214,6 +214,7 @@ export default function BookingDetailView({ booking, onRefreshBooking }: Booking
       sessionState={sessionState}
       onJoinSession={() => setSessionState('active')}
       onSubmitReview={handleSubmitReview}
+      onRefreshBooking={onRefreshBooking}
       submittedReview={submittedReview}
       canReview={canReview}
       notes={notes}

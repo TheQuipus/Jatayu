@@ -15,6 +15,11 @@ import {
   listApplicationDigilockerDocuments,
 } from '../controllers/adminDigilockerDocumentController.js';
 import { getAdminTranscript } from '../controllers/agoraTranscriptionController.js';
+import {
+  cancelBookingByAdmin,
+  getAdminBookingById,
+  getAdminBookings,
+} from '../controllers/adminBookingController.js';
 import { adminSeekerAction, getAdminSeeker, getAdminSeekerTimeline, grantAdminSeekerCredits, listAdminSeekerNotifications, listAdminSeekers, markAdminSeekerNotificationRead, updateAdminSeekerStatus } from '../controllers/adminSeekerController.js';
 import { adminExpertAction, listAdminExperts, getAdminExpert, getAdminExpertTimeline, updateAdminExpertStatus } from '../controllers/adminExpertController.js';
 import {
@@ -48,6 +53,9 @@ router.post('/auth/logout', protectAdmin, adminLogout);
 
 router.get('/settings', protectAdmin, getSettings);
 router.put('/settings', protectAdmin, updateSettings);
+router.get('/bookings', protectAdmin, getAdminBookings);
+router.get('/bookings/:bookingId', protectAdmin, getAdminBookingById);
+router.post('/bookings/:bookingId/cancel', protectAdmin, cancelBookingByAdmin);
 router.get('/bookings/:bookingId/transcript', protectAdmin, getAdminTranscript);
 
 // Managed Experts (User Management -> Expert)

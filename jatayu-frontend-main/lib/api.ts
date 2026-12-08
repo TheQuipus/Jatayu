@@ -2308,6 +2308,88 @@ export function toReasonCode(reason?: string): string {
   return "scheduling_conflict";
 }
 
+export type ExpertCancellationReasonCode =
+  | "scheduling_conflict"
+  | "emergency_unavailability"
+  | "technical_issue"
+  | "outside_expertise"
+  | "other";
+
+export interface ExpertCancellationPreview {
+  bookingId: string;
+  status: string;
+  eligible: boolean;
+  ineligibleReasonCode: string | null;
+  ineligibleMessage?: string | null;
+  joinBeforeMinutes?: number;
+  tier: "free_window" | "late_window" | "provider_cancelled" | null;
+  refundPercentage: number;
+  freeWindowHours: number;
+  hoursUntilStart: number;
+  cutoffAt: string;
+  minNoticeHours: number;
+  allowInsideJoinWindow: boolean;
+  isLateCancellation: boolean;
+  penaltyFlagged: boolean;
+  amounts: {
+    consultationFee: number;
+    platformFee: number;
+    gst: number;
+    totalAmount: number;
+    payableAmount: number;
+    creditsUsed: number;
+    creditAmount: number;
+    refundCashPaise: number;
+    refundCredits: number;
+    refundCreditAmountPaise: number;
+    deductionPaise: number;
+    currency: string;
+    unit: string;
+  };
+  refundCashPaise: number;
+  refundCredits: number;
+  refundCreditAmountPaise: number;
+  deductionPaise: number;
+  refundMethod: "razorpay" | "wallet" | "mixed" | "none";
+  processingEstimate: string;
+}
+
+export interface CancelExpertBookingRequest {
+  reasonCode: ExpertCancellationReasonCode;
+  reasonNotes: string;
+  idempotencyKey?: string;
+}
+
+export interface CancelExpertBookingResponse {
+  message: string;
+  request: Record<string, unknown>;
+  refundOutcome: "completed" | "pending" | "retry_pending" | "not_applicable";
+  reused: boolean;
+}
+
+export async function fetchExpertCancellationPreview(
+  bookingId: string,
+): Promise<ExpertCancellationPreview> {
+  const response = await apiFetch<{ preview: ExpertCancellationPreview }>(
+    `/api/expert/requests/${encodeURIComponent(bookingId)}/cancellation-preview`,
+    { method: "GET" },
+  );
+  return response.preview;
+}
+
+export async function cancelExpertBooking(
+  bookingId: string,
+  payload: CancelExpertBookingRequest,
+): Promise<CancelExpertBookingResponse> {
+  return apiFetch<CancelExpertBookingResponse>(
+    `/api/expert/requests/${encodeURIComponent(bookingId)}/cancel`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    },
+  );
+}
+
 export async function submitExpertRequestDecision(
   bookingId: string,
   payload: ExpertRequestDecisionPayload

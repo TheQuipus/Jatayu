@@ -100,9 +100,6 @@ export function buildExpertProfileCompletion(
   const credentials = expert.credentials || [];
   const formats = expert.selectedFormats || [];
   const prices = expert.formatPrices || {};
-  const submitted = Boolean(expert.submittedAt)
-    || ["pending_review", "in_review", "on_hold", "approved", "rejected"].includes(expert.status || "")
-    || expert.onboardingStep === "success";
   const checklist: ExpertDashboardProfile["completion"]["checklist"] = [
     { id: "category", label: "Expert category", status: profile.category ? "done" : "pending" },
     { id: "skills", label: "Skills & expertise", status: profile.skills.length ? "done" : "pending" },
@@ -120,7 +117,6 @@ export function buildExpertProfileCompletion(
     },
     { id: "audience", label: "Target audience", status: asStringArray(expert.targetAudience).length ? "done" : "pending" },
     { id: "availability", label: "Availability schedule", status: expert.timezone && expert.availabilities?.length ? "done" : "pending" },
-    { id: "review", label: "Review & submit", status: submitted ? "done" : "pending" },
   ];
   if (expert.sampleAnswersSummary?.eligible === true) {
     checklist.push({

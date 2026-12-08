@@ -3,6 +3,7 @@ import seekerDb from './seeker.js';
 import adminDb from './admin.js';
 import { ensureExpertColumns } from '../../scripts/migrateExpertColumns.js';
 import { ensureExpertSampleAnswersTable } from '../../scripts/migrateExpertSampleAnswers.js';
+import { ensureBookingCancellationSchema } from '../../scripts/migrateBookingCancellation.js';
 
 export { expertDb, seekerDb, adminDb };
 
@@ -29,7 +30,9 @@ export async function syncAllDatabases(syncOptions = {}) {
   await ensureExpertSampleAnswersTable(expertDb);
   console.log('Expert database tables synchronized.');
 
+  await ensureBookingCancellationSchema(seekerDb);
   await seekerDb.sync(syncOptions);
+  await ensureBookingCancellationSchema(seekerDb);
   console.log('Seeker database tables synchronized.');
 
   await adminDb.sync(syncOptions);

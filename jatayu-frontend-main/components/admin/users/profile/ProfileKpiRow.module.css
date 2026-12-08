@@ -192,4 +192,48 @@
   .breakdownItem {
     white-space: normal;
   }
+}
+
+@media (max-width: 1023.98px) {
+  .kpiRow {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+    gap: clamp(10px, 2vw, 14px);
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .kpiCard {
+    min-width: 0;
+    width: 100%;
+    height: 100%;
+    padding: clamp(12px, 2.5vw, 16px);
+  }
+
+  .kpiLabel {
+    font-size: clamp(12px, 1.8vw, 13px);
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
+  .kpiValue {
+    font-size: clamp(20px, 4vw, 28px);
+    overflow-wrap: anywhere;
+  }
+
+  .kpiSubDetail {
+    font-size: clamp(11px, 1.8vw, 13px);
+    overflow-wrap: break-word;
+  }
+
+  .breakdownRow {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    font-size: clamp(11px, 1.8vw, 12px);
+  }
+
+  .breakdownItem {
+    white-space: normal;
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
 }

@@ -1189,6 +1189,18 @@
 
 /* ===== MOBILE/TABLET (<=1023px) ===== */
 @media (max-width: 1023px) {
+  .detail {
+    padding: clamp(84px, 11vw, 104px) 0 clamp(40px, 7vw, 60px);
+    scroll-padding-top: clamp(84px, 11vw, 104px);
+  }
+
+  .breadcrumbWrap {
+    transform: none;
+    margin-bottom: clamp(16px, 2.5vw, 24px);
+    scroll-margin-top: clamp(84px, 11vw, 104px);
+    font-size: clamp(12px, 1.8vw, 14px);
+  }
+
   .detailSeeker {
     padding: clamp(16px, 3vw, 25px) 0 clamp(40px, 7vw, 60px);
   }

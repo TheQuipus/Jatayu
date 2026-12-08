@@ -27,6 +27,18 @@ function readPositiveNumber(map: Record<string, string>, key: string, fallback: 
   return Number.isFinite(value) && value > 0 ? value : fallback;
 }
 
+function readBoundedNumber(
+  map: Record<string, string>,
+  key: string,
+  fallback: number,
+  min: number,
+  max: number,
+): number {
+  if (!(key in map) || map[key] === "") return fallback;
+  const value = Number(map[key]);
+  return Number.isFinite(value) && value >= min && value <= max ? value : fallback;
+}
+
 function readIdleTimeoutMinutes(map: Record<string, string>, key: string, fallback: number): number {
   if (!(key in map) || map[key] === "") return fallback;
   const value = Number(map[key]);
@@ -142,6 +154,53 @@ export function mapBackendSettingsToAdmin(map: Record<string, string>): AdminSet
       pokeInitialDelayHours: readPositiveNumber(map, "BOOKING_POKE_INITIAL_DELAY_HOURS", 1),
       pokeCooldownHours: readPositiveNumber(map, "BOOKING_POKE_COOLDOWN_HOURS", 4),
       pokeMaxCount: Math.floor(readPositiveNumber(map, "BOOKING_POKE_MAX_COUNT", 2)),
+    },
+    cancellationPolicy: {
+      seekerFreeWindowHours: readBoundedNumber(
+        map,
+        "BOOKING_CANCELLATION_FREE_WINDOW_HOURS",
+        DEFAULT_ADMIN_SETTINGS.cancellationPolicy.seekerFreeWindowHours,
+        1,
+        720,
+      ),
+      seekerFreeRefundPercent: readBoundedNumber(
+        map,
+        "BOOKING_CANCELLATION_FREE_REFUND_PERCENT",
+        DEFAULT_ADMIN_SETTINGS.cancellationPolicy.seekerFreeRefundPercent,
+        0,
+        100,
+      ),
+      seekerLateRefundPercent: readBoundedNumber(
+        map,
+        "BOOKING_CANCELLATION_LATE_REFUND_PERCENT",
+        DEFAULT_ADMIN_SETTINGS.cancellationPolicy.seekerLateRefundPercent,
+        0,
+        100,
+      ),
+      expertMinNoticeHours: readBoundedNumber(
+        map,
+        "EXPERT_CANCELLATION_MIN_NOTICE_HOURS",
+        DEFAULT_ADMIN_SETTINGS.cancellationPolicy.expertMinNoticeHours,
+        0,
+        720,
+      ),
+      expertAllowInsideJoinWindow: readBool(
+        map,
+        "EXPERT_CANCELLATION_ALLOW_INSIDE_JOIN_WINDOW",
+        DEFAULT_ADMIN_SETTINGS.cancellationPolicy.expertAllowInsideJoinWindow,
+      ),
+      expertSeekerRefundPercent: readBoundedNumber(
+        map,
+        "EXPERT_CANCELLATION_SEEKER_REFUND_PERCENT",
+        DEFAULT_ADMIN_SETTINGS.cancellationPolicy.expertSeekerRefundPercent,
+        0,
+        100,
+      ),
+      expertPenaltyEnabled: readBool(
+        map,
+        "EXPERT_CANCELLATION_PENALTY_ENABLED",
+        DEFAULT_ADMIN_SETTINGS.cancellationPolicy.expertPenaltyEnabled,
+      ),
     },
     communication: {
       agoraEnabled: readBool(map, "AGORA_ENABLED", false),
@@ -275,6 +334,13 @@ export function mapAdminSettingsToBackend(settings: AdminSettings): Record<strin
     BOOKING_EXTENSION_OFFER_BEFORE_MINUTES: String(settings.booking.extensionOfferBeforeMinutes),
     BOOKING_POKE_COOLDOWN_HOURS: String(settings.booking.pokeCooldownHours),
     BOOKING_POKE_MAX_COUNT: String(settings.booking.pokeMaxCount),
+    BOOKING_CANCELLATION_FREE_WINDOW_HOURS: String(settings.cancellationPolicy.seekerFreeWindowHours),
+    BOOKING_CANCELLATION_FREE_REFUND_PERCENT: String(settings.cancellationPolicy.seekerFreeRefundPercent),
+    BOOKING_CANCELLATION_LATE_REFUND_PERCENT: String(settings.cancellationPolicy.seekerLateRefundPercent),
+    EXPERT_CANCELLATION_MIN_NOTICE_HOURS: String(settings.cancellationPolicy.expertMinNoticeHours),
+    EXPERT_CANCELLATION_ALLOW_INSIDE_JOIN_WINDOW: String(settings.cancellationPolicy.expertAllowInsideJoinWindow),
+    EXPERT_CANCELLATION_SEEKER_REFUND_PERCENT: String(settings.cancellationPolicy.expertSeekerRefundPercent),
+    EXPERT_CANCELLATION_PENALTY_ENABLED: String(settings.cancellationPolicy.expertPenaltyEnabled),
     AGORA_ENABLED: String(settings.communication.agoraEnabled),
     AGORA_APP_ID: settings.communication.agoraAppId,
     AGORA_APP_CERTIFICATE: settings.communication.agoraAppCertificate,

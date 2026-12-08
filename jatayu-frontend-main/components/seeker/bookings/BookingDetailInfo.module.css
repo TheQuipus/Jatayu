@@ -601,6 +601,131 @@
   background: color-mix(in srgb, var(--gallery) 35%, var(--white));
 }
 
+.manageActionDisabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: color-mix(in srgb, var(--gallery) 40%, var(--white));
+}
+
+.manageActionDisabled:hover {
+  border-color: var(--mercury);
+  background: color-mix(in srgb, var(--gallery) 40%, var(--white));
+}
+
+.manageDisabledNotice {
+  margin: 0 0 14px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.45;
+  color: #b45309;
+}
+
+.cancelDetailsList {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+
+.cancelDetailItem {
+  position: relative;
+  padding-left: 16px;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--bunker);
+  overflow-wrap: anywhere;
+}
+
+.cancelDetailItem::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 8px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pomegranate);
+}
+
+.cancelDetailLabel {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.cancelRefundSummaryBox {
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--mercury);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--gallery) 45%, var(--white));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+
+.cancelRefundRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  color: var(--scorpion);
+}
+
+.cancelRefundRow strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.cancelRefundBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.cancelRefundBadgeOk {
+  background: #ecfdf5;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
+}
+
+.cancelRefundBadgePending {
+  background: #fffbeb;
+  color: #b45309;
+  border: 1px solid #fde68a;
+}
+
+.cancelRefundBadgeWarn {
+  background: #fffbeb;
+  color: #b45309;
+  border: 1px solid #fde68a;
+}
+
+.cancelSupportLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--pomegranate);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .manageActionIcon {
   width: 36px;
   height: 36px;
@@ -786,13 +911,21 @@
 }
 
 .paymentBadgePaid {
-  background: color-mix(in srgb, var(--green) 16%, var(--white));
-  color: color-mix(in srgb, var(--green) 72%, var(--ink));
+  background: #ecfdf5;
+  color: #15803d;
+  border: 1px solid #bbf7d0;
 }
 
 .paymentBadgePending {
-  background: color-mix(in srgb, var(--tango) 16%, var(--white));
-  color: var(--tango);
+  background: #fffbeb;
+  color: #b45309;
+  border: 1px solid #fde68a;
+}
+
+.paymentBadgeFailed {
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
 }
 
 .priceList {

@@ -7,13 +7,19 @@ type HeroLinesProps = {
   className?: string;
   rotate180?: boolean;
   color?: string;
+  collapseOnRetract?: boolean;
 };
 
 const LINE_HEIGHTS = [10, 8, 6, 4, 2] as const;
 
 import { usePathname } from "next/navigation";
 
-export default function HeroLines({ className, rotate180 = false, color }: HeroLinesProps) {
+export default function HeroLines({
+  className,
+  rotate180 = false,
+  color,
+  collapseOnRetract = false,
+}: HeroLinesProps) {
   const linesRef = useRef<HTMLDivElement>(null);
   const [isRetracted, setIsRetracted] = useState(false);
   const pathname = usePathname();
@@ -67,6 +73,7 @@ export default function HeroLines({ className, rotate180 = false, color }: HeroL
   const classes = [
     styles.heroLines,
     isRetracted ? styles.retracted : "",
+    collapseOnRetract ? styles.collapseOnRetract : "",
     rotate180 ? styles.rotated : "",
     className ?? "",
   ]
@@ -76,7 +83,11 @@ export default function HeroLines({ className, rotate180 = false, color }: HeroL
   return (
     <div ref={linesRef} className={classes} aria-hidden="true">
       {LINE_HEIGHTS.map((height) => (
-        <span key={height} className={styles.line} style={{ height, color }} />
+        <span
+          key={height}
+          className={styles.line}
+          style={{ height: collapseOnRetract && isRetracted ? 0 : height, color }}
+        />
       ))}
     </div>
   );

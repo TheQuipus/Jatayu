@@ -90,7 +90,7 @@ export const EXPERT_PROFILE = {
   greeting: "Good morning",
 };
 
-export const PROFILE_STRENGTH = 78;
+export const PROFILE_STRENGTH = 88;
 
 export const PROFILE_CHECKLIST: ProfileChecklistItem[] = [
   { id: "category", label: "Expert category", status: "done" },
@@ -101,7 +101,6 @@ export const PROFILE_CHECKLIST: ProfileChecklistItem[] = [
   { id: "preferences", label: "Consultation preferences", status: "done" },
   { id: "audience", label: "Target audience", status: "done" },
   { id: "availability", label: "Availability schedule", status: "pending" },
-  { id: "review", label: "Review & submit", status: "pending" },
 ];
 
 export const EXPERT_STATS: ExpertStat[] = [

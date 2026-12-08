@@ -1,8 +1,15 @@
 import {
+  cancelExpertBooking,
   decideExpertRequest,
+  getExpertCancellationPreview,
   getExpertRequestDetail,
   listExpertRequests,
 } from '../services/expert/expertRequestService.js';
+import {
+  BOOKING_ALREADY_STARTED_MESSAGE,
+  BOOKING_USE_DECLINE_FLOW_MESSAGE,
+  formatBookingSessionActiveMessage,
+} from '../services/bookingCancellationPolicy.js';
 import { sendNotification } from '../services/notificationService.js';
 
 const ALLOWED_STATUSES = new Set(['all', 'new', 'pending', 'upcoming', 'completed', 'cancelled', 'accepted', 'declined']);
@@ -12,15 +19,30 @@ const ERROR_RESPONSES = {
   INVALID_DECISION: [422, 'decision must be accepted or declined'],
   INVALID_DECLINE_REASON: [422, 'A supported reasonCode is required when declining'],
   DECLINE_NOTES_TOO_LONG: [422, 'reasonNotes cannot exceed 1000 characters'],
+  INVALID_CANCEL_REASON: [422, 'A supported reasonCode is required when cancelling'],
+  CANCEL_NOTES_REQUIRED: [422, 'Please provide a reason note for the client when cancelling'],
+  CANCEL_NOTES_TOO_LONG: [422, 'reasonNotes cannot exceed 1000 characters'],
   REQUEST_ALREADY_DECIDED: [409, 'This request has already received the opposite decision'],
   REQUEST_NOT_DECIDABLE: [409, 'This booking is not awaiting an expert decision'],
+  BOOKING_USE_DECLINE_FLOW: [409, BOOKING_USE_DECLINE_FLOW_MESSAGE],
+  BOOKING_ALREADY_CANCELLED: [409, 'This booking has already been cancelled'],
+  BOOKING_ALREADY_COMPLETED: [409, 'Completed sessions cannot be cancelled'],
+  BOOKING_ALREADY_DECLINED: [409, 'Declined booking requests cannot be cancelled'],
+  BOOKING_ALREADY_STARTED: [409, BOOKING_ALREADY_STARTED_MESSAGE],
+  BOOKING_SESSION_ACTIVE: [409, formatBookingSessionActiveMessage()],
+  BOOKING_NOT_CANCELLABLE: [409, 'This booking cannot be cancelled in its current status'],
   PAYMENT_NOT_CAPTURED: [409, 'The captured booking payment could not be found'],
 };
 
 function handleError(error, res, operation) {
-  const [status, message] = ERROR_RESPONSES[error.message] || [500, `Unable to ${operation}`];
+  const [status, defaultMessage] = ERROR_RESPONSES[error.message] || [500, `Unable to ${operation}`];
+  const message = error.message === 'BOOKING_SESSION_ACTIVE'
+    ? formatBookingSessionActiveMessage(error.joinBeforeMinutes)
+    : error.policyMessage || defaultMessage;
   if (status === 500) console.error(`Expert Request ${operation} Error:`, error);
-  return res.status(status).json({ message, code: error.message });
+  const body = { message, code: error.message };
+  if (error.cutoffAt) body.cutoffAt = error.cutoffAt;
+  return res.status(status).json(body);
 }
 
 export async function getRequest(req, res) {
@@ -70,5 +92,39 @@ export async function updateRequestDecision(req, res) {
     });
   } catch (error) {
     return handleError(error, res, 'update decision');
+  }
+}
+
+export async function getCancellationPreview(req, res) {
+  try {
+    const preview = await getExpertCancellationPreview(req.user.id, req.params.bookingId);
+    return res.status(200).json({ preview });
+  } catch (error) {
+    return handleError(error, res, 'get cancellation preview');
+  }
+}
+
+export async function cancelRequest(req, res) {
+  try {
+    const idempotencyKey = req.body?.idempotencyKey || req.get?.('Idempotency-Key') || undefined;
+    const result = await cancelExpertBooking(req.user.id, req.params.bookingId, {
+      ...(req.body || {}),
+      idempotencyKey,
+    });
+    const message = result.reused
+      ? 'Booking cancellation already processed'
+      : result.refundOutcome === 'retry_pending'
+        ? 'Session cancelled and client gateway refund queued for review'
+        : result.refundOutcome === 'completed'
+          ? 'Session cancelled and client refund completed'
+          : 'Session cancelled and client refund initiated';
+    return res.status(200).json({
+      message,
+      request: result.request,
+      refundOutcome: result.refundOutcome,
+      reused: result.reused,
+    });
+  } catch (error) {
+    return handleError(error, res, 'cancel session');
   }
 }

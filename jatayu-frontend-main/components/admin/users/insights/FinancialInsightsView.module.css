@@ -897,6 +897,42 @@
     align-items: stretch;
   }
 
+  .kpiBox {
+    min-width: 0;
+  }
+
+  .kpiDetailRow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(8px, 1.5vw, 12px);
+  }
+
+  .kpiDetailRow > span {
+    min-width: 0;
+  }
+
+  .tierLegendRow {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    row-gap: 6px;
+    column-gap: clamp(8px, 1.8vw, 14px);
+    font-size: clamp(10px, 1.6vw, 12px);
+    min-width: 0;
+  }
+
+  .tierText {
+    min-width: 0;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .miniDot {
+    flex-shrink: 0;
+  }
+
   .chartsGrid {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
     gap: var(--admin-space-md, 16px);
@@ -910,21 +946,41 @@
   .tableWrapper {
     width: 100%;
     max-width: 100%;
+    min-width: 0;
     overflow-x: auto;
     overflow-y: visible;
     -webkit-overflow-scrolling: touch;
   }
 
   .offersTable {
-    width: 100%;
+    width: max-content;
+    min-width: 100%;
     font-size: clamp(12px, 1.8vw, 13.5px);
   }
 
-  .offersTable th,
+  .offersTable th {
+    white-space: nowrap;
+    word-break: normal;
+    overflow-wrap: normal;
+    padding: clamp(8px, 1.5vw, 10px) clamp(10px, 1.8vw, 14px);
+    font-size: clamp(10px, 1.5vw, 12px);
+  }
+
   .offersTable td {
-    padding: clamp(8px, 1.5vw, 12px) clamp(8px, 1.8vw, 14px);
+    white-space: nowrap;
+    word-break: normal;
+    overflow-wrap: normal;
+    padding: clamp(8px, 1.5vw, 10px) clamp(10px, 1.8vw, 14px);
     font-size: clamp(12px, 1.8vw, 13.5px);
-    overflow-wrap: anywhere;
+  }
+
+  .offersTable td:nth-child(3),
+  .offersTable td:nth-child(4) {
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: break-word;
+    min-width: clamp(140px, 28vw, 220px);
+    max-width: clamp(180px, 36vw, 280px);
   }
 
   .copyBtn,

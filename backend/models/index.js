@@ -11,6 +11,7 @@ import AdminSession from './AdminSession.js';
 import SeekerCreditTransaction from './seeker/SeekerCreditTransaction.js';
 import RazorpayWebhookEvent from './seeker/RazorpayWebhookEvent.js';
 import Booking from './seeker/Booking.js';
+import BookingAuditLog from './seeker/BookingAuditLog.js';
 import BookingReview from './seeker/BookingReview.js';
 import BookingPayment from './seeker/BookingPayment.js';
 import BookingTranscriptSession from './seeker/BookingTranscriptSession.js';
@@ -103,6 +104,8 @@ Booking.hasMany(BookingDispute, { foreignKey: 'bookingId', as: 'disputes', onDel
 BookingDispute.belongsTo(Booking, { foreignKey: 'bookingId', as: 'booking' });
 Booking.hasOne(ExpertPayout, { foreignKey: 'bookingId', as: 'payout', onDelete: 'CASCADE' });
 ExpertPayout.belongsTo(Booking, { foreignKey: 'bookingId', as: 'booking' });
+Booking.hasMany(BookingAuditLog, { foreignKey: 'bookingId', as: 'auditLogs', onDelete: 'CASCADE' });
+BookingAuditLog.belongsTo(Booking, { foreignKey: 'bookingId', as: 'booking' });
 
 // Admin-module relationships (same database connection)
 Admin.hasMany(AdminSession, { foreignKey: 'adminId', as: 'sessions', onDelete: 'CASCADE' });
@@ -127,6 +130,7 @@ export {
   SeekerCreditTransaction,
   RazorpayWebhookEvent,
   Booking,
+  BookingAuditLog,
   BookingReview,
   BookingPayment,
   BookingTranscriptSession,
