@@ -45,7 +45,8 @@ export type BookingPaymentStatus =
   | "refund_pending"
   | "refunded"
   | "partially_refunded"
-  | "refund_failed";
+  | "refund_failed"
+  | "refund_held";
 
 export type BookingDetail = CalendarBooking & {
   referenceId: string;

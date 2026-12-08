@@ -63,6 +63,7 @@ function formatExpertPaymentStatus(rawStatus?: string | null): {
   if (normalized === "refunded") return { label: "Refunded", tone: "paid" };
   if (normalized === "partially refunded") return { label: "Partially Refunded", tone: "pending" };
   if (normalized === "refund pending") return { label: "Refund Pending", tone: "pending" };
+  if (normalized === "refund held") return { label: "Settlement Held for Review", tone: "pending" };
   if (normalized === "refund failed") return { label: "Refund Failed", tone: "failed" };
   if (normalized === "pending") return { label: "Pending", tone: "pending" };
   const titleCased = normalized
@@ -505,8 +506,12 @@ export default function ExpertRequestDetail({ requestId }: { requestId?: string 
             <div className={styles.badgeFloatAnchor}>
               {requestStatus === "declined" || requestStatus === "cancelled" ? (() => {
                 const isSeekerCancelled = data.cancelledByRole === "seeker";
+                const isAdminCancelled = data.cancelledByRole === "admin";
                 const reasonLabel = data.cancellationReasonLabel || data.cancellationReason || null;
-                const trimmedNote = data.cancellationNotes?.trim() || null;
+                const rawNote = isAdminCancelled
+                  ? (data.expertCancellationNotes ?? data.cancellationNotes)
+                  : data.cancellationNotes;
+                const trimmedNote = rawNote?.trim() || null;
                 const showNote = Boolean(trimmedNote && trimmedNote !== reasonLabel);
 
                 return (
@@ -514,14 +519,22 @@ export default function ExpertRequestDetail({ requestId }: { requestId?: string 
                     <div className={styles.chewyCard}>
                       <div className={`${styles.chewyTopHeader} ${styles.chewyTopHeaderRed}`}>
                         <span>
-                          {isSeekerCancelled ? "Cancelled by Seeker" : "Session Cancelled"}
+                          {isSeekerCancelled
+                            ? "Cancelled by Seeker"
+                            : isAdminCancelled
+                              ? "Cancelled by Admin"
+                              : "Session Cancelled"}
                         </span>
                       </div>
                       <div className={styles.chewyBody}>
                         <ul className={styles.cancelDetailsList}>
                           <li className={styles.cancelDetailItem}>
                             <strong className={styles.cancelDetailLabel}>Cancelled by:</strong>{" "}
-                            {isSeekerCancelled ? "Seeker" : "You (Expert)"}
+                            {isSeekerCancelled
+                              ? "Seeker"
+                              : isAdminCancelled
+                                ? "Platform Admin"
+                                : "You (Expert)"}
                           </li>
                           {reasonLabel && (
                             <li className={styles.cancelDetailItem}>
@@ -933,6 +946,10 @@ export default function ExpertRequestDetail({ requestId }: { requestId?: string 
           request={clientRequestAdapter}
           isOpen={showCancelModal}
           onClose={() => setShowCancelModal(false)}
+          onReschedule={() => {
+            setShowCancelModal(false);
+            setShowRescheduleModal(true);
+          }}
           onCancelled={async (result) => {
             if (result?.request) {
               const detail = mapExpertRequestDetail(result.request);

@@ -214,7 +214,12 @@ test("ExpertCancelModal enforces policy preview, focus guard, mandatory notes, A
   }
 
   assert.match(src, /if \(!reasonNotes\.trim\(\)\)/);
+  assert.match(src, /preview\?\.eligible && !isSessionWindowLocked/);
+  assert.ok(src.includes("This will impact your Profile Ratings. We suggest to Reschedule."));
   assert.match(src, /isLateCancellation && preview\.penaltyFlagged/);
+  assert.match(src, /onReschedule\?: \(\) => void/);
+  assert.match(src, /onRescheduleRef/);
+  assert.ok(src.includes("Reschedule"));
   assert.match(src, /isSessionWindowLocked/);
   assert.ok(src.includes("Session Join Window Is Now Open"));
   assert.ok(src.includes("RETURN TO REQUEST"));
@@ -231,6 +236,8 @@ test("ExpertCancelModal enforces policy preview, focus guard, mandatory notes, A
   assert.match(src, /\}, \[isOpen, request\.id\]\)/);
   assert.match(src, /\}, \[mounted, isOpen\]\)/);
   assert.match(css, /scrollbar-width:\s*none/);
+  assert.match(css, /\.warningNoticeRow/);
+  assert.match(css, /\.rescheduleTertiaryBtn/);
 });
 
 test("ExpertRequestDetail, BookingDetailInfo, DeclineRequestModal, and Terms match UI polish", () => {
@@ -244,6 +251,8 @@ test("ExpertRequestDetail, BookingDetailInfo, DeclineRequestModal, and Terms mat
 
   assert.match(expertDetail, /import ExpertCancelModal from "\.\/ExpertCancelModal"/);
   assert.match(expertDetail, /<ExpertCancelModal/);
+  assert.match(expertDetail, /onReschedule=\{\(\) => \{/);
+  assert.match(expertDetail, /setShowRescheduleModal\(true\)/);
   assert.match(expertDetail, /setShowCancelModal\(true\)/);
   assert.match(expertDetail, /const isSeekerCancelled = data\.cancelledByRole === "seeker";/);
   assert.ok(expertDetail.includes("You (Expert)"));

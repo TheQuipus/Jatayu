@@ -199,6 +199,37 @@ export const DEFAULT_TEMPLATES = {
     `,
     smsBody: 'Hi {{name}}, your cancellation of the {{session_type}} session with {{seeker_name}} ({{scheduled_at}}) is confirmed. {{refund_summary}}',
   },
+
+  BOOKING_CANCELLED_BY_ADMIN_SEEKER: {
+    subject: 'Your Jatayu session was cancelled by Jatayu Admin',
+    emailBody: `
+      <p>Hello {{name}},</p>
+      <p>Your <strong>{{session_type}}</strong> consultation with <strong>{{expert_name}}</strong> scheduled for <strong>{{scheduled_at}}</strong> was cancelled by the Jatayu Admin team.</p>
+      <p><strong>Reason:</strong> {{reason}}</p>
+      <p><strong>Message from Admin:</strong> {{admin_note}}</p>
+      <p><strong>Settlement / Refund Status:</strong> {{refund_summary}}</p>
+      <div style="text-align: center; margin: 28px 0;">
+        <a href="{{booking_link}}" style="background-color: #111111; color: #ffffff; padding: 12px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">View Booking Details</a>
+      </div>
+    `,
+    smsBody: 'Hi {{name}}, Jatayu Admin cancelled your {{session_type}} session with {{expert_name}} ({{scheduled_at}}). {{refund_summary}}',
+  },
+
+  BOOKING_CANCELLED_BY_ADMIN_EXPERT: {
+    subject: 'Session cancelled by Jatayu Admin — {{session_type}} on {{scheduled_at}}',
+    emailBody: `
+      <p>Hello {{name}},</p>
+      <p>The <strong>{{session_type}}</strong> consultation with <strong>{{seeker_name}}</strong> scheduled for <strong>{{scheduled_at}}</strong> has been cancelled by the Jatayu Admin team.</p>
+      <p><strong>Reason:</strong> {{reason}}</p>
+      <p><strong>Message from Admin:</strong> {{admin_note}}</p>
+      <p><strong>Settlement Status:</strong> {{refund_summary}}</p>
+      <p>The scheduled time slot has been released.</p>
+      <div style="text-align: center; margin: 28px 0;">
+        <a href="{{booking_link}}" style="background-color: #111111; color: #ffffff; padding: 12px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">View Request Details</a>
+      </div>
+    `,
+    smsBody: 'Hi {{name}}, Jatayu Admin cancelled the {{session_type}} session with {{seeker_name}} ({{scheduled_at}}). {{refund_summary}}',
+  },
 };
 
 /**

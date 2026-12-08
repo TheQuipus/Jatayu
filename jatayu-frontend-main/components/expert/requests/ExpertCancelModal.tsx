@@ -58,6 +58,7 @@ export interface ExpertCancelModalProps {
   isOpen?: boolean;
   onClose: () => void;
   onCancelled: (response?: CancelExpertBookingResponse) => Promise<void> | void;
+  onReschedule?: () => void;
 }
 
 const emptySubscribe = () => () => {};
@@ -67,6 +68,7 @@ export default function ExpertCancelModal({
   isOpen = true,
   onClose,
   onCancelled,
+  onReschedule,
 }: ExpertCancelModalProps) {
   const mounted = useSyncExternalStore(
     emptySubscribe,
@@ -90,13 +92,15 @@ export default function ExpertCancelModal({
   const didInitialFocusRef = useRef(false);
   const onCloseRef = useRef(onClose);
   const onCancelledRef = useRef(onCancelled);
+  const onRescheduleRef = useRef(onReschedule);
   const isSubmittingRef = useRef(isSubmitting);
   const idempotencyKeyRef = useRef<string>(`cancel-expert-${generateUUID()}`);
 
   useEffect(() => {
     onCloseRef.current = onClose;
     onCancelledRef.current = onCancelled;
-  }, [onClose, onCancelled]);
+    onRescheduleRef.current = onReschedule;
+  }, [onClose, onCancelled, onReschedule]);
 
   useEffect(() => {
     isSubmittingRef.current = isSubmitting;
@@ -496,12 +500,30 @@ export default function ExpertCancelModal({
                 ) : null}
               </div>
 
-              {preview?.eligible && preview.isLateCancellation && preview.penaltyFlagged && (
+              {preview?.eligible && !isSessionWindowLocked && (
                 <div className={styles.modalWarningNotice} role="status">
                   <AlertTriangle size={16} className={styles.warningIcon} aria-hidden="true" />
-                  <p>
-                    Cancelling within {preview.minNoticeHours}h of the scheduled start time is flagged as a short-notice cancellation and may affect your reliability metrics. Consider rescheduling when possible.
-                  </p>
+                  <div className={styles.warningNoticeRow}>
+                    <p>
+                      This will impact your Profile Ratings. We suggest to Reschedule.
+                      {preview.isLateCancellation && preview.penaltyFlagged
+                        ? ` Cancelling within ${preview.minNoticeHours}h of start is flagged as a short-notice cancellation.`
+                        : ""}
+                    </p>
+                    {onReschedule && (
+                      <button
+                        type="button"
+                        className={styles.rescheduleTertiaryBtn}
+                        disabled={isSubmitting}
+                        onClick={() => {
+                          onCloseRef.current();
+                          onRescheduleRef.current?.();
+                        }}
+                      >
+                        Reschedule
+                      </button>
+                    )}
+                  </div>
                 </div>
               )}
 

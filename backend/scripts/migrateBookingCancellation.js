@@ -40,6 +40,7 @@ export async function ensureBookingCancellationSchema(db = seekerDb) {
       cancelledById: { type: DataTypes.UUID, allowNull: true },
       cancellationReasonCode: { type: DataTypes.STRING(50), allowNull: true },
       cancellationNotes: { type: DataTypes.TEXT, allowNull: true },
+      expertCancellationNotes: { type: DataTypes.TEXT, allowNull: true },
       cancellationIdempotencyKey: { type: DataTypes.STRING(100), allowNull: true },
       cancellationTier: { type: DataTypes.STRING(30), allowNull: true },
       refundPercentage: { type: DataTypes.INTEGER.UNSIGNED, allowNull: true },

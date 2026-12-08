@@ -13,6 +13,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  CalendarCheck,
   ChevronDown,
   Headphones,
   LayoutDashboard,
@@ -31,6 +32,8 @@ import {
   ADMIN_DASHBOARD_HREF,
   ADMIN_EXPERT_PATH_PREFIXES,
   ADMIN_NAV,
+  ADMIN_SESSIONS_HREF,
+  ADMIN_SESSIONS_PATH_PREFIXES,
   ADMIN_SETTINGS_HREF,
   ADMIN_SUPPORT_HREF,
   ADMIN_SUPPORT_PATH_PREFIXES,
@@ -58,6 +61,7 @@ import styles from "./AdminShell.module.css";
 const NAV_ICONS = {
   dashboard: LayoutDashboard,
   expert: UserCheck,
+  sessions: CalendarCheck,
   support: Headphones,
 } as const;
 
@@ -80,6 +84,10 @@ function isNavActive(pathname: string, itemId: string, href: string): boolean {
 
   if (itemId === "expert") {
     return ADMIN_EXPERT_PATH_PREFIXES.some((prefix) => path.startsWith(prefix));
+  }
+
+  if (itemId === "sessions") {
+    return ADMIN_SESSIONS_PATH_PREFIXES.some((prefix) => path.startsWith(prefix));
   }
 
   if (itemId === "support") {
@@ -559,6 +567,12 @@ export default function AdminShell({ children }: AdminShellProps) {
             />
           ))}
           <UserManagementNavGroup
+            pathname={pathname}
+            isCollapsed={effectiveCollapsed}
+            onNavigate={() => setOpenPathname(null)}
+          />
+          <NavLink
+            item={{ id: "sessions", label: "Sessions", href: ADMIN_SESSIONS_HREF }}
             pathname={pathname}
             isCollapsed={effectiveCollapsed}
             onNavigate={() => setOpenPathname(null)}

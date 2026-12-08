@@ -6,6 +6,7 @@ import ts from 'typescript';
 
 let preferencesDataModule;
 let expertEmploymentModule;
+let expertAudienceModule;
 
 function load(file) {
   const source = fs.readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
@@ -22,6 +23,7 @@ function load(file) {
         return preferencesDataModule;
       }
       if (name === '@/lib/expertEmployment') return expertEmploymentModule;
+      if (name === '@/lib/expertAudience') return expertAudienceModule;
       if (name === '@/lib/uuid') return { generateUUID: () => 'test-id' };
       if (name === '@/lib/expertDashboard') return { EXPERT_DASHBOARD_HREF: '/expert/dashboard/' };
       if (name === '@/lib/expertApplicationsStore') return { clearExpertApplicationDraft: () => {} };
@@ -33,6 +35,7 @@ function load(file) {
 
 preferencesDataModule = load('components/expert/onboarding/preferencesData.ts');
 expertEmploymentModule = load('lib/expertEmployment.ts');
+expertAudienceModule = load('lib/expertAudience.ts');
 const expertAuthModule = load('lib/expertAuth.ts');
 const {
   normalizeBackendProfile,
@@ -132,7 +135,9 @@ test('dashboard completion accepts valid saved employment and required preferenc
   }, profile, false);
   assert.equal(incomplete.checklist.find((item) => item.id === 'experience').status, 'pending');
   assert.equal(incomplete.checklist.find((item) => item.id === 'preferences').status, 'pending');
-  assert.equal(completion.percentage, incomplete.percentage + 22);
+  assert.equal(completion.checklist.some((item) => item.id === 'review'), false);
+  assert.equal(completion.checklist.length, 8);
+  assert.equal(completion.percentage, incomplete.percentage + 25);
 });
 
 test('employment save payload preserves incomplete required fields for completion validation', () => {

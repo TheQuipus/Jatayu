@@ -313,12 +313,50 @@
   margin-top: 2px;
 }
 
+.warningNoticeRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
 .modalWarningNotice p {
   margin: 0;
+  flex: 1 1 220px;
   font-family: var(--font-body);
   font-size: 12.5px;
   line-height: 1.45;
   color: #b45309;
+}
+
+.rescheduleTertiaryBtn {
+  background: transparent;
+  border: none;
+  padding: 4px 6px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--pomegranate);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: opacity 0.2s ease, background-color 0.2s ease;
+}
+
+.rescheduleTertiaryBtn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--pomegranate) 10%, transparent);
+  opacity: 0.9;
+}
+
+.rescheduleTertiaryBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .formGroup {

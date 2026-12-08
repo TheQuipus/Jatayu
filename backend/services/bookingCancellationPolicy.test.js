@@ -284,15 +284,60 @@ test('calculateCancellationPolicy supports modular expert/provider cancellation 
   assert.equal(awaitingExpert.eligible, false);
   assert.equal(awaitingExpert.ineligibleReasonCode, 'BOOKING_USE_DECLINE_FLOW');
 
-  // Admin override remains eligible inside join window
+  // Admin override remains eligible inside join window and even after scheduledStartAt (before scheduledEndAt)
   const adminPolicy = calculateCancellationPolicy({
     booking,
     now: new Date(startMs - 5 * 60_000),
     actorRole: 'admin',
   });
   assert.equal(adminPolicy.eligible, true);
-  assert.equal(adminPolicy.tier, 'provider_cancelled');
+  assert.equal(adminPolicy.tier, 'admin_cancelled');
   assert.equal(adminPolicy.refundPercentage, 100);
+  assert.equal(adminPolicy.refundCashPaise, 59000);
+  assert.equal(adminPolicy.settlementHeld, false);
+
+  // Admin can also cancel awaiting_expert inside join window and between start and end
+  const adminAwaiting = calculateCancellationPolicy({
+    booking: makeBooking({ status: 'awaiting_expert', scheduledStartAt: new Date(startMs).toISOString() }),
+    now: new Date(startMs + 5 * 60_000),
+    actorRole: 'admin',
+  });
+  assert.equal(adminAwaiting.eligible, true);
+  assert.equal(adminAwaiting.tier, 'admin_cancelled');
+  assert.equal(adminAwaiting.refundPercentage, 100);
+
+  // Admin with holdSettlementForReview zeroed payouts
+  const adminHeld = calculateCancellationPolicy({
+    booking,
+    now: new Date(startMs - 5 * 60_000),
+    actorRole: 'admin',
+    holdSettlementForReview: true,
+  });
+  assert.equal(adminHeld.eligible, true);
+  assert.equal(adminHeld.tier, 'admin_cancelled');
+  assert.equal(adminHeld.settlementHeld, true);
+  assert.equal(adminHeld.refundPercentage, 0);
+  assert.equal(adminHeld.refundCashPaise, 0);
+  assert.equal(adminHeld.refundCredits, 0);
+  assert.equal(adminHeld.refundMethod, 'held');
+  assert.equal(adminHeld.processingEstimate, 'Financial settlement is held for review.');
+
+  // Admin rejected once scheduledEndAt is reached or status is completed
+  const adminAfterEnd = calculateCancellationPolicy({
+    booking,
+    now: new Date(Date.parse(booking.scheduledEndAt)),
+    actorRole: 'admin',
+  });
+  assert.equal(adminAfterEnd.eligible, false);
+  assert.equal(adminAfterEnd.ineligibleReasonCode, 'BOOKING_ALREADY_COMPLETED');
+
+  const adminCompleted = calculateCancellationPolicy({
+    booking: makeBooking({ status: 'completed', scheduledStartAt: new Date(startMs).toISOString() }),
+    now: new Date(startMs - 5 * 60_000),
+    actorRole: 'admin',
+  });
+  assert.equal(adminCompleted.eligible, false);
+  assert.equal(adminCompleted.ineligibleReasonCode, 'BOOKING_ALREADY_COMPLETED');
 });
 
 test('expertNotificationCategory routes booking.cancelled to sessionRequests', () => {

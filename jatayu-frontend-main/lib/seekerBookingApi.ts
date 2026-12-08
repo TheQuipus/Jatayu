@@ -549,6 +549,7 @@ const VALID_PAYMENT_STATUSES = new Set<BookingPaymentStatus>([
   "refunded",
   "partially_refunded",
   "refund_failed",
+  "refund_held",
 ]);
 
 function normalizePaymentStatus(rawStatus: string | undefined): BookingPaymentStatus {
@@ -565,6 +566,10 @@ const CANCELLATION_REASON_LABELS: Record<string, string> = {
   emergency_unavailability: "Emergency / personal unavailability",
   technical_issue: "Technical or connectivity issue",
   outside_expertise: "Outside my area of expertise",
+  expert_suspended: "Cancels due to expert suspension",
+  fraudulent_booking: "Cancels fraudulent booking",
+  operational_issue: "Platform or operational issue",
+  support_request: "Cancelled via support request",
   fee_mismatch: "Fee mismatch",
   insufficient_notice: "Insufficient notice",
   other: "Other",
@@ -628,12 +633,14 @@ export function toBookingDetail(b: SeekerBooking): BookingDetail {
   const expertReasonLabel = formatCancellationReasonCode(b.declineReasonCode);
   const trimmedCancelNotes = b.cancellationNotes ? b.cancellationNotes.trim() : undefined;
   const trimmedDeclineNotes = b.declineReasonNotes ? b.declineReasonNotes.trim() : undefined;
-  const resolvedReasonLabel = b.cancelledByRole === "seeker"
-    ? seekerReasonLabel
-    : (expertReasonLabel || seekerReasonLabel);
-  const resolvedNotes = b.cancelledByRole === "seeker"
-    ? trimmedCancelNotes
-    : (trimmedDeclineNotes || trimmedCancelNotes);
+  const resolvedReasonLabel =
+    b.cancelledByRole === "seeker" || b.cancelledByRole === "admin"
+      ? seekerReasonLabel
+      : (expertReasonLabel || seekerReasonLabel);
+  const resolvedNotes =
+    b.cancelledByRole === "seeker" || b.cancelledByRole === "admin"
+      ? trimmedCancelNotes
+      : (trimmedDeclineNotes || trimmedCancelNotes);
 
   return {
     ...baseCalendar,

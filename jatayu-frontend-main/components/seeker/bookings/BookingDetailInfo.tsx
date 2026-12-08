@@ -408,6 +408,7 @@ ${notes || `1. Valuation & Cap Table:
   const canCancelBooking =
     timeStatus !== "active" &&
     isBookingCancellable(booking, currentTime);
+  const isSettlementHeld = booking.paymentStatus === "refund_held";
   const isRefundReviewRequired =
     booking.refundReviewStatus === "review_required" ||
     booking.paymentStatus === "refund_failed";
@@ -786,7 +787,11 @@ ${notes || `1. Valuation & Cap Table:
                       <div className={styles.chewyCard}>
                         <div className={`${styles.chewyTopHeader} ${styles.chewyTopHeaderRed}`}>
                           <span>
-                            {booking.cancelledByRole === "seeker" ? "Cancelled by You" : "Session Cancelled"}
+                            {booking.cancelledByRole === "seeker"
+                              ? "Cancelled by You"
+                              : booking.cancelledByRole === "admin"
+                                ? "Cancelled by Admin"
+                                : "Session Cancelled"}
                           </span>
                         </div>
 
@@ -794,7 +799,11 @@ ${notes || `1. Valuation & Cap Table:
                           <ul className={styles.cancelDetailsList}>
                             <li className={styles.cancelDetailItem}>
                               <strong className={styles.cancelDetailLabel}>Cancelled by:</strong>{" "}
-                              {booking.cancelledByRole === "seeker" ? "You" : "Expert"}
+                              {booking.cancelledByRole === "seeker"
+                                ? "You"
+                                : booking.cancelledByRole === "admin"
+                                  ? "Platform Admin"
+                                  : "Expert"}
                             </li>
                             {reasonLabel && (
                               <li className={styles.cancelDetailItem}>
@@ -821,22 +830,24 @@ ${notes || `1. Valuation & Cap Table:
                               <span>Refund Status</span>
                               <span
                                 className={`${styles.cancelRefundBadge} ${
-                                  isRefundReviewRequired
+                                  isSettlementHeld || isRefundReviewRequired
                                     ? styles.cancelRefundBadgeWarn
                                     : booking.paymentStatus === "refunded" || booking.paymentStatus === "partially_refunded"
                                       ? styles.cancelRefundBadgeOk
                                       : styles.cancelRefundBadgePending
                                 }`}
                               >
-                                {isRefundReviewRequired
-                                  ? "Refund Under Review"
-                                  : booking.paymentStatus === "partially_refunded"
-                                    ? `${booking.refundPercentage ?? 50}% Refunded`
-                                    : booking.paymentStatus === "refunded"
-                                      ? "Refunded"
-                                      : booking.paymentStatus === "refund_pending"
-                                        ? "Refund Processing"
-                                        : "No Refund Due"}
+                                {isSettlementHeld
+                                  ? "Settlement Held for Review"
+                                  : isRefundReviewRequired
+                                    ? "Refund Under Review"
+                                    : booking.paymentStatus === "partially_refunded"
+                                      ? `${booking.refundPercentage ?? 50}% Refunded`
+                                      : booking.paymentStatus === "refunded"
+                                        ? "Refunded"
+                                        : booking.paymentStatus === "refund_pending"
+                                          ? "Refund Processing"
+                                          : "No Refund Due"}
                               </span>
                             </div>
                             {(booking.refundCashAmount || 0) > 0 && (
@@ -1472,9 +1483,11 @@ ${notes || `1. Valuation & Cap Table:
                             ? `${booking.refundPercentage ?? 50}% Refunded`
                             : booking.paymentStatus === "refund_pending"
                               ? "Refund Processing"
-                              : booking.paymentStatus === "refund_failed"
-                                ? "Refund Review"
-                                : "Pending"}
+                              : booking.paymentStatus === "refund_held"
+                                ? "Settlement Held for Review"
+                                : booking.paymentStatus === "refund_failed"
+                                  ? "Refund Review"
+                                  : "Pending"}
                     </span>
                   </div>
 

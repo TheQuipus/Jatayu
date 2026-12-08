@@ -78,6 +78,7 @@ export type RequestDetailModel = {
   cancellationReason?: string | null;
   cancellationReasonLabel?: string | null;
   cancellationNotes?: string | null;
+  expertCancellationNotes?: string | null;
   paymentStatus: string;
   paymentDetails?: {
     consultationFee: string;
@@ -234,23 +235,31 @@ export function mapExpertRequestDetail(raw: Record<string, unknown>): RequestDet
   const history: RequestDetailHistoryEvent[] = [{ id: "submitted", title: "Request submitted", timestamp: formatTimestamp(submittedAt), description: `${clientName} submitted this booking request.`, actor: clientName }];
   if (payment.status || raw.paymentStatus) history.push({ id: "payment", title: "Payment updated", timestamp: formatTimestamp(payment.paidAt || payment.verifiedAt || raw.createdAt), description: `Payment status: ${String(raw.paymentStatus || payment.status).replaceAll("_", " ")}.`, actor: "System" });
   if (raw.expertRespondedAt) history.push({ id: "response", title: status === "declined" ? "Request declined" : "Request accepted", timestamp: formatTimestamp(raw.expertRespondedAt), description: status === "declined" ? String(raw.declineReasonNotes || raw.declineReasonCode || "Request declined by expert.") : "The expert accepted and confirmed the session.", actor: "Expert" });
+  const rawExpertFacingCancelNote =
+    raw.cancelledByRole === "admin"
+      ? (raw.expertCancellationNotes ?? raw.cancellationNotes)
+      : raw.cancellationNotes;
   if (raw.cancelledAt) {
     const cancelActor = raw.cancelledByRole === "expert"
       ? "Expert"
       : raw.cancelledByRole === "seeker"
         ? "Seeker"
-        : "System";
+        : raw.cancelledByRole === "admin"
+          ? "Platform Admin"
+          : "System";
     const cancelTitle = raw.cancelledByRole === "seeker"
       ? "Cancelled by Seeker"
       : raw.cancelledByRole === "expert"
         ? "Cancelled by Expert"
-        : "Booking cancelled";
+        : raw.cancelledByRole === "admin"
+          ? "Cancelled by Admin"
+          : "Booking cancelled";
     history.push({
       id: "cancelled",
       title: cancelTitle,
       timestamp: formatTimestamp(raw.cancelledAt),
       description: String(
-        raw.cancellationNotes
+        rawExpertFacingCancelNote
         || (raw.cancellationReasonCode ? formatCancellationReasonCode(String(raw.cancellationReasonCode)) : "Booking cancelled."),
       ),
       actor: cancelActor,
@@ -262,11 +271,14 @@ export function mapExpertRequestDetail(raw: Record<string, unknown>): RequestDet
     : raw.declineReasonCode
       ? String(raw.declineReasonCode)
       : null;
-  const reasonNotes = raw.cancellationNotes
-    ? String(raw.cancellationNotes).trim() || null
+  const reasonNotes = rawExpertFacingCancelNote
+    ? String(rawExpertFacingCancelNote).trim() || null
     : raw.declineReasonNotes
       ? String(raw.declineReasonNotes).trim() || null
       : null;
+  const expertCancellationNotes = raw.expertCancellationNotes
+    ? String(raw.expertCancellationNotes).trim() || null
+    : null;
   const reasonLabel = formatCancellationReasonCode(reasonCode) || null;
 
   return {
@@ -296,6 +308,7 @@ export function mapExpertRequestDetail(raw: Record<string, unknown>): RequestDet
     cancellationReason: reasonNotes || reasonLabel || null,
     cancellationReasonLabel: reasonLabel,
     cancellationNotes: reasonNotes,
+    expertCancellationNotes,
     paymentStatus: String(raw.paymentStatus || payment.status || "not available").replaceAll("_", " "),
     paymentDetails: {
       consultationFee: formatRequestPrice(Number(amounts.consultationFee || 0) / 100),

@@ -29,6 +29,14 @@ export const EXPERT_CANCEL_REASON_CODES = new Set([
   'other',
 ]);
 
+export const ADMIN_CANCEL_REASON_CODES = new Set([
+  'expert_suspended',
+  'fraudulent_booking',
+  'operational_issue',
+  'support_request',
+  'other',
+]);
+
 export const CANCELLATION_REASON_LABELS = {
   schedule_conflict: 'Schedule changed / conflict',
   found_alternative: 'No longer need the session',
@@ -38,6 +46,10 @@ export const CANCELLATION_REASON_LABELS = {
   emergency_unavailability: 'Emergency / personal unavailability',
   technical_issue: 'Technical or connectivity issue',
   outside_expertise: 'Outside my area of expertise',
+  expert_suspended: 'Cancels due to expert suspension',
+  fraudulent_booking: 'Cancels fraudulent booking',
+  operational_issue: 'Platform or operational issue',
+  support_request: 'Cancelled via support request',
   other: 'Other',
 };
 
@@ -158,6 +170,7 @@ export function calculateCancellationPolicy({
   config = DEFAULT_BOOKING_CANCELLATION_CONFIG,
   agoraConfig = { joinBeforeMinutes: 15 },
   actorRole = 'seeker',
+  holdSettlementForReview = false,
 }) {
   const { seeker: seekerConfig, expert: expertConfig } = resolvePolicyConfig(config);
   const nowMs = now instanceof Date ? now.getTime() : new Date(now).getTime();
@@ -166,9 +179,11 @@ export function calculateCancellationPolicy({
   const parsedJoinBefore = Number(agoraConfig?.joinBeforeMinutes);
   const joinBeforeMinutes = Number.isFinite(parsedJoinBefore) && parsedJoinBefore > 0 ? parsedJoinBefore : 15;
   const opensAtMs = scheduledStartMs - joinBeforeMinutes * 60_000;
-  const cutoffMs = actorRole === 'expert'
-    ? (expertConfig.allowInsideJoinWindow ? scheduledStartMs : opensAtMs)
-    : (booking.status === 'confirmed' ? opensAtMs : scheduledStartMs);
+  const cutoffMs = actorRole === 'admin'
+    ? scheduledEndMs
+    : actorRole === 'expert'
+      ? (expertConfig.allowInsideJoinWindow ? scheduledStartMs : opensAtMs)
+      : (booking.status === 'confirmed' ? opensAtMs : scheduledStartMs);
   const rawHoursUntilStart = Number.isFinite(scheduledStartMs)
     ? Math.max(0, Number(((scheduledStartMs - nowMs) / 3600_000).toFixed(2)))
     : 0;
@@ -255,7 +270,21 @@ export function calculateCancellationPolicy({
     };
   }
 
-  if (actorRole === 'seeker' || actorRole === 'expert') {
+  if (actorRole === 'admin') {
+    if (Number.isFinite(scheduledEndMs) && nowMs >= scheduledEndMs) {
+      return {
+        eligible: false,
+        ineligibleReasonCode: 'BOOKING_ALREADY_COMPLETED',
+        tier: null,
+        refundPercentage: 0,
+        freeWindowHours: seekerConfig.freeWindowHours,
+        hoursUntilStart: 0,
+        cutoffAt: new Date(cutoffMs).toISOString(),
+        settlementHeld: false,
+        ...computeTenderSplit(booking, 0),
+      };
+    }
+  } else if (actorRole === 'seeker' || actorRole === 'expert') {
     if (Number.isFinite(scheduledEndMs) && nowMs >= scheduledEndMs && booking.status === 'confirmed') {
       return {
         eligible: false,
@@ -310,7 +339,11 @@ export function calculateCancellationPolicy({
 
   let tier;
   let refundPercentage;
-  if (actorRole === 'expert') {
+  const settlementHeld = actorRole === 'admin' && Boolean(holdSettlementForReview);
+  if (actorRole === 'admin') {
+    tier = 'admin_cancelled';
+    refundPercentage = settlementHeld ? 0 : seekerConfig.freeRefundPercent;
+  } else if (actorRole === 'expert') {
     tier = 'provider_cancelled';
     refundPercentage = expertConfig.seekerRefundPercent;
   } else if (actorRole !== 'seeker') {
@@ -324,6 +357,12 @@ export function calculateCancellationPolicy({
     refundPercentage = seekerConfig.lateRefundPercent;
   }
 
+  const tender = computeTenderSplit(booking, refundPercentage);
+  if (settlementHeld) {
+    tender.refundMethod = 'held';
+    tender.processingEstimate = 'Financial settlement is held for review.';
+  }
+
   return {
     eligible: true,
     ineligibleReasonCode: null,
@@ -331,10 +370,11 @@ export function calculateCancellationPolicy({
     joinBeforeMinutes,
     tier,
     refundPercentage,
+    settlementHeld,
     freeWindowHours: seekerConfig.freeWindowHours,
     hoursUntilStart,
     cutoffAt: new Date(cutoffMs).toISOString(),
     ...expertMeta,
-    ...computeTenderSplit(booking, refundPercentage),
+    ...tender,
   };
 }

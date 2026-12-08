@@ -504,6 +504,50 @@ export const createOpenApiDocument = ({ serverUrl = '/' } = {}) => ({
         parameters: [idParameter('id', 'Application ID')], requestBody: jsonBody(),
       }),
     },
+    '/api/admin/bookings': {
+      get: operation({
+        tag: 'Admin',
+        summary: 'List platform consultation bookings with KPIs, filters, search, and pagination',
+        security: bearerSecurity,
+        parameters: [
+          { in: 'query', name: 'status', schema: { type: 'string', enum: ['all', 'confirmed', 'awaiting_expert', 'completed', 'cancelled', 'payment_pending', 'declined', 'disputed'] } },
+          { in: 'query', name: 'consultationType', schema: { type: 'string', enum: ['all', 'video', 'text', 'shoutout', 'group'] } },
+          { in: 'query', name: 'search', schema: { type: 'string' } },
+          { in: 'query', name: 'page', schema: { type: 'integer', minimum: 1, default: 1 } },
+          { in: 'query', name: 'limit', schema: { type: 'integer', minimum: 1, maximum: 100, default: 20 } },
+        ],
+      }),
+    },
+    '/api/admin/bookings/{bookingId}': {
+      get: operation({
+        tag: 'Admin',
+        summary: 'Get full admin booking detail with seeker, expert, payments, and chronological timeline',
+        security: bearerSecurity,
+        parameters: [idParameter('bookingId', 'Booking ID')],
+      }),
+    },
+    '/api/admin/bookings/{bookingId}/cancel': {
+      post: operation({
+        tag: 'Admin',
+        summary: 'Cancel a booking as an administrator with dual role notes and optional financial settlement hold',
+        security: bearerSecurity,
+        parameters: [idParameter('bookingId', 'Booking ID')],
+        requestBody: jsonBody({
+          type: 'object',
+          required: ['reasonCode', 'seekerNotes', 'expertNotes'],
+          properties: {
+            reasonCode: {
+              type: 'string',
+              enum: ['expert_suspended', 'fraudulent_booking', 'operational_issue', 'support_request', 'other'],
+            },
+            seekerNotes: { type: 'string', maxLength: 1000 },
+            expertNotes: { type: 'string', maxLength: 1000 },
+            holdSettlementForReview: { type: 'boolean', default: false },
+            idempotencyKey: { type: 'string' },
+          },
+        }),
+      }),
+    },
     '/api/admin/bookings/{bookingId}/transcript': {
       get: operation({
         tag: 'Transcription', summary: 'Get any stored booking transcript as an administrator', security: bearerSecurity,

@@ -70,6 +70,7 @@ export function serializeExpertRequest(booking, now = Date.now(), seekerStats = 
   const timing = responseTiming(data, now);
   return {
     ...data,
+    expertCancellationNotes: data.expertCancellationNotes ?? null,
     isPoked: Number(data.pokeCount || 0) > 0,
     pokeCount: Number(data.pokeCount || 0),
     requestStatus: requestStatus(data, now),
