@@ -2,8 +2,10 @@ import crypto from 'crypto';
 import { expertTimeOffSlots } from '../../utils/expertTimeOff.js';
 import { Op, UniqueConstraintError } from 'sequelize';
 import {
+  Admin,
   Availability,
   Booking,
+  BookingAuditLog,
   BookingPayment,
   Expert,
   Seeker,
@@ -13,14 +15,24 @@ import {
 import { getRazorpayClient } from '../../config/razorpay.js';
 import { verifyRazorpayPaymentSignature } from '../payment/razorpayService.js';
 import { getBookingRules } from '../../config/bookingRules.js';
+import { getBookingCancellationConfig } from '../../config/bookingCancellation.js';
 import {
   effectiveExpertLeadTimeMinutes,
   getExpertBookingPreferences,
 } from '../../config/expertBookingPreferences.js';
-import { getAgoraSessionAccess } from '../agoraService.js';
+import { getAgoraConfig, getAgoraSessionAccess } from '../agoraService.js';
 import { sendNotification } from '../notificationService.js';
-import { syncBookingToExternalCalendars } from '../expertCalendarService.js';
+import { triggerNotification } from '../../utils/templateNotificationService.js';
+import {
+  cancelBookingExternalCalendars,
+  syncBookingToExternalCalendars,
+} from '../expertCalendarService.js';
 import { creditWalletFromRazorpay } from './seekerWalletService.js';
+import {
+  CANCELLATION_REASON_LABELS,
+  SEEKER_CANCEL_REASON_CODES,
+  calculateCancellationPolicy,
+} from '../bookingCancellationPolicy.js';
 import {
   DEFAULT_BOOKING_POKE_CONFIG,
   getBookingPokeConfig,
@@ -37,8 +49,16 @@ function parseJson(value, fallback) {
   try { return JSON.parse(value); } catch { return fallback; }
 }
 
+const TYPE_ALIASES = {
+  written: 'text',
+  chat: 'text',
+  live: 'group',
+};
+
 function normalizeType(value) {
-  return typeof value === 'string' ? value.trim().toLowerCase() : '';
+  if (typeof value !== 'string') return '';
+  const normalized = value.trim().toLowerCase();
+  return TYPE_ALIASES[normalized] || normalized;
 }
 
 function parseTime(value) {
@@ -97,8 +117,9 @@ async function resolveApprovedExpert(identifier) {
 }
 
 function priceFor(expert, consultationType) {
+  const targetType = normalizeType(consultationType);
   const prices = parseJson(expert.formatPrices, {});
-  const entry = Object.entries(prices || {}).find(([key]) => normalizeType(key) === consultationType);
+  const entry = Object.entries(prices || {}).find(([key]) => normalizeType(key) === targetType);
   const rupees = Number(entry?.[1]);
   return Number.isFinite(rupees) && rupees > 0 ? Math.round(rupees * 100) : null;
 }
@@ -107,6 +128,8 @@ function serializeBooking(booking, pokeConfig = DEFAULT_BOOKING_POKE_CONFIG) {
   const data = booking.toJSON();
   delete data.idempotencyKey;
   delete data.activeSlotKey;
+  delete data.cancellationIdempotencyKey;
+  delete data.expertCancellationNotes;
   data.payments = (data.payments || []).map(({ providerPayload, ...payment }) => payment);
   const refundStatus = data.payments[0]?.refundStatus || null;
   const pokeCount = Number(data.pokeCount || 0);
@@ -167,26 +190,43 @@ export async function pokeExpert(seekerId, bookingId) {
   });
 }
 
-export async function refundBookingCredits(booking, transaction, reason) {
-  if (!booking.creditsUsed) return;
+export async function refundBookingCredits(
+  booking,
+  transaction,
+  reason,
+  creditsToRefund = booking.creditsUsed,
+) {
+  const amountToRefund = Math.min(
+    Number(booking.creditsUsed || 0),
+    Math.max(0, Math.floor(Number(creditsToRefund ?? booking.creditsUsed ?? 0))),
+  );
+  if (!amountToRefund) return;
   const seeker = await Seeker.findByPk(booking.seekerId, { transaction, lock: transaction.LOCK.UPDATE });
+  if (!seeker) return;
   const reference = `${booking.id}:refund`;
   const existing = await SeekerCreditTransaction.findOne({
     where: { seekerId: booking.seekerId, source: 'booking_refund', reference },
     transaction,
   });
   if (existing) return;
-  seeker.credits = Number(seeker.credits) + booking.creditsUsed;
+  seeker.credits = Number(seeker.credits) + amountToRefund;
   await seeker.save({ transaction });
   await SeekerCreditTransaction.create({
     seekerId: seeker.id,
-    amount: booking.creditsUsed,
+    amount: amountToRefund,
     balanceAfter: seeker.credits,
     type: 'credit',
     source: 'booking_refund',
     reference,
-    description: 'Booking credit refund',
-    metadata: { bookingId: booking.id, reason },
+    description: amountToRefund < Number(booking.creditsUsed || 0)
+      ? 'Partial booking credit refund'
+      : 'Booking credit refund',
+    metadata: {
+      bookingId: booking.id,
+      reason,
+      creditsRefunded: amountToRefund,
+      originalCreditsUsed: Number(booking.creditsUsed || 0),
+    },
   }, { transaction });
 }
 
@@ -239,7 +279,22 @@ export async function getExpertBookingOptions(expertIdentifier, from, days = 28)
     attributes: ['scheduledStartAt', 'scheduledEndAt'],
     order: [['scheduledStartAt', 'ASC']],
   });
-  const prices = parseJson(expert.formatPrices, {});
+  const rawPrices = parseJson(expert.formatPrices, {});
+  const prices = {};
+  for (const [key, val] of Object.entries(rawPrices || {})) {
+    const canonical = normalizeType(key);
+    if (canonical && prices[canonical] === undefined) {
+      prices[canonical] = val;
+    }
+    if (prices[key] === undefined) {
+      prices[key] = val;
+    }
+  }
+  const formats = Array.from(new Set(
+    (parseJson(expert.selectedFormats, []) || [])
+      .map(normalizeType)
+      .filter((type) => SUPPORTED_TYPES.has(type)),
+  ));
   return {
     expertId: expert.id,
     timezone: expert.timezone || 'Asia/Kolkata',
@@ -248,7 +303,7 @@ export async function getExpertBookingOptions(expertIdentifier, from, days = 28)
     advanceBookingWindowDays: preferences.advanceBookingWindowDays,
     autoAcceptBookings: preferences.autoAcceptBookings,
     allowInstantBookings: preferences.allowInstantBookings,
-    formats: (parseJson(expert.selectedFormats, []) || []).map(normalizeType),
+    formats,
     formatPrices: prices,
     availabilities: (expert.availabilities || []).map((item) => ({
       id: item.id,
@@ -315,8 +370,9 @@ export async function createBookingOrder(seekerId, input) {
   }
   const endAt = new Date(startAt.getTime() + requestedDuration * 60000);
   if (!isWithinExpertAvailability(expert, startAt, requestedDuration)) throw new Error('EXPERT_UNAVAILABLE');
-  const consultationFee = priceFor(expert, consultationType);
-  if (!consultationFee) throw new Error('FORMAT_NOT_OFFERED');
+  const perMinutePaise = priceFor(expert, consultationType);
+  if (!perMinutePaise) throw new Error('FORMAT_NOT_OFFERED');
+  const consultationFee = perMinutePaise * requestedDuration;
   await expirePendingBookings();
 
   const existing = await Booking.findOne({ where: { seekerId, idempotencyKey: input.idempotencyKey }, include: ['payments'] });
@@ -565,37 +621,75 @@ export async function applyBookingRefund(refundEntity) {
     const booking = await Booking.findByPk(payment.bookingId, { transaction, lock: transaction.LOCK.UPDATE });
     const incomingStatus = refundState(refundEntity.status);
     const status = payment.refundStatus === 'refunded' ? 'refunded' : incomingStatus;
+    const refundedAmount = Number(refundEntity.amount || payment.refundedAmount || payment.amount || 0);
+    const isPartial = status === 'refunded'
+      && refundedAmount > 0
+      && refundedAmount < Number(payment.amount || 0);
+    const bookingPaymentStatus = isPartial ? 'partially_refunded' : status;
+
     payment.razorpayRefundId = refundEntity.id;
     payment.refundStatus = status;
-    payment.refundedAmount = Number(refundEntity.amount || payment.amount || 0);
+    payment.refundedAmount = refundedAmount;
     payment.refundRequestedAt = payment.refundRequestedAt || new Date();
     payment.refundedAt = status === 'refunded' ? (payment.refundedAt || new Date()) : null;
     payment.refundFailureCode = status === 'refund_failed' ? 'RAZORPAY_REFUND_FAILED' : null;
     payment.refundFailureDescription = status === 'refund_failed'
       ? 'Razorpay reported that the refund failed'
       : null;
-    payment.status = status;
+    payment.status = bookingPaymentStatus;
     await payment.save({ transaction });
-    if (booking?.status === 'declined') {
-      booking.paymentStatus = status;
+
+    if (booking && ['declined', 'cancelled'].includes(booking.status)) {
+      booking.paymentStatus = bookingPaymentStatus;
+      if (booking.status === 'cancelled') {
+        booking.refundReviewStatus = status === 'refunded'
+          ? 'completed'
+          : status === 'refund_failed'
+            ? 'review_required'
+            : 'pending';
+      }
       await booking.save({ transaction });
+      if (booking.status === 'cancelled' && (status === 'refunded' || status === 'refund_failed')) {
+        await BookingAuditLog.create({
+          bookingId: booking.id,
+          actorRole: 'system',
+          actorId: null,
+          action: status === 'refunded' ? 'refund.completed' : 'refund.failed',
+          previousStatus: booking.status,
+          newStatus: booking.status,
+          reasonCode: status === 'refund_failed' ? 'RAZORPAY_REFUND_FAILED' : null,
+          notes: status === 'refund_failed'
+            ? 'Razorpay reported that the refund failed'
+            : 'Razorpay refund processed',
+          metadata: {
+            paymentId: payment.id,
+            razorpayRefundId: payment.razorpayRefundId,
+            refundedAmount,
+          },
+        }, { transaction });
+      }
     }
     return payment;
   });
 }
 
-export async function requestBookingRefund(bookingId) {
+export async function requestBookingRefund(bookingId, options = {}) {
+  const { refundAmountPaise } = options;
   const claimed = await seekerDb.transaction(async (transaction) => {
     const payment = await BookingPayment.findOne({ where: { bookingId }, transaction, lock: transaction.LOCK.UPDATE });
     if (!payment || !payment.razorpayPaymentId || payment.amount <= 0) return null;
+    const targetAmount = refundAmountPaise !== undefined && refundAmountPaise !== null
+      ? Math.min(Number(payment.amount), Math.max(0, Math.round(Number(refundAmountPaise))))
+      : Number(payment.amount);
+    if (targetAmount <= 0) return null;
     if (payment.refundStatus === 'refunded'
       || (payment.razorpayRefundId && payment.refundStatus !== 'refund_failed')) {
-      return { payment, skip: true };
+      return { payment, targetAmount, skip: true };
     }
     const claimIsFresh = payment.refundStatus === 'refund_creating'
       && payment.refundRequestedAt
       && Date.now() - new Date(payment.refundRequestedAt).getTime() < 60_000;
-    if (claimIsFresh) return { payment, skip: true };
+    if (claimIsFresh) return { payment, targetAmount, skip: true };
     const failedRefundId = payment.refundStatus === 'refund_failed' ? payment.razorpayRefundId : null;
     if (failedRefundId) payment.razorpayRefundId = null;
     payment.refundStatus = 'refund_creating';
@@ -604,11 +698,12 @@ export async function requestBookingRefund(bookingId) {
     payment.refundFailureCode = null;
     payment.refundFailureDescription = null;
     await payment.save({ transaction });
-    return { payment, failedRefundId, skip: false };
+    return { payment, targetAmount, failedRefundId, skip: false };
   });
   if (!claimed || claimed.skip) return claimed?.payment || null;
 
   const payment = claimed.payment;
+  const targetAmount = claimed.targetAmount;
   const receipt = refundReceipt(bookingId, claimed.failedRefundId || '');
   try {
     const existingRefunds = await getRazorpayClient().payments.fetchMultipleRefund(payment.razorpayPaymentId, { count: 100 });
@@ -617,12 +712,12 @@ export async function requestBookingRefund(bookingId) {
       && (refund.receipt === receipt || refund.notes?.bookingId === bookingId)
     ));
     const refund = existing || await getRazorpayClient().payments.refund(payment.razorpayPaymentId, {
-      amount: payment.amount,
+      amount: targetAmount,
       speed: 'normal',
       receipt,
       notes: { bookingId, paymentRecordId: payment.id },
     });
-    return applyBookingRefund(refund);
+    return applyBookingRefund({ ...refund, amount: refund.amount ?? targetAmount });
   } catch (error) {
     await seekerDb.transaction(async (transaction) => {
       const current = await BookingPayment.findByPk(payment.id, { transaction, lock: transaction.LOCK.UPDATE });
@@ -633,8 +728,25 @@ export async function requestBookingRefund(bookingId) {
       current.refundFailureCode = error.error?.code || error.code || 'REFUND_REQUEST_FAILED';
       current.refundFailureDescription = error.error?.description || error.message;
       await current.save({ transaction });
-      if (booking?.status === 'declined') {
+      if (booking && ['declined', 'cancelled'].includes(booking.status)) {
         booking.paymentStatus = 'refund_failed';
+        if (booking.status === 'cancelled') {
+          booking.refundReviewStatus = 'review_required';
+          await BookingAuditLog.create({
+            bookingId: booking.id,
+            actorRole: 'system',
+            actorId: null,
+            action: 'refund.failed',
+            previousStatus: booking.status,
+            newStatus: booking.status,
+            reasonCode: current.refundFailureCode,
+            notes: current.refundFailureDescription,
+            metadata: {
+              paymentId: current.id,
+              refundAmountPaise: targetAmount,
+            },
+          }, { transaction });
+        }
         await booking.save({ transaction });
       }
     });
@@ -718,6 +830,576 @@ export async function getSeekerBooking(seekerId, bookingId) {
   return {
     ...serializeBooking(booking, await getBookingPokeConfig()),
     sessionAccess: await getAgoraSessionAccess(booking),
+  };
+}
+
+function formatRupees(paise) {
+  return `₹${(Number(paise || 0) / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 })}`;
+}
+
+function buildRefundSummaryText(booking, refundOutcome, walletOwner = 'your Jatayu Wallet') {
+  if (refundOutcome === 'settlement_held') {
+    return 'Financial settlement is held for manual review';
+  }
+  const parts = [];
+  if (Number(booking.refundCashAmount || 0) > 0) {
+    if (refundOutcome === 'retry_pending') {
+      parts.push(`${formatRupees(booking.refundCashAmount)} gateway refund queued for manual review`);
+    } else if (refundOutcome === 'completed') {
+      parts.push(`${formatRupees(booking.refundCashAmount)} refunded to original payment method`);
+    } else {
+      parts.push(`${formatRupees(booking.refundCashAmount)} refund initiated to original payment method (5–7 business days)`);
+    }
+  }
+  if (Number(booking.refundCreditsAmount || 0) > 0) {
+    parts.push(`${booking.refundCreditsAmount} credits restored to ${walletOwner}`);
+  }
+  return parts.length ? parts.join(' and ') : 'No refund applicable under cancellation policy';
+}
+
+async function notifyAdminsRefundReviewRequired(booking, payment) {
+  const admins = await Admin.findAll({ attributes: ['id'] });
+  if (!admins.length) return;
+  await Promise.allSettled(admins.map((admin) => sendNotification({
+    recipientType: 'admin',
+    recipientId: admin.id,
+    eventType: 'payment.refund_review_required',
+    dedupeKey: `payment.refund_review_required:${booking.id}:${admin.id}`,
+    title: 'Booking refund needs manual review',
+    body: `Razorpay refund failed for cancelled booking ${booking.id.slice(0, 8).toUpperCase()} (${formatRupees(booking.refundCashAmount)}).`,
+    href: `/admin/users/`,
+    data: {
+      bookingId: booking.id,
+      seekerId: booking.seekerId,
+      expertId: booking.expertId,
+      paymentId: payment?.id || null,
+      refundCashAmount: booking.refundCashAmount,
+      refundFailureCode: payment?.refundFailureCode || null,
+    },
+  })));
+}
+
+async function sendBookingCancellationNotifications(booking, { reasonCode, reasonNotes, refundOutcome }) {
+  const [seeker, expert] = await Promise.all([
+    Seeker.findByPk(booking.seekerId, { attributes: ['id', 'fullName', 'email', 'phone'] }),
+    Expert.findByPk(booking.expertId, { attributes: ['id', 'fullName'] }),
+  ]);
+  const frontendBase = String(process.env.FRONTEND_URL || process.env.CORS_ORIGIN || 'https://jatayuconnect.in')
+    .split(',')[0]
+    .replace(/\/$/, '');
+  const reasonLabel = CANCELLATION_REASON_LABELS[reasonCode] || reasonCode;
+  const reasonDisplay = reasonNotes ? `${reasonLabel}: ${reasonNotes}` : reasonLabel;
+  const refundSummary = buildRefundSummaryText(booking, refundOutcome);
+  const scheduledAtText = new Date(booking.scheduledStartAt).toLocaleString('en-IN', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: booking.timezone || 'Asia/Kolkata',
+  });
+
+  const tasks = [
+    sendNotification({
+      recipientType: 'seeker',
+      recipientId: booking.seekerId,
+      eventType: 'booking.cancelled',
+      dedupeKey: `booking.cancelled:seeker:${booking.id}`,
+      title: 'Booking cancelled',
+      body: `Your ${booking.consultationType} consultation with ${booking.expertName} was cancelled. ${refundSummary}.`,
+      href: `/seeker/bookings/${booking.id}/`,
+      data: {
+        bookingId: booking.id,
+        status: booking.status,
+        refundOutcome,
+        refundCashAmount: booking.refundCashAmount,
+        refundCreditsAmount: booking.refundCreditsAmount,
+      },
+    }),
+    sendNotification({
+      recipientType: 'expert',
+      recipientId: booking.expertId,
+      eventType: 'booking.cancelled',
+      dedupeKey: `booking.cancelled:expert:${booking.id}`,
+      title: 'Booking cancelled by seeker',
+      body: `${seeker?.fullName || 'A seeker'} cancelled the ${booking.consultationType} consultation scheduled for ${scheduledAtText}.`,
+      href: `/expert/requests/${booking.id}/`,
+      data: {
+        bookingId: booking.id,
+        status: booking.status,
+        cancelledByRole: 'seeker',
+      },
+      templateTriggerKey: 'BOOKING_CANCELLED_EXPERT',
+      templateData: {
+        seeker_name: seeker?.fullName || 'A seeker',
+        session_type: booking.consultationType,
+        scheduled_at: scheduledAtText,
+        reason: reasonDisplay,
+        booking_link: `${frontendBase}/expert/requests/${booking.id}/`,
+      },
+    }),
+  ];
+
+  if (seeker?.email || seeker?.phone) {
+    tasks.push(triggerNotification('BOOKING_CANCELLED_SEEKER', {
+      email: seeker.email || null,
+      phone: seeker.phone || null,
+      name: seeker.fullName || 'there',
+      data: {
+        expert_name: expert?.fullName || booking.expertName,
+        session_type: booking.consultationType,
+        scheduled_at: scheduledAtText,
+        refund_summary: refundSummary,
+        reason: reasonDisplay,
+        booking_link: `${frontendBase}/seeker/bookings/${booking.id}/`,
+      },
+    }));
+  }
+
+  await Promise.allSettled(tasks);
+}
+
+async function sendExpertCancellationNotifications(
+  booking,
+  { reasonCode, reasonNotes, refundOutcome, penaltyFlagged = false, minNoticeHours = 24 },
+) {
+  const [seeker, expert] = await Promise.all([
+    Seeker.findByPk(booking.seekerId, { attributes: ['id', 'fullName', 'email', 'phone'] }),
+    Expert.findByPk(booking.expertId, { attributes: ['id', 'fullName'] }),
+  ]);
+  const frontendBase = String(process.env.FRONTEND_URL || process.env.CORS_ORIGIN || 'https://jatayuconnect.in')
+    .split(',')[0]
+    .replace(/\/$/, '');
+  const expertDisplayName = expert?.fullName || booking.expertName || 'your expert';
+  const seekerDisplayName = seeker?.fullName || 'Client';
+  const reasonLabel = CANCELLATION_REASON_LABELS[reasonCode] || reasonCode;
+  const reasonDisplay = reasonNotes ? `${reasonLabel}: ${reasonNotes}` : reasonLabel;
+  const seekerRefundSummary = buildRefundSummaryText(booking, refundOutcome);
+  const expertRefundSummary = buildRefundSummaryText(booking, refundOutcome, "the seeker's Jatayu Wallet");
+  const scheduledAtText = new Date(booking.scheduledStartAt).toLocaleString('en-IN', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: booking.timezone || 'Asia/Kolkata',
+  });
+  const lateNoticeWarning = penaltyFlagged
+    ? `<p style="color: #b45309;"><strong>Late Cancellation Notice:</strong> This session was cancelled within ${minNoticeHours} hours of the scheduled start time and has been logged under platform reliability rules.</p>`
+    : '';
+
+  const tasks = [
+    sendNotification({
+      recipientType: 'seeker',
+      recipientId: booking.seekerId,
+      eventType: 'booking.cancelled',
+      dedupeKey: `booking.cancelled:seeker:${booking.id}`,
+      title: 'Session cancelled by expert',
+      body: `${expertDisplayName} cancelled your ${booking.consultationType} consultation scheduled for ${scheduledAtText}. ${seekerRefundSummary}.`,
+      href: `/seeker/bookings/${booking.id}/`,
+      data: {
+        bookingId: booking.id,
+        status: booking.status,
+        cancelledByRole: 'expert',
+        refundOutcome,
+        refundCashAmount: booking.refundCashAmount,
+        refundCreditsAmount: booking.refundCreditsAmount,
+      },
+    }),
+    sendNotification({
+      recipientType: 'expert',
+      recipientId: booking.expertId,
+      eventType: 'booking.cancelled',
+      dedupeKey: `booking.cancelled:expert:${booking.id}`,
+      title: 'Session cancellation confirmed',
+      body: `You cancelled your ${booking.consultationType} consultation with ${seekerDisplayName} scheduled for ${scheduledAtText}. ${expertRefundSummary}.`,
+      href: `/expert/requests/${booking.id}/`,
+      data: {
+        bookingId: booking.id,
+        status: booking.status,
+        cancelledByRole: 'expert',
+        penaltyFlagged: Boolean(penaltyFlagged),
+      },
+      templateTriggerKey: 'BOOKING_CANCELLED_BY_EXPERT_EXPERT',
+      templateData: {
+        seeker_name: seekerDisplayName,
+        session_type: booking.consultationType,
+        scheduled_at: scheduledAtText,
+        refund_summary: expertRefundSummary,
+        reason: reasonDisplay,
+        late_notice_warning: lateNoticeWarning,
+        booking_link: `${frontendBase}/expert/requests/${booking.id}/`,
+      },
+    }),
+  ];
+
+  if (seeker?.email || seeker?.phone) {
+    tasks.push(triggerNotification('BOOKING_CANCELLED_BY_EXPERT_SEEKER', {
+      email: seeker.email || null,
+      phone: seeker.phone || null,
+      name: seeker.fullName || 'there',
+      data: {
+        expert_name: expertDisplayName,
+        session_type: booking.consultationType,
+        scheduled_at: scheduledAtText,
+        refund_summary: seekerRefundSummary,
+        reason: reasonDisplay,
+        booking_link: `${frontendBase}/seeker/bookings/${booking.id}/`,
+      },
+    }));
+  }
+
+  await Promise.allSettled(tasks);
+}
+
+async function sendAdminCancellationNotifications(
+  booking,
+  { reasonCode, seekerNotes = '', expertNotes = '', holdSettlementForReview = false, refundOutcome },
+) {
+  const [seeker, expert] = await Promise.all([
+    Seeker.findByPk(booking.seekerId, { attributes: ['id', 'fullName', 'email', 'phone'] }),
+    Expert.findByPk(booking.expertId, { attributes: ['id', 'fullName'] }),
+  ]);
+  const frontendBase = String(process.env.FRONTEND_URL || process.env.CORS_ORIGIN || 'https://jatayuconnect.in')
+    .split(',')[0]
+    .replace(/\/$/, '');
+  const expertDisplayName = expert?.fullName || booking.expertName || 'the expert';
+  const seekerDisplayName = seeker?.fullName || 'Client';
+  const reasonLabel = CANCELLATION_REASON_LABELS[reasonCode] || reasonCode;
+  const seekerNoteDisplay = seekerNotes?.trim() || reasonLabel;
+  const expertNoteDisplay = expertNotes?.trim() || reasonLabel;
+  const seekerRefundSummary = holdSettlementForReview
+    ? 'Financial settlement is held for review by our team.'
+    : buildRefundSummaryText(booking, refundOutcome);
+  const expertRefundSummary = holdSettlementForReview
+    ? 'Financial settlement for this booking is held for review by Jatayu Admin.'
+    : buildRefundSummaryText(booking, refundOutcome, "the seeker's Jatayu Wallet");
+  const scheduledAtText = new Date(booking.scheduledStartAt).toLocaleString('en-IN', {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: booking.timezone || 'Asia/Kolkata',
+  });
+
+  const tasks = [
+    sendNotification({
+      recipientType: 'seeker',
+      recipientId: booking.seekerId,
+      eventType: 'booking.cancelled',
+      dedupeKey: `booking.cancelled:seeker:${booking.id}`,
+      title: 'Session cancelled by Jatayu Admin',
+      body: `Your ${booking.consultationType} consultation with ${expertDisplayName} scheduled for ${scheduledAtText} was cancelled by Admin. ${seekerNoteDisplay} — ${seekerRefundSummary}`,
+      href: `/seeker/bookings/${booking.id}/`,
+      data: {
+        bookingId: booking.id,
+        status: booking.status,
+        cancelledByRole: 'admin',
+        holdSettlementForReview: Boolean(holdSettlementForReview),
+        refundOutcome,
+        refundCashAmount: booking.refundCashAmount,
+        refundCreditsAmount: booking.refundCreditsAmount,
+      },
+    }),
+    sendNotification({
+      recipientType: 'expert',
+      recipientId: booking.expertId,
+      eventType: 'booking.cancelled',
+      dedupeKey: `booking.cancelled:expert:${booking.id}`,
+      title: 'Session cancelled by Jatayu Admin',
+      body: `Jatayu Admin cancelled the ${booking.consultationType} consultation with ${seekerDisplayName} scheduled for ${scheduledAtText}. ${expertNoteDisplay} — ${expertRefundSummary}`,
+      href: `/expert/requests/${booking.id}/`,
+      data: {
+        bookingId: booking.id,
+        status: booking.status,
+        cancelledByRole: 'admin',
+        holdSettlementForReview: Boolean(holdSettlementForReview),
+      },
+      templateTriggerKey: 'BOOKING_CANCELLED_BY_ADMIN_EXPERT',
+      templateData: {
+        seeker_name: seekerDisplayName,
+        session_type: booking.consultationType,
+        scheduled_at: scheduledAtText,
+        refund_summary: expertRefundSummary,
+        reason: reasonLabel,
+        admin_note: expertNoteDisplay,
+        booking_link: `${frontendBase}/expert/requests/${booking.id}/`,
+      },
+    }),
+  ];
+
+  if (seeker?.email || seeker?.phone) {
+    tasks.push(triggerNotification('BOOKING_CANCELLED_BY_ADMIN_SEEKER', {
+      email: seeker.email || null,
+      phone: seeker.phone || null,
+      name: seeker.fullName || 'there',
+      data: {
+        expert_name: expertDisplayName,
+        session_type: booking.consultationType,
+        scheduled_at: scheduledAtText,
+        refund_summary: seekerRefundSummary,
+        reason: reasonLabel,
+        admin_note: seekerNoteDisplay,
+        booking_link: `${frontendBase}/seeker/bookings/${booking.id}/`,
+      },
+    }));
+  }
+
+  await Promise.allSettled(tasks);
+}
+
+export async function getSeekerCancellationPreview(seekerId, bookingId) {
+  const booking = await Booking.findOne({ where: { id: bookingId, seekerId } });
+  if (!booking) throw new Error('BOOKING_NOT_FOUND');
+  const [config, agoraConfig] = await Promise.all([
+    getBookingCancellationConfig(),
+    getAgoraConfig(),
+  ]);
+  const policy = calculateCancellationPolicy({
+    booking,
+    now: new Date(),
+    config,
+    agoraConfig,
+    actorRole: 'seeker',
+  });
+  return {
+    bookingId: booking.id,
+    status: booking.status,
+    ...policy,
+  };
+}
+
+export async function executeBookingCancellation({
+  bookingWhere,
+  actorRole,
+  actorId,
+  reasonCode,
+  reasonNotes = '',
+  expertReasonNotes = null,
+  holdSettlementForReview = false,
+  idempotencyKey = null,
+}) {
+  const [config, agoraConfig] = await Promise.all([
+    getBookingCancellationConfig(),
+    getAgoraConfig(),
+  ]);
+
+  let bookingId = bookingWhere.id;
+  let reused = false;
+  let needsGatewayRefund = false;
+  let policy = null;
+  const effectiveHoldSettlement = actorRole === 'admin' && Boolean(holdSettlementForReview);
+
+  await seekerDb.transaction(async (transaction) => {
+    const booking = await Booking.findOne({
+      where: bookingWhere,
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+    if (!booking) throw new Error(actorRole === 'expert' ? 'REQUEST_NOT_FOUND' : 'BOOKING_NOT_FOUND');
+    bookingId = booking.id;
+
+    if (booking.status === 'cancelled') {
+      if (booking.cancelledByRole === actorRole
+        && (!idempotencyKey || booking.cancellationIdempotencyKey === idempotencyKey)) {
+        reused = true;
+        return;
+      }
+      throw new Error('BOOKING_ALREADY_CANCELLED');
+    }
+
+    policy = calculateCancellationPolicy({
+      booking,
+      now: new Date(),
+      config,
+      agoraConfig,
+      actorRole,
+      holdSettlementForReview: effectiveHoldSettlement,
+    });
+    if (!policy.eligible) {
+      const error = new Error(policy.ineligibleReasonCode);
+      error.cutoffAt = policy.cutoffAt;
+      error.joinBeforeMinutes = policy.joinBeforeMinutes;
+      error.policyMessage = policy.ineligibleMessage;
+      throw error;
+    }
+
+    const previousStatus = booking.status;
+    booking.status = 'cancelled';
+    booking.activeSlotKey = null;
+    booking.cancelledAt = new Date();
+    booking.cancelledByRole = actorRole;
+    booking.cancelledById = actorId;
+    booking.cancellationReasonCode = reasonCode;
+    booking.cancellationNotes = reasonNotes || null;
+    booking.expertCancellationNotes = expertReasonNotes ?? null;
+    booking.cancellationIdempotencyKey = idempotencyKey;
+    booking.cancellationTier = policy.tier;
+    booking.refundPercentage = effectiveHoldSettlement ? 0 : policy.refundPercentage;
+    booking.refundCashAmount = effectiveHoldSettlement ? 0 : policy.refundCashPaise;
+    booking.refundCreditsAmount = effectiveHoldSettlement ? 0 : policy.refundCredits;
+
+    if (effectiveHoldSettlement) {
+      booking.paymentStatus = 'refund_held';
+      booking.refundReviewStatus = 'review_required';
+    } else {
+      if (policy.refundCredits > 0) {
+        await refundBookingCredits(
+          booking,
+          transaction,
+          actorRole === 'expert'
+            ? 'expert_cancelled'
+            : actorRole === 'admin'
+              ? 'admin_cancelled'
+              : 'seeker_cancelled',
+          policy.refundCredits,
+        );
+      }
+
+      if (policy.refundCashPaise > 0) {
+        const payment = await BookingPayment.findOne({
+          where: { bookingId: booking.id },
+          transaction,
+          lock: transaction.LOCK.UPDATE,
+        });
+        if (!payment?.razorpayPaymentId || !['paid', 'refund_pending'].includes(payment.status)) {
+          throw new Error('PAYMENT_NOT_CAPTURED');
+        }
+        payment.status = 'refund_pending';
+        payment.refundStatus = 'refund_pending';
+        payment.refundRequestedAt = payment.refundRequestedAt || new Date();
+        await payment.save({ transaction });
+        booking.paymentStatus = 'refund_pending';
+        booking.refundReviewStatus = 'pending';
+        needsGatewayRefund = true;
+      } else if (policy.refundCredits > 0) {
+        booking.paymentStatus = policy.refundPercentage >= 100 ? 'refunded' : 'partially_refunded';
+        booking.refundReviewStatus = 'completed';
+      } else {
+        booking.refundReviewStatus = 'not_applicable';
+      }
+    }
+
+    await booking.save({ transaction });
+    await BookingAuditLog.create({
+      bookingId: booking.id,
+      actorRole,
+      actorId,
+      action: 'booking.cancelled',
+      previousStatus,
+      newStatus: 'cancelled',
+      reasonCode,
+      notes: reasonNotes || null,
+      metadata: {
+        tier: policy.tier,
+        refundPercentage: booking.refundPercentage,
+        refundCashPaise: booking.refundCashAmount,
+        refundCredits: booking.refundCreditsAmount,
+        deductionPaise: policy.deductionPaise,
+        idempotencyKey,
+        ...(actorRole === 'expert' ? {
+          minNoticeHours: policy.minNoticeHours,
+          isLateCancellation: policy.isLateCancellation,
+          penaltyFlagged: policy.penaltyFlagged,
+        } : {}),
+        ...(actorRole === 'admin' ? {
+          holdSettlementForReview: effectiveHoldSettlement,
+          expertNotes: expertReasonNotes || null,
+        } : {}),
+      },
+    }, { transaction });
+  });
+
+  let refundPayment = null;
+  if (needsGatewayRefund) {
+    refundPayment = await requestBookingRefund(bookingId, {
+      refundAmountPaise: policy.refundCashPaise,
+    });
+  }
+
+  const refreshed = await Booking.findOne({
+    where: bookingWhere,
+    include: ['payments'],
+  });
+
+  let refundOutcome = 'not_applicable';
+  if (refreshed.paymentStatus === 'refund_held') {
+    refundOutcome = 'settlement_held';
+  } else if (refreshed.refundReviewStatus === 'review_required' || refundPayment?.refundStatus === 'refund_failed') {
+    refundOutcome = 'retry_pending';
+  } else if (refreshed.refundReviewStatus === 'completed' || refundPayment?.refundStatus === 'refunded') {
+    refundOutcome = 'completed';
+  } else if (refreshed.refundReviewStatus === 'pending' || refundPayment?.refundStatus === 'refund_pending') {
+    refundOutcome = 'pending';
+  }
+
+  if (!reused) {
+    if (refundOutcome === 'retry_pending') {
+      void notifyAdminsRefundReviewRequired(refreshed, refundPayment).catch((error) => {
+        console.error('Admin refund review alert error:', error.message);
+      });
+    }
+    void cancelBookingExternalCalendars(refreshed).catch((error) => {
+      console.error('Calendar cancel sync error:', error.message);
+    });
+    const notifyPromise = actorRole === 'admin'
+      ? sendAdminCancellationNotifications(refreshed, {
+        reasonCode,
+        seekerNotes: reasonNotes,
+        expertNotes: expertReasonNotes ?? '',
+        holdSettlementForReview: effectiveHoldSettlement,
+        refundOutcome,
+      })
+      : actorRole === 'expert'
+        ? sendExpertCancellationNotifications(refreshed, {
+          reasonCode,
+          reasonNotes,
+          refundOutcome,
+          penaltyFlagged: policy?.penaltyFlagged,
+          minNoticeHours: policy?.minNoticeHours,
+        })
+        : sendBookingCancellationNotifications(refreshed, {
+          reasonCode,
+          reasonNotes,
+          refundOutcome,
+        });
+    void notifyPromise.catch((error) => {
+      console.error('Cancellation notification error:', error.message);
+    });
+  }
+
+  return {
+    booking: refreshed,
+    refundOutcome,
+    reused,
+    policy,
+  };
+}
+
+export async function cancelSeekerBooking(seekerId, bookingId, input = {}) {
+  const reasonCode = String(input.reasonCode || '').trim().toLowerCase();
+  const reasonNotes = String(input.reasonNotes || '').trim();
+  const idempotencyKey = input.idempotencyKey ? String(input.idempotencyKey).trim().slice(0, 100) : null;
+
+  if (!SEEKER_CANCEL_REASON_CODES.has(reasonCode)) {
+    throw new Error('INVALID_CANCEL_REASON');
+  }
+  if (reasonCode === 'other' && !reasonNotes) {
+    throw new Error('CANCEL_NOTES_REQUIRED');
+  }
+  if (reasonNotes.length > 1000) {
+    throw new Error('CANCEL_NOTES_TOO_LONG');
+  }
+
+  const pokeConfig = await getBookingPokeConfig();
+  const { booking: refreshed, refundOutcome, reused } = await executeBookingCancellation({
+    bookingWhere: { id: bookingId, seekerId },
+    actorRole: 'seeker',
+    actorId: seekerId,
+    reasonCode,
+    reasonNotes,
+    idempotencyKey,
+  });
+
+  return {
+    booking: {
+      ...serializeBooking(refreshed, pokeConfig),
+      sessionAccess: await getAgoraSessionAccess(refreshed),
+    },
+    refundOutcome,
+    reused,
   };
 }
 

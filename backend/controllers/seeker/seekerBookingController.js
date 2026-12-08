@@ -1,7 +1,9 @@
 import {
+  cancelSeekerBooking,
   createBookingOrder,
   getExpertBookingOptions,
   getSeekerBooking,
+  getSeekerCancellationPreview,
   listSeekerBookings,
   pokeExpert,
   serializeBooking,
@@ -9,6 +11,10 @@ import {
 } from '../../services/seeker/bookingService.js';
 import { getBookingPokeConfig } from '../../config/bookingPokes.js';
 import { sendNotification } from '../../services/notificationService.js';
+import {
+  BOOKING_ALREADY_STARTED_MESSAGE,
+  formatBookingSessionActiveMessage,
+} from '../../services/bookingCancellationPolicy.js';
 
 function notifyBookingCreated(booking, seekerName) {
   if (booking.status === 'awaiting_expert') {
@@ -55,15 +61,29 @@ const ERROR_RESPONSES = {
   BOOKING_NOT_AWAITING_EXPERT: [409, 'This booking is no longer awaiting the expert response'],
   POKE_LIMIT_REACHED: [409, 'Maximum number of pokes reached for this booking'],
   POKE_TOO_EARLY: [429, 'Please wait before poking the expert again'],
+  INVALID_CANCEL_REASON: [422, 'Please select a valid cancellation reason'],
+  CANCEL_NOTES_REQUIRED: [422, 'Please provide additional details when selecting Other'],
+  CANCEL_NOTES_TOO_LONG: [422, 'Cancellation notes cannot exceed 1000 characters'],
+  BOOKING_SESSION_ACTIVE: [409, formatBookingSessionActiveMessage(15)],
+  BOOKING_ALREADY_STARTED: [409, BOOKING_ALREADY_STARTED_MESSAGE],
+  BOOKING_ALREADY_CANCELLED: [409, 'This booking has already been cancelled'],
+  BOOKING_ALREADY_COMPLETED: [409, 'Completed sessions cannot be cancelled'],
+  BOOKING_ALREADY_DECLINED: [409, 'Declined bookings cannot be cancelled'],
+  BOOKING_NOT_CANCELLABLE: [409, 'This booking cannot be cancelled in its current state'],
+  PAYMENT_NOT_CAPTURED: [409, 'The captured booking payment could not be found'],
 };
 
 function handleBookingError(error, res, operation) {
-  const [status, message] = ERROR_RESPONSES[error.message] || [500, `Unable to ${operation}`];
+  const [status, defaultMessage] = ERROR_RESPONSES[error.message] || [500, `Unable to ${operation}`];
+  const message = error.message === 'BOOKING_SESSION_ACTIVE'
+    ? formatBookingSessionActiveMessage(error.joinBeforeMinutes ?? 15)
+    : defaultMessage;
   if (status === 500) console.error(`Seeker Booking ${operation} Error:`, error);
   return res.status(status).json({
     message,
     code: error.message,
     ...(error.nextAllowedAt ? { nextAllowedAt: error.nextAllowedAt } : {}),
+    ...(error.cutoffAt ? { cutoffAt: error.cutoffAt } : {}),
     ...(error.serverNow ? { serverNow: error.serverNow } : {}),
     ...(error.minimumLeadTimeMinutes !== undefined
       ? { minimumLeadTimeMinutes: error.minimumLeadTimeMinutes, earliestStartAt: error.earliestStartAt }
@@ -153,5 +173,42 @@ export async function pokeBookingExpert(req, res) {
     return res.status(200).json({ message: 'Expert poked successfully', booking });
   } catch (error) {
     return handleBookingError(error, res, 'poke expert');
+  }
+}
+
+export async function getCancellationPreview(req, res) {
+  try {
+    const preview = await getSeekerCancellationPreview(req.user.id, req.params.bookingId);
+    return res.status(200).json({ preview });
+  } catch (error) {
+    return handleBookingError(error, res, 'preview booking cancellation');
+  }
+}
+
+export async function cancelBooking(req, res) {
+  try {
+    const body = req.body || {};
+    const idempotencyKey = body.idempotencyKey || req.get?.('Idempotency-Key') || null;
+    const result = await cancelSeekerBooking(req.user.id, req.params.bookingId, {
+      reasonCode: body.reasonCode,
+      reasonNotes: body.reasonNotes,
+      idempotencyKey,
+    });
+    let message = 'Booking cancelled successfully';
+    if (result.refundOutcome === 'completed') {
+      message = 'Booking cancelled and refund completed';
+    } else if (result.refundOutcome === 'pending') {
+      message = 'Booking cancelled and refund initiated';
+    } else if (result.refundOutcome === 'retry_pending') {
+      message = 'Booking cancelled; gateway refund has been queued for review';
+    }
+    return res.status(200).json({
+      message,
+      booking: result.booking,
+      refundOutcome: result.refundOutcome,
+      reused: result.reused,
+    });
+  } catch (error) {
+    return handleBookingError(error, res, 'cancel booking');
   }
 }

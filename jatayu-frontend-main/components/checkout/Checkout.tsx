@@ -22,10 +22,12 @@ import {
   MOCK_WALLET_BALANCE,
   buildGoogleCalendarUrl,
   calculateBookingTotal,
+  calculateSessionConsultationFee,
   formatConfirmationSchedule,
-  getConsultationPrice,
   getSlotDateById,
   parseSlotDateOffset,
+  resolveConsultationPerMinuteRate,
+  resolveDurationMinutes,
   type ConsultationType,
 } from "@/lib/booking";
 import { type Expert, expertSlug } from "@/lib/experts";
@@ -127,12 +129,19 @@ export default function Checkout({ expert, seeker = false }: CheckoutProps) {
   const [bookingOptions, setBookingOptions] = useState<BookingOptions | null>(null);
   const [bookingError, setBookingError] = useState("");
   const [confirmedBookingId, setConfirmedBookingId] = useState("");
-  const initialFormat = (
+  const initialRawFormat = String(
     expert.formats && expert.formats.length > 0
       ? expert.formats[0]
       : expert.formatPrices && Object.keys(expert.formatPrices).length > 0
       ? Object.keys(expert.formatPrices)[0]
-      : "video"
+      : "video",
+  ).toLowerCase();
+  const initialFormat = (
+    initialRawFormat === "written" || initialRawFormat === "chat"
+      ? "text"
+      : initialRawFormat === "live"
+      ? "group"
+      : initialRawFormat
   ) as ConsultationType;
 
   const [consultationType, setConsultationType] = useState<ConsultationType | null>(
@@ -439,10 +448,12 @@ export default function Checkout({ expert, seeker = false }: CheckoutProps) {
 
   useSeekerBreadcrumbs(seeker ? breadcrumbNode : null);
 
-  const consultationFee = consultationType
-    ? bookingExpert.formatPrices && bookingExpert.formatPrices[consultationType] && !isNaN(Number(bookingExpert.formatPrices[consultationType]))
-      ? Number(bookingExpert.formatPrices[consultationType])
-      : getConsultationPrice(bookingExpert.price, consultationType)
+  const selectedDurationMinutes = resolveDurationMinutes(selectedDuration, customDurationMinutes);
+  const perMinuteRate = consultationType
+    ? resolveConsultationPerMinuteRate(bookingExpert.formatPrices, bookingExpert.price, consultationType)
+    : 0;
+  const consultationFee = selectedDurationMinutes !== null
+    ? calculateSessionConsultationFee(perMinuteRate, selectedDurationMinutes)
     : 0;
   const creditsActive = currentStep >= 4 && useCredits;
   const breakdown = calculateBookingTotal(
@@ -457,7 +468,7 @@ export default function Checkout({ expert, seeker = false }: CheckoutProps) {
       ? `${selectedDateLabel.headerDate}, ${selectedSlotTime}`
       : "—";
 
-  const canContinueStep1 = Boolean(consultationType);
+  const canContinueStep1 = Boolean(consultationType && selectedDurationMinutes !== null);
   const contextLength = context.trim().length;
   const canContinueStep2 =
     subject.trim().length >= MIN_CONTEXT_LENGTH && contextLength >= MIN_CONTEXT_LENGTH;
@@ -774,11 +785,8 @@ export default function Checkout({ expert, seeker = false }: CheckoutProps) {
       minimumLeadTimeMinutes: bookingOptions?.minimumLeadTimeMinutes,
     });
     if (evaluation.expired) {
-      const durationMinutes = selectedDuration === "custom"
-        ? Number(customDurationMinutes)
-        : ({ "15min": 15, "30min": 30, "45min": 45, "1hr": 60 } as Record<string, number>)[selectedDuration];
-      const fp = consultationType && Number.isInteger(durationMinutes)
-        ? [expertIdentifier, consultationType, scheduledStartAt, durationMinutes].join(":")
+      const fp = consultationType && selectedDurationMinutes !== null
+        ? [expertIdentifier, consultationType, scheduledStartAt, selectedDurationMinutes].join(":")
         : undefined;
       redirectToPickSlotForExpiredSlot({
         reason: evaluation.reason,
@@ -796,8 +804,7 @@ export default function Checkout({ expert, seeker = false }: CheckoutProps) {
     bookingOptions?.timezone,
     bookingOptions?.minimumLeadTimeMinutes,
     bookingExpert.timezone,
-    selectedDuration,
-    customDurationMinutes,
+    selectedDurationMinutes,
     consultationType,
     expertIdentifier,
     scheduleLabel,
@@ -956,6 +963,7 @@ export default function Checkout({ expert, seeker = false }: CheckoutProps) {
     dateId: selectedDate,
     slotTime: selectedSlotTime,
     bookingId: confirmedBookingId || invoiceId,
+    durationMinutes: selectedDurationMinutes ?? 30,
   });
 
   async function handleConfirmBooking() {
@@ -981,12 +989,10 @@ export default function Checkout({ expert, seeker = false }: CheckoutProps) {
       if (!consultationType || !selectedSlot || !selectedSlotTime) {
         throw new Error("Select a consultation type and available slot");
       }
-      const durationMinutes = selectedDuration === "custom"
-        ? Number(customDurationMinutes)
-        : ({ "15min": 15, "30min": 30, "45min": 45, "1hr": 60 } as Record<string, number>)[selectedDuration];
-      if (!Number.isInteger(durationMinutes) || durationMinutes < 1 || durationMinutes > 360) {
+      if (selectedDurationMinutes === null) {
         throw new Error("Select a valid session duration between 1 and 360 minutes");
       }
+      const durationMinutes = selectedDurationMinutes;
 
       const scheduledStartAt = selectedSlotStartAt || resolveSlotStartAtIso(
         latestSelectedDateRef.current,
@@ -1206,6 +1212,7 @@ export default function Checkout({ expert, seeker = false }: CheckoutProps) {
                 <StepBookingSummary
                   expert={bookingExpert}
                   consultationType={consultationType}
+                  durationMinutes={selectedDurationMinutes}
                   scheduleLabel={scheduleLabel}
                   paymentMethod={paymentMethod}
                   paymentDetails={paymentDetails}
@@ -1297,6 +1304,8 @@ export default function Checkout({ expert, seeker = false }: CheckoutProps) {
             expert={bookingExpert}
             consultationType={consultationType}
             consultationFee={consultationFee}
+            durationMinutes={selectedDurationMinutes}
+            perMinuteRate={perMinuteRate}
             scheduleLabel={scheduleLabel}
             breakdown={breakdown}
             onConfirmBooking={currentStep === 4 ? handleConfirmBooking : undefined}

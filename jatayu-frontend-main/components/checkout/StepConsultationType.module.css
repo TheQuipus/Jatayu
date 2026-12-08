@@ -319,6 +319,14 @@
   flex-shrink: 0;
 }
 
+.durationValidationText {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 11.5px;
+  line-height: 1.35;
+  color: #fca5a5;
+}
+
 @media (min-width: 1101px) {
   .consultationLabel {
     padding: 0 12px 12px 6px;

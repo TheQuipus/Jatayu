@@ -1,7 +1,8 @@
 import { useState } from "react";
 import {
   checkoutConsultationTypes,
-  getConsultationPrice,
+  resolveConsultationPerMinuteRate,
+  resolveDurationMinutes,
   type ConsultationType,
 } from "@/lib/booking";
 import type { Expert } from "@/lib/experts";
@@ -51,18 +52,28 @@ export default function StepConsultationType({
     onCustomDurationMinutesChange?.(val);
   };
 
-  const availableFormats =
+  const rawFormats =
     expert.formats && expert.formats.length > 0
       ? expert.formats
       : expert.formatPrices
       ? Object.keys(expert.formatPrices)
       : ["text", "video", "shoutout", "group"];
 
+  const availableFormats = rawFormats.map((fmt) => {
+    const normalized = String(fmt).toLowerCase();
+    if (normalized === "written" || normalized === "chat") return "text";
+    if (normalized === "live") return "group";
+    return normalized;
+  });
+
   const filteredTypes = checkoutConsultationTypes.filter((opt) =>
     availableFormats.includes(opt.id)
   );
 
   const displayTypes = filteredTypes.length > 0 ? filteredTypes : checkoutConsultationTypes;
+  const isCustomDurationInvalid =
+    currentDuration === "custom"
+    && resolveDurationMinutes("custom", currentCustomMinutes) === null;
 
   return (
     <div className={styles.stepContent}>
@@ -73,13 +84,11 @@ export default function StepConsultationType({
 
       <div className={styles.consultationGrid}>
         {displayTypes.map((option) => {
-          let price = expert.price;
-          if (expert.formatPrices && expert.formatPrices[option.id]) {
-            const p = Number(expert.formatPrices[option.id]);
-            if (!isNaN(p) && p > 0) price = p;
-          } else {
-            price = getConsultationPrice(expert.price, option.id);
-          }
+          const price = resolveConsultationPerMinuteRate(
+            expert.formatPrices,
+            expert.price,
+            option.id,
+          );
           const isActive = consultationType === option.id;
 
           return (
@@ -174,6 +183,11 @@ export default function StepConsultationType({
                       />
                       <span className={styles.customDurationSuffix}>mins</span>
                     </div>
+                    {isCustomDurationInvalid && (
+                      <p className={styles.durationValidationText} role="alert">
+                        Enter a duration between 1 and 360 mins
+                      </p>
+                    )}
                   </div>
                 )}
               </div>

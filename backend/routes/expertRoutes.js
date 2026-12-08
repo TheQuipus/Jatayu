@@ -11,7 +11,13 @@ import {
   recommendOnboardingSkills,
 } from '../controllers/expertController.js';
 import { protect, protectExpertRoute } from '../middleware/authMiddleware.js';
-import { getRequest, getRequests, updateRequestDecision } from '../controllers/expertRequestController.js';
+import {
+  cancelRequest,
+  getCancellationPreview,
+  getRequest,
+  getRequests,
+  updateRequestDecision,
+} from '../controllers/expertRequestController.js';
 import {
   getDigilockerKycStatus,
   handleDigilockerCallback,
@@ -128,6 +134,8 @@ router.post('/onboarding/linkedin/connect', protectIdleExempt, connectLinkedin);
 router.get('/requests', protectIdleExempt, getRequests);
 router.get('/requests/:bookingId', protectIdleExempt, getRequest);
 router.patch('/requests/:bookingId/decision', protectIdleExempt, updateRequestDecision);
+router.get('/requests/:bookingId/cancellation-preview', protectIdleExempt, getCancellationPreview);
+router.post('/requests/:bookingId/cancel', protectIdleExempt, cancelRequest);
 router.post('/requests/:bookingId/session/token', protectIdleExempt, getExpertAgoraSession);
 router.post('/requests/:bookingId/session/complete', protectIdleExempt, completeExpertAgoraSession);
 router.post('/requests/:bookingId/transcription/start', protectIdleExempt, startExpertTranscription);

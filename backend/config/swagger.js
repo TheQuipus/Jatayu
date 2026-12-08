@@ -269,6 +269,23 @@ export const createOpenApiDocument = ({ serverUrl = '/' } = {}) => ({
         parameters: [idParameter('bookingId', 'Booking/request ID')], requestBody: jsonBody(),
       }),
     },
+    '/api/expert/requests/{bookingId}/cancellation-preview': {
+      get: operation({
+        tag: 'Expert',
+        summary: 'Preview expert session cancellation eligibility, notice warning, and client refund breakdown',
+        security: bearerSecurity,
+        parameters: [idParameter('bookingId', 'Confirmed booking ID')],
+      }),
+    },
+    '/api/expert/requests/{bookingId}/cancel': {
+      post: operation({
+        tag: 'Expert',
+        summary: 'Cancel an accepted session as the assigned expert, release slot, and refund seeker',
+        security: bearerSecurity,
+        parameters: [idParameter('bookingId', 'Confirmed booking ID')],
+        requestBody: jsonBody('reasonCode (scheduling_conflict, emergency_unavailability, technical_issue, outside_expertise, other), reasonNotes (required), optional idempotencyKey'),
+      }),
+    },
     '/api/expert/requests/{bookingId}/transcription/start': {
       post: operation({
         tag: 'Transcription', summary: 'Start Agora live transcription as the assigned expert', security: bearerSecurity,
@@ -354,6 +371,23 @@ export const createOpenApiDocument = ({ serverUrl = '/' } = {}) => ({
       get: operation({
         tag: 'Bookings', summary: 'Get a booking', security: bearerSecurity,
         parameters: [idParameter('bookingId', 'Booking ID')],
+      }),
+    },
+    '/api/seeker/bookings/{bookingId}/cancellation-preview': {
+      get: operation({
+        tag: 'Bookings',
+        summary: 'Preview seeker booking cancellation eligibility and refund breakdown',
+        security: bearerSecurity,
+        parameters: [idParameter('bookingId', 'Booking ID')],
+      }),
+    },
+    '/api/seeker/bookings/{bookingId}/cancel': {
+      post: operation({
+        tag: 'Bookings',
+        summary: 'Cancel a seeker booking, release slot, and initiate refund',
+        security: bearerSecurity,
+        parameters: [idParameter('bookingId', 'Booking ID')],
+        requestBody: jsonBody('reasonCode (schedule_conflict, found_alternative, booked_by_mistake, expert_unresponsive, other), optional reasonNotes (required for other), optional idempotencyKey'),
       }),
     },
     '/api/seeker/bookings/{bookingId}/verify-payment': {
@@ -468,6 +502,50 @@ export const createOpenApiDocument = ({ serverUrl = '/' } = {}) => ({
       patch: operation({
         tag: 'Admin', summary: 'Update expert application status', security: bearerSecurity,
         parameters: [idParameter('id', 'Application ID')], requestBody: jsonBody(),
+      }),
+    },
+    '/api/admin/bookings': {
+      get: operation({
+        tag: 'Admin',
+        summary: 'List platform consultation bookings with KPIs, filters, search, and pagination',
+        security: bearerSecurity,
+        parameters: [
+          { in: 'query', name: 'status', schema: { type: 'string', enum: ['all', 'confirmed', 'awaiting_expert', 'completed', 'cancelled', 'payment_pending', 'declined', 'disputed'] } },
+          { in: 'query', name: 'consultationType', schema: { type: 'string', enum: ['all', 'video', 'text', 'shoutout', 'group'] } },
+          { in: 'query', name: 'search', schema: { type: 'string' } },
+          { in: 'query', name: 'page', schema: { type: 'integer', minimum: 1, default: 1 } },
+          { in: 'query', name: 'limit', schema: { type: 'integer', minimum: 1, maximum: 100, default: 20 } },
+        ],
+      }),
+    },
+    '/api/admin/bookings/{bookingId}': {
+      get: operation({
+        tag: 'Admin',
+        summary: 'Get full admin booking detail with seeker, expert, payments, and chronological timeline',
+        security: bearerSecurity,
+        parameters: [idParameter('bookingId', 'Booking ID')],
+      }),
+    },
+    '/api/admin/bookings/{bookingId}/cancel': {
+      post: operation({
+        tag: 'Admin',
+        summary: 'Cancel a booking as an administrator with dual role notes and optional financial settlement hold',
+        security: bearerSecurity,
+        parameters: [idParameter('bookingId', 'Booking ID')],
+        requestBody: jsonBody({
+          type: 'object',
+          required: ['reasonCode', 'seekerNotes', 'expertNotes'],
+          properties: {
+            reasonCode: {
+              type: 'string',
+              enum: ['expert_suspended', 'fraudulent_booking', 'operational_issue', 'support_request', 'other'],
+            },
+            seekerNotes: { type: 'string', maxLength: 1000 },
+            expertNotes: { type: 'string', maxLength: 1000 },
+            holdSettlementForReview: { type: 'boolean', default: false },
+            idempotencyKey: { type: 'string' },
+          },
+        }),
       }),
     },
     '/api/admin/bookings/{bookingId}/transcript': {

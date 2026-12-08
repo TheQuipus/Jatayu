@@ -401,7 +401,7 @@ export default function BookingCalendar({ className = "" }: BookingCalendarProps
 
   const upcomingBookings = useMemo(() => {
     return apiBookings.filter(
-      (booking) => booking.status !== "completed"
+      (booking) => booking.status !== "completed" && booking.status !== "cancelled"
     );
   }, [apiBookings]);
 

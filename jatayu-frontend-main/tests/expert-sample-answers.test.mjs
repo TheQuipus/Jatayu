@@ -199,9 +199,9 @@ test("buildExpertProfileCompletion gates 10th Sample Answers item on approval", 
   };
 
   const preApproval = expertProfileApi.buildExpertProfileCompletion(baseExpert, completeProfile, true);
-  assert.equal(preApproval.checklist.length, 9);
+  assert.equal(preApproval.checklist.length, 8);
   assert.equal(preApproval.percentage, 100);
-  assert.ok(preApproval.checklist.every((item) => item.id !== "sample-answers"));
+  assert.ok(preApproval.checklist.every((item) => item.id !== "sample-answers" && item.id !== "review"));
 
   const approvedIncomplete = expertProfileApi.buildExpertProfileCompletion(
     {
@@ -221,10 +221,10 @@ test("buildExpertProfileCompletion gates 10th Sample Answers item on approval", 
     completeProfile,
     true,
   );
-  assert.equal(approvedIncomplete.checklist.length, 10);
-  assert.equal(approvedIncomplete.percentage, 90);
-  assert.equal(approvedIncomplete.checklist[9].id, "sample-answers");
-  assert.equal(approvedIncomplete.checklist[9].status, "pending");
+  assert.equal(approvedIncomplete.checklist.length, 9);
+  assert.equal(approvedIncomplete.percentage, 89);
+  assert.equal(approvedIncomplete.checklist[8].id, "sample-answers");
+  assert.equal(approvedIncomplete.checklist[8].status, "pending");
 
   const approvedDone = expertProfileApi.buildExpertProfileCompletion(
     {
@@ -244,9 +244,9 @@ test("buildExpertProfileCompletion gates 10th Sample Answers item on approval", 
     completeProfile,
     true,
   );
-  assert.equal(approvedDone.checklist.length, 10);
+  assert.equal(approvedDone.checklist.length, 9);
   assert.equal(approvedDone.percentage, 100);
-  assert.equal(approvedDone.checklist[9].status, "done");
+  assert.equal(approvedDone.checklist[8].status, "done");
 });
 
 test("ExpertSampleAnswersSection enforces 20-char AI threshold, single focus border, JDS Light Studio pills, and no green banners", () => {

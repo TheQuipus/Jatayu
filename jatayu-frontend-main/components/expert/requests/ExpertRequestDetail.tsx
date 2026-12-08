@@ -34,6 +34,7 @@ import { getSessionClosesAtMs } from "@/lib/sessionWindowState";
 import ExpertReportForm from "@/app/expert/(app)/report/[requestId]/ExpertReportForm";
 import AcceptRequestModal from "./AcceptRequestModal";
 import DeclineRequestModal from "./DeclineRequestModal";
+import ExpertCancelModal from "./ExpertCancelModal";
 import RescheduleRequestModal from "./RescheduleRequestModal";
 import ExpertActiveRoom from "./ExpertActiveRoom";
 import { useExpertActiveRoom } from "@/components/expert/ExpertShellContext";
@@ -48,6 +49,30 @@ import {
   type ClientRequest,
 } from "@/lib/expertRequests";
 import styles from "@/components/seeker/bookings/BookingDetailInfo.module.css";
+
+function formatExpertPaymentStatus(rawStatus?: string | null): {
+  label: string;
+  tone: "paid" | "pending" | "failed";
+} {
+  const normalized = String(rawStatus || "pending")
+    .trim()
+    .toLowerCase()
+    .replaceAll("_", " ");
+  if (normalized === "paid") return { label: "Paid", tone: "paid" };
+  if (normalized === "paid with credits") return { label: "Paid with Credits", tone: "paid" };
+  if (normalized === "refunded") return { label: "Refunded", tone: "paid" };
+  if (normalized === "partially refunded") return { label: "Partially Refunded", tone: "pending" };
+  if (normalized === "refund pending") return { label: "Refund Pending", tone: "pending" };
+  if (normalized === "refund held") return { label: "Settlement Held for Review", tone: "pending" };
+  if (normalized === "refund failed") return { label: "Refund Failed", tone: "failed" };
+  if (normalized === "pending") return { label: "Pending", tone: "pending" };
+  const titleCased = normalized
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+  return { label: titleCased || "Pending", tone: "pending" };
+}
 
 export default function ExpertRequestDetail({ requestId }: { requestId?: string }) {
   const router = useRouter();
@@ -137,6 +162,7 @@ export default function ExpertRequestDetail({ requestId }: { requestId?: string 
 
   const [showAcceptModal, setShowAcceptModal] = useState(false);
   const [showDeclineModal, setShowDeclineModal] = useState(false);
+  const [showCancelModal, setShowCancelModal] = useState(false);
   const [showRescheduleModal, setShowRescheduleModal] = useState(false);
   const [isInActiveRoom, setIsInActiveRoom] = useState(false);
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
@@ -478,20 +504,56 @@ export default function ExpertRequestDetail({ requestId }: { requestId?: string 
 
             {/* Status Chewy Banner Anchor matched 1:1 with BookingDetailInfo */}
             <div className={styles.badgeFloatAnchor}>
-              {requestStatus === "declined" || requestStatus === "cancelled" ? (
-                <div className={styles.completedBadgeWrap}>
-                  <div className={styles.chewyCard}>
-                    <div className={`${styles.chewyTopHeader} ${styles.chewyTopHeaderRed}`}>
-                      <span>Session Cancelled</span>
-                    </div>
-                    <div className={styles.chewyBody}>
-                      <p className={styles.chewyDesc}>
-                        This session is cancelled and is retained in your session history.
-                      </p>
+              {requestStatus === "declined" || requestStatus === "cancelled" ? (() => {
+                const isSeekerCancelled = data.cancelledByRole === "seeker";
+                const isAdminCancelled = data.cancelledByRole === "admin";
+                const reasonLabel = data.cancellationReasonLabel || data.cancellationReason || null;
+                const rawNote = isAdminCancelled
+                  ? (data.expertCancellationNotes ?? data.cancellationNotes)
+                  : data.cancellationNotes;
+                const trimmedNote = rawNote?.trim() || null;
+                const showNote = Boolean(trimmedNote && trimmedNote !== reasonLabel);
+
+                return (
+                  <div className={styles.completedBadgeWrap}>
+                    <div className={styles.chewyCard}>
+                      <div className={`${styles.chewyTopHeader} ${styles.chewyTopHeaderRed}`}>
+                        <span>
+                          {isSeekerCancelled
+                            ? "Cancelled by Seeker"
+                            : isAdminCancelled
+                              ? "Cancelled by Admin"
+                              : "Session Cancelled"}
+                        </span>
+                      </div>
+                      <div className={styles.chewyBody}>
+                        <ul className={styles.cancelDetailsList}>
+                          <li className={styles.cancelDetailItem}>
+                            <strong className={styles.cancelDetailLabel}>Cancelled by:</strong>{" "}
+                            {isSeekerCancelled
+                              ? "Seeker"
+                              : isAdminCancelled
+                                ? "Platform Admin"
+                                : "You (Expert)"}
+                          </li>
+                          {reasonLabel && (
+                            <li className={styles.cancelDetailItem}>
+                              <strong className={styles.cancelDetailLabel}>Reason:</strong>{" "}
+                              {reasonLabel}
+                            </li>
+                          )}
+                          {showNote && (
+                            <li className={styles.cancelDetailItem}>
+                              <strong className={styles.cancelDetailLabel}>Note:</strong>{" "}
+                              {trimmedNote}
+                            </li>
+                          )}
+                        </ul>
+                      </div>
                     </div>
                   </div>
-                </div>
-              ) : requestStatus === "completed" || (requestStatus === "accepted" && isExpiredSession) ? (
+                );
+              })() : requestStatus === "completed" || (requestStatus === "accepted" && isExpiredSession) ? (
                 <div className={styles.completedBadgeWrap}>
                   <div className={styles.chewyCard}>
                     <div className={styles.chewyTopHeader}>
@@ -633,10 +695,25 @@ export default function ExpertRequestDetail({ requestId }: { requestId?: string 
                 </div>
 
                 <div className={styles.panelBody}>
-                  <div className={styles.paymentHead}>
-                    <span className={styles.paymentStatusLabel}>Status</span>
-                    <span className={`${styles.paymentBadge} ${styles.paymentBadgePaid}`}>{data.paymentStatus}</span>
-                  </div>
+                  {(() => {
+                    const paymentBadge = formatExpertPaymentStatus(data.paymentStatus);
+                    return (
+                      <div className={styles.paymentHead}>
+                        <span className={styles.paymentStatusLabel}>Status</span>
+                        <span
+                          className={`${styles.paymentBadge} ${
+                            paymentBadge.tone === "paid"
+                              ? styles.paymentBadgePaid
+                              : paymentBadge.tone === "failed"
+                                ? styles.paymentBadgeFailed
+                                : styles.paymentBadgePending
+                          }`}
+                        >
+                          {paymentBadge.label}
+                        </span>
+                      </div>
+                    );
+                  })()}
 
                   <div className={styles.priceList}>
                     <div className={styles.priceRow}>
@@ -724,45 +801,74 @@ export default function ExpertRequestDetail({ requestId }: { requestId?: string 
                             </span>
                           </button>
                         </>
-                      ) : requestStatus === "accepted" ? (
-                        <>
-                          <button
-                            type="button"
-                            className={styles.manageAction}
-                            onClick={() => setShowRescheduleModal(true)}
-                          >
-                            <span
-                              className={styles.manageActionIcon}
-                              style={{ background: "color-mix(in srgb, var(--ink) 10%, var(--white))", color: "var(--ink)" }}
-                              aria-hidden="true"
-                            >
-                              <CalendarDays size={18} />
-                            </span>
-                            <span className={styles.manageActionCopy}>
-                              <strong>Reschedule Session</strong>
-                              <span>Propose a new date or time for this session</span>
-                            </span>
-                          </button>
+                      ) : requestStatus === "accepted" ? (() => {
+                        const isLiveSessionActive = !countdownText && !isExpiredSession;
+                        const isManageLocked = isExpiredSession || isLiveSessionActive;
 
-                          <button
-                            type="button"
-                            className={styles.manageAction}
-                            onClick={() => setShowDeclineModal(true)}
-                          >
-                            <span
-                              className={`${styles.manageActionIcon} ${styles.manageActionIconDanger}`}
-                              aria-hidden="true"
+                        return (
+                          <>
+                            <button
+                              type="button"
+                              disabled={isManageLocked}
+                              className={`${styles.manageAction} ${
+                                isManageLocked ? styles.manageActionDisabled : ""
+                              }`}
+                              onClick={() => {
+                                if (!isManageLocked) setShowRescheduleModal(true);
+                              }}
                             >
-                              <X size={18} />
-                            </span>
-                            <span className={styles.manageActionCopy}>
-                              <strong>Cancel Session</strong>
-                              <span>Cancel accepted session & notify client</span>
-                            </span>
-                          </button>
-                        </>
-                      ) : null}
+                              <span
+                                className={styles.manageActionIcon}
+                                style={{ background: "color-mix(in srgb, var(--ink) 10%, var(--white))", color: "var(--ink)" }}
+                                aria-hidden="true"
+                              >
+                                <CalendarDays size={18} />
+                              </span>
+                              <span className={styles.manageActionCopy}>
+                                <strong>Reschedule Session</strong>
+                                <span>
+                                  {isManageLocked
+                                    ? "Unavailable during or after active session"
+                                    : "Propose a new date or time for this session"}
+                                </span>
+                              </span>
+                            </button>
+
+                            <button
+                              type="button"
+                              disabled={isManageLocked}
+                              className={`${styles.manageAction} ${
+                                isManageLocked ? styles.manageActionDisabled : ""
+                              }`}
+                              onClick={() => {
+                                if (!isManageLocked) setShowCancelModal(true);
+                              }}
+                            >
+                              <span
+                                className={`${styles.manageActionIcon} ${styles.manageActionIconDanger}`}
+                                aria-hidden="true"
+                              >
+                                <X size={18} />
+                              </span>
+                              <span className={styles.manageActionCopy}>
+                                <strong>Cancel Session</strong>
+                                <span>
+                                  {isManageLocked
+                                    ? "Cancellation unavailable during active session"
+                                    : "Cancel accepted session & notify client"}
+                                </span>
+                              </span>
+                            </button>
+                          </>
+                        );
+                      })() : null}
                     </div>
+
+                    {requestStatus === "accepted" && (!countdownText || isExpiredSession) && (
+                      <p className={styles.manageDisabledNotice}>
+                        Unavailable — the live session join window is open or has ended. For urgent assistance, please contact Expert Support.
+                      </p>
+                    )}
 
                     <div className={styles.policyBox}>
                       <Info size={16} className={styles.policyIcon} aria-hidden="true" />
@@ -832,6 +938,28 @@ export default function ExpertRequestDetail({ requestId }: { requestId?: string 
           request={clientRequestAdapter}
           onClose={() => setShowDeclineModal(false)}
           onConfirm={handleConfirmDecline}
+        />
+      )}
+
+      {showCancelModal && (
+        <ExpertCancelModal
+          request={clientRequestAdapter}
+          isOpen={showCancelModal}
+          onClose={() => setShowCancelModal(false)}
+          onReschedule={() => {
+            setShowCancelModal(false);
+            setShowRescheduleModal(true);
+          }}
+          onCancelled={async (result) => {
+            if (result?.request) {
+              const detail = mapExpertRequestDetail(result.request);
+              setData(detail);
+              setRequestStatus(detail.status);
+              updateStoredRequestStatus(detail.id, detail.status);
+            } else {
+              await loadRequestDetail();
+            }
+          }}
         />
       )}
 

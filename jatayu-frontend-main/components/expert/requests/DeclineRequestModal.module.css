@@ -15,24 +15,31 @@
 .modalContainer {
   width: 100%;
   max-width: 520px;
-  max-height: 90vh;
+  max-height: calc(100dvh - 32px);
   display: flex;
   flex-direction: column;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.22);
   animation: scaleUp 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   overflow: hidden;
+  outline: none;
 }
 
 .modalHeader {
   background: var(--ink);
   color: var(--white);
-  padding: 16px 20px;
+  padding: 12px 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   clip-path: polygon(0% 25%, 4% 0%, 96% 0%, 100% 25%, 100% 100%, 0% 100%);
   -webkit-clip-path: polygon(0% 25%, 4% 0%, 96% 0%, 100% 25%, 100% 100%, 0% 100%);
+}
+
+.modalHeaderLeft {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .modalHeaderTitle {
@@ -70,34 +77,28 @@
 
 .modalBody {
   background: var(--white);
-  padding: 20px 24px;
+  padding: 14px 20px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   flex: 1;
-  max-height: calc(85vh - 90px);
+  max-height: calc(100dvh - 104px);
 }
 
-.iconWrapper {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--pomegranate) 12%, var(--white));
-  color: var(--pomegranate);
-  margin: 0 auto;
+.modalBody::-webkit-scrollbar {
+  display: none;
 }
 
 .modalIntroText {
   margin: 0;
   font-family: var(--font-body);
-  font-size: 15px;
+  font-size: 14.5px;
   color: var(--bunker);
-  line-height: 1.5;
-  text-align: center;
+  line-height: 1.45;
+  text-align: left;
 }
 
 .clientNameLabel {
@@ -365,7 +366,8 @@
 
 .formTextarea {
   width: 100%;
-  padding: 10px 12px;
+  padding: 8px 10px;
+  min-height: 54px;
   border: 1px solid var(--mercury);
   border-radius: 6px;
   font-family: var(--font-body);
@@ -373,7 +375,13 @@
   color: var(--ink);
   resize: none;
   outline: none;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   transition: border-color 0.2s ease;
+}
+
+.formTextarea::-webkit-scrollbar {
+  display: none;
 }
 
 .formTextarea:focus {
@@ -397,7 +405,7 @@
 }
 
 .modalFooter {
-  height: 24px;
+  height: 16px;
   background: var(--ink);
   clip-path: polygon(0% 0%, 100% 0%, 100% 70%, 96% 100%, 4% 100%, 0% 70%);
   -webkit-clip-path: polygon(0% 0%, 100% 0%, 100% 70%, 96% 100%, 4% 100%, 0% 70%);

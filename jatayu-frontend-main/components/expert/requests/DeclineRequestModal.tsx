@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
-import { X, XCircle, AlertTriangle } from "lucide-react";
+import { AlertTriangle, X } from "lucide-react";
 import { type ClientRequest } from "@/lib/expertRequests";
 import ContinueButton from "@/components/ui/ContinueButton";
 import SecondaryCTA from "@/components/ui/SecondaryCTA";
@@ -20,36 +20,73 @@ interface DeclineRequestModalProps {
   onConfirm: (requestId: string, reason: string, notes: string) => void;
 }
 
+const emptySubscribe = () => () => {};
+
 export default function DeclineRequestModal({
   request,
   onClose,
   onConfirm,
 }: DeclineRequestModalProps) {
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
   const [selectedReason, setSelectedReason] = useState<string>("");
   const [customNotes, setCustomNotes] = useState<string>("");
-  const [mounted, setMounted] = useState<boolean>(false);
   const [error, setError] = useState<string>("");
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const modalRef = useRef<HTMLDivElement | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const didInitialFocusRef = useRef(false);
+  const onCloseRef = useRef(onClose);
 
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-    };
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  useEffect(() => {
+    if (!mounted) {
+      didInitialFocusRef.current = false;
+      return;
+    }
+
+    const previousActive = document.activeElement as HTMLElement | null;
     const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
     if (scrollbarWidth > 0) {
       document.body.style.paddingRight = `${scrollbarWidth}px`;
     }
     document.body.style.overflow = "hidden";
+
+    let focusTimer: number | null = null;
+    if (!didInitialFocusRef.current) {
+      didInitialFocusRef.current = true;
+      focusTimer = window.setTimeout(() => {
+        if (closeButtonRef.current) {
+          closeButtonRef.current.focus();
+        } else {
+          modalRef.current?.focus();
+        }
+      }, 0);
+    }
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onCloseRef.current();
+    };
     window.addEventListener("keydown", handleKeyDown);
     return () => {
+      if (focusTimer !== null) {
+        window.clearTimeout(focusTimer);
+      }
       document.body.style.overflow = "";
       document.body.style.paddingRight = "";
       window.removeEventListener("keydown", handleKeyDown);
+      didInitialFocusRef.current = false;
+      if (previousActive && typeof previousActive.focus === "function") {
+        previousActive.focus();
+      }
     };
-  }, [onClose]);
+  }, [mounted]);
 
   if (!mounted) return null;
 
@@ -75,43 +112,46 @@ export default function DeclineRequestModal({
   return createPortal(
     <div
       className={styles.backdrop}
-      role="dialog"
-      aria-modal="true"
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (e.target === e.currentTarget) onCloseRef.current();
       }}
     >
-      <div className={styles.modalContainer}>
+      <div
+        ref={modalRef}
+        className={styles.modalContainer}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="decline-modal-title"
+        tabIndex={-1}
+      >
         {/* Header */}
         <div className={styles.modalHeader}>
-          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <XCircle size={18} />
-            <span className={styles.modalHeaderTitle}>DECLINE REQUEST</span>
+          <div className={styles.modalHeaderLeft}>
+            <span id="decline-modal-title" className={styles.modalHeaderTitle}>
+              DECLINE REQUEST
+            </span>
           </div>
           <button
+            ref={closeButtonRef}
             type="button"
             className={styles.closeBtn}
-            onClick={onClose}
+            onClick={() => onCloseRef.current()}
             aria-label="Close modal"
           >
-            <X size={25} />
+            <X size={22} />
           </button>
         </div>
 
         {/* Form Body */}
         <form className={styles.modalForm} onSubmit={handleSubmitDecline}>
           <div className={styles.modalBody}>
-            <div className={styles.iconWrapper}>
-              <XCircle size={26} />
-            </div>
-
             <p className={styles.modalIntroText}>
               Decline request from <strong>{request.clientName}</strong>
             </p>
 
             {/* Warning Notice Box */}
             <div className={styles.modalWarningNotice}>
-              <AlertTriangle size={16} className={styles.warningIcon} />
+              <AlertTriangle size={16} className={styles.warningIcon} aria-hidden="true" />
               <p>
                 Declining requests will degrade your profile rating. We strongly suggest to reschedule the session instead.
               </p>
@@ -129,6 +169,7 @@ export default function DeclineRequestModal({
                     <button
                       key={reason}
                       type="button"
+                      aria-pressed={isSelected}
                       className={`${styles.reasonRadioCard} ${
                         isSelected ? styles.reasonRadioCardActive : ""
                       }`}
@@ -143,10 +184,11 @@ export default function DeclineRequestModal({
 
             {/* Custom Notes Input */}
             <div className={styles.formGroup}>
-              <label className={styles.formLabel}>
+              <label htmlFor="decline-request-notes" className={styles.formLabel}>
                 Note <span className={styles.requiredStar}>*</span>
               </label>
               <textarea
+                id="decline-request-notes"
                 className={styles.formTextarea}
                 placeholder="Share your note for the client..."
                 rows={2}
@@ -159,7 +201,11 @@ export default function DeclineRequestModal({
               />
             </div>
 
-            {error && <p className={styles.errorMessage}>{error}</p>}
+            {error && (
+              <p className={styles.formErrorText} role="alert">
+                {error}
+              </p>
+            )}
 
             {/* Action buttons */}
             <div className={styles.modalActions}>
@@ -167,7 +213,7 @@ export default function DeclineRequestModal({
                 type="button"
                 label="CANCEL"
                 showArrow={false}
-                onClick={onClose}
+                onClick={() => onCloseRef.current()}
                 className={styles.cancelBtn}
               />
               <ContinueButton
@@ -183,6 +229,6 @@ export default function DeclineRequestModal({
         </form>
       </div>
     </div>,
-    document.body
+    document.body,
   );
 }

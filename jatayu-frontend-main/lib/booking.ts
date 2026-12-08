@@ -54,6 +54,67 @@ export function getConsultationPrice(basePrice: number, type: ConsultationType):
   return Math.round(basePrice * (option?.multiplier ?? 1));
 }
 
+const PRESET_DURATION_MINUTES: Record<string, number> = {
+  "15min": 15,
+  "30min": 30,
+  "45min": 45,
+  "1hr": 60,
+  "1 hr": 60,
+};
+
+export function resolveDurationMinutes(
+  selectedDuration: string,
+  customDurationMinutes?: string | number,
+): number | null {
+  const normalized = String(selectedDuration || "").trim().toLowerCase();
+  if (normalized in PRESET_DURATION_MINUTES) {
+    return PRESET_DURATION_MINUTES[normalized];
+  }
+  if (normalized === "custom") {
+    const raw = String(customDurationMinutes ?? "").trim();
+    if (!/^\d+$/.test(raw)) return null;
+    const parsed = Number.parseInt(raw, 10);
+    return Number.isInteger(parsed) && parsed >= 1 && parsed <= 360 ? parsed : null;
+  }
+  return null;
+}
+
+const FORMAT_PRICE_ALIASES: Record<string, string[]> = {
+  text: ["text", "written", "chat"],
+  video: ["video"],
+  shoutout: ["shoutout"],
+  group: ["group", "live"],
+};
+
+export function resolveConsultationPerMinuteRate(
+  formatPrices: Record<string, string | number> | undefined,
+  basePrice: number,
+  consultationType: ConsultationType,
+): number {
+  if (formatPrices) {
+    const candidates = FORMAT_PRICE_ALIASES[consultationType] || [consultationType];
+    for (const key of candidates) {
+      const parsed = Number(formatPrices[key]);
+      if (Number.isFinite(parsed) && parsed > 0) {
+        return parsed;
+      }
+    }
+  }
+  return getConsultationPrice(basePrice, consultationType);
+}
+
+export function calculateSessionConsultationFee(
+  perMinuteRate: number,
+  durationMinutes: number,
+): number {
+  const rate = Number(perMinuteRate);
+  const mins = Number(durationMinutes);
+  if (!Number.isFinite(rate) || rate <= 0 || !Number.isFinite(mins) || mins <= 0) {
+    return 0;
+  }
+  return Math.max(0, Math.round(rate * mins));
+}
+
 export function getConsultationLabel(type: ConsultationType): string {
   return consultationTypes.find((item) => item.id === type)?.title ?? "Consultation";
 }
@@ -287,8 +348,9 @@ export function buildGoogleCalendarUrl(options: {
   dateId: string;
   slotTime?: string;
   bookingId: string;
+  durationMinutes?: number;
 }): string {
-  const { expertName, dateId, slotTime, bookingId } = options;
+  const { expertName, dateId, slotTime, bookingId, durationMinutes = 30 } = options;
   const dateIndex = Number.parseInt(dateId.replace("date-", ""), 10) || 0;
   const start = new Date();
   start.setDate(start.getDate() + dateIndex);
@@ -300,8 +362,9 @@ export function buildGoogleCalendarUrl(options: {
     start.setHours(11, 0, 0, 0);
   }
 
+  const safeDuration = Number.isFinite(durationMinutes) && durationMinutes > 0 ? durationMinutes : 30;
   const end = new Date(start);
-  end.setMinutes(end.getMinutes() + 30);
+  end.setMinutes(end.getMinutes() + safeDuration);
 
   const params = new URLSearchParams({
     action: "TEMPLATE",

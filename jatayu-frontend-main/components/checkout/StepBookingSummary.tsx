@@ -7,6 +7,7 @@ import styles from "./StepBookingSummary.module.css";
 export type StepBookingSummaryProps = {
   expert: Expert;
   consultationType: ConsultationType | null;
+  durationMinutes?: number | null;
   scheduleLabel: string;
   paymentMethod: PaymentMethodId | null;
   paymentDetails?: PaymentDetailsState;

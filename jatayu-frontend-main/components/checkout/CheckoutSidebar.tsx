@@ -14,6 +14,8 @@ export type CheckoutSidebarProps = {
   expert: Expert;
   consultationType: ConsultationType | null;
   consultationFee: number;
+  durationMinutes?: number | null;
+  perMinuteRate?: number;
   scheduleLabel: string;
   breakdown: BookingBreakdown;
   onConfirmBooking?: () => void;
@@ -24,6 +26,8 @@ export default function CheckoutSidebar({
   expert,
   consultationType,
   consultationFee,
+  durationMinutes,
+  perMinuteRate,
   scheduleLabel,
   breakdown,
   onConfirmBooking,
@@ -78,7 +82,9 @@ export default function CheckoutSidebar({
           <div className={styles.selectionContent}>
             <span className={styles.selectionLabel}>Consultation Type</span>
             <span className={styles.selectionValue}>
-              {consultationType ? getConsultationLabel(consultationType) : "Not Selected"}
+              {consultationType
+                ? `${getConsultationLabel(consultationType)}${durationMinutes ? ` • ${durationMinutes} mins` : ""}`
+                : "Not Selected"}
             </span>
           </div>
         </div>
@@ -102,7 +108,12 @@ export default function CheckoutSidebar({
 
       <div className={styles.priceList}>
         <div className={styles.priceRow}>
-          <span>Consultation Fee</span>
+          <span>
+            Consultation Fee
+            {perMinuteRate && durationMinutes
+              ? ` (${formatCurrency(perMinuteRate)}/min × ${durationMinutes}m)`
+              : ""}
+          </span>
           <strong>
             {consultationFee > 0 ? formatCurrency(breakdown.consultationFee) : "—"}
           </strong>
