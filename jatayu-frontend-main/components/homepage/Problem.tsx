@@ -528,7 +528,7 @@ export default function Problem() {
 
   return (
     <>
-      <HeroLines />
+      <HeroLines collapseOnRetract />
       <div
         ref={wrapperRef}
         className={`${styles.problemWrapper} lightfold`}

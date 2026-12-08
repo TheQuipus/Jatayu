@@ -48,24 +48,46 @@
   }
 
   .activityCard {
-    display: grid;
-    grid-template-columns: minmax(100%, max-content);
+    display: block;
     width: 100%;
     padding: var(--admin-space-md, 20px);
-    overflow-x: auto;
+    overflow: visible;
     min-width: 0;
   }
 
+  .headerRow {
+    width: 100%;
+    min-width: 0;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .viewAllLink {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .tableWrapper {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: visible;
+    -webkit-overflow-scrolling: touch;
+  }
+
   .table {
-    width: auto;
+    width: max-content;
     min-width: 100%;
     font-size: var(--admin-text-sm, 13px);
   }
 
   .table th {
     padding: clamp(8px, 0.694vw, 14px) clamp(8px, 0.833vw, 16px);
-    font-size: clamp(12px, 0.833vw, 15px);
+    font-size: clamp(10px, 0.833vw, 15px);
     white-space: nowrap;
+    word-break: normal;
+    overflow-wrap: normal;
   }
 
   .table td {
@@ -75,76 +97,39 @@
 }
 
 @media (min-width: 1024px) and (max-width: 1279px) {
-  .activityCard {
-    overflow-x: visible;
-  }
-
   .table {
-    width: 100%;
-    table-layout: fixed;
+    width: max-content;
+    min-width: 100%;
+    table-layout: auto;
   }
 
   .table th {
-    white-space: normal;
-    overflow-wrap: break-word;
-    padding: clamp(6px, 0.694vw, 10px) clamp(4px, 0.417vw, 6px);
-    font-size: clamp(11px, 0.764vw, 12px);
-    letter-spacing: 0.02em;
+    white-space: nowrap;
+    word-break: normal;
+    overflow-wrap: normal;
+    padding: clamp(6px, 0.694vw, 10px) clamp(6px, 0.55vw, 10px);
+    font-size: clamp(10px, 0.764vw, 12px);
+    letter-spacing: clamp(0.01em, 0.03vw, 0.04em);
   }
 
   .table td {
-    padding: clamp(8px, 0.833vw, 12px) clamp(4px, 0.417vw, 6px);
+    padding: clamp(8px, 0.833vw, 12px) clamp(6px, 0.55vw, 10px);
     font-size: clamp(12px, 0.903vw, 13px);
-    overflow-wrap: anywhere;
-  }
-
-  .table th:nth-child(1),
-  .table td:nth-child(1) {
-    width: 18%;
-  }
-
-  .table th:nth-child(2),
-  .table td:nth-child(2) {
-    width: 16%;
-  }
-
-  .table th:nth-child(3),
-  .table td:nth-child(3) {
-    width: 18%;
-  }
-
-  .table th:nth-child(4),
-  .table td:nth-child(4) {
-    width: 11%;
-  }
-
-  .table th:nth-child(5),
-  .table td:nth-child(5) {
-    width: 14%;
-  }
-
-  .table th:nth-child(6),
-  .table td:nth-child(6) {
-    width: 11%;
-  }
-
-  .table th:nth-child(7),
-  .table td:nth-child(7) {
-    width: 12%;
+    word-break: normal;
+    overflow-wrap: break-word;
   }
 
   .table td:last-child button {
-    white-space: normal;
+    white-space: nowrap;
     max-width: 100%;
-    width: 100%;
     line-height: 1.2;
-    padding: 4px 5px;
+    padding: 4px 8px;
   }
 
   .tagVerified {
     display: inline-block;
     max-width: 100%;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
   }
 }
 
@@ -188,18 +173,27 @@
   }
 
   .table {
-    width: 100%;
+    width: max-content;
+    min-width: 100%;
     font-size: clamp(12px, 1.8vw, 13px);
   }
 
   .table th,
   .table td {
     padding: clamp(8px, 1.4vw, 10px) clamp(8px, 1.6vw, 12px);
-    font-size: clamp(12px, 1.8vw, 13px);
+  }
+
+  .table th {
+    white-space: nowrap;
+    word-break: normal;
+    overflow-wrap: normal;
+    font-size: clamp(10px, 1.5vw, 12px);
   }
 
   .table td {
+    word-break: normal;
     overflow-wrap: break-word;
+    font-size: clamp(12px, 1.8vw, 13px);
     line-height: 1.35;
   }
 }

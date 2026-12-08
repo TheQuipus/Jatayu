@@ -489,7 +489,7 @@ export default function ExpertDetail({ expert, seeker = false }: ExpertDetailPro
         </div>
 
       </section>
-      <HeroLines rotate180={true} />
+      <HeroLines rotate180={true} collapseOnRetract />
     </>
 
   );

@@ -541,6 +541,47 @@
     margin-bottom: clamp(28px, 5vw, 48px);
   }
 
+  .dashboard .statCard {
+    clip-path: polygon(
+      28px 10px,
+      36px 0%,
+      calc(100% - 28px) 0%,
+      calc(100% - 10px) 14px,
+      calc(100% - 10px) 54%,
+      100% 58%,
+      100% calc(100% - 16px),
+      calc(100% - 16px) 100%,
+      0% 100%,
+      0% 52px,
+      28px 24px,
+      28px 10px
+    );
+    -webkit-clip-path: polygon(
+      28px 10px,
+      36px 0%,
+      calc(100% - 28px) 0%,
+      calc(100% - 10px) 14px,
+      calc(100% - 10px) 54%,
+      100% 58%,
+      100% calc(100% - 16px),
+      calc(100% - 16px) 100%,
+      0% 100%,
+      0% 52px,
+      28px 24px,
+      28px 10px
+    );
+    padding: clamp(16px, 3vw, 20px) clamp(16px, 3.5vw, 26px) clamp(18px, 3.5vw, 24px) clamp(36px, 6vw, 40px);
+  }
+
+  .dashboard .statCardLabel {
+    padding: 0 0 12px 0;
+    align-items: center;
+  }
+
+  .dashboard .statCardLabel :global(.mark) {
+    flex-shrink: 0;
+  }
+
   .recommendedGrid {
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
     gap: clamp(12px, 2vw, 16px);
