@@ -177,7 +177,7 @@ function serializeAuthUser(expert) {
     linkedinId: expert.linkedinId,
     onboardingStep,
     status,
-    onboardingComplete: status === 'approved' || onboardingStep === 'success',
+    onboardingComplete: ['approved', 'active'].includes(status) || onboardingStep === 'success',
   };
 }
 

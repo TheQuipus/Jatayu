@@ -426,9 +426,9 @@
    ========================================================================== */
 @media (min-width: 1024px) {
   .registerCard {
-    height: clamp(560px, calc(100vh - 112px), 768px);
+    height: auto;
     min-height: min(560px, calc(100vh - 112px));
-    max-height: 768px;
+    max-height: none;
   }
 
   .registerRightScroll {

@@ -394,10 +394,13 @@ export async function updateAdminExpertStatus(req, res) {
   }
 
   const previousStatus = expert.status;
-  expert.status = status;
 
   if (status === 'suspended') {
+    if (previousStatus !== 'suspended') {
+      metadata.preSuspendStatus = previousStatus === 'active' ? 'approved' : previousStatus;
+    }
     metadata.suspendedAt = new Date().toISOString();
+    expert.status = 'suspended';
     expert.onboardingMetadata = metadata;
     await expert.save();
 
@@ -407,12 +410,19 @@ export async function updateAdminExpertStatus(req, res) {
       'Your Profile has been suspended. Contact Us?',
     );
   } else if (status === 'active') {
-    if (metadata.suspendedAt) {
-      delete metadata.suspendedAt;
-      expert.onboardingMetadata = metadata;
-    }
+    const restoredStatus =
+      metadata.preSuspendStatus && metadata.preSuspendStatus !== 'suspended'
+        ? (metadata.preSuspendStatus === 'active' ? 'approved' : metadata.preSuspendStatus)
+        : 'approved';
+    delete metadata.suspendedAt;
+    delete metadata.preSuspendStatus;
+    expert.status = restoredStatus;
+    expert.onboardingMetadata = metadata;
     await expert.save();
   } else {
+    delete metadata.suspendedAt;
+    delete metadata.preSuspendStatus;
+    expert.status = status;
     expert.onboardingMetadata = metadata;
     await expert.save();
   }

@@ -315,7 +315,7 @@ export default function ExpertShell({ children }: ExpertShellProps) {
 
   const [isApproved, setIsApproved] = useState<boolean>(() => {
     const stored = getStoredAuthUser();
-    return stored?.status === "approved";
+    return stored?.status === "approved" || stored?.status === "active";
   });
 
   const [requestsBadgeCount, setRequestsBadgeCount] = useState<number>(() => {
@@ -333,7 +333,7 @@ export default function ExpertShell({ children }: ExpertShellProps) {
     fetchExpertProfileRecord({ passive: true })
       .then((record) => {
         if (active) {
-          const approved = record.status === "approved";
+          const approved = record.status === "approved" || record.status === "active";
           setIsApproved(approved);
         }
       })

@@ -45,7 +45,7 @@ export function buildExpertAccountStatus(user: AuthUser): ExpertAccountStatus {
   const onboardingStep = user.onboardingStep || "category";
   const status = user.status || "draft";
 
-  if (status === "approved" && onboardingStep === "success") {
+  if ((status === "approved" || status === "active") && onboardingStep === "success") {
     return {
       phase: "approved",
       headline: "Your expert profile is live",

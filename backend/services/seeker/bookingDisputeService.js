@@ -619,6 +619,9 @@ async function applyTargetModerationConsequence({
     const metadata = parseJsonObject(seeker.onboardingMetadata);
 
     if (action === 'suspend') {
+      if (seeker.status !== 'suspended') {
+        metadata.preSuspendStatus = seeker.status;
+      }
       metadata.suspendedAt = now.toISOString();
       seeker.onboardingMetadata = metadata;
       seeker.status = 'suspended';
@@ -666,6 +669,9 @@ async function applyTargetModerationConsequence({
     const metadata = parseJsonObject(expert.onboardingMetadata);
 
     if (action === 'suspend') {
+      if (expert.status !== 'suspended') {
+        metadata.preSuspendStatus = expert.status === 'active' ? 'approved' : expert.status;
+      }
       metadata.suspendedAt = now.toISOString();
       expert.onboardingMetadata = metadata;
       expert.status = 'suspended';

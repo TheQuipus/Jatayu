@@ -67,6 +67,7 @@ function getReviewDisplay(status: string, reviewerNote?: string | null): ReviewD
   const note = reviewerNote?.trim();
   switch (status) {
     case "approved":
+    case "active":
       return {
         steps: [
           { label: "Application Submitted", state: "done" },

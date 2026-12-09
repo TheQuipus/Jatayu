@@ -184,6 +184,23 @@ export async function ensureExpertColumns(db = expertDb) {
       // ignore
     }
   }
+
+  // Restore any experts stuck in legacy 'active' status (from prior reactivation) back to 'approved'
+  const normalizeActiveSql = (table) => `
+    UPDATE \`${table}\`
+    SET \`status\` = 'approved'
+    WHERE \`status\` = 'active'
+  `;
+
+  try {
+    await db.query(normalizeActiveSql('Experts'));
+  } catch {
+    try {
+      await db.query(normalizeActiveSql('experts'));
+    } catch {
+      // ignore
+    }
+  }
 }
 
 // When executed directly from CLI: node scripts/migrateExpertColumns.js

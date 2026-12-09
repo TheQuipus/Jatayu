@@ -1081,7 +1081,7 @@ ${notes || `1. Valuation & Cap Table:
                     <p className={styles.summaryMeta}>
                       Booking ID: {booking.referenceId} • Placed on {booking.placedOnLabel}
                     </p>
-                  </div>
+                  </div>  
                 </div>
               </div>
 

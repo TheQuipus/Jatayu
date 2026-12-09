@@ -206,7 +206,8 @@ export function resolveOnboardingStep(user: AuthUser): ExpertOnboardingStep {
   if (
     user.onboardingComplete === true ||
     user.onboardingStep === "success" ||
-    user.status === "approved"
+    user.status === "approved" ||
+    user.status === "active"
   ) {
     return "success";
   }
@@ -218,7 +219,8 @@ export function getPostAuthDestination(user: AuthUser): string | ExpertOnboardin
   if (
     user.onboardingComplete === true ||
     user.onboardingStep === "success" ||
-    user.status === "approved"
+    user.status === "approved" ||
+    user.status === "active"
   ) {
     return EXPERT_DASHBOARD_HREF;
   }
