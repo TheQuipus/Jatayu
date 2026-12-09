@@ -22,6 +22,7 @@
     "migrate:seeker-sessions": "node scripts/migrateSeekerSessions.js",
     "migrate:expert-lifecycle": "node scripts/migrateExpertLifecycleEvents.js",
     "migrate:seeker-lifecycle": "node scripts/migrateSeekerLifecycleEvents.js",
+    "migrate:seeker-columns": "node scripts/migrateSeekerColumns.js",
     "migrate:booking-disputes": "node scripts/migrateBookingDisputes.js",
     "migrate:expert-payouts": "node scripts/migrateExpertPayouts.js"
   },

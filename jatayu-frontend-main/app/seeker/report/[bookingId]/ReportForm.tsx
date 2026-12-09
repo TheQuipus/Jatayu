@@ -6,8 +6,11 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, X } from "lucide-react";
 import type { BookingDetail } from "@/lib/seekerDashboard";
+import { createSeekerBookingDispute } from "@/lib/seekerBookingApi";
 import ContinueButton from "@/components/ui/ContinueButton";
 import styles from "./page.module.css";
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 type ReportFormProps = {
   booking: BookingDetail;
@@ -21,6 +24,8 @@ export default function ReportForm({ booking, onClose }: ReportFormProps) {
   const [description, setDescription] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [submittedDisputeNumber, setSubmittedDisputeNumber] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -71,21 +76,51 @@ export default function ReportForm({ booking, onClose }: ReportFormProps) {
   ];
 
   const handleToggleReason = (reason: string) => {
+    setSubmitError(null);
     setSelectedReasons((prev) =>
       prev.includes(reason) ? prev.filter((r) => r !== reason) : [...prev, reason]
     );
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (selectedReasons.length === 0 || !description.trim()) return;
+    if (isSubmitting) return;
+    const trimmed = description.trim();
+    if (selectedReasons.length === 0) {
+      setSubmitError("Please select at least one reason for reporting.");
+      return;
+    }
+    if (trimmed.length < 5) {
+      setSubmitError("Please provide a detailed explanation (at least 5 characters).");
+      return;
+    }
 
+    setSubmitError(null);
     setIsSubmitting(true);
-    // Simulate API request
-    setTimeout(() => {
-      setIsSubmitting(false);
+
+    if (!UUID_REGEX.test(String(booking.id || ""))) {
+      setTimeout(() => {
+        setIsSubmitting(false);
+        setSubmittedDisputeNumber("DSP-DEMO01");
+        setIsSuccess(true);
+      }, 400);
+      return;
+    }
+
+    try {
+      const result = await createSeekerBookingDispute(booking.id, {
+        reasons: selectedReasons,
+        description: trimmed,
+      });
+      setSubmittedDisputeNumber(result?.dispute?.disputeNumber || null);
       setIsSuccess(true);
-    }, 1000);
+    } catch (err: unknown) {
+      setSubmitError(
+        err instanceof Error ? err.message : "Unable to submit report. Please try again."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const modalContent = (
@@ -102,6 +137,9 @@ export default function ReportForm({ booking, onClose }: ReportFormProps) {
               <CheckCircle2 size={48} className={styles.successCheck} />
             </div>
             <h2 className={styles.successTitle}>Report Submitted</h2>
+            {submittedDisputeNumber && (
+              <span className={styles.disputeRefBadge}>{submittedDisputeNumber}</span>
+            )}
             <p className={styles.successText}>
               Thank you for bringing this to our attention. We have received your report regarding <strong>{booking.expert.name}</strong>.
             </p>
@@ -184,12 +222,21 @@ export default function ReportForm({ booking, onClose }: ReportFormProps) {
                 <textarea
                   id="report_details"
                   value={description}
-                  onChange={(e) => setDescription(e.target.value)}
+                  onChange={(e) => {
+                    setDescription(e.target.value);
+                    if (submitError) setSubmitError(null);
+                  }}
                   placeholder="Please explain the issue in detail, including specific questions asked, behavior, or requests made by the expert..."
                   className={styles.detailsArea}
                   required
                 />
               </div>
+
+              {submitError && (
+                <div className={styles.submitErrorBanner} role="alert">
+                  {submitError}
+                </div>
+              )}
 
               <div className={styles.actionsRow}>
                 <button

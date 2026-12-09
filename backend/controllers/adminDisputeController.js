@@ -20,6 +20,7 @@ export async function listDisputes(req, res) {
   try {
     const result = await listAdminDisputes({
       status: req.query.status,
+      raisedByRole: req.query.raisedByRole,
       search: req.query.search,
       page: req.query.page,
       limit: req.query.limit,
@@ -61,8 +62,12 @@ export async function resolveDispute(req, res) {
     const dispute = await resolveAdminDispute({
       disputeId: req.params.disputeId,
       adminId: req.admin.id,
+      adminName: req.admin.fullName || 'Admin',
+      adminRole: req.admin.role || 'Admin',
+      action: req.body?.action,
       resolutionType: req.body?.resolutionType,
       resolutionNotes: req.body?.resolutionNotes,
+      warningMessage: req.body?.warningMessage,
     });
     invalidateAdminDashboardCache();
     return res.status(200).json({ dispute });
@@ -73,11 +78,13 @@ export async function resolveDispute(req, res) {
 
 export async function createSeekerBookingDispute(req, res) {
   try {
+    const seekerId = req.seeker?.id ?? req.user?.id;
     const result = await createBookingDispute({
       bookingId: req.params.bookingId,
       raisedByRole: 'seeker',
-      raisedById: req.seeker.id,
+      raisedById: seekerId,
       reasonCode: req.body?.reasonCode,
+      reasons: req.body?.reasons,
       description: req.body?.description,
     });
     invalidateAdminDashboardCache();
@@ -89,10 +96,11 @@ export async function createSeekerBookingDispute(req, res) {
 
 export async function getSeekerBookingDisputes(req, res) {
   try {
+    const seekerId = req.seeker?.id ?? req.user?.id;
     const disputes = await getDisputeForBooking({
       bookingId: req.params.bookingId,
       role: 'seeker',
-      userId: req.seeker.id,
+      userId: seekerId,
     });
     return res.status(200).json({ disputes });
   } catch (error) {
@@ -102,11 +110,13 @@ export async function getSeekerBookingDisputes(req, res) {
 
 export async function createExpertBookingDispute(req, res) {
   try {
+    const expertId = req.expert?.id ?? req.user?.id;
     const result = await createBookingDispute({
       bookingId: req.params.bookingId,
       raisedByRole: 'expert',
-      raisedById: req.expert.id,
+      raisedById: expertId,
       reasonCode: req.body?.reasonCode,
+      reasons: req.body?.reasons,
       description: req.body?.description,
     });
     invalidateAdminDashboardCache();
@@ -118,10 +128,11 @@ export async function createExpertBookingDispute(req, res) {
 
 export async function getExpertBookingDisputes(req, res) {
   try {
+    const expertId = req.expert?.id ?? req.user?.id;
     const disputes = await getDisputeForBooking({
       bookingId: req.params.bookingId,
       role: 'expert',
-      userId: req.expert.id,
+      userId: expertId,
     });
     return res.status(200).json({ disputes });
   } catch (error) {

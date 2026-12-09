@@ -27,8 +27,9 @@ import notificationRoutes from './routes/notificationRoutes.js';
 import passwordRecoveryRoutes from './routes/passwordRecoveryRoutes.js';
 import supportRoutes from './routes/supportRoutes.js';
 import { sendNotification, sendUpcomingExpertReminders, setNotificationSocketServer } from './services/notificationService.js';
-import { Booking, BookingExtension, Expert } from './models/index.js';
+import { Booking, BookingExtension, Expert, Seeker } from './models/index.js';
 import { isExpertBlacklisted, isExpertSuspended } from './controllers/authController.js';
+import { isSeekerBlacklisted, isSeekerSuspended } from './controllers/seeker/seekerAuthController.js';
 import { approveExtension } from './services/bookingExtensionService.js';
 import { AdminSessionError, validateAdminSession } from './services/adminSessionService.js';
 import { ExpertSessionError, validateExpertSession } from './services/expertSessionService.js';
@@ -167,6 +168,13 @@ const startServer = async () => {
         }
 
         if (user.role === 'seeker') {
+          const seeker = await Seeker.findByPk(user.id, { attributes: ['id', 'status', 'isBlacklisted', 'onboardingMetadata'] });
+          if (isSeekerBlacklisted(seeker)) {
+            return next(new Error('CREDENTIALS_BLACKLISTED'));
+          }
+          if (isSeekerSuspended(seeker)) {
+            return next(new Error('ACCOUNT_SUSPENDED'));
+          }
           await validateSeekerSession(user, { touch: false, exemptIdle: true });
         }
 

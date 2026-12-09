@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertTriangle,
   Ban,
@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import ChamferCardBorder from "@/components/ui/ChamferCardBorder";
 import DropdownFilter, { type DropdownFilterOption } from "@/components/ui/DropdownFilter";
+import AdminDisputesPanel from "./AdminDisputesPanel";
 import {
   formatAdminSessionStatus,
   formatConsultationTypeLabel,
@@ -114,6 +115,23 @@ export default function AdminSessions() {
   const [loadError, setLoadError] = useState("");
   const [reloadTick, setReloadTick] = useState(0);
   const requestSeqRef = useRef(0);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams(window.location.search);
+    const initialStatus = String(params.get("status") || "").trim().toLowerCase();
+    if (
+      initialStatus &&
+      STATUS_FILTER_OPTIONS.some((opt) => opt.value === initialStatus) &&
+      initialStatus !== "all"
+    ) {
+      setActiveFilter(initialStatus as AdminSessionStatusFilter);
+    }
+  }, []);
+
+  const handleOpenCountSync = useCallback((openCount: number) => {
+    setKpis((prev) => (prev.disputed === openCount ? prev : { ...prev, disputed: openCount }));
+  }, []);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -242,7 +260,11 @@ export default function AdminSessions() {
             <input
               type="text"
               className={styles.searchInput}
-              placeholder="Search by customer, expert, email, category, or session ID..."
+              placeholder={
+                activeFilter === "disputed"
+                  ? "Search by dispute ID, complainer, complainee, reason, or session ID..."
+                  : "Search by customer, expert, email, category, or session ID..."
+              }
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               aria-label="Search sessions"
@@ -279,6 +301,13 @@ export default function AdminSessions() {
           </div>
         </div>
 
+        {activeFilter === "disputed" ? (
+          <AdminDisputesPanel
+            searchQuery={debouncedSearch}
+            onOpenCountSync={handleOpenCountSync}
+          />
+        ) : (
+        <>
         {loadError && (
           <div className={styles.errorBanner} role="alert">
             <span>{loadError}</span>
@@ -344,9 +373,7 @@ export default function AdminSessions() {
                   <tr>
                     <td colSpan={6}>
                       <div className={styles.emptyState}>
-                        {activeFilter === "disputed"
-                          ? "No disputed sessions require attention right now."
-                          : "No consultation sessions match your current filters."}
+                        No consultation sessions match your current filters.
                       </div>
                     </td>
                   </tr>
@@ -466,6 +493,8 @@ export default function AdminSessions() {
             </div>
           </div>
         </div>
+        </>
+        )}
       </div>
     </section>
   );

@@ -2454,3 +2454,32 @@ export async function updateExpertRequestStatusApi(
     };
   }
 }
+
+export type CreatedBookingDisputeResult = {
+  dispute: {
+    id: string;
+    disputeNumber: string;
+    bookingId: string;
+    status: string;
+    reasonCode: string;
+    reasonLabels?: string[] | null;
+  };
+  payoutAlreadySettled?: boolean;
+};
+
+export async function createExpertBookingDispute(
+  bookingId: string,
+  payload: {
+    reasons: string[];
+    description: string;
+    reasonCode?: string;
+  }
+): Promise<CreatedBookingDisputeResult> {
+  return apiFetch<CreatedBookingDisputeResult>(
+    `/api/expert/requests/${encodeURIComponent(bookingId)}/dispute`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }
+  );
+}

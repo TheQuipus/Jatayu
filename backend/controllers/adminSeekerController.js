@@ -10,6 +10,7 @@ import {
 } from "../models/index.js";
 import { analyzeSeekerDropout } from "../utils/seekerDropoutAnalysis.js";
 import { forceDisconnectUser } from "../services/notificationService.js";
+import { revokeAllSeekerSessions } from "../services/seekerSessionService.js";
 import {
   getSeekerFullTimeline,
   recordSeekerLifecycleEvent,
@@ -356,6 +357,7 @@ export async function updateAdminSeekerStatus(req, res) {
     seeker.status = "suspended";
     await seeker.save();
 
+    await revokeAllSeekerSessions(seeker.id);
     forceDisconnectUser("seeker", seeker.id, {
       reason: "ACCOUNT_SUSPENDED",
       message: "Your Profile has been suspended. Contact Us?",

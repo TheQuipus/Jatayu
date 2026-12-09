@@ -4,6 +4,9 @@ import adminDb from './admin.js';
 import { ensureExpertColumns } from '../../scripts/migrateExpertColumns.js';
 import { ensureExpertSampleAnswersTable } from '../../scripts/migrateExpertSampleAnswers.js';
 import { ensureBookingCancellationSchema } from '../../scripts/migrateBookingCancellation.js';
+import { migrateBookingReviews } from '../../scripts/migrateBookingReviews.js';
+import { ensureSeekerColumns } from '../../scripts/migrateSeekerColumns.js';
+import { ensureBookingDisputesSchema } from '../../scripts/migrateBookingDisputes.js';
 
 export { expertDb, seekerDb, adminDb };
 
@@ -33,6 +36,9 @@ export async function syncAllDatabases(syncOptions = {}) {
   await ensureBookingCancellationSchema(seekerDb);
   await seekerDb.sync(syncOptions);
   await ensureBookingCancellationSchema(seekerDb);
+  await migrateBookingReviews(seekerDb);
+  await ensureSeekerColumns(seekerDb);
+  await ensureBookingDisputesSchema(seekerDb);
   console.log('Seeker database tables synchronized.');
 
   await adminDb.sync(syncOptions);

@@ -71,6 +71,30 @@ function markSeekerOtpIssued(seekerId) {
   seekerOtpCooldown.markIssued(seekerId);
 }
 
+export function isSeekerBlacklisted(seeker) {
+  if (!seeker) return false;
+  if (seeker.isBlacklisted || seeker.dataValues?.isBlacklisted) return true;
+
+  const rawMetadata = seeker.onboardingMetadata || seeker.dataValues?.onboardingMetadata;
+  if (rawMetadata) {
+    if (typeof rawMetadata === 'string') {
+      if (/"isBlacklisted"\s*:\s*(true|1)/i.test(rawMetadata)) return true;
+      try {
+        const parsed = JSON.parse(rawMetadata);
+        if (parsed && typeof parsed === 'object' && (parsed.isBlacklisted || parsed.isBlacklisted === 1)) {
+          return true;
+        }
+      } catch {
+        // ignore
+      }
+    } else if (typeof rawMetadata === 'object') {
+      if (rawMetadata.isBlacklisted || rawMetadata.isBlacklisted === 1) return true;
+    }
+  }
+
+  return false;
+}
+
 export function isSeekerSuspended(seeker) {
   if (!seeker) return false;
   const status = seeker.status || seeker.dataValues?.status;
@@ -169,6 +193,20 @@ export const register = async (req, res) => {
     const existingEmail = await Seeker.findOne({ where: { email: normalizedEmail } });
     const existingPhone = await Seeker.findOne({ where: { phone } });
 
+    if (isSeekerBlacklisted(existingEmail) || isSeekerBlacklisted(existingPhone)) {
+      return res.status(403).json({
+        message: 'Your profile has been blacklisted. Contact Us?',
+        code: 'CREDENTIALS_BLACKLISTED',
+      });
+    }
+
+    if (isSeekerSuspended(existingEmail) || isSeekerSuspended(existingPhone)) {
+      return res.status(403).json({
+        message: 'Your Profile has been suspended. Contact Us?',
+        code: 'ACCOUNT_SUSPENDED',
+      });
+    }
+
     const conflict = classifyRegistrationConflict({
       existingEmail,
       existingPhone,
@@ -244,6 +282,13 @@ export const verifyOtp = async (req, res) => {
         return res.status(404).json({ message: 'Verification session not found or expired. Please register again.' });
       }
 
+      if (isSeekerBlacklisted(seeker)) {
+        return res.status(403).json({
+          message: 'Your profile has been blacklisted. Contact Us?',
+          code: 'CREDENTIALS_BLACKLISTED',
+        });
+      }
+
       if (isSeekerSuspended(seeker)) {
         return res.status(403).json({
           message: 'Your Profile has been suspended. Contact Us?',
@@ -312,6 +357,13 @@ export const resendOtp = async (req, res) => {
     const seeker = await Seeker.findByPk(seekerId);
     if (!seeker) {
       return res.status(404).json({ message: 'Registration session expired. Please register again.' });
+    }
+
+    if (isSeekerBlacklisted(seeker)) {
+      return res.status(403).json({
+        message: 'Your profile has been blacklisted. Contact Us?',
+        code: 'CREDENTIALS_BLACKLISTED',
+      });
     }
 
     if (isSeekerSuspended(seeker)) {
@@ -391,6 +443,13 @@ export const resendStatus = async (req, res) => {
       return res.status(404).json({ message: 'Registration session expired. Please register again.' });
     }
 
+    if (isSeekerBlacklisted(seeker)) {
+      return res.status(403).json({
+        message: 'Your profile has been blacklisted. Contact Us?',
+        code: 'CREDENTIALS_BLACKLISTED',
+      });
+    }
+
     if (isSeekerSuspended(seeker)) {
       return res.status(403).json({
         message: 'Your Profile has been suspended. Contact Us?',
@@ -429,6 +488,13 @@ export const login = async (req, res) => {
         return res.status(429).json(buildPasswordLoginRateLimitResponse(lockout.ipLockedUntil));
       }
       return res.status(401).json({ message: 'Invalid email or password' });
+    }
+
+    if (isSeekerBlacklisted(seeker)) {
+      return res.status(403).json({
+        message: 'Your profile has been blacklisted. Contact Us?',
+        code: 'CREDENTIALS_BLACKLISTED',
+      });
     }
 
     if (isSeekerSuspended(seeker)) {
@@ -517,6 +583,13 @@ export const googleLogin = async (req, res) => {
       seeker = await Seeker.findOne({ where: { email } });
     }
 
+    if (seeker && isSeekerBlacklisted(seeker)) {
+      return res.status(403).json({
+        message: 'Your profile has been blacklisted. Contact Us?',
+        code: 'CREDENTIALS_BLACKLISTED',
+      });
+    }
+
     if (seeker && isSeekerSuspended(seeker)) {
       return res.status(403).json({
         message: 'Your Profile has been suspended. Contact Us?',
@@ -577,6 +650,13 @@ export const linkedinLogin = async (req, res) => {
         });
       }
       seeker = emailMatch;
+    }
+
+    if (seeker && isSeekerBlacklisted(seeker)) {
+      return res.status(403).json({
+        message: 'Your profile has been blacklisted. Contact Us?',
+        code: 'CREDENTIALS_BLACKLISTED',
+      });
     }
 
     if (seeker && isSeekerSuspended(seeker)) {

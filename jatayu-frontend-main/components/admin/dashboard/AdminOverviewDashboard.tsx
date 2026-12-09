@@ -32,6 +32,7 @@ import {
 import { getFirstReviewAppId } from "@/lib/adminNavigation";
 import {
   ADMIN_PROFILE,
+  ADMIN_SESSIONS_HREF,
   ADMIN_SUPPORT_HREF,
   ADMIN_USERS_EXPERTS_HREF,
   SESSION_TYPE_COLORS,
@@ -521,7 +522,7 @@ export default function AdminOverviewDashboard() {
         value: overview ? String(openDisputes) : "—",
         tag: openDisputes > 0 ? "REVIEW" : undefined,
         tagVariant: openDisputes > 0 ? "review" : undefined,
-        href: ADMIN_SUPPORT_HREF,
+        href: `${ADMIN_SESSIONS_HREF}?status=disputed`,
       },
       {
         id: "refunds",

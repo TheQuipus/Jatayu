@@ -1,7 +1,7 @@
 import jwt from 'jsonwebtoken';
 import dotenv from 'dotenv';
 import { Seeker } from '../../models/index.js';
-import { isSeekerSuspended } from '../../controllers/seeker/seekerAuthController.js';
+import { isSeekerBlacklisted, isSeekerSuspended } from '../../controllers/seeker/seekerAuthController.js';
 import { SeekerSessionError, validateSeekerSession } from '../../services/seekerSessionService.js';
 
 dotenv.config();
@@ -29,10 +29,16 @@ export function protectSeekerRoute({ exemptIdle = false } = {}) {
         }
 
         const seeker = await Seeker.findByPk(decoded.id, {
-          attributes: ['id', 'status', 'onboardingMetadata'],
+          attributes: ['id', 'status', 'isBlacklisted', 'onboardingMetadata'],
         });
         if (!seeker) {
           return res.status(401).json({ message: 'Not authorized, seeker account not found' });
+        }
+        if (isSeekerBlacklisted(seeker)) {
+          return res.status(403).json({
+            message: 'Your profile has been blacklisted. Contact Us?',
+            code: 'CREDENTIALS_BLACKLISTED',
+          });
         }
         if (isSeekerSuspended(seeker)) {
           return res.status(403).json({
@@ -84,9 +90,9 @@ export const optionalProtectSeeker = async (req, res, next) => {
       const decoded = jwt.verify(token, JWT_SECRET);
       if (decoded.role === 'seeker' && decoded.id) {
         const seeker = await Seeker.findByPk(decoded.id, {
-          attributes: ['id', 'status', 'onboardingMetadata'],
+          attributes: ['id', 'status', 'isBlacklisted', 'onboardingMetadata'],
         });
-        if (seeker && !isSeekerSuspended(seeker) && seeker.status !== 'deleted') {
+        if (seeker && !isSeekerBlacklisted(seeker) && !isSeekerSuspended(seeker) && seeker.status !== 'deleted') {
           req.user = decoded;
           req.seeker = seeker;
         }

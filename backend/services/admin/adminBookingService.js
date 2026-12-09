@@ -2,6 +2,7 @@ import { Op } from 'sequelize';
 import {
   Booking,
   BookingAuditLog,
+  BookingDispute,
   BookingPayment,
   BookingReview,
   Expert,
@@ -372,13 +373,20 @@ async function getPaymentFailedWhereClause() {
 
 export async function getAdminBookingKpis() {
   const paymentFailedWhere = await getPaymentFailedWhereClause();
-  const [total, confirmed, awaitingExpert, completed, cancelled, paymentFailed] = await Promise.all([
+  const [total, confirmed, awaitingExpert, completed, cancelled, paymentFailed, disputed] = await Promise.all([
     Booking.count(),
     Booking.count({ where: { status: 'confirmed' } }),
     Booking.count({ where: { status: 'awaiting_expert' } }),
     Booking.count({ where: { status: 'completed' } }),
     Booking.count({ where: { status: 'cancelled' } }),
     Booking.count({ where: paymentFailedWhere }),
+    typeof BookingDispute?.count === 'function'
+      ? BookingDispute.count({ where: { status: { [Op.in]: ['open', 'under_review'] } } }).catch((err) => {
+          const code = err?.original?.code || err?.parent?.code || err?.code;
+          if (code === 'ER_NO_SUCH_TABLE') return 0;
+          throw err;
+        })
+      : Promise.resolve(0),
   ]);
 
   return {
@@ -388,7 +396,7 @@ export async function getAdminBookingKpis() {
     completed,
     cancelled,
     payment_failed: paymentFailed,
-    disputed: 0,
+    disputed,
   };
 }
 

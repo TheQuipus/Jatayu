@@ -17,7 +17,7 @@ const BookingDispute = seekerDb.define('BookingDispute', {
     allowNull: false,
   },
   activeDisputeKey: {
-    type: DataTypes.UUID,
+    type: DataTypes.STRING(80),
     allowNull: true,
     unique: true,
   },
@@ -45,14 +45,32 @@ const BookingDispute = seekerDb.define('BookingDispute', {
     type: DataTypes.STRING(64),
     allowNull: false,
   },
+  reasonLabels: {
+    type: DataTypes.JSON,
+    allowNull: true,
+    defaultValue: null,
+  },
   description: {
     type: DataTypes.TEXT,
     allowNull: false,
   },
   status: {
-    type: DataTypes.ENUM('open', 'under_review', 'resolved', 'dismissed'),
+    type: DataTypes.ENUM(
+      'open',
+      'under_review',
+      'dismissed',
+      'warned',
+      'suspended',
+      'blacklisted',
+      'resolved',
+    ),
     allowNull: false,
     defaultValue: 'open',
+  },
+  actionTaken: {
+    type: DataTypes.STRING(32),
+    allowNull: true,
+    defaultValue: null,
   },
   resolutionType: {
     type: DataTypes.ENUM('refund_seeker', 'release_payout', 'no_action'),
@@ -60,6 +78,10 @@ const BookingDispute = seekerDb.define('BookingDispute', {
     defaultValue: null,
   },
   resolutionNotes: {
+    type: DataTypes.TEXT,
+    allowNull: true,
+  },
+  warningMessage: {
     type: DataTypes.TEXT,
     allowNull: true,
   },

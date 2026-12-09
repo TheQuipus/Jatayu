@@ -181,3 +181,17 @@ export async function revokeSeekerSession(jti) {
   return updated;
 }
 
+export async function revokeAllSeekerSessions(seekerId) {
+  if (!seekerId) return 0;
+  try {
+    const [updated] = await SeekerSession.update(
+      { revokedAt: new Date() },
+      { where: { seekerId, revokedAt: null } },
+    );
+    return updated;
+  } catch (err) {
+    console.warn(`[Seeker Session Revoke Warning] Could not revoke sessions for seeker ${seekerId}:`, err.message);
+    return 0;
+  }
+}
+
