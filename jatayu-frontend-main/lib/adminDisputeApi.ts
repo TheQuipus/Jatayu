@@ -188,7 +188,7 @@ async function adminDisputeRequest<T>(path: string, init?: RequestInit): Promise
     const err = new Error(
       typeof data?.message === "string" && data.message.trim()
         ? data.message
-        : "Unable to process dispute request",
+        : `Unable to process dispute request (HTTP ${response.status})`,
     ) as AdminDisputeApiError;
     err.status = response.status;
     err.code = code;
