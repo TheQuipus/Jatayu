@@ -106,17 +106,91 @@
   opacity: 0.92;
 }
 
-.statsGrid,
-.secondaryGrid {
+.statsGrid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0px;
-  margin-bottom: 16px;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 24px;
 }
 
-.statsGrid>*,
-.secondaryGrid>* {
+.statsGrid > * {
   min-width: 0;
+}
+
+.statCard {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+  height: 100%;
+  min-height: 124px;
+  padding: 14px 12px;
+  border-radius: 0;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  transition: transform 0.15s ease;
+}
+
+.statCard > .kpiHeader,
+.statCard > .kpiBottom {
+  position: relative;
+  z-index: 1;
+}
+
+.statCard :global(svg[class*="chamferSvg"]) {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.statCard :global(polygon[class*="chamferPolygon"]) {
+  fill: var(--white);
+  stroke: var(--mercury);
+  stroke-width: 1.25px;
+  transition: stroke 0.2s ease, fill 0.2s ease;
+}
+
+.kpiCardLink:hover .statCard :global(polygon[class*="chamferPolygon"]) {
+  stroke: var(--ink);
+  stroke-width: 1.5px;
+}
+
+.kpiHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.kpiLabelTop {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--dove-gray);
+}
+
+.kpiBottom {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: auto;
 }
 
 /* KPI cards — match Expert Applications scardMini style */
@@ -124,6 +198,45 @@
   width: 100%;
   text-align: left;
   transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.kpiCardLink {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+}
+
+.emptyState {
+  margin: 16px 0 0;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--dove-gray);
+}
+
+.errorBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  border: 1px solid color-mix(in srgb, var(--pomegranate) 35%, var(--mercury));
+  background: color-mix(in srgb, var(--pomegranate) 6%, var(--white));
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.retryBtn {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--pomegranate);
+  background: var(--white);
+  color: var(--pomegranate);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .kpiCardPrimary {
@@ -154,10 +267,10 @@
 
 .kpiMetricValue {
   margin: 0;
-  padding: 8px 12px 0;
-  font-family: var(--font-mono);
+  padding: 0;
+  font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(18px, 2.2vw, 22px);
+  font-size: clamp(18px, 1.5vw, 22px);
   line-height: 1.15;
   letter-spacing: -0.03em;
   color: var(--bunker);
@@ -192,32 +305,32 @@
 }
 
 .statDeltaPositive {
-  background: color-mix(in srgb, var(--green) 12%, var(--white));
+  background: transparent;
   color: color-mix(in srgb, var(--green) 70%, var(--ink));
 }
 
 .tagUrgent {
-  background: color-mix(in srgb, var(--pomegranate) 10%, var(--white));
+  background: transparent;
   color: var(--pomegranate);
 }
 
 .tagHigh {
-  background: color-mix(in srgb, var(--pomegranate) 10%, var(--white));
+  background: transparent;
   color: var(--pomegranate);
 }
 
 .tagReview {
-  background: color-mix(in srgb, var(--shark) 18%, var(--white));
+  background: transparent;
   color: var(--bunker);
 }
 
 .tagAuto {
-  background: color-mix(in srgb, var(--green) 12%, var(--white));
+  background: transparent;
   color: color-mix(in srgb, var(--green) 70%, var(--ink));
 }
 
 .tagHold {
-  background: color-mix(in srgb, var(--tango) 12%, var(--white));
+  background: transparent;
   color: var(--tango);
 }
 
@@ -242,7 +355,7 @@
 }
 
 .statDeltaAlert {
-  background: color-mix(in srgb, var(--pomegranate) 10%, var(--white));
+  background: transparent;
   color: var(--pomegranate);
 }
 
@@ -499,11 +612,9 @@
   color: var(--silver-chalice);
 }
 
-@media (max-width: 1200px) {
-
-  .statsGrid,
-  .secondaryGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (max-width: 1280px) {
+  .statsGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .middleGrid,
@@ -512,16 +623,20 @@
   }
 }
 
-@media (max-width: 900px) {
-
-  .statsGrid,
-  .secondaryGrid {
-    grid-template-columns: 1fr;
+@media (max-width: 768px) {
+  .statsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .donutWrap {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  .statsGrid {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -581,9 +696,8 @@
     align-items: center;
   }
 
-  .statsGrid,
-  .secondaryGrid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+  .statsGrid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
     align-items: stretch;
     margin-bottom: var(--admin-space-md, 16px);
   }

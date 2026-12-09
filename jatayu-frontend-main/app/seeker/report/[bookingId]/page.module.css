@@ -273,7 +273,14 @@
   background: var(--white);
   resize: none;
   outline: none;
-  transition: border-color 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.detailsArea:focus,
+.detailsArea:focus-visible {
+  outline: none !important;
+  border-color: var(--pomegranate);
+  box-shadow: 0 0 0 2px rgba(229, 59, 23, 0.12);
 }
 
 
@@ -330,6 +337,31 @@
   color: var(--silver-chalice);
   border: 1px solid var(--mercury);
   cursor: not-allowed;
+}
+
+.submitErrorBanner {
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(229, 59, 23, 0.28);
+  background: rgba(239, 68, 68, 0.06);
+  color: #b91c1c;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.disputeRefBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(229, 59, 23, 0.25);
+  background: rgba(239, 68, 68, 0.06);
+  color: var(--pomegranate);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
 }
 
 .reportFooter {

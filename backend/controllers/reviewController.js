@@ -154,7 +154,19 @@ export const reviewAction = (handler) => async (req, res) => {
 export async function getBookingReview(req, res) {
   const booking = await Booking.findOne({ where: { id: req.params.bookingId, seekerId: req.user.id } });
   if (!booking) throw fail(404, 'Booking not found');
-  const review = await BookingReview.findOne({ where: { bookingId: booking.id } });
+  let review;
+  try {
+    review = await BookingReview.findOne({ where: { bookingId: booking.id } });
+  } catch (error) {
+    if (error?.original?.code === 'ER_BAD_FIELD_ERROR' || error?.parent?.code === 'ER_BAD_FIELD_ERROR') {
+      review = await BookingReview.findOne({
+        where: { bookingId: booking.id },
+        attributes: ['id', 'bookingId', 'seekerId', 'expertId', 'rating', 'comment', 'reply', 'repliedAt', 'createdAt', 'updatedAt'],
+      });
+    } else {
+      throw error;
+    }
+  }
   res.json({ review, canReview: booking.status === 'completed' && !review });
 }
 

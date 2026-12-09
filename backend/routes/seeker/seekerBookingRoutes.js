@@ -20,6 +20,10 @@ import {
 } from '../../controllers/agoraTranscriptionController.js';
 import { verifySeekerExtensionPayment } from '../../controllers/bookingExtensionController.js';
 import { seekerChat } from '../../controllers/bookingChatController.js';
+import {
+  createSeekerBookingDispute,
+  getSeekerBookingDisputes,
+} from '../../controllers/adminDisputeController.js';
 
 const router = express.Router();
 
@@ -44,5 +48,7 @@ router.post('/bookings/:bookingId/extension/verify-payment', verifySeekerExtensi
 router.get('/bookings/:bookingId/messages', seekerChat.list);
 router.post('/bookings/:bookingId/messages', seekerChat.send);
 router.patch('/bookings/:bookingId/messages/read', seekerChat.read);
+router.get('/bookings/:bookingId/dispute', getSeekerBookingDisputes);
+router.post('/bookings/:bookingId/dispute', createSeekerBookingDispute);
 
 export default router;

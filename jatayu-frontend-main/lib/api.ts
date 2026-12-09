@@ -1399,6 +1399,88 @@ export async function getAdminApplicationStats(): Promise<Record<string, number>
   });
 }
 
+export interface AdminDashboardGmvPoint {
+  date: string;
+  label: string;
+  amountPaise: number;
+}
+
+export interface AdminDashboardSessionSlice {
+  type: string;
+  label: string;
+  count: number;
+  percent: number;
+}
+
+export interface AdminDashboardActivityItem {
+  id: string;
+  text: string;
+  timestamp: string;
+  icon: "check" | "alert" | "user" | "refund";
+}
+
+export interface AdminDashboardOverviewResponse {
+  range: "14D" | "30D" | "90D";
+  generatedAt: string;
+  degradedSections: string[];
+  gmv: {
+    currentMonthPaise: number;
+    previousMonthPaise: number;
+    deltaPercent: number | null;
+    trend: AdminDashboardGmvPoint[];
+  };
+  users: {
+    totalUsers: number;
+    newThisWeek: number;
+    seekersCount: number;
+    expertsCount: number;
+  };
+  experts: {
+    activeExperts: number;
+    newThisWeek: number;
+    approvalRatePercent: number | null;
+  };
+  applications: {
+    pending: number;
+    inReview: number;
+    onHold: number;
+    notSubmitted: number;
+    overdue: number;
+    rejected: number;
+  };
+  disputes: {
+    openCount: number;
+    newOpenCount: number;
+    underReviewCount: number;
+  };
+  refunds: {
+    mtdPaise: number;
+    mtdCount: number;
+  };
+  payouts: {
+    queuedPaise: number;
+    queuedCount: number;
+    holdCount: number;
+    processingCount: number;
+  };
+  sessionsByType: AdminDashboardSessionSlice[];
+  recentActivity: AdminDashboardActivityItem[];
+}
+
+export async function getAdminDashboardOverview(
+  range: "14D" | "30D" | "90D" = "14D",
+  options?: { signal?: AbortSignal; passive?: boolean },
+): Promise<AdminDashboardOverviewResponse> {
+  return adminApiFetch<AdminDashboardOverviewResponse>(
+    `/api/admin/dashboard/overview?range=${encodeURIComponent(range)}`,
+    {
+      method: "GET",
+      ...(options?.signal ? { signal: options.signal } : {}),
+      ...(options?.passive ? { headers: { "X-Admin-Activity": "passive" } } : {}),
+    },
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Seeker Auth API
 // ---------------------------------------------------------------------------
@@ -2371,4 +2453,33 @@ export async function updateExpertRequestStatusApi(
       request: requestObj,
     };
   }
+}
+
+export type CreatedBookingDisputeResult = {
+  dispute: {
+    id: string;
+    disputeNumber: string;
+    bookingId: string;
+    status: string;
+    reasonCode: string;
+    reasonLabels?: string[] | null;
+  };
+  payoutAlreadySettled?: boolean;
+};
+
+export async function createExpertBookingDispute(
+  bookingId: string,
+  payload: {
+    reasons: string[];
+    description: string;
+    reasonCode?: string;
+  }
+): Promise<CreatedBookingDisputeResult> {
+  return apiFetch<CreatedBookingDisputeResult>(
+    `/api/expert/requests/${encodeURIComponent(bookingId)}/dispute`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }
+  );
 }

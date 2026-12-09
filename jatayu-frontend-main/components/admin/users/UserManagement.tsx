@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Ban,
   CheckCircle2,
@@ -45,6 +45,13 @@ export default function UserManagement({ subSection }: UserManagementProps) {
 
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
+
+  useEffect(() => {
+    const paramStatus = new URLSearchParams(window.location.search).get("status");
+    if (paramStatus && ["all", "active", "on_hold", "suspended", "flagged", "pending"].includes(paramStatus)) {
+      setStatusFilter(paramStatus);
+    }
+  }, []);
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [expertToSuspend, setExpertToSuspend] = useState<ExpertUser | null>(null);
   const [seekerToSuspend, setSeekerToSuspend] = useState<SeekerUser | null>(null);

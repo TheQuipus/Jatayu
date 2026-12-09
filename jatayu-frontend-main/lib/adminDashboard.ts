@@ -23,24 +23,7 @@ export type AdminMetric = {
   tagVariant?: "urgent" | "high" | "review" | "auto" | "hold";
   footer?: string;
   footerHighlight?: boolean;
-};
-
-export type AdminActivity = {
-  id: string;
-  text: string;
-  timeAgo: string;
-  icon: "check" | "alert" | "user" | "refund";
-};
-
-export type GmvDataPoint = {
-  day: string;
-  amount: number;
-};
-
-export type SessionTypeSlice = {
-  label: string;
-  value: number;
-  color: string;
+  href?: string;
 };
 
 export const ADMIN_DASHBOARD_HREF = "/admin/dashboard";
@@ -74,11 +57,11 @@ export const ADMIN_SUPPORT_PATH_PREFIXES = [
 ] as const;
 
 export const ADMIN_PROFILE = {
-  name: "Rahul Sharma",
-  shortName: "Rahul S.",
+  name: "Admin",
+  shortName: "Admin",
   role: "Super Admin",
   avatar: "/assets/img/avatar1.png",
-  greeting: "Good morning",
+  greeting: "Welcome back",
 };
 
 export const ADMIN_NAV: AdminNavItem[] = [
@@ -86,86 +69,42 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { id: "expert", label: "Expert Applications", href: ADMIN_EXPERT_HREF },
 ];
 
-export const PRIMARY_METRICS: AdminMetric[] = [
-  {
-    id: "gmv",
-    label: "GMV This Month",
-    value: "₹1.24Cr",
-    delta: "+18.4%",
-    deltaType: "positive",
-    footer: "vs ₹1.05Cr last month",
-  },
-  {
-    id: "users",
-    label: "Total Users",
-    value: "48.2K",
-    delta: "+2.1K",
-    deltaType: "positive",
-    footer: "1,204 new this week",
-    footerHighlight: true,
-  },
-  {
-    id: "experts",
-    label: "Active Experts",
-    value: "3,841",
-    delta: "+84",
-    deltaType: "positive",
-    footer: "94.2% approval rate",
-  },
-  {
-    id: "approvals",
-    label: "Approvals Pending",
-    value: "24",
-    tag: "URGENT",
-    tagVariant: "urgent",
-    footer: "8 past 48hr SLA",
-  },
-];
+export const SESSION_TYPE_COLORS: Record<string, string> = {
+  text: "var(--tango)",
+  shoutout: "var(--pomegranate)",
+  video: "#3B82F6",
+  group: "var(--green)",
+};
 
-export const SECONDARY_METRICS: AdminMetric[] = [
-  { id: "sla", label: "SLA Breaches", value: "7", tag: "HIGH", tagVariant: "high" },
-  { id: "disputes", label: "Open Disputes", value: "18", tag: "REVIEW", tagVariant: "review" },
-  { id: "refunds", label: "Refunds (MTD)", value: "₹2.4L", tag: "AUTO", tagVariant: "auto" },
-  { id: "payouts", label: "Payouts Queued", value: "₹18.7L", tag: "3 HOLD", tagVariant: "hold" },
-];
+export function formatCompactInrFromPaise(paise: number): string {
+  const rupees = Math.max(0, Number(paise || 0)) / 100;
+  if (rupees >= 1_00_00_000) {
+    return `₹${(rupees / 1_00_00_000).toFixed(2).replace(/\.00$/, "")}Cr`;
+  }
+  if (rupees >= 1_00_000) {
+    return `₹${(rupees / 1_00_000).toFixed(1).replace(/\.0$/, "")}L`;
+  }
+  return `₹${Math.round(rupees).toLocaleString("en-IN")}`;
+}
 
-export const GMV_TREND_14D: GmvDataPoint[] = [
-  { day: "Jun 6", amount: 3.2 },
-  { day: "Jun 7", amount: 3.8 },
-  { day: "Jun 8", amount: 3.5 },
-  { day: "Jun 9", amount: 4.1 },
-  { day: "Jun 10", amount: 4.6 },
-  { day: "Jun 11", amount: 4.2 },
-  { day: "Jun 12", amount: 4.9 },
-  { day: "Jun 13", amount: 5.1 },
-  { day: "Jun 14", amount: 4.8 },
-  { day: "Jun 15", amount: 5.4 },
-  { day: "Jun 16", amount: 5.7 },
-  { day: "Jun 17", amount: 5.3 },
-  { day: "Jun 18", amount: 6.0 },
-  { day: "Jun 19", amount: 6.2 },
-];
+export function formatCompactCount(count: number): string {
+  const safe = Math.max(0, Math.round(Number(count || 0)));
+  if (safe >= 1000) {
+    return `${(safe / 1000).toFixed(1).replace(/\.0$/, "")}K`;
+  }
+  return safe.toLocaleString("en-IN");
+}
 
-export const SESSION_TYPES: SessionTypeSlice[] = [
-  { label: "Text Consult", value: 42, color: "var(--tango)" },
-  { label: "Video Message", value: 28, color: "var(--pomegranate)" },
-  { label: "Live Call", value: 22, color: "#3B82F6" },
-  { label: "Events", value: 8, color: "var(--green)" },
-];
-
-export const RECENT_ACTIVITY: AdminActivity[] = [
-  { id: "1", text: "Expert Priya Sharma approved", timeAgo: "2m ago", icon: "check" },
-  { id: "2", text: "Refund case #RC-20918 escalated", timeAgo: "8m ago", icon: "refund" },
-  { id: "3", text: "New expert application from Amit Patel", timeAgo: "14m ago", icon: "user" },
-  { id: "4", text: "SLA breach on session #S-48291", timeAgo: "22m ago", icon: "alert" },
-  { id: "5", text: "Payout batch #PB-1042 approved", timeAgo: "35m ago", icon: "check" },
-];
-
-export const QUICK_ACTIONS = [
-  { id: "applications", label: "Expert Applications Queue", href: "/admin/applications" },
-  { id: "review", label: "Application Review", href: "/admin/review" },
-  { id: "approval", label: "Approval Confirmation", href: "/admin/approval" },
-  { id: "rejection", label: "Rejection & Hold", href: "/admin/rejection-hold" },
-];
-
-export const REVIEW_QUEUE_COUNT = 24;
+export function formatRelativeTime(isoTimestamp: string): string {
+  const ts = new Date(isoTimestamp).getTime();
+  if (Number.isNaN(ts)) return "Just now";
+  const diffMs = Math.max(0, Date.now() - ts);
+  const mins = Math.floor(diffMs / 60_000);
+  if (mins < 1) return "Just now";
+  if (mins < 60) return `${mins}m ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  if (days < 7) return `${days}d ago`;
+  return new Date(ts).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+}

@@ -10,7 +10,7 @@ import http from 'http';
 import { fileURLToPath } from 'url';
 import { Server } from 'socket.io';
 import swaggerUi from 'swagger-ui-express';
-import { connectAllDatabases, syncAllDatabases } from './config/db/index.js';
+import { connectAllDatabases, syncAllDatabases, closeAllDatabases } from './config/db/index.js';
 import authRoutes from './routes/authRoutes.js';
 import expertRoutes from './routes/expertRoutes.js';
 import seekerAuthRoutes from './routes/seeker/seekerAuthRoutes.js';
@@ -27,8 +27,9 @@ import notificationRoutes from './routes/notificationRoutes.js';
 import passwordRecoveryRoutes from './routes/passwordRecoveryRoutes.js';
 import supportRoutes from './routes/supportRoutes.js';
 import { sendNotification, sendUpcomingExpertReminders, setNotificationSocketServer } from './services/notificationService.js';
-import { Booking, BookingExtension, Expert } from './models/index.js';
+import { Booking, BookingExtension, Expert, Seeker } from './models/index.js';
 import { isExpertBlacklisted, isExpertSuspended } from './controllers/authController.js';
+import { isSeekerBlacklisted, isSeekerSuspended } from './controllers/seeker/seekerAuthController.js';
 import { approveExtension } from './services/bookingExtensionService.js';
 import { AdminSessionError, validateAdminSession } from './services/adminSessionService.js';
 import { ExpertSessionError, validateExpertSession } from './services/expertSessionService.js';
@@ -120,6 +121,16 @@ app.get('/health/ws', (req, res) => {
   res.status(200).json({ status: 'OK', message: 'WebSocket service is available at /socket.io' });
 });
 
+app.use((err, req, res, next) => {
+  if (!err) return next();
+  if (res.headersSent) return next(err);
+  const status = Number(err.status || err.statusCode) || (String(err.message || '').startsWith('CORS blocked') ? 403 : 500);
+  if (status >= 500) {
+    console.error('[Express Error]', err);
+  }
+  return res.status(status).json({ message: err.message || 'Internal server error' });
+});
+
 // Database Sync and Server Startup
 const startServer = async () => {
   try {
@@ -167,6 +178,13 @@ const startServer = async () => {
         }
 
         if (user.role === 'seeker') {
+          const seeker = await Seeker.findByPk(user.id, { attributes: ['id', 'status', 'isBlacklisted', 'onboardingMetadata'] });
+          if (isSeekerBlacklisted(seeker)) {
+            return next(new Error('CREDENTIALS_BLACKLISTED'));
+          }
+          if (isSeekerSuspended(seeker)) {
+            return next(new Error('ACCOUNT_SUSPENDED'));
+          }
           await validateSeekerSession(user, { touch: false, exemptIdle: true });
         }
 
@@ -352,10 +370,43 @@ const startServer = async () => {
         console.error('[Session Reminder] Unable to send reminders:', error.message));
     }, 60 * 1000);
     reminderTimer.unref();
+
+    let isShuttingDown = false;
+    const shutdown = async (signal) => {
+      if (isShuttingDown) return;
+      isShuttingDown = true;
+      clearInterval(reminderTimer);
+      console.log(`[Server] Received ${signal}, shutting down gracefully...`);
+      try {
+        io.close();
+        await new Promise((resolve) => {
+          httpServer.close(() => resolve());
+          httpServer.closeAllConnections?.();
+          setTimeout(resolve, 2000).unref();
+        });
+        await closeAllDatabases().catch(() => {});
+      } finally {
+        process.exit(0);
+      }
+    };
+
+    process.once('SIGTERM', () => void shutdown('SIGTERM'));
+    process.once('SIGINT', () => void shutdown('SIGINT'));
   } catch (error) {
     console.error('Unable to start backend server:', error);
     process.exit(1);
   }
 };
+
+process.on('unhandledRejection', (reason) => {
+  console.error('[Unhandled Rejection]', reason);
+});
+
+process.on('uncaughtException', (error) => {
+  console.error('[Uncaught Exception]', error);
+  if (error?.code === 'EADDRINUSE') {
+    process.exit(1);
+  }
+});
 
 startServer();

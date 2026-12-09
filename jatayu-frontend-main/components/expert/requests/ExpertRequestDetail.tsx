@@ -656,7 +656,10 @@ export default function ExpertRequestDetail({ requestId }: { requestId?: string 
                   <div className={styles.summaryCopy}>
                     <h1 className={styles.summaryTitle}>{data.sessionDetails.format}</h1>
                     <p className={styles.summaryMeta}>
-                      Request ID: {data.id} • Submitted on {data.submittedDate}
+                      Request ID: {data.id}
+                    </p>
+                    <p className={styles.summaryMeta}>
+                      Submitted on {data.submittedDate}
                     </p>
                   </div>
                 </div>

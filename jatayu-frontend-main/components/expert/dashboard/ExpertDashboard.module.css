@@ -79,7 +79,7 @@
 
 .card {
   border: 1px solid var(--mercury);
-  border-radius: 14px;
+  /* border-radius: 14px; */
   background: var(--white);
   padding: 20px;
   min-width: 0;

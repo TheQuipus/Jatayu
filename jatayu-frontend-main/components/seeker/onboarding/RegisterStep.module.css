@@ -301,23 +301,10 @@
 
 @media (min-width: 1024px) {
   .registerPanel {
-    justify-content: safe center;
-    max-height: 100%;
-    overflow-y: auto;
+    justify-content: center;
+    overflow: visible;
     padding-top: clamp(20px, 3.2vh, 48px);
     padding-bottom: clamp(24px, 3.6vh, 48px);
-    scrollbar-width: thin;
-    -ms-overflow-style: auto;
-  }
-
-  .registerPanel::-webkit-scrollbar {
-    display: block;
-    width: 6px;
-  }
-
-  .registerPanel::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.24);
-    border-radius: 999px;
   }
 
   .registerPanel .registerFormIntro {

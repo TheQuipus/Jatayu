@@ -79,7 +79,7 @@
 
 .bookingHeaderTitle {
   font-family: var(--font-mono);
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 700;
   letter-spacing: -0.64px;
   line-height: 19.2px;
@@ -436,7 +436,7 @@
   margin: 0;
   font-family: var(--font-body);
   font-weight: 400;
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1.3;
   color: var(--scorpion);
 }
@@ -513,7 +513,6 @@
 
 .sessionLabel {
   font-family: var(--font-mono);
-  font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -523,7 +522,7 @@
 
 .sessionValue {
   font-family: var(--font-body);
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.2;
@@ -532,7 +531,7 @@
 
 .sessionHint {
   font-family: var(--font-body);
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 500;
   line-height: 1.4;
   color: var(--bunker);
@@ -557,7 +556,7 @@
 .contextSubject {
   margin: 0 0 4px;
   font-family: var(--font-body);
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.3;
@@ -567,7 +566,7 @@
 .contextText {
   margin: 0;
   font-family: var(--font-body);
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.3;
   color: var(--ink);
@@ -895,7 +894,7 @@
 
 .paymentStatusLabel {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -939,7 +938,7 @@
   justify-content: space-between;
   gap: 12px;
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: 14px;
   color: var(--dove-gray);
 }
 
@@ -962,7 +961,7 @@
   padding-top: 14px;
   border-top: 1px solid var(--mercury);
   font-family: var(--font-body);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--bunker);
 }
@@ -1021,6 +1020,37 @@
   color: var(--thunderbird);
   text-decoration: underline;
   text-underline-offset: 2px;
+}
+
+.helpList {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+
+.helpItem {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--mercury);
+  background: var(--white);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+}
+
+.helpItem:hover {
+  border-color: var(--ink);
+  background: var(--seashell);
 }
 
 /* ==========================================================================
@@ -1541,7 +1571,7 @@
   justify-content: center;
   gap: 8px;
   font-family: var(--font-mono);
-  font-size: 20px;
+  font-size: 16px;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -1580,7 +1610,7 @@
 .chewyDesc {
   margin: 0;
   font-family: var(--font-body);
-  font-size: 16px;
+  font-size: 14px;
   line-height: 1.5;
   color: var(--dove-gray);
   max-width: 360px;
@@ -2427,19 +2457,21 @@
 
     .rightColInner {
       position: static;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+      display: flex;
+      flex-direction: column;
       gap: var(--booking-detail-gap);
       align-items: stretch;
     }
 
     .bookingBox {
-      height: 100%;
+      width: 100%;
+      max-width: none;
+      height: auto;
     }
   }
 
   .bookingHeaderTitle {
-    font-size: var(--seeker-text-md, 16px);
+    font-size: 16px;
   }
 
   .bookingHero {
@@ -2455,31 +2487,36 @@
   }
 
   .bioText {
-    font-size: var(--seeker-text-md, 15px);
+    font-size: 14px;
     max-width: 75ch;
   }
 
   .summaryTitle {
-    font-size: clamp(20px, 1.8vw, 34px);
+    font-size: 16px;
   }
 
   .summaryMeta {
-    font-size: var(--seeker-text-base, 14px);
+    font-size: 14px;
   }
 
-  .sessionLabel,
-  .sessionHint,
+  .sessionLabel{
+    font-size: 14px;
+  }
   .policyText,
   .manageActionCopy span {
-    font-size: var(--seeker-text-sm, 13px);
+    font-size: 16px;
   }
 
-  .sessionValue,
+  .sessionHint,
+  .sessionValue{
+    font-size: 14px;
+  }
+
   .manageActionCopy strong,
   .priceRow,
   .chewyDesc,
   .pokeText {
-    font-size: var(--seeker-text-base, 14px);
+    font-size: 14px;
   }
 
   .chewyTitle {
@@ -2587,22 +2624,10 @@
   }
 
   .rightColInner {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
+    display: flex;
+    flex-direction: column;
     gap: clamp(12px, 2vw, 20px);
     align-items: stretch;
-  }
-
-  @container (min-width: 480px) {
-    .rightColInner {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @container (min-width: 720px) {
-    .rightColInner {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
   }
 
   .rightColInner > .bookingBox {
@@ -2611,7 +2636,7 @@
     margin: 0;
     display: flex;
     flex-direction: column;
-    height: 100%;
+    height: auto;
   }
 
   .rightColInner > .bookingBox > .panelBody {

@@ -495,7 +495,7 @@ export function toCalendarBooking(b: SeekerBooking): CalendarBooking {
   );
   const durationMinutes =
     !isNaN(startDate.getTime()) && !isNaN(endDate.getTime())
-      ? Math.max(15, Math.round((endDate.getTime() - startDate.getTime()) / 60000))
+      ? Math.max(1, Math.round((endDate.getTime() - startDate.getTime()) / 60000))
       : 30;
 
   const rawStatus = (b.status || "awaiting_expert").toLowerCase();
@@ -735,4 +735,33 @@ export function getBookingIdempotencyKey(fingerprint: string): string {
 
 export function clearBookingIdempotencyKey(fingerprint: string) {
   sessionStorage.removeItem(`booking-idempotency:${fingerprint}`);
+}
+
+export type CreatedSeekerDisputeResult = {
+  dispute: {
+    id: string;
+    disputeNumber: string;
+    bookingId: string;
+    status: string;
+    reasonCode: string;
+    reasonLabels?: string[] | null;
+  };
+  payoutAlreadySettled?: boolean;
+};
+
+export async function createSeekerBookingDispute(
+  bookingId: string,
+  payload: {
+    reasons: string[];
+    description: string;
+    reasonCode?: string;
+  },
+): Promise<CreatedSeekerDisputeResult> {
+  return bookingFetch<CreatedSeekerDisputeResult>(
+    `/api/seeker/bookings/${encodeURIComponent(bookingId)}/dispute`,
+    {
+      method: "POST",
+      body: JSON.stringify(payload),
+    },
+  );
 }

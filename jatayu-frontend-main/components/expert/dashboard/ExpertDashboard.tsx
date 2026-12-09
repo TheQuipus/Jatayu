@@ -67,6 +67,7 @@ function getReviewDisplay(status: string, reviewerNote?: string | null): ReviewD
   const note = reviewerNote?.trim();
   switch (status) {
     case "approved":
+    case "active":
       return {
         steps: [
           { label: "Application Submitted", state: "done" },
@@ -842,8 +843,9 @@ export default function ExpertDashboard() {
                       <li key={session.id}>
                         <Link
                           href={`/expert/requests/${encodeURIComponent(session.id)}/`}
-                          className={`${styles.panelRow} ${styles.panelRowLink}`}
+                          className={`${styles.reviewChamferCard} ${styles.panelRowLink}`}
                         >
+                          <ChamferCardBorder variant="trust" />
                           <Image
                             src={avatarSrc}
                             alt={clientName}

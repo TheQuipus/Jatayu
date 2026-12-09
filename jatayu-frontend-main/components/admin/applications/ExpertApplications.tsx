@@ -276,6 +276,13 @@ export default function ExpertApplications() {
         overdueCard.scrollIntoView({ behavior: "smooth", block: "center" });
         overdueCard.focus();
       }
+    } else if (filter === "pending" || params.get("status") === "pending" || hash === "#kpi-card-pending") {
+      handleCardClick("pending");
+      const pendingCard = document.getElementById("kpi-card-pending");
+      if (pendingCard) {
+        pendingCard.scrollIntoView({ behavior: "smooth", block: "center" });
+        pendingCard.focus();
+      }
     }
   }, []);
 

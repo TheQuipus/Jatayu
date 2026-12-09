@@ -117,6 +117,28 @@ test('protectSeeker blocks deleted seeker with 403 ACCOUNT_DELETED', async (t) =
   assert.equal(res.body.code, 'ACCOUNT_DELETED');
 });
 
+test('protectSeeker blocks blacklisted seeker with 403 CREDENTIALS_BLACKLISTED', async (t) => {
+  t.mock.method(Seeker, 'findByPk', async () => ({
+    id: 'blacklisted-seeker-id',
+    status: 'active',
+    isBlacklisted: true,
+    onboardingMetadata: {},
+  }));
+
+  const token = jwt.sign({ id: 'blacklisted-seeker-id', role: 'seeker' }, secret);
+  const req = { headers: { authorization: `Bearer ${token}` } };
+  const res = response();
+  let continued = false;
+
+  await protectSeeker(req, res, () => {
+    continued = true;
+  });
+
+  assert.equal(continued, false);
+  assert.equal(res.statusCode, 403);
+  assert.equal(res.body.code, 'CREDENTIALS_BLACKLISTED');
+});
+
 test('protectSeeker rejects missing/deleted seeker records with 401', async (t) => {
   t.mock.method(Seeker, 'findByPk', async () => null);
 

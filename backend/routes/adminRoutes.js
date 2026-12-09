@@ -29,6 +29,20 @@ import {
   reopenAdminSupportTicket,
   replyAdminSupportTicket,
 } from '../controllers/supportController.js';
+import { getDashboardOverview } from '../controllers/adminDashboardController.js';
+import {
+  createDisputeByAdmin,
+  getDispute,
+  listDisputes,
+  resolveDispute,
+} from '../controllers/adminDisputeController.js';
+import {
+  holdPayout,
+  listPayouts,
+  processPayout,
+  releasePayout,
+  syncPayouts,
+} from '../controllers/adminPayoutController.js';
 
 const router = express.Router();
 
@@ -67,6 +81,22 @@ router.get('/applications/:id', protectAdmin, getApplication);
 router.patch('/applications/:id/status', protectAdmin, updateApplicationStatus);
 router.patch('/applications/:id/section-decision', protectAdmin, updateApplicationSectionDecision);
 router.post('/applications/:id/dropout-followup', protectAdmin, sendDropoutFollowUp);
+
+// Admin Dashboard Overview
+router.get('/dashboard/overview', protectAdmin, getDashboardOverview);
+
+// Admin Disputes
+router.get('/disputes', protectAdmin, listDisputes);
+router.post('/disputes', protectAdmin, createDisputeByAdmin);
+router.get('/disputes/:disputeId', protectAdmin, getDispute);
+router.patch('/disputes/:disputeId/resolve', protectAdmin, resolveDispute);
+
+// Admin Payouts
+router.get('/payouts', protectAdmin, listPayouts);
+router.post('/payouts/sync', protectAdmin, syncPayouts);
+router.patch('/payouts/:payoutId/hold', protectAdmin, holdPayout);
+router.patch('/payouts/:payoutId/release', protectAdmin, releasePayout);
+router.patch('/payouts/:payoutId/process', protectAdmin, processPayout);
 
 // Admin Support Tickets
 router.get('/support/tickets', protectAdmin, listAdminSupportTickets);

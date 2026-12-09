@@ -1,7 +1,8 @@
 import { Op } from 'sequelize';
-import { Booking, BookingExtension, BookingPayment, Expert, Seeker } from '../models/index.js';
+import { Booking, BookingExtension, BookingPayment, Expert, ExpertPayout, Seeker } from '../models/index.js';
 import { getDatabaseSetting } from '../utils/settingsHelper.js';
 import { completeEndedBookings } from './seeker/bookingService.js';
+import { syncQueuedPayouts } from './payoutService.js';
 
 const money = (value) => Math.max(0, Math.round(Number(value || 0)));
 const startOfMonth = (date) => new Date(date.getFullYear(), date.getMonth(), 1);
@@ -46,6 +47,11 @@ function nextMonday() {
 
 export async function getExpertEarnings(expertId) {
   await completeEndedBookings();
+  await syncQueuedPayouts({ expertId }).catch((err) => {
+    if (err?.original?.code !== 'ER_NO_SUCH_TABLE') {
+      console.warn('[Earnings] Unable to sync queued payouts:', err.message);
+    }
+  });
   const expert = await Expert.findByPk(expertId, { attributes: ['id', 'fullName'] });
   if (!expert) throw new Error('EXPERT_NOT_FOUND');
   const bookings = await Booking.findAll({
@@ -75,12 +81,33 @@ export async function getExpertEarnings(expertId) {
   const previousMonthRevenue = previousMonth.reduce((sum, booking) => sum + booking.expertEarning, 0);
   const growthPercent = previousMonthRevenue > 0 ? Math.round(((thisMonthRevenue - previousMonthRevenue) / previousMonthRevenue) * 1000) / 10 : null;
   const payoutMinimum = money(await getDatabaseSetting('EXPERT_PAYOUT_MINIMUM_PAISE', '100000'));
+  const payouts = await ExpertPayout.findAll({
+    where: { expertId },
+    attributes: ['bookingId', 'status', 'netAmountPaise'],
+  }).catch(() => []);
+  const payoutByBookingId = new Map(payouts.map((p) => [p.bookingId, p]));
+  const PAYOUT_STATUS_LABEL = {
+    queued: 'Queued',
+    on_hold: 'On Hold',
+    processing: 'Processing',
+    paid: 'Paid',
+    failed: 'Failed',
+    cancelled: 'Cancelled',
+  };
+  const pendingPayout = payouts.length
+    ? payouts
+        .filter((p) => ['queued', 'on_hold', 'processing'].includes(p.status))
+        .reduce((sum, p) => sum + money(p.netAmountPaise), 0)
+    : totalEarned;
 
-  const transactions = completed.map((booking) => ({
-    id: `earning-${booking.id}`, description: booking.subject, subtext: `${booking.consultationType} session with ${booking.seeker?.fullName || 'Seeker'}`,
-    date: booking.scheduledEndAt, method: 'bank', methodLabel: 'Jatayu balance', transactionId: booking.payments?.[0]?.razorpayPaymentId || booking.id,
-    amount: booking.expertEarning, status: 'Pending', bookingId: booking.id,
-  }));
+  const transactions = completed.map((booking) => {
+    const payout = payoutByBookingId.get(booking.id);
+    return {
+      id: `earning-${booking.id}`, description: booking.subject, subtext: `${booking.consultationType} session with ${booking.seeker?.fullName || 'Seeker'}`,
+      date: booking.scheduledEndAt, method: 'bank', methodLabel: 'Jatayu balance', transactionId: booking.payments?.[0]?.razorpayPaymentId || booking.id,
+      amount: booking.expertEarning, status: payout ? (PAYOUT_STATUS_LABEL[payout.status] || 'Queued') : 'Pending', bookingId: booking.id,
+    };
+  });
   const invoices = normalized.map((booking) => ({
     id: booking.id, number: `INV-${String(booking.id).split('-')[0].toUpperCase()}`, client: booking.seeker?.fullName || 'Seeker',
     issueDate: booking.payments?.[0]?.paidAt || booking.confirmedAt || booking.createdAt,
@@ -91,9 +118,9 @@ export async function getExpertEarnings(expertId) {
   return {
     expertName: expert.fullName,
     summary: {
-      availableBalance: totalEarned, nextPayoutDate: nextMonday(), totalEarned,
+      availableBalance: pendingPayout, nextPayoutDate: nextMonday(), totalEarned,
       annualGoalPercent: 0, thisMonthRevenue, thisMonthSessions: thisMonth.length,
-      pendingPayout: totalEarned, totalInvoices: invoices.length,
+      pendingPayout, totalInvoices: invoices.length,
       avgPerSession: completed.length ? Math.round(totalEarned / completed.length) : 0,
       credits: 0, platformFeePercent: null, growthPercent, year: now.getFullYear(),
     },

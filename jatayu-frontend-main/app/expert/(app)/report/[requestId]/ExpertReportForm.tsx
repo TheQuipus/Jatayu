@@ -6,8 +6,12 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, X } from "lucide-react";
 import type { RequestDetailModel } from "@/lib/expertRequestDetailStore";
+import { createExpertBookingDispute } from "@/lib/api";
 import ContinueButton from "@/components/ui/ContinueButton";
+import SecondaryCTA from "@/components/ui/SecondaryCTA";
 import styles from "./page.module.css";
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 type ExpertReportFormProps = {
   request: RequestDetailModel;
@@ -21,6 +25,8 @@ export default function ExpertReportForm({ request, onClose }: ExpertReportFormP
   const [description, setDescription] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [submittedDisputeNumber, setSubmittedDisputeNumber] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
     setMounted(true);
@@ -69,21 +75,51 @@ export default function ExpertReportForm({ request, onClose }: ExpertReportFormP
   ];
 
   const handleToggleReason = (reason: string) => {
+    setSubmitError(null);
     setSelectedReasons((prev) =>
       prev.includes(reason) ? prev.filter((r) => r !== reason) : [...prev, reason]
     );
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (selectedReasons.length === 0 || !description.trim()) return;
+    if (isSubmitting) return;
+    const trimmed = description.trim();
+    if (selectedReasons.length === 0) {
+      setSubmitError("Please select at least one reason for reporting.");
+      return;
+    }
+    if (trimmed.length < 5) {
+      setSubmitError("Please provide a detailed explanation (at least 5 characters).");
+      return;
+    }
 
+    setSubmitError(null);
     setIsSubmitting(true);
-    // Simulate API request
-    setTimeout(() => {
-      setIsSubmitting(false);
+
+    if (!UUID_REGEX.test(String(request.id || ""))) {
+      setTimeout(() => {
+        setIsSubmitting(false);
+        setSubmittedDisputeNumber("DSP-DEMO01");
+        setIsSuccess(true);
+      }, 400);
+      return;
+    }
+
+    try {
+      const result = await createExpertBookingDispute(request.id, {
+        reasons: selectedReasons,
+        description: trimmed,
+      });
+      setSubmittedDisputeNumber(result?.dispute?.disputeNumber || null);
       setIsSuccess(true);
-    }, 1000);
+    } catch (err: unknown) {
+      setSubmitError(
+        err instanceof Error ? err.message : "Unable to submit complaint. Please try again."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const modalContent = (
@@ -93,38 +129,11 @@ export default function ExpertReportForm({ request, onClose }: ExpertReportFormP
         if (e.target === e.currentTarget) handleClose();
       }}
     >
-      <div className={styles.container}>
+      <div className={styles.container} role="dialog" aria-modal="true" aria-labelledby="report-client-title">
         {isSuccess ? (
-          <div className={styles.successCard}>
-            <div className={styles.successIcon}>
-              <CheckCircle2 size={48} className={styles.successCheck} />
-            </div>
-            <h2 className={styles.successTitle}>Report Submitted</h2>
-            <p className={styles.successText}>
-              Thank you for bringing this to our attention. We have received your report regarding client <strong>{request.client.name}</strong>.
-            </p>
-            <p className={styles.successSubtitle}>
-              Our trust & safety team will review the session log and details within 24 hours. Escrow funds remain secure during investigation.
-            </p>
-            <button
-              type="button"
-              onClick={handleClose}
-              className={styles.backHomeBtn}
-            >
-              Close Modal
-            </button>
-          </div>
-        ) : (
           <div className={styles.reportCard}>
             <div className={styles.reportHeader}>
-              <span className={styles.reportHeaderTitle}>Report Client</span>
-              <span className={styles.reportHeaderDots} />
-              <div className={styles.soundwaveIcon} aria-hidden="true">
-                <span />
-                <span />
-                <span />
-                <span />
-              </div>
+              <span id="report-client-title" className={styles.reportHeaderTitle}>Report Submitted</span>
               <button
                 type="button"
                 className={styles.closeBtn}
@@ -132,11 +141,50 @@ export default function ExpertReportForm({ request, onClose }: ExpertReportFormP
                 aria-label="Close modal"
                 title="Close modal"
               >
-                <X size={18} />
+                <X size={25} />
+              </button>
+            </div>
+            <div className={styles.successCard}>
+              <div className={styles.successIcon}>
+                <CheckCircle2 size={44} className={styles.successCheck} />
+              </div>
+              <h2 className={styles.successTitle}>Report Submitted</h2>
+              {submittedDisputeNumber && (
+                <span className={styles.disputeRefBadge}>{submittedDisputeNumber}</span>
+              )}
+              <p className={styles.successText}>
+                Thank you for bringing this to our attention. We have received your report regarding client <strong>{request.client.name}</strong>.
+              </p>
+              <p className={styles.successSubtitle}>
+                Our trust &amp; safety team will review the session log and details within 24 hours. Escrow funds remain secure during investigation.
+              </p>
+              <ContinueButton
+                label="Close"
+                showArrow={false}
+                onClick={handleClose}
+                className={styles.backHomeBtn}
+              />
+            </div>
+            <div className={styles.reportFooter} aria-hidden="true" />
+          </div>
+        ) : (
+          <div className={styles.reportCard}>
+            <div className={styles.reportHeader}>
+              <span id="report-client-title" className={styles.reportHeaderTitle}>Report Client</span>
+              <button
+                type="button"
+                className={styles.closeBtn}
+                onClick={handleClose}
+                aria-label="Close modal"
+                title="Close modal"
+              >
+                <X size={25} />
               </button>
             </div>
 
             <form onSubmit={handleSubmit} className={styles.reportForm}>
+            
+
               <div className={styles.clientBrief}>
                 <div className={styles.avatarWrap}>
                   <Image
@@ -182,24 +230,37 @@ export default function ExpertReportForm({ request, onClose }: ExpertReportFormP
                 <textarea
                   id="report_details"
                   value={description}
-                  onChange={(e) => setDescription(e.target.value)}
+                  onChange={(e) => {
+                    setDescription(e.target.value);
+                    if (submitError) setSubmitError(null);
+                  }}
                   placeholder="Please explain the issue in detail, including specific behavior, statements, or requests made by the client during the session..."
                   className={styles.detailsArea}
                   required
                 />
               </div>
 
+              {submitError && (
+                <div className={styles.submitErrorBanner} role="alert">
+                  {submitError}
+                </div>
+              )}
+
+              <p className={styles.footerNote}>
+                Note: Our trust &amp; safety team will review this report and session logs within 24 hours.
+              </p>
+
               <div className={styles.actionsRow}>
-                <button
-                  type="button"
+                <SecondaryCTA
+                  label="Cancel"
+                  showArrow={false}
                   onClick={handleClose}
-                  className={styles.cancelBtn}
                   disabled={isSubmitting}
-                >
-                  Cancel
-                </button>
+                  className={styles.cancelBtn}
+                />
                 <ContinueButton
                   label={isSubmitting ? "Submitting..." : "Submit Report"}
+                  showArrow={false}
                   type="submit"
                   disabled={selectedReasons.length === 0 || !description.trim() || isSubmitting}
                   className={styles.submitBtn}

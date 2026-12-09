@@ -137,6 +137,15 @@ const Seeker = seekerDb.define('Seeker', {
     type: DataTypes.DATE,
     allowNull: true,
   },
+  isBlacklisted: {
+    type: DataTypes.BOOLEAN,
+    allowNull: false,
+    defaultValue: false,
+  },
+  blacklistedAt: {
+    type: DataTypes.DATE,
+    allowNull: true,
+  },
 }, {
   timestamps: true,
 });

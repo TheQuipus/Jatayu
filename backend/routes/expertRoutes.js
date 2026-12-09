@@ -36,6 +36,10 @@ import { exportAccountData, logoutCurrentSession, softDeleteAccount } from '../c
 import { getSecurity, updateTwoFactor, updatePassword, logoutOtherSessions, revokeSession, requestContactVerification, verifyContact, getNotificationPreferences, updateNotificationPreferences } from '../controllers/expertSecurityController.js';
 import { calendarCallback, connectCalendar, getCalendarConnections, removeCalendarConnection, syncCalendarNow } from '../controllers/expertCalendarController.js';
 import { getEarnings } from '../controllers/expertEarningsController.js';
+import {
+  createExpertBookingDispute,
+  getExpertBookingDisputes,
+} from '../controllers/adminDisputeController.js';
 import { getDashboardSummary } from '../controllers/expertDashboardController.js';
 import {
   createSampleAnswer,
@@ -145,6 +149,8 @@ router.get('/requests/:bookingId/transcript', protectIdleExempt, getExpertTransc
 router.get('/requests/:bookingId/messages', protectIdleExempt, expertChat.list);
 router.post('/requests/:bookingId/messages', protectIdleExempt, expertChat.send);
 router.patch('/requests/:bookingId/messages/read', protectIdleExempt, expertChat.read);
+router.get('/requests/:bookingId/dispute', protectIdleExempt, getExpertBookingDisputes);
+router.post('/requests/:bookingId/dispute', protectIdleExempt, createExpertBookingDispute);
 router.post('/kyc/digilocker/start', protectIdleExempt, startDigilockerKyc);
 router.get('/kyc/digilocker/status', protectIdleExempt, getDigilockerKycStatus);
 router.get('/kyc/digilocker/callback', handleDigilockerCallback);

@@ -10,6 +10,7 @@ import {
 } from "../models/index.js";
 import { analyzeSeekerDropout } from "../utils/seekerDropoutAnalysis.js";
 import { forceDisconnectUser } from "../services/notificationService.js";
+import { revokeAllSeekerSessions } from "../services/seekerSessionService.js";
 import {
   getSeekerFullTimeline,
   recordSeekerLifecycleEvent,
@@ -330,12 +331,6 @@ export async function updateAdminSeekerStatus(req, res) {
       .status(409)
       .json({ message: "Deleted seeker accounts cannot be updated" });
 
-  if (status === "active" && seeker.status === "draft" && !seeker.onboardingCompletedAt) {
-    return res.status(422).json({
-      message: "Cannot activate seeker account: the onboarding profile has not been fully submitted by the user.",
-    });
-  }
-
   let metadata = seeker.onboardingMetadata;
   if (typeof metadata === "string") {
     try {
@@ -348,26 +343,47 @@ export async function updateAdminSeekerStatus(req, res) {
     metadata = {};
   }
 
+  if (
+    status === "active" &&
+    (seeker.status === "draft" ||
+      (seeker.status === "suspended" && metadata.preSuspendStatus === "draft")) &&
+    !seeker.onboardingCompletedAt
+  ) {
+    return res.status(422).json({
+      message: "Cannot activate seeker account: the onboarding profile has not been fully submitted by the user.",
+    });
+  }
+
   const previousStatus = seeker.status;
 
   if (status === "suspended") {
+    if (previousStatus !== "suspended") {
+      metadata.preSuspendStatus = previousStatus;
+    }
     metadata.suspendedAt = new Date().toISOString();
     seeker.onboardingMetadata = metadata;
     seeker.status = "suspended";
     await seeker.save();
 
+    await revokeAllSeekerSessions(seeker.id);
     forceDisconnectUser("seeker", seeker.id, {
       reason: "ACCOUNT_SUSPENDED",
       message: "Your Profile has been suspended. Contact Us?",
     });
   } else if (status === "active") {
-    if (metadata.suspendedAt) {
-      delete metadata.suspendedAt;
-      seeker.onboardingMetadata = metadata;
-    }
-    seeker.status = "active";
+    const restoredStatus =
+      metadata.preSuspendStatus && metadata.preSuspendStatus !== "suspended"
+        ? metadata.preSuspendStatus
+        : "active";
+    delete metadata.suspendedAt;
+    delete metadata.preSuspendStatus;
+    seeker.onboardingMetadata = metadata;
+    seeker.status = restoredStatus;
     await seeker.save();
   } else {
+    delete metadata.suspendedAt;
+    delete metadata.preSuspendStatus;
+    seeker.onboardingMetadata = metadata;
     seeker.status = status;
     await seeker.save();
   }
