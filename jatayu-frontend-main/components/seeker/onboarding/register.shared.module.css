@@ -90,17 +90,13 @@
 }
 
 .fieldErrorBelow {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  margin-top: 6px;
+  display: block;
+  margin-top: 4px;
   font-family: var(--font-body);
   font-size: var(--type-error-size);
   font-weight: 500;
   line-height: var(--type-error-lh);
   color: #FF3B30;
-  pointer-events: none;
-  z-index: 1;
 }
 
 .fieldErrorStatic {
@@ -368,7 +364,7 @@
 .authToggle {
   margin: 8px 0 0;
   font-family: var(--font-body);
-  font-size: 16px;
+  font-size: var(--type-input-size);
   line-height: 20px;
   color: var(--silver-chalice);
   text-align: center;

@@ -90,16 +90,14 @@
 }
 
 .fieldErrorBelow {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  margin-top: 6px;
+  display: block;
+  margin-top: 4px;
   font-family: var(--font-body);
   font-size: var(--type-error-size);
   font-weight: 500;
   line-height: var(--type-error-lh);
   color: #FF3B30;
-  pointer-events: none;
+  position: relative;
   z-index: 5;
 }
 
@@ -333,7 +331,7 @@
 .authToggle {
   margin: 8px 0 0;
   font-family: var(--font-body);
-  font-size: 16px;
+  font-size: var(--type-input-size);
   line-height: 20px;
   color: rgba(255, 255, 255, 0.55);
   text-align: center;
@@ -347,7 +345,7 @@
   border: none;
   padding: 0;
   font: inherit;
-  font-size: 14px;
+  font-size: var(--type-button-size);
   font-weight: 600;
   color: var(--orange, #E53B17);
   text-transform: uppercase;
