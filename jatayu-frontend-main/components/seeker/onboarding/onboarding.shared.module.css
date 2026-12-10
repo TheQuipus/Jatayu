@@ -232,9 +232,9 @@
   border: none;
   cursor: pointer;
   font-family: var(--font-body);
-  font-weight: 600;
-  font-size: var(--type-button-size);
-  line-height: var(--type-button-lh);
+  font-weight: 500;
+  font-size: var(--type-input-size);
+  line-height: 20px;
   text-transform: uppercase;
   color: #E53B17;
   transition: color 0.2s ease;
