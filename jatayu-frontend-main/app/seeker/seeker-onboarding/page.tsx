@@ -416,6 +416,11 @@ function SeekerOnboardingPageContent() {
       return;
     }
 
+    if (params.get("code") && params.get("state")) {
+      setStep("register");
+      return;
+    }
+
     if (flow === "signup" || auth === "register" || auth === "signup") {
       clearPendingSeekerOtpSession();
       clearSeekerAuthSession();
@@ -481,6 +486,8 @@ function SeekerOnboardingPageContent() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (!routeInitialized) return;
+    const currentParams = new URLSearchParams(window.location.search);
+    if (currentParams.has("code") && currentParams.has("state")) return;
     let targetQuery = "";
     if (step === "register") {
       targetQuery = "?flow=signup";
