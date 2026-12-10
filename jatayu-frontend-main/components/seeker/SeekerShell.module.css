@@ -690,13 +690,13 @@
     --seeker-space-md: clamp(14px, 1.111vw, 22px);
     --seeker-space-lg: clamp(20px, 1.667vw, 32px);
     --seeker-space-xl: clamp(26px, 2.222vw, 44px);
-    --seeker-text-xs: clamp(11px, 0.833vw, 16px);
-    --seeker-text-sm: clamp(12.5px, 0.903vw, 17.5px);
-    --seeker-text-base: clamp(13.5px, 0.972vw, 19px);
-    --seeker-text-md: clamp(14.5px, 1.042vw, 20px);
-    --seeker-text-lg: clamp(16px, 1.25vw, 24px);
-    --seeker-text-xl: clamp(20px, 1.528vw, 30px);
-    --seeker-text-2xl: clamp(26px, 2.222vw, 44px);
+    --seeker-text-xs: var(--type-caption-fluid);
+    --seeker-text-sm: var(--type-body-sm-fluid);
+    --seeker-text-base: var(--type-body-fluid);
+    --seeker-text-md: var(--type-lead-fluid);
+    --seeker-text-lg: var(--type-h3-fluid);
+    --seeker-text-xl: var(--type-h2-fluid);
+    --seeker-text-2xl: var(--type-h1-fluid);
     --seeker-text-hero: clamp(32px, 3.056vw, 60px);
     --seeker-icon-sm: clamp(16px, 1.25vw, 24px);
     --seeker-icon-md: clamp(20px, 1.528vw, 30px);
@@ -713,10 +713,37 @@
     padding: var(--seeker-space-lg) var(--seeker-space-sm) var(--seeker-space-lg);
   }
 
+  .shell .brand {
+    font-size: var(--seeker-text-lg);
+    gap: var(--seeker-space-sm);
+  }
+
+  .shell .brandMark {
+    width: clamp(28px, 2.083vw, 42px);
+    height: clamp(28px, 2.083vw, 42px);
+    font-size: var(--seeker-text-base);
+  }
+
+  .shell .navLabel {
+    padding: var(--seeker-space-md) var(--seeker-space-sm) var(--seeker-space-xs);
+    font-size: var(--type-micro-fluid);
+  }
+
   .shell .navLink {
     font-size: var(--seeker-text-base);
     padding: var(--seeker-space-xs) var(--seeker-space-sm);
     gap: var(--seeker-space-sm);
+  }
+
+  .shell .navBadge {
+    min-width: clamp(18px, 1.389vw, 26px);
+    height: clamp(18px, 1.389vw, 26px);
+    line-height: clamp(18px, 1.389vw, 26px);
+    font-size: var(--seeker-text-xs);
+  }
+
+  .shell .userAvatarInitials {
+    font-size: var(--seeker-text-sm);
   }
 
   .shell .userName {

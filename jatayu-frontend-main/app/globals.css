@@ -105,6 +105,16 @@
   --type-numeric-lh: 1.3;
   --type-numeric-ls: -0.01em;
 
+  /* shared desktop fluid typography scale (>=1024px) */
+  --type-h1-fluid: clamp(28px, 2.5vw, 48px);
+  --type-h2-fluid: clamp(20px, 1.528vw, 30px);
+  --type-h3-fluid: clamp(16px, 1.25vw, 24px);
+  --type-lead-fluid: clamp(14.5px, 1.042vw, 20px);
+  --type-body-fluid: clamp(13.5px, 0.972vw, 19px);
+  --type-body-sm-fluid: clamp(12.5px, 0.903vw, 17.5px);
+  --type-caption-fluid: clamp(11px, 0.833vw, 16px);
+  --type-micro-fluid: clamp(10px, 0.7vw, 13px);
+
   --maxw: 1440px;
   --pad: 24px;
   --grid-col: 348px;
