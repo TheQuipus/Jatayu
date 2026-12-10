@@ -45,13 +45,12 @@ export default function CancellationPolicySettingsPanel({ draft, onChange }: Pro
       {validationError ? (
         <div
           role="alert"
+          className="type-body-sm"
           style={{
             padding: "12px 16px",
             border: "1px solid #fecaca",
             background: "#fef2f2",
             color: "#b91c1c",
-            fontSize: "13px",
-            lineHeight: 1.45,
           }}
         >
           {validationError}
