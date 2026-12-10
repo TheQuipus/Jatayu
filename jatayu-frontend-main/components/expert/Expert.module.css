@@ -1143,7 +1143,7 @@
 
   .speaksSeeker .speaksTop {
     grid-column: 1 / -1;
-    grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.85fr);
+    grid-template-columns: minmax(0, 1.65fr) minmax(220px, 0.55fr);
     column-gap: clamp(20px, 2.5vw, 48px);
     row-gap: clamp(14px, 1.5vw, 24px);
     align-items: end;
@@ -1152,9 +1152,8 @@
   .speaksSeeker .speaksTitle {
     grid-column: 1 / 2;
     grid-row: 1;
-    font-size: clamp(34px, 3.2vw, 56px);
-    line-height: 0.98;
-    max-width: 18ch;
+    font-size: clamp(36px, 4.5vw, 70px);
+    line-height: 0.92;
   }
 
   .speaksSeeker .speaksRight {
