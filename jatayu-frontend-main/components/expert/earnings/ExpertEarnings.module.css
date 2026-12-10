@@ -37,15 +37,18 @@
 .pageTitle {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(26px, 3.5vw, 32px);
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: clamp(28px, 4vw, var(--type-h1-size));
+  font-weight: 600;
+  line-height: var(--type-h1-lh);
+  letter-spacing: var(--type-h1-ls);
   color: var(--ink, #0b0d14);
 }
 
 .pageSubtitle {
   margin: 0;
-  font-size: 14px;
+  font-family: var(--font-body);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-lh);
   color: var(--dove-gray, #686868);
 }
 

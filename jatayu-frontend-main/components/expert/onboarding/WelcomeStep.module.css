@@ -26,7 +26,7 @@
 
 .description {
   font-family: var(--font-body);
-  font-size: 16px;
+  font-size: var(--type-input-size);
   line-height: 1.5;
   color: rgba(255, 255, 255, 0.75);
   max-width: 480px;
@@ -92,7 +92,8 @@
 
 .footerText {
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: var(--type-helper-size);
+  line-height: var(--type-helper-lh);
   color: rgba(255, 255, 255, 0.45);
   letter-spacing: 0.01em;
 }

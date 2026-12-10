@@ -111,9 +111,9 @@
 
 
 .registerTitle {
-  font-size: 48px;
-  line-height: 0.98;
-  letter-spacing: -0.05em;
+  font-size: var(--type-display-size);
+  line-height: var(--type-display-lh);
+  letter-spacing: var(--type-display-ls);
   margin: 0 0 16px;
 }
 
@@ -128,10 +128,10 @@
 .registerDescription {
   max-width: 393px;
   margin: 0 0 28px;
-  font-family: "Geist", var(--font-body);
-  font-size: 18px;
-  font-weight: 300;
-  line-height: 29px;
+  font-family: var(--font-body);
+  font-size: var(--type-lead-size);
+  font-weight: 400;
+  line-height: 1.6;
   color: #E6E6E6;
 }
 

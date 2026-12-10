@@ -1421,8 +1421,8 @@
 
 .brandTitle {
   color: #818cf8;
-  font-weight: 900;
-  font-size: 14px;
+  font-weight: 800;
+  font-size: var(--type-body-size);
 }
 
 .instantApprovedBadge {

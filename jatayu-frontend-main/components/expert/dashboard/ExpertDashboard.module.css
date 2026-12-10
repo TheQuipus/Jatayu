@@ -25,9 +25,9 @@
   margin: 0;
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(28px, 4vw, 36px);
-  line-height: 1.2;
-  letter-spacing: -1.2px;
+  font-size: clamp(28px, 4vw, var(--type-h1-size));
+  line-height: var(--type-h1-lh);
+  letter-spacing: var(--type-h1-ls);
   color: var(--scorpion);
 }
 

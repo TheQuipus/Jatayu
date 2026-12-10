@@ -53,16 +53,17 @@
 .pageTitle {
   margin: 0 0 6px;
   font-family: var(--font-display);
-  font-size: clamp(26px, 3.5vw, 32px);
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-size: clamp(28px, 4vw, var(--type-h1-size));
+  font-weight: 600;
+  line-height: var(--type-h1-lh);
+  letter-spacing: var(--type-h1-ls);
   color: var(--ink);
 }
 
 .pageSubtitle {
   margin: 0;
   font-family: var(--font-body);
-  font-size: 15px;
+  font-size: var(--type-input-size);
   line-height: 1.5;
   color: var(--dove-gray);
 }
