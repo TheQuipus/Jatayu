@@ -136,7 +136,7 @@ export default function EditProfileView({ user, isExpert }: EditProfileViewProps
             <div className={styles.fieldItem}>
               <span className={styles.fieldLabel}>Selected Category / Domain</span>
               <div className={styles.readOnlyFieldWrap}>
-                <span className={styles.fieldValue} style={{ fontWeight: 700, fontSize: "15px" }}>
+                <span className={`${styles.fieldValue} type-body`} style={{ fontWeight: 700 }}>
                   {category}
                 </span>
               </div>

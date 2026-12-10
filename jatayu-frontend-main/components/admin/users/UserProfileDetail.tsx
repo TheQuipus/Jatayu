@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
+import Typography from "@/components/ui/Typography";
 import {
   ADMIN_USERS_EXPERTS_HREF,
   ADMIN_USERS_SEEKERS_HREF,
@@ -158,8 +159,12 @@ export default function UserProfileDetail({ userId, userType }: UserProfileDetai
           </Link>
         </div>
         <div style={{ padding: "60px 20px", textAlign: "center", background: "var(--white)", borderRadius: "16px", border: "1px solid var(--mercury)" }}>
-          <h2 style={{ margin: "0 0 8px", fontSize: "20px", fontWeight: 700 }}>User Record Not Found</h2>
-          <p style={{ color: "var(--dove-gray)", fontSize: "14px", margin: "0 0 20px" }}>The requested user profile record ID &quot;{userId}&quot; does not exist or has been removed.</p>
+          <Typography as="h2" variant="sectionTitle" style={{ margin: "0 0 8px" }}>
+            User Record Not Found
+          </Typography>
+          <Typography as="p" variant="body" style={{ color: "var(--dove-gray)", margin: "0 0 20px" }}>
+            The requested user profile record ID &quot;{userId}&quot; does not exist or has been removed.
+          </Typography>
           <Link href={userType === "expert" ? ADMIN_USERS_EXPERTS_HREF : ADMIN_USERS_SEEKERS_HREF} className={styles.btnPrimary} style={{ textDecoration: "none" }}>
             Return to User Management
           </Link>

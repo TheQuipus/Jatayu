@@ -20,7 +20,7 @@ export default function ProfileRightSidebar({ user, setActiveTab, seekerDetail }
   const creditBalance = seeker?.walletBalance ?? 0;
   const verificationStatus = (verified: boolean) => verified
     ? <CheckCircle2 size={16} className={styles.trustCheck} />
-    : <span style={{ fontSize: "11px", fontWeight: 600, color: "var(--dove-gray)" }}>Not verified</span>;
+    : <span className="type-caption" style={{ fontWeight: 600, color: "var(--dove-gray)" }}>Not verified</span>;
 
   return (
     <aside className={styles.sidebarRight}>

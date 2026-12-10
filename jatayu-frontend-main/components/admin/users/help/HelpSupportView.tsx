@@ -237,7 +237,7 @@ export default function HelpSupportView() {
         </div>
 
         <div className={styles.casesFooterRow}>
-          <span style={{ fontSize: "12px", color: "var(--dove-gray)" }}>3 resolved cases in the last 30 days</span>
+          <span className="type-helper" style={{ color: "var(--dove-gray)" }}>3 resolved cases in the last 30 days</span>
           <button type="button" className={styles.linkViewAll}>
             View All Cases →
           </button>
