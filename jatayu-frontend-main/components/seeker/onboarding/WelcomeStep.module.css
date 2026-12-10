@@ -28,14 +28,14 @@
 
 .mainTitle {
   font-family: var(--font-display);
-  font-size: var(--type-h1-size);
+  font-size: clamp(36px, 5.5vw, var(--type-display-size));
   font-weight: 600;
-  line-height: var(--type-h1-lh);
+  line-height: 1.15;
   letter-spacing: var(--type-h1-ls);
   color: var(--white);
   text-align: left;
-  margin-top: 0;
-  margin-bottom: 12px;
+  margin-top: 16px;
+  margin-bottom: 16px;
 }
 
 .gradientText {
@@ -46,8 +46,8 @@
 
 .subtitle {
   font-family: var(--font-body);
-  font-size: var(--type-body-size);
-  line-height: var(--type-body-lh);
+  font-size: var(--type-input-size);
+  line-height: 1.55;
   color: rgba(255, 255, 255, 0.65);
   text-align: left;
   max-width: 580px;
@@ -59,8 +59,8 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-start;
-  gap: 8px;
-  margin-bottom: 28px;
+  gap: 12px;
+  margin-bottom: 40px;
   width: 100%;
 }
 
@@ -71,9 +71,9 @@
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 9999px;
-  padding: 6px 12px;
+  padding: 8px 16px;
   font-family: var(--font-body);
-  font-size: var(--type-caption-size);
+  font-size: var(--type-body-sm-size);
   font-weight: 500;
   line-height: var(--type-caption-lh);
   color: rgba(255, 255, 255, 0.8);
@@ -180,14 +180,14 @@
 
 .whatNextHeader {
   font-family: var(--font-display);
-  font-size: var(--type-label-size);
+  font-size: var(--type-body-sm-size);
   font-weight: 600;
   line-height: var(--type-label-lh);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.4);
   text-align: left;
-  margin-bottom: 16px;
+  margin-bottom: 28px;
 }
 
 .nextGrid {
@@ -229,7 +229,7 @@
 .gridText h3,
 .gridText h4 {
   font-family: var(--font-body);
-  font-size: var(--type-h4-size);
+  font-size: 15px;
   font-weight: 600;
   line-height: var(--type-h4-lh);
   color: var(--white);
@@ -238,8 +238,8 @@
 
 .gridText p {
   font-family: var(--font-body);
-  font-size: var(--type-caption-size);
-  line-height: var(--type-helper-lh);
+  font-size: var(--type-body-sm-size);
+  line-height: var(--type-body-sm-lh);
   color: rgba(255, 255, 255, 0.45);
 }
 
