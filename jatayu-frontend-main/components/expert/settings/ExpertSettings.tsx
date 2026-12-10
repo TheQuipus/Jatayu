@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import Typography from "@/components/ui/Typography";
 import {
   Shield,
   Lock,
@@ -329,10 +330,10 @@ export default function ExpertSettings() {
         ---------------------------------------------------- */}
         <header className={styles.pageHeader}>
           <div>
-            <h1 className={styles.pageTitle}>Account Settings</h1>
-            <p className={styles.pageSubtitle}>
+            <Typography as="h1" variant="pageTitle" className={styles.pageTitle}>Account Settings</Typography>
+            <Typography as="p" variant="pageSubtitle" className={styles.pageSubtitle}>
               Manage your privacy, security, language, notifications, and subscription
-            </p>
+            </Typography>
           </div>
 
           <div className={styles.topActions}>
@@ -1070,9 +1071,9 @@ export default function ExpertSettings() {
 
             <div className={styles.modalBody}>
               {blockedUsers.length === 0 ? (
-                <p style={{ margin: 0, fontSize: 13, color: "var(--dove-gray)" }}>
+                <Typography as="p" variant="bodySm" style={{ margin: 0, color: "var(--dove-gray)" }}>
                   You currently have no blocked users.
-                </p>
+                </Typography>
               ) : (
                 blockedUsers.map((username) => (
                   <div
@@ -1087,14 +1088,14 @@ export default function ExpertSettings() {
                       border: "1px solid var(--mercury)",
                     }}
                   >
-                    <span style={{ fontFamily: "var(--font-mono)", fontSize: 13, fontWeight: 600 }}>
+                    <Typography as="span" variant="mono" style={{ fontWeight: 600 }}>
                       @{username}
-                    </span>
+                    </Typography>
                     <button
                       type="button"
                       onClick={() => handleUnblockUser(username)}
-                      className={styles.btnAction}
-                      style={{ minHeight: 30, padding: "0 10px", fontSize: 12 }}
+                      className={`type-caption ${styles.btnAction}`}
+                      style={{ minHeight: 30, padding: "0 10px" }}
                     >
                       Unblock
                     </button>
@@ -1135,16 +1136,18 @@ export default function ExpertSettings() {
             </div>
 
             <div className={styles.modalBody}>
-              <p style={{ margin: 0, fontSize: 13, color: "var(--dove-gray)" }}>
+              <Typography as="p" variant="bodySm" style={{ margin: 0, color: "var(--dove-gray)" }}>
                 {contactChallenge?.type === "phone" ? "Enter the 6-digit code sent to your new number." : "We will send an SMS OTP to your new mobile number for verification."}
-              </p>
+              </Typography>
               {contactChallenge?.type === "phone" ? <input
                 type="text" inputMode="numeric" value={verificationCode}
                 onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
                 placeholder="Enter 6-digit code" className={styles.selectDropdown}
                 style={{ width: "100%", backgroundImage: "none", textAlign: "center" }}
               /> : <div style={{ display: "flex", gap: 8 }}>
-                <span
+                <Typography
+                  as="span"
+                  variant="mono"
                   style={{
                     display: "flex",
                     alignItems: "center",
@@ -1152,13 +1155,11 @@ export default function ExpertSettings() {
                     background: "var(--seashell)",
                     border: "1px solid var(--mercury)",
                     borderRadius: "8px",
-                    fontFamily: "var(--font-mono)",
-                    fontSize: 13,
                     fontWeight: 700,
                   }}
                 >
                   +91
-                </span>
+                </Typography>
                 <input
                   type="tel"
                   value={newPhoneInput}
@@ -1207,9 +1208,9 @@ export default function ExpertSettings() {
             </div>
 
             <div className={styles.modalBody}>
-              <p style={{ margin: 0, fontSize: 13, color: "var(--dove-gray)" }}>
+              <Typography as="p" variant="bodySm" style={{ margin: 0, color: "var(--dove-gray)" }}>
                 {contactChallenge?.type === "email" ? <>Enter the code sent to <strong>{newEmailInput}</strong>.</> : "Enter the email address you want to verify."}
-              </p>
+              </Typography>
               <input
                 type={contactChallenge?.type === "email" ? "text" : "email"}
                 value={contactChallenge?.type === "email" ? verificationCode : newEmailInput}
@@ -1218,8 +1219,8 @@ export default function ExpertSettings() {
                   : setNewEmailInput(e.target.value)}
                 placeholder={contactChallenge?.type === "email" ? "Enter 6-digit code" : "name@example.com"}
                 maxLength={contactChallenge?.type === "email" ? 6 : 254}
-                className={styles.selectDropdown}
-                style={{ width: "100%", backgroundImage: "none", padding: "0 12px", textAlign: "center", letterSpacing: "0.2em", fontFamily: "var(--font-mono)", fontSize: 16 }}
+                className={`type-input ${styles.selectDropdown}`}
+                style={{ width: "100%", backgroundImage: "none", padding: "0 12px", textAlign: "center", letterSpacing: "0.2em", fontFamily: "var(--font-mono)" }}
               />
               {securityError && <p role="alert" className={styles.settingDesc}>{securityError}</p>}
             </div>
@@ -1227,8 +1228,8 @@ export default function ExpertSettings() {
             <div className={styles.modalFooter}>
               <button
                 type="button"
-                className={styles.btnSaveTop}
-                style={{ minHeight: 36, fontSize: 13 }}
+                className={`type-body-sm ${styles.btnSaveTop}`}
+                style={{ minHeight: 36 }}
                 onClick={() => contactChallenge?.type === "email"
                   ? void confirmContactVerification()
                   : void startContactVerification("email", newEmailInput)}
@@ -1274,10 +1275,10 @@ export default function ExpertSettings() {
                   }}
                 >
                   <div>
-                    <div style={{ fontSize: 13, fontWeight: 700, color: "var(--ink)" }}>{item.device}</div>
-                    <div style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "var(--dove-gray)" }}>
+                    <Typography as="div" variant="bodySm" style={{ fontWeight: 700, color: "var(--ink)" }}>{item.device}</Typography>
+                    <Typography as="div" variant="mono" style={{ color: "var(--dove-gray)" }}>
                       {new Date(item.createdAt).toLocaleString()} · {item.ipAddress || "IP unavailable"} · {item.loginMethod}
-                    </div>
+                    </Typography>
                   </div>
                   <span className={item.revokedAt ? styles.unverifiedPill : styles.verifiedPill}>{item.revokedAt ? "Ended" : "Active"}</span>
                 </div>
@@ -1317,9 +1318,9 @@ export default function ExpertSettings() {
             </div>
 
             <div className={styles.modalBody}>
-              <p style={{ margin: 0, fontSize: 13, color: "var(--dove-gray)", lineHeight: 1.5 }}>
+              <Typography as="p" variant="bodySm" style={{ margin: 0, color: "var(--dove-gray)" }}>
                 Are you sure you want to log out of your expert session? You will need to re-authenticate with your phone number/email.
-              </p>
+              </Typography>
             </div>
 
             <div className={styles.modalFooter} style={{ gap: 10 }}>
@@ -1363,19 +1364,19 @@ export default function ExpertSettings() {
             </div>
 
             <div className={styles.modalBody}>
-              <p style={{ margin: 0, fontSize: 13, color: "var(--dove-gray)", lineHeight: 1.5 }}>
+              <Typography as="p" variant="bodySm" style={{ margin: 0, color: "var(--dove-gray)" }}>
                 This disables your account and removes it from public results. Your records are retained using soft deletion so an administrator can recover the account if required.
-              </p>
-              <p style={{ margin: "4px 0 0", fontSize: 12, color: "var(--dove-gray)" }}>
+              </Typography>
+              <Typography as="p" variant="helper" style={{ margin: "4px 0 0", color: "var(--dove-gray)" }}>
                 To proceed, please type <strong>DELETE</strong> below:
-              </p>
+              </Typography>
               <input
                 type="text"
                 placeholder="Type DELETE to confirm"
                 value={deleteConfirmText}
                 onChange={(e) => setDeleteConfirmText(e.target.value)}
-                className={styles.selectDropdown}
-                style={{ width: "100%", backgroundImage: "none", padding: "0 12px", fontFamily: "var(--font-mono)" }}
+                className={`type-mono ${styles.selectDropdown}`}
+                style={{ width: "100%", backgroundImage: "none", padding: "0 12px" }}
               />
               {accountActionError && <p role="alert" className={styles.settingDesc}>{accountActionError}</p>}
             </div>
@@ -1465,6 +1466,7 @@ export default function ExpertSettings() {
               <div className={styles.modalBody}>
                 {passwordError && (
                   <div
+                    className="type-error"
                     style={{
                       display: "flex",
                       alignItems: "center",
@@ -1474,7 +1476,6 @@ export default function ExpertSettings() {
                       border: "1px solid #fee2e2",
                       borderRadius: "8px",
                       color: "#dc2626",
-                      fontSize: 12,
                       fontWeight: 600,
                     }}
                   >
@@ -1485,6 +1486,7 @@ export default function ExpertSettings() {
 
                 {passwordSuccess && (
                   <div
+                    className="type-caption"
                     style={{
                       display: "flex",
                       alignItems: "center",
@@ -1494,7 +1496,6 @@ export default function ExpertSettings() {
                       border: "1px solid #a7f3d0",
                       borderRadius: "8px",
                       color: "#059669",
-                      fontSize: 12,
                       fontWeight: 600,
                     }}
                   >
@@ -1596,8 +1597,8 @@ export default function ExpertSettings() {
                 <button
                   type="submit"
                   disabled={passwordBusy}
-                  className={styles.btnSaveTop}
-                  style={{ minHeight: 36, fontSize: 13 }}
+                  className={`type-body-sm ${styles.btnSaveTop}`}
+                  style={{ minHeight: 36 }}
                 >
                   {passwordBusy ? "Updating…" : hasPassword ? "Update Password" : "Set Password"}
                 </button>

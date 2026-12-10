@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import Typography from "@/components/ui/Typography";
 import {
   CalendarDays,
   CalendarClock,
@@ -198,12 +199,12 @@ export default function ExpertRequests() {
         {/* Header */}
         <header className={styles.pageHeader}>
           <div className={styles.pageHeaderText}>
-            <p className={styles.pageSubtitle}>
+            <Typography as="p" variant="pageSubtitle" className={styles.pageSubtitle}>
               Manage requests, upcoming bookings, and session history
-            </p>
-            <h1 className={styles.pageTitle}>
+            </Typography>
+            <Typography as="h1" variant="pageTitle" className={styles.pageTitle}>
               Client <span className={styles.accentWord}>Requests</span>
-            </h1>
+            </Typography>
           </div>
         </header>
 

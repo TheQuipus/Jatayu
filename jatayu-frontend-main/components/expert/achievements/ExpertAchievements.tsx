@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Typography from "@/components/ui/Typography";
 import {
   Award,
   CheckCircle2,
@@ -145,12 +146,12 @@ export default function ExpertAchievements() {
               <span className={styles.livePulseDot} />
               <span>Expert Reputation &amp; Milestones // Achievements</span>
             </div>
-            <h1 className={styles.pageTitle}>
+            <Typography as="h1" variant="pageTitle" className={styles.pageTitle}>
               Achievements &amp; <span className={styles.accentWord}>REPUTATION</span>
-            </h1>
-            <p className={styles.pageSubtitle}>
+            </Typography>
+            <Typography as="p" variant="pageSubtitle" className={styles.pageSubtitle}>
               Track earned badges, unlock higher platform privileges, and level up your standing across the Jatayu expert network.
-            </p>
+            </Typography>
           </div>
           <div className={styles.titleRule} aria-hidden="true" />
         </header>

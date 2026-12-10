@@ -62,11 +62,6 @@
 
 .pageTitle {
   margin: 0;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(28px, 4vw, var(--type-h1-size));
-  line-height: var(--type-h1-lh);
-  letter-spacing: var(--type-h1-ls);
   text-transform: uppercase;
   color: var(--bunker);
 }
@@ -79,9 +74,6 @@
   max-width: 660px;
   margin: 10px 0 0;
   color: var(--scorpion);
-  font-family: var(--font-body);
-  font-size: var(--type-body-size);
-  line-height: var(--type-body-lh);
 }
 
 /* Jatayu Signature Title Divider with ✦ Glyph */
@@ -1369,13 +1361,8 @@
     margin-bottom: var(--seeker-space-xs, 10px);
   }
 
-  .pageTitle {
-    font-size: var(--type-h1-fluid);
-  }
-
   .pageSubtitle {
     max-width: 75ch;
-    font-size: var(--type-lead-fluid);
     margin-top: var(--seeker-space-xs, 10px);
   }
 
@@ -1469,12 +1456,7 @@
   }
 
   .pageTitle {
-    font-size: var(--exp-m-title, clamp(22px, 5.2vw, 34px));
     overflow-wrap: anywhere;
-  }
-
-  .pageSubtitle {
-    font-size: var(--exp-m-body, 14px);
   }
 
   .dashboardGrid {

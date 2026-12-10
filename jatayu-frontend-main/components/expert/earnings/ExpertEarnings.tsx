@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Typography from "@/components/ui/Typography";
 import {
   ArrowUpRight,
   Calendar,
@@ -205,8 +206,8 @@ export default function ExpertEarnings() {
         -------------------------------------------------- */}
         <div className={styles.headerRow}>
           <div className={styles.headerText}>
-            <h1 className={styles.pageTitle}>Earnings</h1>
-            <p className={styles.pageSubtitle}>Financial overview, payouts & invoices</p>
+            <Typography as="h1" variant="pageTitle" className={styles.pageTitle}>Earnings</Typography>
+            <Typography as="p" variant="pageSubtitle" className={styles.pageSubtitle}>Financial overview, payouts &amp; invoices</Typography>
           </div>
         </div>
 

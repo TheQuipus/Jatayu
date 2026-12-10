@@ -1,3 +1,4 @@
+import Typography from "@/components/ui/Typography";
 import styles from "./ExpertAvailabilityPage.module.css";
 
 export default function AvailabilityHeader() {
@@ -8,12 +9,12 @@ export default function AvailabilityHeader() {
           <span className={styles.livePulseDot} />
           <span>Expert Schedule Matrix // Availability</span>
         </div>
-        <h1 className={styles.pageTitle}>
+        <Typography as="h1" variant="pageTitle" className={styles.pageTitle}>
           Availability &amp; <span className={styles.accentWord}>Calendar</span>
-        </h1>
-        <p className={styles.pageSubtitle}>
+        </Typography>
+        <Typography as="p" variant="pageSubtitle" className={styles.pageSubtitle}>
           Configure your weekly working hours, manage date exceptions, and set custom booking parameters.
-        </p>
+        </Typography>
       </div>
       <div className={styles.titleRule} aria-hidden="true" />
     </header>

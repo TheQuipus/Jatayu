@@ -52,19 +52,11 @@
 
 .pageTitle {
   margin: 0 0 6px;
-  font-family: var(--font-display);
-  font-size: clamp(28px, 4vw, var(--type-h1-size));
-  font-weight: 600;
-  line-height: var(--type-h1-lh);
-  letter-spacing: var(--type-h1-ls);
   color: var(--ink);
 }
 
 .pageSubtitle {
   margin: 0;
-  font-family: var(--font-body);
-  font-size: var(--type-input-size);
-  line-height: 1.5;
   color: var(--dove-gray);
 }
 
@@ -864,10 +856,6 @@
     gap: var(--seeker-space-md, 16px);
   }
 
-  .pageTitle {
-    font-size: var(--type-h1-fluid);
-  }
-
   .notifMatrixHeader,
   .notifMatrixRow {
     grid-template-columns: minmax(0, 1fr) repeat(3, clamp(72px, 5.556vw, 110px));
@@ -897,7 +885,6 @@
   }
 
   .pageTitle {
-    font-size: var(--exp-m-title, clamp(22px, 5.2vw, 34px));
     overflow-wrap: anywhere;
   }
 

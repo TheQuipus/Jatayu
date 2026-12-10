@@ -23,11 +23,6 @@
 
 .pageTitle {
   margin: 0;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(28px, 4vw, var(--type-h1-size));
-  line-height: var(--type-h1-lh);
-  letter-spacing: var(--type-h1-ls);
   color: var(--scorpion);
 }
 
@@ -915,10 +910,6 @@
     margin-bottom: var(--seeker-space-xl, 32px);
   }
 
-  .pageTitle {
-    font-size: var(--type-h1-fluid);
-  }
-
   .quickAddBtn {
     width: clamp(40px, 3.056vw, 58px);
     height: clamp(40px, 3.056vw, 58px);
@@ -1090,10 +1081,6 @@
     font-size: var(--seeker-text-sm, 13px);
   }
 
-  .sectionTitle {
-    font-size: var(--type-h2-fluid);
-  }
-
   .panelList {
     gap: var(--seeker-space-xs, 10px);
   }
@@ -1135,7 +1122,6 @@
   }
 
   .pageTitle {
-    font-size: var(--exp-m-title, clamp(24px, 5vw, 36px));
     overflow-wrap: anywhere;
   }
 
@@ -1176,10 +1162,6 @@
 
   .cardTitle {
     font-size: var(--exp-m-h2, 18px);
-  }
-
-  .sectionTitle {
-    font-size: var(--exp-m-h2, 20px);
   }
 
   .timeframeSelect,

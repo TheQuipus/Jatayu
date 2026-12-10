@@ -2,6 +2,7 @@
 
 
 import React, { useState, useEffect, useRef } from "react";
+import Typography from "@/components/ui/Typography";
 import {
   getExpertReviews,
   resolveReviewAvatarUrl,
@@ -263,10 +264,10 @@ export default function ExpertReviews() {
         -------------------------------------------------- */}
         <div className={styles.headerRow}>
           <div className={styles.headerText}>
-            <p className={styles.pageSubtitle}>Client feedback, ratings & performance insights</p>
-            <h1 className={styles.pageTitle}>
-              Reviews & <span className={styles.accentWord}>REPUTATION</span>
-            </h1>
+            <Typography as="p" variant="pageSubtitle" className={styles.pageSubtitle}>Client feedback, ratings &amp; performance insights</Typography>
+            <Typography as="h1" variant="pageTitle" className={styles.pageTitle}>
+              Reviews &amp; <span className={styles.accentWord}>REPUTATION</span>
+            </Typography>
           </div>
         </div>
 

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import Typography from "@/components/ui/Typography";
 import {
   Bell,
   CalendarClock,
@@ -161,10 +162,10 @@ export default function ExpertNotifications() {
         -------------------------------------------------- */}
         <header className={styles.header}>
           <div className={styles.headerText}>
-            <p className={styles.pageSubtitle}>Stay informed about your sessions, clients, payments and account.</p>
-            <h1 className={styles.pageTitle}>
+            <Typography as="p" variant="pageSubtitle" className={styles.pageSubtitle}>Stay informed about your sessions, clients, payments and account.</Typography>
+            <Typography as="h1" variant="pageTitle" className={styles.pageTitle}>
               Notification <span className={styles.accentWord}>CENTER</span>
-            </h1>
+            </Typography>
           </div>
           <div className={styles.headerActions}>
             <button

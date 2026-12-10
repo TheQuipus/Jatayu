@@ -25,19 +25,11 @@
 
 .pageSubtitle {
   margin: 0 0 6px;
-  font-family: var(--font-body);
-  font-size: var(--type-input-size);
-  line-height: 1.45;
   color: var(--dove-gray);
 }
 
 .pageTitle {
   margin: 0;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(28px, 4vw, var(--type-h1-size));
-  line-height: var(--type-h1-lh);
-  letter-spacing: var(--type-h1-ls);
   color: var(--scorpion);
 }
 
@@ -706,14 +698,6 @@
     flex-wrap: wrap;
   }
 
-  .pageSubtitle {
-    font-size: var(--type-lead-fluid);
-  }
-
-  .pageTitle {
-    font-size: var(--type-h1-fluid);
-  }
-
   .markButton,
   .settingsButton {
     min-height: clamp(38px, 2.778vw, 52px);
@@ -796,12 +780,7 @@
   }
 
   .pageTitle {
-    font-size: var(--exp-m-title, clamp(22px, 5.2vw, 34px));
     overflow-wrap: anywhere;
-  }
-
-  .pageSubtitle {
-    font-size: var(--exp-m-body, 14px);
   }
 
   .markButton,
