@@ -64,7 +64,7 @@ export default function DropoutFollowUpModal({
           </p>
 
           <div className={styles.modalFormGroup} style={{ textAlign: "left" }}>
-            <label className={styles.modalFormLabel} style={{ fontWeight: 700, marginBottom: "8px", display: "block" }}>
+            <label className={styles.modalFormLabel} style={{ marginBottom: "8px", display: "block" }}>
               Dropout & Incomplete Sections
             </label>
 
@@ -79,7 +79,7 @@ export default function DropoutFollowUpModal({
                 border: "1px solid rgba(239, 68, 68, 0.15)",
               }}
             >
-              <div style={{ fontSize: "12px", lineHeight: "1.4" }}>
+              <div className="type-helper">
                 <strong style={{ color: "#b91c1c" }}>
                   {dropoutStepTitle} (Dropped Out - {idleMinutes}m idle):
                 </strong>
@@ -89,7 +89,7 @@ export default function DropoutFollowUpModal({
               </div>
 
               {skippedSteps.map((step) => (
-                <div key={step.id} style={{ fontSize: "12px", lineHeight: "1.4" }}>
+                <div key={step.id} className="type-helper">
                   <strong style={{ color: "var(--scorpion)" }}>{step.title} (Skipped):</strong>
                   <span style={{ marginLeft: "6px", color: "var(--scorpion)" }}>
                     Skipped by applicant during onboarding
@@ -98,7 +98,7 @@ export default function DropoutFollowUpModal({
               ))}
 
               {pendingSteps.map((step) => (
-                <div key={step.id} style={{ fontSize: "12px", lineHeight: "1.4" }}>
+                <div key={step.id} className="type-helper">
                   <strong style={{ color: "#ea580c" }}>{step.title} (Pending):</strong>
                   <span style={{ marginLeft: "6px", color: "var(--scorpion)" }}>
                     Section has not been started yet
@@ -118,33 +118,27 @@ export default function DropoutFollowUpModal({
               textAlign: "left",
             }}
           >
-            <div style={{ fontSize: "12px", fontWeight: 700, color: "#b91c1c", marginBottom: "4px" }}>
+            <div className="type-label" style={{ color: "#b91c1c", marginBottom: "4px" }}>
               Email Follow-Up Delivery
             </div>
-            <div style={{ fontSize: "12px", color: "var(--scorpion)", lineHeight: 1.45 }}>
+            <div className="type-helper" style={{ color: "var(--scorpion)" }}>
               Recipient:{" "}
               <strong style={{ color: hasEmail ? "var(--ink)" : "#ef4444" }}>
                 {hasEmail ? applicantEmail : "No email address on file!"}
               </strong>
-              <br />
-              {/* {hasEmail
-                ? "A branded email listing the missing sections and containing a direct 'Resume Application' link will be delivered to the applicant."
-                : "Cannot dispatch email follow-up without an email address on file."} */}
             </div>
             {formattedLastSent && (
-              <div style={{ marginTop: "6px", fontSize: "11px", color: "#b45309" }}>
+              <div className="type-helper" style={{ marginTop: "6px", color: "#b45309" }}>
                 Last reminder sent on {formattedLastSent}.
               </div>
             )}
           </div>
 
           <p
+            className="type-caption"
             style={{
-              marginTop: "16px",
               margin: "16px 0 0 0",
-              fontSize: "12px",
               color: "var(--scorpion)",
-              fontWeight: 500,
               display: "flex",
               alignItems: "center",
               gap: "6px",

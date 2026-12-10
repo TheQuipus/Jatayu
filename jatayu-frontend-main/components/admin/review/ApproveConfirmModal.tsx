@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import ConfirmModal from "@/components/ui/ConfirmModal";
+import Typography from "@/components/ui/Typography";
 import styles from "./ApplicationReview.module.css";
 
 interface ApproveConfirmModalProps {
@@ -46,10 +47,10 @@ export default function ApproveConfirmModal({
                 <CheckCircle2 size={16} style={{ color: "#10b981" }} />
                 <span>Attention: Unapproved Sections Remain</span>
               </div>
-              <p style={{ margin: "0 0 8px 0", fontSize: "12px", color: "var(--scorpion)" }}>
+              <p className="type-helper" style={{ margin: "0 0 8px 0", color: "var(--scorpion)" }}>
                 The following sections have not been marked as approved:
               </p>
-              <ul style={{ margin: "0 0 0 20px", padding: 0, fontSize: "12px", color: "var(--scorpion)", listStyleType: "disc" }}>
+              <ul className="type-helper" style={{ margin: "0 0 0 20px", padding: 0, color: "var(--scorpion)", listStyleType: "disc" }}>
                 {unapprovedSections.map((sec) => (
                   <li key={sec} style={{ marginBottom: "2px" }}>{sec}</li>
                 ))}
@@ -60,11 +61,11 @@ export default function ApproveConfirmModal({
                   checked={checkedProceed}
                   onChange={(e) => setCheckedProceed(e.target.checked)}
                 />
-                <span style={{ fontWeight: 600, color: "var(--scorpion)", fontSize: "12px" }}>I want to approve despite these unapproved sections</span>
+                <span className="type-caption" style={{ fontWeight: 600, color: "var(--scorpion)" }}>I want to approve despite these unapproved sections</span>
               </label>
             </div>
           ) : (
-            <div style={{ borderLeft: "3px solid #10b981", background: "rgba(16, 185, 129, 0.05)", padding: "10px", borderRadius: "6px", color: "#047857", fontSize: "12px" }}>
+            <div className="type-caption" style={{ borderLeft: "3px solid #10b981", background: "rgba(16, 185, 129, 0.05)", padding: "10px", borderRadius: "6px", color: "#047857" }}>
               <div style={{ display: "flex", gap: "8px", fontWeight: 600 }}>
                 <CheckCircle2 size={16} />
                 <span>All 7 sections verified & approved successfully.</span>
@@ -72,10 +73,10 @@ export default function ApproveConfirmModal({
             </div>
           )}
 
-          <p style={{ marginTop: "16px", margin: "16px 0 0 0", fontSize: "12px", color: "var(--scorpion)", fontWeight: 500, display: "flex", alignItems: "center", gap: "6px" }}>
+          <Typography as="p" variant="caption" style={{ margin: "16px 0 0 0", color: "var(--scorpion)", display: "flex", alignItems: "center", gap: "6px" }}>
             <span style={{ color: "#E53B17" }}>ℹ</span>
             <span>Note: These details will be shared with the expert in their application detail.</span>
-          </p>
+          </Typography>
         </div>
       }
     />
