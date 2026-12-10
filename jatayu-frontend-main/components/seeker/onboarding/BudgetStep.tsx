@@ -135,7 +135,7 @@ export default function BudgetStep({
                         <IconComponent className={cards.optionIcon} />
                       </div>
                       <div className={cards.optionInfo}>
-                        <h3 className={`${cards.optionTitle} ${styles.optionTitle}`}>{opt.title}</h3>
+                        <h2 className={`${cards.optionTitle} ${styles.optionTitle}`}>{opt.title}</h2>
                         <div className={styles.priceRow}>
                           <span className={styles.priceValue}>{opt.priceText}</span>
                           <span className={styles.priceLabel}>/min</span>

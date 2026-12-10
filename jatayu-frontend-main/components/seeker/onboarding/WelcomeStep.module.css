@@ -28,14 +28,14 @@
 
 .mainTitle {
   font-family: var(--font-display);
-  font-size: clamp(36px, 5.5vw, 48px);
-  font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.04em;
+  font-size: var(--type-h1-size);
+  font-weight: 600;
+  line-height: var(--type-h1-lh);
+  letter-spacing: var(--type-h1-ls);
   color: var(--white);
-  text-align: center;
-  margin-top: 16px;
-  margin-bottom: 16px;
+  text-align: left;
+  margin-top: 0;
+  margin-bottom: 12px;
 }
 
 .gradientText {
@@ -46,21 +46,21 @@
 
 .subtitle {
   font-family: var(--font-body);
-  font-size: 16px;
-  line-height: 1.55;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-lh);
   color: rgba(255, 255, 255, 0.65);
-  text-align: center;
+  text-align: left;
   max-width: 580px;
-  margin: 0 auto 24px;
-  font-weight: 300;
+  margin: 0 0 24px;
+  font-weight: 400;
 }
 
 .badgesRow {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-  margin-bottom: 40px;
+  justify-content: flex-start;
+  gap: 8px;
+  margin-bottom: 28px;
   width: 100%;
 }
 
@@ -71,10 +71,11 @@
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 9999px;
-  padding: 8px 16px;
+  padding: 6px 12px;
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: var(--type-caption-size);
   font-weight: 500;
+  line-height: var(--type-caption-lh);
   color: rgba(255, 255, 255, 0.8);
 }
 
@@ -179,13 +180,14 @@
 
 .whatNextHeader {
   font-family: var(--font-display);
-  font-size: 13px;
+  font-size: var(--type-label-size);
   font-weight: 600;
-  letter-spacing: 0.12em;
+  line-height: var(--type-label-lh);
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.4);
-  text-align: center;
-  margin-bottom: 28px;
+  text-align: left;
+  margin-bottom: 16px;
 }
 
 .nextGrid {
@@ -224,18 +226,20 @@
   color: #E53B17;
 }
 
+.gridText h3,
 .gridText h4 {
   font-family: var(--font-body);
-  font-size: 15px;
+  font-size: var(--type-h4-size);
   font-weight: 600;
+  line-height: var(--type-h4-lh);
   color: var(--white);
   margin-bottom: 4px;
 }
 
 .gridText p {
   font-family: var(--font-body);
-  font-size: 13px;
-  line-height: 1.45;
+  font-size: var(--type-caption-size);
+  line-height: var(--type-helper-lh);
   color: rgba(255, 255, 255, 0.45);
 }
 
@@ -255,9 +259,10 @@
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid var(--border-chip);
   border-radius: 9999px;
-  padding: 6px 14px 6px 6px;
+  padding: 4px 10px 4px 4px;
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-lh);
   color: rgba(255, 255, 255, 0.7);
   font-weight: 400;
 }
@@ -300,7 +305,8 @@
   align-items: center;
   gap: 6px;
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-lh);
   color: rgba(255, 255, 255, 0.55);
 }
 
@@ -335,11 +341,12 @@
   gap: 8px;
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--type-button-size);
+  line-height: var(--type-button-lh);
   letter-spacing: -0.01em;
   text-transform: uppercase;
   border-radius: 9999px;
-  min-height: 52px;
+  min-height: 48px;
   padding: 0 24px;
   background: #E53B17;
   color: var(--white);
@@ -365,11 +372,12 @@
   justify-content: center;
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--type-button-size);
+  line-height: var(--type-button-lh);
   letter-spacing: -0.01em;
   text-transform: uppercase;
   border-radius: 9999px;
-  min-height: 52px;
+  min-height: 48px;
   padding: 0 24px;
   background: rgba(255, 255, 255, 0.04);
   color: var(--white);
@@ -387,10 +395,11 @@
 
 .joinNote {
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: var(--type-helper-size);
+  line-height: var(--type-helper-lh);
   color: rgba(255, 255, 255, 0.4);
-  margin-bottom: 40px;
-  text-align: center;
+  margin: 12px 0 28px;
+  text-align: left;
 }
 
 .tagsFooter {

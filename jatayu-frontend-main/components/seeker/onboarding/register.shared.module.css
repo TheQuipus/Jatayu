@@ -58,10 +58,10 @@
 
 .registerFieldLabel {
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: var(--type-label-size);
   font-weight: 600;
-  line-height: 16px;
-  letter-spacing: 0.3px;
+  line-height: var(--type-label-lh);
+  letter-spacing: var(--type-label-ls);
   text-transform: uppercase;
   color: var(--silver-chalice);
 }
@@ -73,9 +73,9 @@
   transform: translateY(-50%);
   max-width: 55%;
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: var(--type-error-size);
   font-weight: 500;
-  line-height: 1;
+  line-height: var(--type-error-lh);
   color: #FF3B30;
   text-align: right;
   white-space: nowrap;
@@ -95,9 +95,9 @@
   left: 0;
   margin-top: 6px;
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: var(--type-error-size);
   font-weight: 500;
-  line-height: 1;
+  line-height: var(--type-error-lh);
   color: #FF3B30;
   pointer-events: none;
   z-index: 1;
@@ -105,9 +105,9 @@
 
 .fieldErrorStatic {
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: var(--type-error-size);
   font-weight: 500;
-  line-height: 1;
+  line-height: var(--type-error-lh);
   color: #FF3B30;
 }
 
@@ -186,9 +186,9 @@
 .fieldErrorInline {
   flex-shrink: 0;
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: var(--type-error-size);
   font-weight: 500;
-  line-height: 1;
+  line-height: var(--type-error-lh);
   color: #FF3B30;
   white-space: nowrap;
   pointer-events: none;
@@ -209,7 +209,8 @@
   border-radius: 0;
   padding: 0;
   font-family: var(--font-body);
-  font-size: 16px;
+  font-size: var(--type-input-size);
+  line-height: var(--type-input-lh);
   color: var(--white);
   outline: none;
 }
@@ -268,8 +269,8 @@
   border-radius: 0;
   padding: 0;
   font-family: var(--font-body);
-  font-size: 16px;
-  line-height: 1.5;
+  font-size: var(--type-input-size);
+  line-height: var(--type-input-lh);
   color: var(--white);
   outline: none;
   resize: none;
@@ -378,7 +379,7 @@
   border: none;
   padding: 0;
   font: inherit;
-  font-size: 14px;
+  font-size: var(--type-button-size);
   font-weight: 600;
   color: var(--orange, #E53B17);
   text-transform: uppercase;

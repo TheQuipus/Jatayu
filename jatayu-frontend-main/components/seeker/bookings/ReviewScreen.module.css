@@ -47,7 +47,7 @@
 .reviewCard {
   width: 100%;
   max-width: 600px;
-  font-family: 'IBM Plex Mono', var(--font-mono), monospace;
+  font-family: var(--font-mono);
 }
 
 .reviewHeader {
@@ -67,7 +67,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-family: 'IBM Plex Mono', var(--font-mono), monospace;
+  font-family: var(--font-mono);
   font-size: 16px;
   font-weight: 700;
   letter-spacing: -0.64px;
@@ -195,7 +195,7 @@
 }
 
 .expertNameTitle {
-  font-family: 'IBM Plex Mono', var(--font-mono), monospace;
+  font-family: var(--font-mono);
   font-size: 22px;
   font-weight: 600;
   color: var(--bunker);
@@ -205,7 +205,7 @@
 }
 
 .reviewIntro p {
-  font-family: 'IBM Plex Mono', var(--font-mono), monospace;
+  font-family: var(--font-mono);
   font-size: 14px;
   color: var(--dove-gray);
   max-width: 450px;
@@ -219,7 +219,7 @@
   justify-content: flex-start;
   text-align: left;
   gap: 6px;
-  font-family: 'IBM Plex Mono', var(--font-mono), monospace;
+  font-family: var(--font-mono);
   font-size: 12.5px;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -233,7 +233,7 @@
   align-items: center;
   gap: 6px;
   margin: 0;
-  font-family: 'IBM Plex Mono', var(--font-mono), monospace;
+  font-family: var(--font-mono);
   font-size: 12.5px;
   font-weight: 600;
   color: var(--ink);
@@ -243,7 +243,7 @@
 
 .sectionHeadingWithCoin .formLabel,
 .sectionHeadingWithCoin h4 {
-  font-family: 'IBM Plex Mono', var(--font-mono), monospace;
+  font-family: var(--font-mono);
   font-size: 12.5px;
   font-weight: 600;
   color: var(--ink);
@@ -288,7 +288,7 @@
 }
 
 .questionLabel {
-  font-family: 'IBM Plex Mono', var(--font-mono), monospace;
+  font-family: var(--font-mono);
   font-size: 16px;
   font-weight: 500;
   color: var(--ink);
@@ -316,7 +316,7 @@
   border: 1.5px solid var(--mercury);
   background: var(--gallery);
   color: var(--scorpion);
-  font-family: 'IBM Plex Mono', var(--font-mono), monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.03em;
@@ -407,7 +407,7 @@
   right: 12px;
   bottom: 10px;
   pointer-events: none;
-  font-family: 'IBM Plex Mono', var(--font-mono), monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 500;
   color: var(--dove-gray);
@@ -430,7 +430,7 @@
 }
 
 .formLabel {
-  font-family: 'IBM Plex Mono', var(--font-mono), monospace;
+  font-family: var(--font-mono);
   font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -541,7 +541,7 @@
   border: 1px solid var(--mercury);
   background: var(--gallery);
   padding: 14px 14px 28px;
-  font-family: 'IBM Plex Mono', var(--font-mono), monospace;
+  font-family: var(--font-mono);
   font-size: 14.5px;
   color: var(--ink);
   transition: all 0.2s ease;
@@ -562,7 +562,7 @@
   height: 48px;
   background: var(--white);
   color: var(--scorpion);
-  font-family: 'IBM Plex Mono', var(--font-mono), monospace;
+  font-family: var(--font-mono);
   font-weight: 600;
   font-size: 14px;
   text-transform: uppercase;
@@ -582,7 +582,7 @@
 .submitReviewBtn {
   width: 100%;
   flex: 1;
-  font-family: 'IBM Plex Mono', var(--font-mono), monospace;
+  font-family: var(--font-mono);
 }
 
 /* ==========================================================================
@@ -613,7 +613,7 @@
 }
 
 .submittedTitle {
-  font-family: 'IBM Plex Mono', var(--font-mono), monospace;
+  font-family: var(--font-mono);
   font-size: 24px;
   font-weight: 700;
   color: var(--bunker);
@@ -623,7 +623,7 @@
 }
 
 .submittedDesc {
-  font-family: 'IBM Plex Mono', var(--font-mono), monospace;
+  font-family: var(--font-mono);
   font-size: 14px;
   line-height: 1.5;
   color: var(--dove-gray);
@@ -660,7 +660,7 @@
 }
 
 .submittedRatingLabel {
-  font-family: 'IBM Plex Mono', var(--font-mono), monospace;
+  font-family: var(--font-mono);
   font-size: 14px;
   font-weight: 600;
   color: var(--bunker);
@@ -668,7 +668,7 @@
 }
 
 .submittedCommentQuote {
-  font-family: 'IBM Plex Mono', var(--font-mono), monospace;
+  font-family: var(--font-mono);
   font-size: 13px;
   font-style: italic;
   color: var(--scorpion);
@@ -684,7 +684,7 @@
   background: color-mix(in srgb, var(--pomegranate) 8%, var(--white));
   border: 1px solid color-mix(in srgb, var(--pomegranate) 18%, transparent);
   border-radius: 99px;
-  font-family: 'IBM Plex Mono', var(--font-mono), monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 500;
   color: var(--pomegranate);
@@ -718,7 +718,7 @@
 }
 
 .secondaryBtnLink {
-  font-family: 'IBM Plex Mono', var(--font-mono), monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   font-weight: 600;
   color: var(--dove-gray);
@@ -746,7 +746,7 @@
 }
 
 .optionalTag {
-  font-family: 'IBM Plex Mono', var(--font-mono), monospace;
+  font-family: var(--font-mono);
   font-weight: 400;
   font-size: 12px;
   color: var(--dove-gray);
@@ -797,7 +797,7 @@
   align-items: center;
   gap: 8px;
   padding: 6px 16px;
-  font-family: 'IBM Plex Mono', var(--font-mono), monospace;
+  font-family: var(--font-mono);
   font-size: 16px;
   font-weight: 700;
   color: #D97706;
@@ -834,7 +834,7 @@
 }
 
 .noCommentText {
-  font-family: 'IBM Plex Mono', var(--font-mono), monospace;
+  font-family: var(--font-mono);
   font-size: 13px;
   color: var(--silver-chalice);
   margin: 4px 0 0;

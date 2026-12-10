@@ -41,9 +41,9 @@ export default function SeekerPhoneStep({ userName, onContinue }: SeekerPhoneSte
     <section className={register.registerCard}>
       <RegisterLeftPanel variant="register" />
       <div className={register.registerRight}>
-        <h1 className={styles.registerFormIntro}>
+        <p className={styles.registerFormIntro}>
           {userName ? `Hi ${userName.split(/\s+/)[0]}, add your phone number` : "Add your phone number"}
-        </h1>
+        </p>
         <p className={styles.registerFormIntro}>
           We need your contact number to complete your seeker profile.
         </p>

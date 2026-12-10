@@ -2,9 +2,9 @@
   align-self: stretch;
   margin: 0 0 28px;
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: var(--type-body-size);
   font-weight: 400;
-  line-height: 20px;
+  line-height: var(--type-body-lh);
   color: #FFFFFF;
 }
 
@@ -57,9 +57,9 @@
 
 .forgotPasswordError {
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: var(--type-error-size);
   font-weight: 500;
-  line-height: 1.3;
+  line-height: var(--type-error-lh);
   color: #FF3B30;
   text-align: left;
   flex: 1;
@@ -68,9 +68,9 @@
 .loginBlockError {
   margin: 8px 0 0;
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: var(--type-error-size);
   font-weight: 500;
-  line-height: 1.4;
+  line-height: var(--type-error-lh);
   color: #FF3B30;
   text-align: center;
   background: transparent;
@@ -85,9 +85,9 @@
   display: block;
   margin-top: 6px;
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: var(--type-error-size);
   font-weight: 500;
-  line-height: 1.3;
+  line-height: var(--type-error-lh);
   color: #FF3B30;
   text-align: left;
 }
@@ -95,7 +95,7 @@
 .forgotPasswordLink {
   margin-left: auto;
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: var(--type-body-sm-size);
   font-weight: 600;
   color: var(--orange, #E53B17);
   text-transform: uppercase;
@@ -138,16 +138,16 @@
 
 .passwordStrengthLabel {
   font-family: var(--font-body);
-  font-size: 11px;
+  font-size: var(--type-helper-size);
   font-weight: 600;
-  line-height: 1;
+  line-height: var(--type-helper-lh);
   margin-left: auto;
 }
 
 .passwordHint {
   font-family: var(--font-body);
-  font-size: 11px;
-  line-height: 1.3;
+  font-size: var(--type-helper-size);
+  line-height: var(--type-helper-lh);
   color: rgba(255, 255, 255, 0.35);
 }
 
@@ -159,7 +159,7 @@
 .phonePrefix {
   flex-shrink: 0;
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: var(--type-body-size);
   font-weight: 500;
   color: rgba(255, 255, 255, 0.65);
   padding-right: 10px;

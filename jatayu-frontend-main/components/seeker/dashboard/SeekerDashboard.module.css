@@ -21,9 +21,9 @@
   margin: 0;
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(28px, 4vw, 36px);
-  line-height: 1.2;
-  letter-spacing: -1.2px;
+  font-size: clamp(28px, 4vw, var(--type-h1-size));
+  line-height: var(--type-h1-lh);
+  letter-spacing: var(--type-h1-ls);
   color: var(--scorpion);
 }
 
@@ -37,9 +37,9 @@
   grid-column: 3 / 5;
   margin: 0;
   font-family: var(--font-body);
-  font-weight: 300;
-  font-size: 18px;
-  line-height: 1.45;
+  font-weight: 400;
+  font-size: var(--type-lead-size);
+  line-height: var(--type-lead-lh);
   color: var(--dove-gray);
 }
 
@@ -76,14 +76,14 @@
 
 .activityLabel {
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: var(--type-body-sm-size);
   line-height: 1.3;
   color: var(--scorpion);
 }
 
 .activityValue {
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: var(--type-body-sm-size);
   font-weight: 500;
   line-height: 1.3;
   letter-spacing: -0.02em;

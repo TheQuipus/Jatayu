@@ -37,18 +37,27 @@
 
 .reviewBlockTitle {
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: var(--type-h3-size);
   font-weight: 600;
+  line-height: var(--type-h3-lh);
+  letter-spacing: var(--type-h3-ls);
   color: var(--white);
   margin: 0;
+}
+
+.reviewProfileName {
+  text-transform: uppercase;
+  color: var(--white);
+  margin: 0 0 4px;
 }
 
 .reviewEditBtn {
   background: transparent;
   border: none;
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: var(--type-caption-size);
   font-weight: 600;
+  line-height: var(--type-caption-lh);
   color: #e53b17;
   cursor: pointer;
   outline: none;
@@ -80,14 +89,15 @@
 
 .reviewDetailLabel {
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: var(--type-body-size);
   font-weight: 500;
+  line-height: var(--type-body-lh);
   color: var(--silver-chalice);
 }
 
 .reviewDetailValue {
   font-family: var(--font-body);
-  font-size: 16px;
+  font-size: var(--type-input-size);
   line-height: 1.45;
   color: var(--silver);
   white-space: pre-wrap;
@@ -255,8 +265,10 @@
   max-width: 320px;
   margin: 0;
   color: #ffb4b4;
-  font-size: 0.8rem;
-  line-height: 1.35;
+  font-family: var(--font-body);
+  font-size: var(--type-error-size);
+  font-weight: 500;
+  line-height: var(--type-error-lh);
   text-align: right;
 }
 

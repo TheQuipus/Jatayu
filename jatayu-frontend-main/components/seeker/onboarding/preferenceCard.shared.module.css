@@ -86,16 +86,18 @@
 
 .optionTitle {
   font-family: var(--font-display);
-  font-size: 15px;
+  font-size: var(--type-h3-size);
   font-weight: 600;
+  line-height: var(--type-h3-lh);
+  letter-spacing: var(--type-h3-ls);
   color: var(--white);
   margin: 0;
 }
 
 .optionDesc {
   font-family: var(--font-body);
-  font-size: 14px;
-  line-height: 1.5;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-lh);
   color: var(--silver);
   margin: 0;
   min-height: 2em;
