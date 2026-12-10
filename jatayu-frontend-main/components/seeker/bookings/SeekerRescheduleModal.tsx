@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Typography from "@/components/ui/Typography";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import {
@@ -115,12 +116,12 @@ export default function SeekerRescheduleModal({
             {isSuccess ? (
               <div style={{ textAlign: "center", padding: "28px 0" }}>
                 <CheckCircle2 size={46} style={{ color: "var(--green)", marginBottom: "12px" }} />
-                <h4 style={{ margin: "0 0 8px", fontFamily: "var(--font-display)", fontSize: "19px" }}>
+                <Typography as="h3" variant="cardTitle" style={{ margin: "0 0 8px" }}>
                   Reschedule Request Sent!
-                </h4>
-                <p style={{ margin: 0, fontSize: "14px", color: "var(--dove-gray)" }}>
+                </Typography>
+                <Typography as="p" variant="body" style={{ margin: 0, color: "var(--dove-gray)" }}>
                   We have notified <strong>{booking.expert.name}</strong> of your requested new session time.
-                </p>
+                </Typography>
               </div>
             ) : (
               <>

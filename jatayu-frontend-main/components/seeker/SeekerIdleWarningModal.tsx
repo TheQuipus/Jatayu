@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { Clock, X } from "lucide-react";
 import ContinueButton from "@/components/ui/ContinueButton";
 import SecondaryCTA from "@/components/ui/SecondaryCTA";
+import Typography from "@/components/ui/Typography";
 import modalStyles from "@/components/ui/ConfirmModal.module.css";
 
 type SeekerIdleWarningModalProps = {
@@ -91,7 +92,9 @@ export default function SeekerIdleWarningModal({
               You have been inactive. For your security, you will be signed out after{" "}
               <strong>{idleTimeoutMinutes} min</strong> of inactivity.
             </p>
-            <div
+            <Typography
+              as="div"
+              variant="metric"
               style={{
                 display: "inline-flex",
                 alignItems: "center",
@@ -99,19 +102,15 @@ export default function SeekerIdleWarningModal({
                 padding: "8px 18px",
                 background: "var(--seashell)",
                 border: "1px solid var(--mercury)",
-                fontFamily: "var(--font-mono)",
-                fontSize: "24px",
-                fontWeight: 700,
                 color: "var(--pomegranate)",
-                letterSpacing: "0.06em",
               }}
               aria-live="polite"
             >
               {formatCountdown(remainingSeconds)}
-            </div>
-            <p style={{ margin: "12px 0 0 0", fontSize: "12px", color: "var(--dove-gray)" }}>
+            </Typography>
+            <Typography as="p" variant="helper" style={{ margin: "12px 0 0 0", color: "var(--dove-gray)" }}>
               Click <strong>Stay Signed In</strong> to continue browsing, or log out now.
-            </p>
+            </Typography>
           </div>
 
           <div className={modalStyles.modalActions}>
