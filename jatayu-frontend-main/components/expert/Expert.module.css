@@ -1235,23 +1235,15 @@
   }
 
   .speaksSeeker .sidebarTitle {
-    font-size: var(--seeker-text-xl, 22px);
+    font-size: clamp(20px, 1.5vw, 24px);
   }
 
   .speaksSeeker .searchInput {
-    font-size: var(--seeker-text-base, 14px);
+    font-size: var(--type-input-size);
   }
 
   .speaksSeeker .speaksDesc {
-    font-size: var(--seeker-text-md, 15px);
-  }
-
-  .speaksSeeker .recommendedBannerTitle {
-    font-size: var(--seeker-text-md, 15px);
-  }
-
-  .speaksSeeker .recommendedBannerSubline {
-    font-size: var(--seeker-text-sm, 13.5px);
+    font-size: clamp(15px, 1.05vw, 17px);
   }
 }
 
