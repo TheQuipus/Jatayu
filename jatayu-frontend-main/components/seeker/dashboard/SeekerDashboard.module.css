@@ -413,8 +413,8 @@
 /* ===== DESKTOP (>=1024px) FLUID ===== */
 @media (min-width: 1024px) {
   .dashboard .statsGrid {
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 20px;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 16px;
   }
 
   .dashboard .statCard {
@@ -446,11 +446,11 @@
       28px 24px,
       28px 10px
     );
-    padding: 20px 26px 24px 40px;
+    padding: 12px 24px 24px 36px;
   }
 
   .dashboard .statCardLabel {
-    padding: 0 0 12px 0;
+    padding: 0 4px 12px 4px;
   }
 
   .dashboard .scardMiniAction {
