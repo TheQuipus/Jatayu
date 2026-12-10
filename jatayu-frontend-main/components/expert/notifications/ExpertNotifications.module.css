@@ -707,11 +707,11 @@
   }
 
   .pageSubtitle {
-    font-size: var(--seeker-text-md, 16px);
+    font-size: var(--type-lead-fluid);
   }
 
   .pageTitle {
-    font-size: clamp(28px, 2.5vw, 48px);
+    font-size: var(--type-h1-fluid);
   }
 
   .markButton,

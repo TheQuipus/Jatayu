@@ -480,15 +480,20 @@
   }
 
   .dashboard .pageTitle {
-    font-size: var(--seeker-text-2xl, 32px);
+    font-size: var(--type-h1-fluid);
   }
 
   .dashboard .pageSubtitle {
-    font-size: var(--seeker-text-md, 15px);
+    font-size: var(--type-lead-fluid);
   }
 
-  .dashboard .sectionTitle {
-    font-size: var(--seeker-text-xl, 22px);
+  .dashboard .sectionTitle,
+  .dashboard .featuredTitle {
+    font-size: var(--type-h2-fluid);
+  }
+
+  .dashboard .sortedText {
+    font-size: var(--type-caption-fluid);
   }
 
   .dashboard .categoryPill {

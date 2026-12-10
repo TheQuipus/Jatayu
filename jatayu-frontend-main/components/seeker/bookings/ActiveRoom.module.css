@@ -3314,7 +3314,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-family: var(--font-sora);
+  font-family: var(--font-display);
   font-size: 14px;
   font-weight: 600;
   color: var(--thunderbird);
@@ -3471,7 +3471,7 @@
 }
 
 .astrotalkPackMins {
-  font-family: var(--font-sora);
+  font-family: var(--font-display);
   font-size: 15px;
   font-weight: 600;
   color: var(--ink);
@@ -3514,7 +3514,7 @@
 }
 
 .astrotalkPackPrice {
-  font-family: var(--font-sora);
+  font-family: var(--font-display);
   font-size: 16px;
   font-weight: 700;
   color: var(--ink);
@@ -3660,7 +3660,7 @@
 }
 
 .bottomPackMins {
-  font-family: var(--font-sora);
+  font-family: var(--font-display);
   font-size: 14px;
   font-weight: 600;
   color: var(--ink);

@@ -231,11 +231,11 @@
   }
 
   .pageTitle {
-    font-size: var(--seeker-text-2xl, 32px);
+    font-size: var(--type-h1-fluid);
   }
 
   .pageSubtitle {
-    font-size: var(--seeker-text-md, 15px);
+    font-size: var(--type-lead-fluid);
   }
 
   .logoutBtn {
@@ -307,7 +307,7 @@
   }
 
   .pageTitle {
-    font-size: clamp(24px, 5vw, 32px);
+    font-size: clamp(24px, 5vw, 36px);
   }
 
   .logoutBtn {

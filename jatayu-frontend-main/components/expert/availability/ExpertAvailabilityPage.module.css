@@ -1370,12 +1370,12 @@
   }
 
   .pageTitle {
-    font-size: clamp(30px, 2.917vw, 56px);
+    font-size: var(--type-h1-fluid);
   }
 
   .pageSubtitle {
     max-width: 75ch;
-    font-size: var(--seeker-text-base, 14px);
+    font-size: var(--type-lead-fluid);
     margin-top: var(--seeker-space-xs, 10px);
   }
 

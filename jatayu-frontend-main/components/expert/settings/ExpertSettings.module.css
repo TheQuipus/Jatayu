@@ -865,7 +865,7 @@
   }
 
   .pageTitle {
-    font-size: clamp(26px, 2.222vw, 44px);
+    font-size: var(--type-h1-fluid);
   }
 
   .notifMatrixHeader,
