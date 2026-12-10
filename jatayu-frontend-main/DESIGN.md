@@ -48,8 +48,8 @@ Jatayu embodies an **authoritative, high-performance, editorial-cyberpunk aesthe
 ### 3.1 Design System Overview
 - **Purpose:** Establish a single source of truth for typography across `jatayu-frontend-main` using layered CSS tokens, centralized responsive rules, utility classes, and a polymorphic React primitive.
 - **Current Implementation Scope:**
-  - **Implemented:** Global foundation, semantic, and responsive tokens in `app/globals.css`; reusable `<Typography>` primitive in `components/ui/Typography.tsx`; standardized typography across **Seeker** and **Expert** (onboarding, shells, dashboards, profiles, and primary subpages).
-  - **Planned (Not Yet Migrated):** **Admin Panel** and **Landing / Public Website** (excluding shared Seeker/Expert components).
+  - **Implemented:** Global foundation, semantic, and responsive tokens in `app/globals.css`; reusable `<Typography>` primitive in `components/ui/Typography.tsx`; standardized typography across **Seeker**, **Expert**, and **Admin Panel** (shell, dashboard, applications, review, approval/rejection, sessions/disputes, support, settings, and user management).
+  - **Planned (Not Yet Migrated):** **Landing / Public Website** (excluding shared Seeker/Expert/Admin components).
 - **Core Principles:** Single source of truth; separation of semantic HTML (`as` prop) from visual styling (`variant` prop); larger-valid-size rule for cross-section parity; contextual styling (color, alignment, margin, truncation) kept in CSS Modules.
 
 ### 3.2 Four-Layer Typography Architecture
@@ -161,15 +161,16 @@ When building a new page, dashboard, card, modal, form, table, or sidebar:
 2. Keep semantic HTML (`h1` → `h2` → `h3`) independent from visual styling via `as` + `variant`.
 3. Only add a new `--type-*` token and `.type-*` class in `app/globals.css` if no existing variant covers the role.
 
-### 3.12 Admin Panel Migration Guidelines (Planned)
-When migrating the Admin panel (`components/admin/`, `app/admin/`):
-1. Audit `--admin-text-*` in `AdminShell.module.css` against `--type-*` tokens.
-2. Map equivalent page titles, subtitles, section titles, modals, labels, and errors to `<Typography>` and `.type-*` classes.
-3. Preserve compact Admin data-table density and horizontal table scrolling (`overflow-x: auto`); retain legitimate compact table variants rather than inflating dense table cells.
-4. Keep `AdminLogin.tsx` / `AdminLoginLeftPanel.tsx` visually intact, and update `DESIGN.md` after completion.
+### 3.12 Admin Panel Typography Implementation (`components/admin/`, `app/admin/`)
+The Admin panel consumes the global typography architecture without introducing a separate token system:
+1. **Shell Token Aliasing (`AdminShell.module.css`):** At `@media (min-width: 1024px)`, `--admin-text-xs` through `--admin-text-2xl` alias directly to `--type-caption-fluid`, `--type-body-sm-fluid`, `--type-body-fluid`, `--type-lead-fluid`, `--type-card-title-size`, `--type-section-title-size`, and `--type-page-title-size`. Sidebar labels, navigation links, badges, and profile metadata consume `--type-label-size`, `--type-navigation-size`, `--type-caption-size`, `--type-body-size`, and `--type-body-sm-size`.
+2. **Page & Section Hierarchy:** All primary Admin page headings (`.pageTitle`, `UserManagement.module.css` `.title`) consume `--font-display` (`Sora`), `font-weight: 600`, `--type-page-title-size`, `--type-h1-lh`, and `--type-h1-ls`. Page subtitles consume `--type-page-subtitle-size` and `--type-page-subtitle-lh`. Section and card headings consume `--type-section-title-size` and `--type-card-title-size`.
+3. **Data Tables:** Admin tables (`ExpertApplications`, `AdminSessions`, `AdminDisputesPanel`, `UserManagement`, `AdminSupportList`) consume `--type-label-size` (`12px`) for `<th>` and `--type-body-size` (`14px`) / `--admin-text-base` for `<td>`, preserving compact table density and route-specific `overflow-x: auto` horizontal scrolling.
+4. **Modals, Settings & User Sub-Views:** `AdminIdleWarningModal`, `UserProfileDetail`, `SuspendConfirmModal`, `ApproveConfirmModal`, `RejectConfirmModal`, `HoldConfirmModal`, `DropoutFollowUpModal`, `SectionDecisionControl`, Settings panels, and User profile sub-views consume `<Typography>` (`metric`, `helper`, `sectionTitle`, `body`, `caption`) and `.type-*` utility classes (`type-body`, `type-body-sm`, `type-label`, `type-caption`, `type-helper`, `type-error`, `type-mono`, `type-action-link`).
+5. **Auth Exception:** `AdminLogin.tsx` and `AdminLoginLeftPanel.tsx` remain visually intact.
 
 ### 3.13 Known Issues, Legacy Aliases & Intentional Exceptions
-- **Legacy Aliases:** `--seeker-text-*` (in `SeekerShell.module.css` and `ExpertShell.module.css`) and `--exp-m-title` / `--exp-m-h2` / `--exp-m-body` (in `ExpertShell.module.css`) are aliased to `--type-*` tokens for backward compatibility with unmigrated subcomponents; `--exp-m-label` and `--exp-m-mono` remain mobile-only helpers.
+- **Legacy Aliases:** `--seeker-text-*` (in `SeekerShell.module.css` and `ExpertShell.module.css`), `--exp-m-title` / `--exp-m-h2` / `--exp-m-body` (in `ExpertShell.module.css`), and `--admin-text-*` at desktop `>=1024px` (in `AdminShell.module.css`) are aliased to `--type-*` tokens for backward compatibility with subcomponents; `--exp-m-label`, `--exp-m-mono`, and mobile `<=1023px` `--admin-text-*` clamps remain scoped responsive helpers.
 - **Intentional Exceptions:** Compact `<PrimaryButton>` overrides in `ActiveRoom.module.css` and `ExpertActiveRoom.module.css` retain `!important` to override `.btn` defaults; SVG chart axis labels (`10px`) in `ExpertReviews.tsx` and onboarding `.charCounter` (`11px`) remain compact; `ExpertAchievements` and `ExpertAvailabilityPage` retain `text-transform: uppercase` on `.pageTitle`.
 - **Pending Verification:** Manual browser DevTools and responsive viewport verification across `320px`–`1920px` (including the `1023px → 1024px` sidebar layout transition) is pending.
 
