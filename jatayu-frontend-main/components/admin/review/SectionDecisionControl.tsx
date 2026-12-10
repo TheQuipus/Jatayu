@@ -193,20 +193,19 @@ export default function SectionDecisionControl({
       <div className={`${styles.inlineReasonContainer} ${
         (currentDecision === "clarification" || currentDecision === "reject") ? styles.inlineReasonContainerActive : ""
       }`}>
-        <p style={{ marginBottom: "8px", fontSize: "13px", color: "var(--dove-gray)", fontWeight: 600 }}>
+        <p className="type-label" style={{ marginBottom: "8px", color: "var(--dove-gray)" }}>
           {currentDecision === "reject"
             ? `Reason for Rejection (Required):`
             : `Clarification Details Required (Required):`}
         </p>
         <textarea
+          className="type-body-sm"
           style={{
             width: "100%",
             minHeight: "80px",
             padding: "12px",
             borderRadius: "8px",
             border: "1px solid var(--mercury)",
-            fontSize: "13px",
-            fontFamily: "var(--font-body)",
             color: "var(--ink)",
             resize: "none",
             outline: "none",

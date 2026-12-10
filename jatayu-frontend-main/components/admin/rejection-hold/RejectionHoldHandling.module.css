@@ -71,9 +71,10 @@
 
 .pageTitle {
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 24px;
-  letter-spacing: -0.03em;
+  font-weight: 600;
+  font-size: var(--type-page-title-size);
+  line-height: var(--type-h1-lh);
+  letter-spacing: var(--type-h1-ls);
   color: var(--ink);
 }
 
