@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import PrimaryButton from "@/components/ui/PrimaryButton";
+import Typography from "@/components/ui/Typography";
 import RecommendedExpertsSection, { RECOMMENDED_EXPERTS_COUNT } from "./RecommendedExpertsSection";
 import AddFundsModal from "./AddFundsModal";
 import problemStyles from "@/components/homepage/Problem.module.css";
@@ -234,11 +235,11 @@ export default function SeekerDashboard() {
     <section className={styles.dashboard}>
       <div className={`container ${styles.dashboardInner}`}>
         <header className={styles.welcomeBlock}>
-          <h1 className={styles.pageTitle}>
+          <Typography as="h1" variant="dashboardGreeting" className={styles.pageTitle}>
             {greeting},{" "}
             <span className={styles.accentWord}>{firstName}</span>
-          </h1>
-          <p className={styles.pageSubtitle}>
+          </Typography>
+          <Typography as="p" variant="pageSubtitle" className={styles.pageSubtitle}>
             {isLoadingSummary ? (
               "Loading your upcoming schedule..."
             ) : upcomingCount > 0 ? (
@@ -254,7 +255,7 @@ export default function SeekerDashboard() {
             ) : (
               "No upcoming sessions scheduled this week."
             )}
-          </p>
+          </Typography>
         </header>
 
         <div className={styles.statsGrid}>
@@ -322,8 +323,8 @@ export default function SeekerDashboard() {
 
         <section className={styles.contentSection}>
           <div className={styles.sectionHeaderRow}>
-            <h2 className={styles.sectionTitle}>Trending Categories</h2>
-            <Link href="/seeker/discover" className={styles.sortedText}>
+            <Typography as="h2" variant="sectionTitle" className={styles.sectionTitle}>Trending Categories</Typography>
+            <Link href="/seeker/discover" className={`type-action-link ${styles.sortedText}`}>
               See all
             </Link>
           </div>
@@ -359,8 +360,8 @@ export default function SeekerDashboard() {
         <div className={styles.bottomGrid}>
           <section className={styles.contentSection}>
             <div className={styles.sectionHeaderRow}>
-              <h2 className={styles.sectionTitle}>Saved Experts</h2>
-              <Link href="/seeker/bookmark" className={styles.sortedText}>
+              <Typography as="h2" variant="sectionTitle" className={styles.sectionTitle}>Saved Experts</Typography>
+              <Link href="/seeker/bookmark" className={`type-action-link ${styles.sortedText}`}>
                 See all
               </Link>
             </div>
@@ -408,8 +409,8 @@ export default function SeekerDashboard() {
 
           <section className={styles.contentSection} id="messages">
             <div className={styles.sectionHeaderRow}>
-              <h2 className={styles.sectionTitle}>Expert Updates</h2>
-              <Link href="/seeker/bookings" className={styles.sortedText}>
+              <Typography as="h2" variant="sectionTitle" className={styles.sectionTitle}>Expert Updates</Typography>
+              <Link href="/seeker/bookings" className={`type-action-link ${styles.sortedText}`}>
                 See all
               </Link>
             </div>

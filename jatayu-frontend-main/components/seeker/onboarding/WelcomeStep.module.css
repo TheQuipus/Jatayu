@@ -414,12 +414,14 @@
 
 .tagChip {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--type-micro-fluid);
   font-weight: 500;
+  line-height: var(--type-mono-lh);
+  letter-spacing: var(--type-mono-ls);
   color: rgba(255, 255, 255, 0.35);
   background: rgba(255, 255, 255, 0.02);
   border: 1px solid rgba(255, 255, 255, 0.04);
-  padding: 6px 12px;
+  padding: 4px 10px;
   border-radius: 9999px;
 }
 

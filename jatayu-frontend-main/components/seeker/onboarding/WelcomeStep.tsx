@@ -172,12 +172,12 @@ export default function WelcomeStep({ onStart }: WelcomeStepProps) {
 
         {/* Bottom Tag Chips */}
         <div className={styles.tagsFooter} style={{ justifyContent: "flex-start", gap: "6px" }}>
-          <span className={styles.tagChip} style={{ padding: "4px 10px", fontSize: "10px" }}>GROWTH</span>
-          <span className={styles.tagChip} style={{ padding: "4px 10px", fontSize: "10px" }}>BUSINESS</span>
-          <span className={styles.tagChip} style={{ padding: "4px 10px", fontSize: "10px" }}>LEGAL</span>
-          <span className={styles.tagChip} style={{ padding: "4px 10px", fontSize: "10px" }}>FINANCE</span>
-          <span className={styles.tagChip} style={{ padding: "4px 10px", fontSize: "10px" }}>DESIGN</span>
-          <span className={styles.tagChip} style={{ padding: "4px 10px", fontSize: "10px" }}>TECH</span>
+          <span className={styles.tagChip}>GROWTH</span>
+          <span className={styles.tagChip}>BUSINESS</span>
+          <span className={styles.tagChip}>LEGAL</span>
+          <span className={styles.tagChip}>FINANCE</span>
+          <span className={styles.tagChip}>DESIGN</span>
+          <span className={styles.tagChip}>TECH</span>
         </div>
       </div>
     </section>

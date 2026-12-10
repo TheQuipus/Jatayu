@@ -19,11 +19,6 @@
 .pageTitle {
   grid-column: 1 / 3;
   margin: 0;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(28px, 4vw, var(--type-h1-size));
-  line-height: var(--type-h1-lh);
-  letter-spacing: var(--type-h1-ls);
   color: var(--scorpion);
 }
 
@@ -36,10 +31,6 @@
 .pageSubtitle {
   grid-column: 3 / 5;
   margin: 0;
-  font-family: var(--font-body);
-  font-weight: 400;
-  font-size: var(--type-lead-size);
-  line-height: var(--type-lead-lh);
   color: var(--dove-gray);
 }
 
@@ -105,9 +96,6 @@
 
 .sectionTitle {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: 22px;
-  font-weight: 600;
   color: var(--ink);
 }
 
@@ -120,15 +108,10 @@
   align-items: center;
   gap: 8px;
   margin: 0;
-  font-family: var(--font-display);
-  font-size: 22px;
-  font-weight: 600;
   color: var(--ink);
 }
 
 .sortedText {
-  font-family: var(--font-mono);
-  font-size: 12px;
   color: var(--scorpion);
   text-decoration: none;
   transition: color 0.2s ease;
@@ -479,23 +462,6 @@
     padding: var(--seeker-space-lg, 24px) 0 var(--seeker-space-xl, 32px);
   }
 
-  .dashboard .pageTitle {
-    font-size: var(--type-h1-fluid);
-  }
-
-  .dashboard .pageSubtitle {
-    font-size: var(--type-lead-fluid);
-  }
-
-  .dashboard .sectionTitle,
-  .dashboard .featuredTitle {
-    font-size: var(--type-h2-fluid);
-  }
-
-  .dashboard .sortedText {
-    font-size: var(--type-caption-fluid);
-  }
-
   .dashboard .categoryPill {
     font-size: var(--seeker-text-sm, 13px);
     padding: var(--seeker-space-xs, 8px) var(--seeker-space-md, 16px);
@@ -529,15 +495,6 @@
   .welcomeBlock {
     gap: clamp(10px, 2vw, 16px);
     margin-bottom: clamp(24px, 4vw, 36px);
-  }
-
-  .pageTitle {
-    font-size: clamp(24px, 5vw, 36px);
-    letter-spacing: -0.03em;
-  }
-
-  .pageSubtitle {
-    font-size: clamp(15px, 2.2vw, 18px);
   }
 
   .statsGrid {

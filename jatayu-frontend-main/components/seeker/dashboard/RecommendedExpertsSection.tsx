@@ -3,6 +3,7 @@
 import Link from "next/link";
 import ExpertCard from "@/components/ui/ExpertCard";
 import Spinner from "@/components/ui/Spinner";
+import Typography from "@/components/ui/Typography";
 import type { Expert } from "@/lib/experts";
 import styles from "./SeekerDashboard.module.css";
 
@@ -28,8 +29,8 @@ export default function RecommendedExpertsSection({
   return (
     <section className={`${styles.contentSection} ${styles.featuredSection}`}>
       <div className={styles.featuredHeaderRow}>
-        <h2 className={styles.featuredTitle}>Recommended for You</h2>
-        <Link href="/seeker/discover/" className={styles.sortedText}>
+        <Typography as="h2" variant="sectionTitle" className={styles.featuredTitle}>Recommended for You</Typography>
+        <Link href="/seeker/discover/" className={`type-action-link ${styles.sortedText}`}>
           View all
         </Link>
       </div>
