@@ -873,9 +873,9 @@
     --exp-m-gap: clamp(14px, 3vw, 24px);
     --exp-m-card-pad: clamp(14px, 3vw, 20px);
     --exp-m-card-gap: clamp(10px, 2.2vw, 16px);
-    --exp-m-title: clamp(22px, 5.2vw, 34px);
-    --exp-m-h2: clamp(16px, 3.2vw, 20px);
-    --exp-m-body: clamp(14px, 2.2vw, 15px);
+    --exp-m-title: var(--type-page-title-size);
+    --exp-m-h2: var(--type-section-title-size);
+    --exp-m-body: var(--type-page-subtitle-size);
     --exp-m-label: clamp(12px, 2vw, 13.5px);
     --exp-m-mono: clamp(10.5px, 1.8vw, 12px);
     --exp-m-btn-h: 44px;
