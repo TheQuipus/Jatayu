@@ -58,7 +58,7 @@
 .speaksTitle {
   grid-column: 1 / 3;
   grid-row: 1;
-  font-size: 70px;
+  font-size: var(--type-marketing-md-size);
   line-height: 0.92;
 }
 
