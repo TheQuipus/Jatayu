@@ -2,6 +2,7 @@
 
 import { AlertTriangle, Ban } from "lucide-react";
 import ConfirmModal from "@/components/ui/ConfirmModal";
+import Typography from "@/components/ui/Typography";
 import styles from "@/components/admin/review/ApplicationReview.module.css";
 
 interface SuspendConfirmModalProps {
@@ -33,10 +34,10 @@ export default function SuspendConfirmModal({
       icon={<AlertTriangle size={36} style={{ color: "#ef4444" }} />}
       message={
         <div>
-          <p style={{ margin: "0 0 14px 0", fontSize: "14px", lineHeight: "1.5", color: "var(--foreground, #1e293b)" }}>
+          <Typography as="p" variant="body" style={{ margin: "0 0 14px 0", color: "var(--foreground, #1e293b)" }}>
             You are suspending the {isSeeker ? "seeker" : "expert"} profile for <strong>{name}</strong>
             {appId ? ` (${appId})` : ""}.
-          </p>
+          </Typography>
 
           <div className={styles.modalBlacklistOption} style={{ cursor: "default" }}>
             <div style={{ display: "flex", alignItems: "flex-start", gap: "10px" }}>
@@ -52,13 +53,12 @@ export default function SuspendConfirmModal({
             </div>
           </div>
 
-          <p
+          <Typography
+            as="p"
+            variant="caption"
             style={{
-              marginTop: "16px",
               margin: "16px 0 0 0",
-              fontSize: "12px",
               color: "var(--scorpion, #64748b)",
-              fontWeight: 500,
               display: "flex",
               alignItems: "center",
               gap: "6px",
@@ -66,7 +66,7 @@ export default function SuspendConfirmModal({
           >
             <span style={{ color: "#E53B17" }}></span>
             <span>Note: You can reactivate this profile at any time from User Management.</span>
-          </p>
+          </Typography>
         </div>
       }
     />

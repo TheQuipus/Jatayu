@@ -2292,7 +2292,7 @@ export default function ExpertProfileEditor() {
                     <Languages size={18} />
                   </div>
                   <div>
-                    <h2 className={styles.sectionTitle} style={{ fontSize: "16px" }}>Languages Consulted In</h2>
+                    <h2 className={styles.sectionTitle} style={{ fontSize: "var(--type-h3-size)" }}>Languages Consulted In</h2>
                     <p className={styles.sectionSubtitle}>
                       Select the languages you are fluent in and comfortable consulting in.
                     </p>

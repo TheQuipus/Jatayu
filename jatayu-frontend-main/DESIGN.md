@@ -43,26 +43,141 @@ Jatayu embodies an **authoritative, high-performance, editorial-cyberpunk aesthe
 
 ---
 
-## 3. Typography Rules
+## 3. Global Typography Design System
 
-### Display & Headlines
-- **Font Family:** `Sora`, `sans-serif` (`--font-display` / `--font-sora`)
-- **Character:** Sharp, geometric, and modern with architectural authority.
-- **Hierarchy:**
-  - **Hero / Page Titles:** `font-weight: 600` to `700`, `letter-spacing: -0.05em`, uppercase accents, compact line height (`0.95`–`1.15`).
-  - **Section & Card Titles:** `font-weight: 600`, `font-size: 18px`–`24px`, `letter-spacing: -0.02em`.
+### 3.1 Design System Overview
+- **Purpose:** Establish a single source of truth for typography across `jatayu-frontend-main` using layered CSS tokens, centralized responsive rules, utility classes, and a polymorphic React primitive.
+- **Current Implementation Scope:**
+  - **Implemented:** Global foundation, semantic, and responsive tokens in `app/globals.css`; reusable `<Typography>` primitive in `components/ui/Typography.tsx`; standardized typography across **Landing / Public Website**, **Seeker**, **Expert**, and **Admin Panel**.
+- **Core Principles:** Single source of truth; separation of semantic HTML (`as` prop) from visual styling (`variant` prop); larger-valid-size rule for cross-section parity; contextual styling (color, alignment, margin, truncation) kept in CSS Modules.
 
-### Body & Interface Copy
-- **Font Family:** `Inter`, `system-ui`, `sans-serif` (`--font-body` / `--font-inter`)
-- **Character:** Ultra-clean, neutral, and readable across all display scales.
-- **Hierarchy:**
-  - **Primary Body:** `font-size: 14px`–`15px`, `line-height: 1.55`, `font-weight: 400`–`500`.
-  - **Labels & Form Headers:** `font-size: 12px`–`13px`, `font-weight: 600`, `text-transform: uppercase`, `letter-spacing: 0.03em`.
+### 3.2 Four-Layer Typography Architecture
 
-### Monospace & Data Metrics
-- **Font Family:** `IBM Plex Mono`, `monospace` (`--font-mono` / `--font-ibm-plex-mono`)
-- **Character:** Technical, precise, financial-editorial fidelity.
-- **Usage:** Numerical readouts, countdown timers, price tags, timestamp metadata, header badge tickers, and KPI values.
+```mermaid
+flowchart TD
+  L1["Layer 1: Foundation Tokens (app/globals.css :root)<br/>--font-*, --type-*-size, --type-*-lh, --type-*-ls"]
+  L2["Layer 2: Semantic Tokens (app/globals.css :root)<br/>--type-page-title-size, --type-section-title-size, etc."]
+  L3["Layer 3: Responsive Rules (app/globals.css @media)<br/>Desktop >=1024px fluid clamp() | Mobile/Tablet <=1023px clamp()"]
+  L4["Layer 4: Consumers<br/>components/ui/Typography.tsx & .type-* CSS utility classes"]
+  L1 --> L2 --> L3 --> L4
+```
+
+### 3.3 Loaded Font Families (`app/layout.tsx`)
+
+| Font Family | CSS Variable | Loaded Weights | Purpose |
+|---|---|---|---|
+| `Sora` | `--font-display` (`--font-sora`) | `500`, `600`, `700`, `800` | Display titles, page headings, section headings, card/modal titles |
+| `Inter` | `--font-body` (`--font-inter`) | `400`, `500`, `600`, `700` | Body copy, subtitles, navigation, form labels, inputs, buttons, errors |
+| `IBM Plex Mono` | `--font-mono` (`--font-ibm-plex-mono`) | `400`, `500`, `600`, `700` | Monospace metadata, action links, eyebrows, timers, badges |
+| `Roboto` | `--font-num` (`--font-roboto`) | `400`, `500` | Numerical readouts and counters |
+
+> **Note:** Weights `300`, `650`, and `900`, as well as unimported fonts (`Geist`, `Cinzel`, `Space Mono`, `Arial`), are not loaded and must not be used.
+
+### 3.4 Foundation Typography Tokens (`app/globals.css`)
+- **Display & Marketing:** `--type-display-size: 48px` (`1.05` / `-0.05em`), `--type-marketing-xl-size: clamp(48px, 6.95vw, 100px)` (`1` / `-0.04em`), `--type-marketing-md-size: clamp(42px, 4.86vw, 70px)` (`1` / `-0.05em`)
+- **Static Headings:** `--type-h1-*` (`36px` / `1.25` / `-0.03em`), `--type-h2-*` (`24px` / `1.25` / `-0.02em`), `--type-h3-*` (`16px` / `1.35` / `-0.01em`), `--type-h4-*` (`14px` / `1.35` / `-0.01em`)
+- **Body & UI:** `--type-lead-*` (`18px` / `1.5`), `--type-body-lg-*` (`16px` / `1.55`), `--type-body-*` (`14px` / `1.5`), `--type-body-sm-*` (`13px` / `1.45`), `--type-label-*` (`12px` / `1.35` / `0.03em` / `uppercase`), `--type-input-*` (`16px` / `1.5`), `--type-button-*` (`14px` / `1.2`), `--type-caption-*` (`12px` / `1.35`), `--type-helper-*` (`12px` / `1.4`), `--type-error-*` (`12px` / `1.35`), `--type-mono-*` (`12px` / `1.35` / `0.04em`), `--type-numeric-*` (`14px` / `1.3` / `-0.01em`), `--type-metric-*` (`24px` / `1.2` / `0.06em`)
+- **Desktop Fluid Scale (`>=1024px`):** `--type-h1-fluid: clamp(28px, 2.639vw, 48px)`, `--type-h2-fluid: clamp(20px, 1.667vw, 32px)`, `--type-h3-fluid`, `--type-lead-fluid`, `--type-body-fluid`, `--type-body-sm-fluid`, `--type-caption-fluid`, `--type-micro-fluid`
+
+### 3.5 Semantic Typography Variants (28 Variants)
+
+| Variant | `.type-*` Class | Purpose | Font Family | Font Size (Desktop / `<=1023px`) | Weight | Line Height | Letter Spacing |
+|---|---|---|---|---|---|---|---|
+| `display` | `.type-display` | Auth/hero display | `--font-display` | `48px` (static) | `600` | `1.05` | `-0.05em` (`uppercase`) |
+| `marketingXl` | `.type-marketing-xl` | Landing XL section display | `--font-display` | `clamp(48px, 6.95vw, 100px)` | `600` | `1` | `-0.04em` (`uppercase`) |
+| `marketingMd` | `.type-marketing-md` | Landing MD section display | `--font-display` | `clamp(42px, 4.86vw, 70px)` | `600` | `1` | `-0.05em` (`uppercase`) |
+| `dashboardGreeting` | `.type-dashboard-greeting` | Dashboard H1 greeting | `--font-display` | `clamp(28px, 2.639vw, 48px)` / `clamp(24px, 5vw, 36px)` | `600` | `1.25` | `-0.03em` |
+| `pageTitle` | `.type-page-title` | App/legal page H1 | `--font-display` | `clamp(28px, 2.639vw, 48px)` / `clamp(24px, 5vw, 36px)` | `600` | `1.25` | `-0.03em` |
+| `pageSubtitle` | `.type-page-subtitle` | App page subtitle | `--font-body` | `clamp(15px, 1.042vw, 20px)` / `clamp(15px, 2.2vw, 18px)` | `400` | `1.5` | `0` |
+| `sectionTitle` | `.type-section-title` | Dashboard/page H2 | `--font-display` | `clamp(20px, 1.667vw, 32px)` / `clamp(18px, 3.2vw, 22px)` | `600` | `1.25` | `-0.02em` |
+| `cardTitle` | `.type-card-title` | Card / compact H3 | `--font-display` | `clamp(16px, 1.25vw, 24px)` / `16px` | `600` | `1.35` | `-0.01em` |
+| `modalTitle` | `.type-modal-title` | Modal H2 | `--font-display` | `24px` (static) | `600` | `1.25` | `-0.02em` |
+| `actionLink` | `.type-action-link` | "See all" / "View all" | `--font-mono` | `clamp(12px, 0.833vw, 16px)` / `12px` | `500` | `1.35` | `0.04em` |
+| `h1` | `.type-h1` | Static H1 (onboarding) | `--font-display` | `36px` | `600` | `1.25` | `-0.03em` |
+| `h2` | `.type-h2` | Static H2 | `--font-display` | `24px` | `600` | `1.25` | `-0.02em` |
+| `h3` | `.type-h3` | Static H3 | `--font-display` | `16px` | `600` | `1.35` | `-0.01em` |
+| `h4` | `.type-h4` | Static H4 | `--font-display` | `14px` | `600` | `1.35` | `-0.01em` |
+| `lead` | `.type-lead` | Onboarding lead copy | `--font-body` | `18px` | `400` | `1.5` | `0` |
+| `bodyLg` | `.type-body-lg` | Editorial / Landing body | `--font-body` | `16px` | `400` | `1.55` | `0` |
+| `body` | `.type-body` | Primary app body copy | `--font-body` | `14px` | `400` | `1.5` | `0` |
+| `bodySm` | `.type-body-sm` | Secondary body copy | `--font-body` | `13px` | `400` | `1.45` | `0` |
+| `navigation` | `.type-navigation` | Sidebar/nav links | `--font-body` | `14px` | `500` | `1.35` | `0` |
+| `label` | `.type-label` | Form labels | `--font-body` | `12px` (`uppercase`) | `600` | `1.35` | `0.03em` |
+| `input` | `.type-input` | Inputs & textareas | `--font-body` | `16px` (iOS zoom-safe) | `400` | `1.5` | `0` |
+| `button` | `.type-button` | UI buttons | `--font-body` | `14px` | `600` | `1.2` | `0` |
+| `caption` | `.type-caption` | Captions & pills | `--font-body` | `12px` | `500` | `1.35` | `0` |
+| `helper` | `.type-helper` | Form hints | `--font-body` | `12px` | `400` | `1.4` | `0` |
+| `error` | `.type-error` | Validation errors | `--font-body` | `12px` | `500` | `1.35` | `0` |
+| `mono` | `.type-mono` | Monospace metadata | `--font-mono` | `12px` | `500` | `1.35` | `0.04em` |
+| `numeric` | `.type-numeric` | Numeric counters | `--font-num` | `14px` | `600` | `1.3` | `-0.01em` |
+| `metric` | `.type-metric` | Prominent countdown / KPI metric | `--font-mono` | `24px` | `700` | `1.2` | `0.06em` |
+
+### 3.6 Responsive Typography System (Static Calculated Sizes)
+Breakpoints in `app/globals.css`: Desktop default (`>= 1024px`) and Tablet/Mobile (`@media (max-width: 1023px)`).
+
+| Role | 1920px | 1440px | 1152px | 1024px | 1023px | 768px | 480px | 375px |
+|---|---|---|---|---|---|---|---|---|
+| `pageTitle` / `dashboardGreeting` | `48px` | `38px` | `30.4px` | `28px` | `36px` | `36px` | `24px` | `24px` |
+| `pageSubtitle` | `20px` | `15px` | `15px` | `15px` | `18px` | `16.9px` | `15px` | `15px` |
+| `sectionTitle` | `32px` | `24px` | `20px` | `20px` | `22px` | `22px` | `18px` | `18px` |
+| `cardTitle` | `24px` | `18px` | `16px` | `16px` | `16px` | `16px` | `16px` | `16px` |
+| `actionLink` | `16px` | `12px` | `12px` | `12px` | `12px` | `12px` | `12px` | `12px` |
+
+> **Known Breakpoint Behavior:** `actionLink` (`12px`) and `cardTitle` (`16px`) transition seamlessly at `1023px → 1024px`. `pageTitle` (`36px → 28px`), `pageSubtitle` (`18px → 15px`), and `sectionTitle` (`22px → 20px`) step down at `1024px` to accommodate the `230px` desktop sidebar appearing at `>=1024px`.
+
+### 3.7 Reusable `<Typography>` Component API (`components/ui/Typography.tsx`)
+- **Server & Client Compatible:** No `"use client"` directive; renders via `createElement` with zero wrapper DOM nodes.
+- **Props:** `as?: ElementType`, `variant?: TypographyVariant` (defaults to `"body"`), `className?: string`, `children?: ReactNode`, plus all native HTML & ARIA attributes for `as`. Does not expose `fontSize` or `fontWeight` override props.
+
+```tsx
+import Typography from "@/components/ui/Typography";
+
+<Typography as="h1" variant="pageTitle" className={styles.pageTitle}>
+  Dashboard
+</Typography>
+
+<Typography as="h2" variant="sectionTitle" className={styles.sectionTitle}>
+  Your Activity
+</Typography>
+
+<Typography as="p" variant="body">
+  Available credits for consultations
+</Typography>
+```
+
+### 3.8 Global Utility Classes (`.type-*`)
+Use `<Typography>` for headings, paragraphs, labels, and text blocks; use `.type-*` utility classes directly on native controls (`<input className="type-input ...">`, `<button className="type-button ...">`, `<Link className="type-action-link ...">`, `<td>`); or reference `--type-*` CSS variables inside CSS Modules. All three mechanisms consume the same `app/globals.css` definitions.
+
+### 3.9 Component-Level Styling Rules
+- **Allowed locally in CSS Modules:** `color`, `text-align`, `margin`, `padding`, `position`, `grid-column`, `white-space`, `overflow`, `text-overflow`, `overflow-wrap`.
+- **Must remain centralized:** `font-family`, `font-size`, `font-weight`, `line-height`, `letter-spacing`, and fluid `clamp()` expressions for shared roles.
+- **Correct:** `<Typography as="h1" variant="pageTitle" className={styles.pageTitle}>` where `.pageTitle` only sets `margin` and `color`.
+- **Incorrect:** Adding `font-size: 32px; font-weight: 700;` inside `.pageTitle` in a CSS Module.
+
+### 3.10 Cross-Section Consistency Rules
+Equivalent roles across Seeker, Expert, and future sections must consume the same semantic variant so effective typography is identical at every viewport dimension. When unifying mismatched sizes, prefer the larger valid size unless a documented hierarchy or layout constraint requires otherwise.
+
+### 3.11 Usage Guidelines for Future Pages
+When building a new page, dashboard, card, modal, form, table, or sidebar:
+1. Map each text element to an existing `TypographyVariant` (`pageTitle`, `sectionTitle`, `cardTitle`, `modalTitle`, `body`, `label`, `input`, `error`, `numeric`, `actionLink`).
+2. Keep semantic HTML (`h1` → `h2` → `h3`) independent from visual styling via `as` + `variant`.
+3. Only add a new `--type-*` token and `.type-*` class in `app/globals.css` if no existing variant covers the role.
+
+### 3.12 Admin Panel Typography Implementation (`components/admin/`, `app/admin/`)
+The Admin panel consumes the global typography architecture without introducing a separate token system:
+1. **Shell Token Aliasing (`AdminShell.module.css`):** At `@media (min-width: 1024px)`, `--admin-text-xs` through `--admin-text-2xl` alias directly to `--type-caption-fluid`, `--type-body-sm-fluid`, `--type-body-fluid`, `--type-lead-fluid`, `--type-card-title-size`, `--type-section-title-size`, and `--type-page-title-size`. Sidebar labels, navigation links, badges, and profile metadata consume `--type-label-size`, `--type-navigation-size`, `--type-caption-size`, `--type-body-size`, and `--type-body-sm-size`.
+2. **Page & Section Hierarchy:** All primary Admin page headings (`.pageTitle`, `UserManagement.module.css` `.title`) consume `--font-display` (`Sora`), `font-weight: 600`, `--type-page-title-size`, `--type-h1-lh`, and `--type-h1-ls`. Page subtitles consume `--type-page-subtitle-size` and `--type-page-subtitle-lh`. Section and card headings consume `--type-section-title-size` and `--type-card-title-size`.
+3. **Data Tables:** Admin tables (`ExpertApplications`, `AdminSessions`, `AdminDisputesPanel`, `UserManagement`, `AdminSupportList`) consume `--type-label-size` (`12px`) for `<th>` and `--type-body-size` (`14px`) / `--admin-text-base` for `<td>`, preserving compact table density and route-specific `overflow-x: auto` horizontal scrolling.
+4. **Modals, Settings & User Sub-Views:** `AdminIdleWarningModal`, `UserProfileDetail`, `SuspendConfirmModal`, `ApproveConfirmModal`, `RejectConfirmModal`, `HoldConfirmModal`, `DropoutFollowUpModal`, `SectionDecisionControl`, Settings panels, and User profile sub-views consume `<Typography>` (`metric`, `helper`, `sectionTitle`, `body`, `caption`) and `.type-*` utility classes (`type-body`, `type-body-sm`, `type-label`, `type-caption`, `type-helper`, `type-error`, `type-mono`, `type-action-link`).
+5. **Auth Exception:** `AdminLogin.tsx` and `AdminLoginLeftPanel.tsx` remain visually intact.
+
+### 3.13 Known Issues, Legacy Aliases & Intentional Exceptions
+- **Legacy Aliases:** `--seeker-text-*` (in `SeekerShell.module.css` and `ExpertShell.module.css`), `--exp-m-title` / `--exp-m-h2` / `--exp-m-body` (in `ExpertShell.module.css`), and `--admin-text-*` at desktop `>=1024px` (in `AdminShell.module.css`) are aliased to `--type-*` tokens for backward compatibility with subcomponents; `--exp-m-label`, `--exp-m-mono`, and mobile `<=1023px` `--admin-text-*` clamps remain scoped responsive helpers.
+- **Intentional Exceptions:** Compact `<PrimaryButton>` overrides in `ActiveRoom.module.css` and `ExpertActiveRoom.module.css` retain `!important` to override `.btn` defaults; SVG chart axis labels (`10px`) in `ExpertReviews.tsx` and onboarding `.charCounter` (`11px`) remain compact; `ExpertAchievements` and `ExpertAvailabilityPage` retain `text-transform: uppercase` on `.pageTitle`.
+- **Pending Verification:** Manual browser DevTools and responsive viewport verification across `320px`–`1920px` (including the `1023px → 1024px` sidebar layout transition) is pending.
+
+### 3.14 Maintenance Rules
+Reuse existing variants; never introduce arbitrary `px`/`rem` sizes, unloaded font weights, or duplicate `clamp()` rules; keep semantic HTML independent of visual variants; and update `DESIGN.md` whenever `app/globals.css` or `Typography.tsx` changes.
 
 ---
 

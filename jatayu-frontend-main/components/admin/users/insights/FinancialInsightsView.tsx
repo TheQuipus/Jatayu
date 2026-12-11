@@ -778,22 +778,22 @@ export default function FinancialInsightsView({ seeker, bookings = [], credits }
                     </span>
                   </td>
                   <td>
-                    <div style={{ fontSize: "14px", fontWeight: 500, display: "flex", flexDirection: "column", gap: "2px" }}>
+                    <div className="type-body" style={{ fontWeight: 500, display: "flex", flexDirection: "column", gap: "2px" }}>
                       <div style={{ display: "flex", alignItems: "center", gap: "5px" }}>
                         <Tag size={12} style={{ color: "var(--dove-gray)" }} />
                         <span>{offer.targetCategory}</span>
                       </div>
-                      <div style={{ display: "flex", alignItems: "center", gap: "5px", color: "var(--dove-gray)", fontSize: "13px" }}>
+                      <div className="type-body-sm" style={{ display: "flex", alignItems: "center", gap: "5px", color: "var(--dove-gray)" }}>
                         <Monitor size={12} style={{ color: "var(--dove-gray)" }} />
                         <span>{offer.targetSessionType}</span>
                       </div>
                     </div>
                   </td>
-                  <td style={{ maxWidth: "250px", fontSize: "14px", color: "var(--dove-gray)" }}>
+                  <td className="type-body" style={{ maxWidth: "250px", color: "var(--dove-gray)" }}>
                     {offer.description}
                   </td>
-                  <td style={{ fontSize: "14px" }}>{offer.dateCreated}</td>
-                  <td style={{ fontSize: "14px" }}>
+                  <td className="type-body">{offer.dateCreated}</td>
+                  <td className="type-body">
                     <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
                       <Clock size={14} style={{ color: "var(--dove-gray)" }} />
                       {offer.expiryDate}

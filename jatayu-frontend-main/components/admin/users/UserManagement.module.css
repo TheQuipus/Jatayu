@@ -24,12 +24,13 @@
 }
 
 .title {
-  font-family: var(--font-cinzel), serif;
-  font-size: 24px;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: var(--type-page-title-size);
+  font-weight: 600;
+  line-height: var(--type-h1-lh);
   color: var(--ink);
   margin: 0;
-  letter-spacing: -0.01em;
+  letter-spacing: var(--type-h1-ls);
 }
 
 .subtitle {
@@ -304,7 +305,7 @@
   white-space: nowrap;
   vertical-align: middle;
   padding: 10px 14px;
-  font-size: 12px;
+  font-size: var(--type-label-size);
   font-weight: 600;
   line-height: 1.25;
 }
@@ -322,7 +323,7 @@
   background: none;
   border: none;
   padding: 0;
-  font-size: 14px;
+  font-size: var(--type-label-size);
   font-weight: 600;
   line-height: 1.25;
   display: block;
@@ -331,7 +332,7 @@
 .table td {
   padding: 10px 14px;
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: var(--type-body-size);
   line-height: 1.35;
   color: var(--ink);
   border-bottom: 1px solid var(--mercury);

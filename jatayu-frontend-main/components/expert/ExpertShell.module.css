@@ -132,7 +132,7 @@
   padding: 10px 12px;
   border-radius: 8px;
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: var(--type-body-size);
   font-weight: 500;
   color: var(--scorpion);
   transition: background 0.2s ease, color 0.2s ease;
@@ -415,7 +415,7 @@
 
 .userName {
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: var(--type-body-size);
   font-weight: 600;
   line-height: 1.3;
   color: var(--ink);
@@ -426,7 +426,7 @@
 
 .userRole {
   font-family: var(--font-body);
-  font-size: 13px;
+  font-size: var(--type-body-sm-size);
   line-height: 1.3;
   color: var(--scorpion);
   white-space: nowrap;
@@ -711,13 +711,13 @@
     --seeker-space-md: clamp(14px, 1.111vw, 22px);
     --seeker-space-lg: clamp(20px, 1.667vw, 32px);
     --seeker-space-xl: clamp(26px, 2.222vw, 44px);
-    --seeker-text-xs: clamp(11px, 0.833vw, 16px);
-    --seeker-text-sm: clamp(12.5px, 0.903vw, 17.5px);
-    --seeker-text-base: clamp(13.5px, 0.972vw, 19px);
-    --seeker-text-md: clamp(14.5px, 1.042vw, 20px);
-    --seeker-text-lg: clamp(16px, 1.25vw, 24px);
-    --seeker-text-xl: clamp(20px, 1.528vw, 30px);
-    --seeker-text-2xl: clamp(26px, 2.222vw, 44px);
+    --seeker-text-xs: var(--type-caption-fluid);
+    --seeker-text-sm: var(--type-body-sm-fluid);
+    --seeker-text-base: var(--type-body-fluid);
+    --seeker-text-md: var(--type-lead-fluid);
+    --seeker-text-lg: var(--type-h3-fluid);
+    --seeker-text-xl: var(--type-h2-fluid);
+    --seeker-text-2xl: var(--type-h1-fluid);
     --seeker-text-hero: clamp(32px, 3.056vw, 60px);
     --seeker-icon-sm: clamp(16px, 1.25vw, 24px);
     --seeker-icon-md: clamp(20px, 1.528vw, 30px);
@@ -761,7 +761,7 @@
 
   .shell .navLabel {
     padding: var(--seeker-space-md) var(--seeker-space-sm) var(--seeker-space-xs);
-    font-size: clamp(10px, 0.7vw, 13px);
+    font-size: var(--type-micro-fluid);
   }
 
   .shell .navLink {
@@ -873,9 +873,9 @@
     --exp-m-gap: clamp(14px, 3vw, 24px);
     --exp-m-card-pad: clamp(14px, 3vw, 20px);
     --exp-m-card-gap: clamp(10px, 2.2vw, 16px);
-    --exp-m-title: clamp(22px, 5.2vw, 34px);
-    --exp-m-h2: clamp(16px, 3.2vw, 20px);
-    --exp-m-body: clamp(14px, 2.2vw, 15px);
+    --exp-m-title: var(--type-page-title-size);
+    --exp-m-h2: var(--type-section-title-size);
+    --exp-m-body: var(--type-page-subtitle-size);
     --exp-m-label: clamp(12px, 2vw, 13.5px);
     --exp-m-mono: clamp(10.5px, 1.8vw, 12px);
     --exp-m-btn-h: 44px;

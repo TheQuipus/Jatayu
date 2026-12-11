@@ -28,27 +28,30 @@
   background: rgba(229, 59, 23, 0.08);
   color: var(--orange, #E53B17);
   border: 1px solid rgba(229, 59, 23, 0.2);
-  font-size: 12px;
+  font-family: var(--font-body);
+  font-size: var(--type-label-size);
   font-weight: 600;
+  line-height: var(--type-label-lh);
   border-radius: 20px;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--type-label-ls);
   margin-bottom: 14px;
 }
 
 .title {
-  font-family: var(--font-sora, "Sora", sans-serif);
-  font-size: 38px;
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-size: var(--type-page-title-size);
+  font-weight: 600;
   color: var(--ink, #0B0D14);
-  letter-spacing: -0.02em;
-  line-height: 1.15;
+  letter-spacing: var(--type-h1-ls);
+  line-height: var(--type-h1-lh);
   margin: 0 0 10px 0;
 }
 
 .updated {
-  font-size: 14px;
-  font-family: var(--font-inter, "Inter", sans-serif);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-lh);
+  font-family: var(--font-body);
   color: var(--dove-gray, #686868);
   margin: 0;
 }
@@ -58,17 +61,18 @@
 }
 
 .sectionTitle {
-  font-family: var(--font-sora, "Sora", sans-serif);
-  font-size: 20px;
+  font-family: var(--font-display);
+  font-size: var(--type-section-title-size);
   font-weight: 600;
+  line-height: var(--type-h2-lh);
   color: var(--ink, #0B0D14);
-  letter-spacing: -0.01em;
+  letter-spacing: var(--type-h2-ls);
   margin: 0 0 12px 0;
 }
 
 .paragraph {
-  font-family: var(--font-inter, "Inter", sans-serif);
-  font-size: 15px;
+  font-family: var(--font-body);
+  font-size: var(--type-body-lg-size);
   line-height: 1.75;
   color: #3f424c;
   margin: 0 0 12px 0;
@@ -81,8 +85,8 @@
 }
 
 .listItem {
-  font-family: var(--font-inter, "Inter", sans-serif);
-  font-size: 15px;
+  font-family: var(--font-body);
+  font-size: var(--type-body-lg-size);
   line-height: 1.75;
   margin-bottom: 8px;
 }
@@ -95,8 +99,9 @@
   margin-top: 48px;
   padding-top: 24px;
   border-top: 1px solid rgba(0, 0, 0, 0.08);
-  font-family: var(--font-inter, "Inter", sans-serif);
-  font-size: 14px;
+  font-family: var(--font-body);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-lh);
   color: var(--dove-gray, #686868);
   text-align: center;
 }
@@ -121,13 +126,5 @@
   .contentWrapper {
     padding: 32px 20px;
     border-radius: 16px;
-  }
-
-  .title {
-    font-size: 28px;
-  }
-
-  .sectionTitle {
-    font-size: 18px;
   }
 }

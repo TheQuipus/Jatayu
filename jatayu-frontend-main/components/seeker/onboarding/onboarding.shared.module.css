@@ -127,9 +127,10 @@
   align-items: center;
   margin-bottom: 8px;
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--type-mono-size);
+  line-height: var(--type-mono-lh);
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: var(--type-mono-ls);
   color: rgba(255, 255, 255, 0.55);
 }
 
@@ -151,9 +152,9 @@
 .questionTitle {
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 36px;
-  line-height: 48px;
-  letter-spacing: -1.2px;
+  font-size: var(--type-h1-size);
+  line-height: var(--type-h1-lh);
+  letter-spacing: var(--type-h1-ls);
   color: var(--silver-chalice);
   width: 100%;
   text-align: left;
@@ -162,9 +163,9 @@
 
 .questionSubtitle {
   font-family: var(--font-body);
-  font-weight: 300;
-  font-size: 18px;
-  line-height: 28px;
+  font-weight: 400;
+  font-size: var(--type-lead-size);
+  line-height: var(--type-lead-lh);
   color: var(--silver-chalice);
   width: 100%;
   margin: 0 0 24px;
@@ -208,7 +209,7 @@
 
 .footerTip {
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: var(--type-body-size);
   line-height: 1.4;
   color: rgba(255, 255, 255, 0.85);
 }
@@ -217,7 +218,7 @@
   display: block;
   color: rgba(255, 255, 255, 0.45);
   margin-top: 1px;
-  font-size: 12px;
+  font-size: var(--type-helper-size);
 }
 
 .footerActions {
@@ -232,7 +233,7 @@
   cursor: pointer;
   font-family: var(--font-body);
   font-weight: 500;
-  font-size: 14px;
+  font-size: var(--type-input-size);
   line-height: 20px;
   text-transform: uppercase;
   color: #E53B17;

@@ -60,15 +60,14 @@ export default function HoldConfirmModal({
 
           {isBlacklisted && (
             <div
+              className="type-helper"
               style={{
                 margin: "0 0 12px 0",
                 padding: "10px 12px",
                 background: "rgba(245, 158, 11, 0.12)",
                 border: "1px solid rgba(245, 158, 11, 0.3)",
                 borderRadius: "6px",
-                fontSize: "12px",
                 color: "#92400e",
-                lineHeight: "1.4",
               }}
             >
               <strong>Notice:</strong> This profile is currently <strong>Blacklisted</strong>. Placing it on hold will lift the blacklist and restore the expert&apos;s ability to log in and update their profile.
@@ -83,7 +82,7 @@ export default function HoldConfirmModal({
                   const isReject = item.decision === "reject";
                   const statusLabel = isReject ? "Rejected" : "Needs Clarification";
                   return (
-                    <div key={item.sectionTitle} style={{ fontSize: "12px", lineHeight: "1.4" }}>
+                    <div key={item.sectionTitle} className="type-helper">
                       <strong style={{ color: isReject ? "#b91c1c" : "#b45309" }}>
                         {item.sectionTitle} ({statusLabel}):
                       </strong>
@@ -95,7 +94,7 @@ export default function HoldConfirmModal({
                 })}
               </div>
             ) : (
-              <p style={{ fontSize: "12px", color: "var(--scorpion)", margin: 0, fontStyle: "italic" }}>
+              <p className="type-helper" style={{ color: "var(--scorpion)", margin: 0, fontStyle: "italic" }}>
                 No sections have review issues.
               </p>
             )}
@@ -114,7 +113,7 @@ export default function HoldConfirmModal({
             </div>
           )}
 
-          <p style={{ marginTop: "16px", margin: "16px 0 0 0", fontSize: "12px", color: "var(--scorpion)", fontWeight: 500, display: "flex", alignItems: "center", gap: "6px" }}>
+          <p className="type-caption" style={{ margin: "16px 0 0 0", color: "var(--scorpion)", display: "flex", alignItems: "center", gap: "6px" }}>
             <span style={{ color: "#E53B17" }}>ℹ</span>
             <span>Note: These details will be shared with the expert in their application detail.</span>
           </p>

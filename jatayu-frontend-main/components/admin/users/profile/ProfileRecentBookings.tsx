@@ -65,17 +65,17 @@ export default function ProfileRecentBookings({
         {setActiveTab ? (
           <button
             type="button"
-            className={styles.viewAllLink}
+            className={`${styles.viewAllLink} type-action-link`}
             onClick={() => {
               if (onSelectBooking) onSelectBooking(null);
               setActiveTab("activity");
             }}
-            style={{ background: "none", border: "none", padding: 0, fontSize: "13px", fontWeight: 600, color: "var(--tango)", cursor: "pointer" }}
+            style={{ background: "none", border: "none", padding: 0, color: "var(--tango)", cursor: "pointer" }}
           >
             View all →
           </button>
         ) : (
-          <Link href="#" className={styles.viewAllLink} style={{ fontSize: "13px", fontWeight: 600, color: "var(--tango)", textDecoration: "none" }}>
+          <Link href="#" className={`${styles.viewAllLink} type-action-link`} style={{ color: "var(--tango)", textDecoration: "none" }}>
             View all →
           </Link>
         )}

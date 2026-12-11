@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { Plus, Check, LogOut } from "lucide-react";
 import PrimaryButton from "@/components/ui/PrimaryButton";
+import Typography from "@/components/ui/Typography";
 import {
   fetchSeekerProfileData,
   getStoredSeekerProfile,
@@ -125,9 +126,9 @@ export default function SeekerProfilePage() {
       <div className={`container ${styles.pageInner}`}>
         <header className={styles.pageHeader}>
           <div className={styles.headerTop}>
-            <h1 className={styles.pageTitle}>
+            <Typography as="h1" variant="pageTitle" className={styles.pageTitle}>
               Your <span className={styles.accentWord}>Profile</span>
-            </h1>
+            </Typography>
             <button
               onClick={handleLogout}
               className={styles.logoutBtn}
@@ -137,9 +138,9 @@ export default function SeekerProfilePage() {
               Logout
             </button>
           </div>
-          <p className={styles.pageSubtitle}>
+          <Typography as="p" variant="pageSubtitle" className={styles.pageSubtitle}>
             Manage your account settings, contact info, and preferences.
-          </p>
+          </Typography>
         </header>
 
         <div className={styles.card}>

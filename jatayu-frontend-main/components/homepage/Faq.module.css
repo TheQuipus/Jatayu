@@ -20,7 +20,7 @@
 }
 
 .faqLeft :global(.display) { 
-  font-size: 70px; 
+  font-size: var(--type-marketing-md-size);
 }
 
 .accLight {

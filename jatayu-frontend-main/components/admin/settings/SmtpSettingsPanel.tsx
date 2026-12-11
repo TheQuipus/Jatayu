@@ -132,7 +132,7 @@ export default function SmtpSettingsPanel({
                 <td style={{ fontWeight: 600, color: "var(--ink)" }}>{saved.host || "—"}</td>
                 <td>{saved.port || "587"}</td>
                 <td>
-                  <code style={{ fontSize: "12px", background: "var(--seashell)", padding: "2px 4px" }}>
+                  <code className="type-mono" style={{ background: "var(--seashell)", padding: "2px 4px" }}>
                     {saved.encryption.toUpperCase()}
                   </code>
                 </td>

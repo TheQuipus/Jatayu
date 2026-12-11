@@ -67,16 +67,17 @@
 
 .loadingTitle {
   font-family: var(--font-display);
-  font-size: 32px;
-  font-weight: 700;
-  line-height: 1.2;
+  font-size: var(--type-h1-size);
+  font-weight: 600;
+  line-height: var(--type-h1-lh);
+  letter-spacing: var(--type-h1-ls);
   color: var(--white);
   margin-bottom: 16px;
 }
 
 .loadingSubtitle {
   font-family: var(--font-body);
-  font-size: 16px;
+  font-size: var(--type-input-size);
   line-height: 1.5;
   color: rgba(255, 255, 255, 0.55);
   max-width: 440px;
@@ -96,7 +97,7 @@
   border: 1px solid rgba(52, 199, 89, 0.15);
   border-radius: 9999px;
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: var(--type-body-sm-size);
   font-weight: 500;
   line-height: 20px;
   color: #34C759;

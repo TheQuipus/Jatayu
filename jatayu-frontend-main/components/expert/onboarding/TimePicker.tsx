@@ -244,7 +244,7 @@ export default function TimePicker({
                   },
                   "& .MuiFormHelperText-root": {
                     fontFamily: "var(--font-body)",
-                    fontSize: "11px",
+                    fontSize: "var(--type-caption-size)",
                     fontWeight: 500,
                     color: "#e53b17 !important",
                     margin: "4px 0 0 0",

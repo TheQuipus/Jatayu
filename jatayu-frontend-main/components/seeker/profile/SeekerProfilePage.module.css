@@ -19,9 +19,6 @@
 }
 
 .pageTitle {
-  font-family: var(--font-cinzel), serif;
-  font-size: 32px;
-  font-weight: 700;
   color: var(--ink);
   margin: 0;
 }
@@ -31,7 +28,6 @@
 }
 
 .pageSubtitle {
-  font-size: 15px;
   color: var(--text-muted, #666);
   margin-top: 8px;
 }
@@ -45,7 +41,8 @@
   background: transparent;
   border: 1px solid var(--border-color, rgba(0, 0, 0, 0.12));
   color: var(--ink);
-  font-size: 13px;
+  font-family: var(--font-body);
+  font-size: var(--type-body-sm-size);
   font-weight: 500;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -225,14 +222,6 @@
     margin-bottom: var(--seeker-space-xl, 32px);
   }
 
-  .pageTitle {
-    font-size: var(--seeker-text-2xl, 32px);
-  }
-
-  .pageSubtitle {
-    font-size: var(--seeker-text-md, 15px);
-  }
-
   .logoutBtn {
     min-height: clamp(40px, 2.9vw, 52px);
     padding: var(--seeker-space-xs, 8px) var(--seeker-space-md, 16px);
@@ -299,10 +288,6 @@
   .headerTop {
     flex-wrap: wrap;
     gap: 12px;
-  }
-
-  .pageTitle {
-    font-size: clamp(24px, 5vw, 32px);
   }
 
   .logoutBtn {

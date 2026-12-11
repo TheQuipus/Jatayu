@@ -15,7 +15,7 @@
 }
 
 .blogHead :global(.display) { 
-  font-size: clamp(42px, 4.86vw, 70px); 
+  font-size: var(--type-marketing-md-size);
 }
 
 .blogRight { 
@@ -26,7 +26,7 @@
 
 .blogRight p { 
   font-family: var(--font-body); 
-  font-size: 16px; 
+  font-size: var(--type-body-lg-size);
   line-height: 1.4; 
   color: var(--dove-gray); 
   max-width: 420px; 

@@ -75,9 +75,10 @@
 .dropdownTitle {
   margin: 0;
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: var(--type-h3-size);
   font-weight: 600;
-  letter-spacing: -0.02em;
+  line-height: var(--type-h3-lh);
+  letter-spacing: var(--type-h3-ls);
   color: var(--ink);
 }
 
@@ -86,8 +87,9 @@
   border: none;
   background: transparent;
   font-family: var(--font-body);
-  font-size: 12px;
+  font-size: var(--type-caption-size);
   font-weight: 500;
+  line-height: var(--type-caption-lh);
   color: var(--scorpion);
   cursor: pointer;
   transition: color 0.2s ease;

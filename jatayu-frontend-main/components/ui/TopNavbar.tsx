@@ -63,7 +63,8 @@ export default function TopNavbar() {
   const pathname = usePathname();
   const router = useRouter();
 
-  const isExpertPage = pathname === "/expert" || pathname?.startsWith("/expert/");
+  const normalizedPathname = pathname?.replace(/\/$/, "") ?? "";
+  const isExpertPage = normalizedPathname === "/expert";
 
   const handleOurExpertsClick = () => {
     setIsOpen(false);

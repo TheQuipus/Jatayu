@@ -16,6 +16,7 @@ import {
   Users,
 } from "lucide-react";
 import PrimaryButton from "@/components/ui/PrimaryButton";
+import Typography from "@/components/ui/Typography";
 import ChamferCardBorder from "@/components/ui/ChamferCardBorder";
 import {
   getExpertDashboardSummary,
@@ -572,10 +573,10 @@ export default function ExpertDashboard() {
       <div className={`container ${styles.dashboardInner}`}>
         <header className={styles.welcomeBlock}>
           <div className={styles.welcomeText}>
-            <h1 className={styles.pageTitle}>
+            <Typography as="h1" variant="dashboardGreeting" className={styles.pageTitle}>
               {profile.greeting},{" "}
               <span className={styles.accentWord}>{firstName}</span>
-            </h1>
+            </Typography>
           </div>
         </header>
 
@@ -807,8 +808,8 @@ export default function ExpertDashboard() {
         <div className={styles.bottomGrid}>
           <section className={styles.contentSection} id="sessions">
             <div className={styles.sectionHeaderRow}>
-              <h2 className={styles.sectionTitle}>Recent Sessions</h2>
-              <Link href="/expert/requests/" className={styles.viewAllLink}>
+              <Typography as="h2" variant="sectionTitle" className={styles.sectionTitle}>Recent Sessions</Typography>
+              <Link href="/expert/requests/" className={`type-action-link ${styles.viewAllLink}`}>
                 View All
               </Link>
             </div>
@@ -881,8 +882,8 @@ export default function ExpertDashboard() {
 
           <section className={styles.contentSection} id="reviews">
             <div className={styles.sectionHeaderRow}>
-              <h2 className={styles.sectionTitle}>Recent Reviews</h2>
-              <Link href="/expert/reviews/#client-testimonials" className={styles.viewAllLink}>
+              <Typography as="h2" variant="sectionTitle" className={styles.sectionTitle}>Recent Reviews</Typography>
+              <Link href="/expert/reviews/#client-testimonials" className={`type-action-link ${styles.viewAllLink}`}>
                 View All
               </Link>
             </div>

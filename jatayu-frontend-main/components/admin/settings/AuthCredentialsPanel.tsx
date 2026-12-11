@@ -311,7 +311,7 @@ export default function AuthCredentialsPanel({
                   <tr key={config.key}>
                     <td style={{ fontWeight: 600, color: "var(--ink)" }}>{config.label}</td>
                     <td>{item?.clientId ? `${item.clientId.slice(0, 16)}...` : "—"}</td>
-                    <td style={{ fontSize: "12px", color: "var(--dove-gray)" }}>
+                    <td className="type-helper" style={{ color: "var(--dove-gray)" }}>
                       {config.key === "google" ? "Not required" : (item?.redirectUri || config.defaultRedirect)}
                     </td>
                     <td>
@@ -325,7 +325,7 @@ export default function AuthCredentialsPanel({
                           {item?.enableCalendar ? "Active" : "Disabled"}
                         </span>
                       ) : (
-                        <span style={{ color: "var(--silver-chalice)", fontSize: "12px" }}>N/A</span>
+                        <span className="type-caption" style={{ color: "var(--silver-chalice)" }}>N/A</span>
                       )}
                     </td>
                   </tr>

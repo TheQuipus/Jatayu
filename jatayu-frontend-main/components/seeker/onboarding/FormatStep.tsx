@@ -111,7 +111,7 @@ export default function FormatStep({
                         <IconComponent className={cards.optionIcon} />
                       </div>
                       <div className={cards.optionInfo}>
-                        <h3 className={cards.optionTitle}>{fmt.title}</h3>
+                        <h2 className={cards.optionTitle}>{fmt.title}</h2>
                         <p className={cards.optionDesc}>{fmt.desc}</p>
                       </div>
                     </div>

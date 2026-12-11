@@ -763,7 +763,7 @@ export default function CredentialsStep({
       </div>
 
       {(certificateUploadError || validationError) && (
-        <p role="alert" style={{ color: "var(--pomegranate)", textAlign: "center", margin: "12px 24px 0 24px", fontSize: "14px", fontWeight: 500 }}>
+        <p role="alert" className="type-error" style={{ color: "var(--pomegranate)", textAlign: "center", margin: "12px 24px 0 24px" }}>
           {certificateUploadError || validationError}
         </p>
       )}

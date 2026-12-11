@@ -66,9 +66,9 @@
   margin: 0 0 6px;
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: clamp(24px, 3.5vw, 32px);
-  line-height: 1.2;
-  letter-spacing: -0.02em;
+  font-size: var(--type-page-title-size);
+  line-height: var(--type-h1-lh);
+  letter-spacing: var(--type-h1-ls);
   color: var(--scorpion, #555);
 }
 
@@ -82,8 +82,8 @@
 .pageSubtitle {
   margin: 0;
   font-family: var(--font-body);
-  font-size: 14px;
-  line-height: 1.45;
+  font-size: var(--type-page-subtitle-size);
+  line-height: var(--type-page-subtitle-lh);
   color: var(--dove-gray, #666);
 }
 

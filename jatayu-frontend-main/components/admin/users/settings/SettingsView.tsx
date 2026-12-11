@@ -242,7 +242,7 @@ export default function SettingsView() {
                     <div className={styles.settingLabel}>Active Sessions</div>
                     <div className={styles.settingDesc}>Devices currently logged into your account</div>
                   </div>
-                  <button type="button" style={{ background: "none", border: "none", color: "#dc2626", fontSize: "12px", fontWeight: 700, cursor: "pointer" }}>
+                  <button type="button" className="type-caption" style={{ background: "none", border: "none", color: "#dc2626", fontWeight: 700, cursor: "pointer" }}>
                     Logout All
                   </button>
                 </div>
@@ -267,7 +267,7 @@ export default function SettingsView() {
                         <div className={styles.sessionSub}>2 days ago</div>
                       </div>
                     </div>
-                    <button type="button" style={{ background: "none", border: "none", color: "#dc2626", fontSize: "11px", fontWeight: 600, cursor: "pointer" }}>
+                    <button type="button" className="type-caption" style={{ background: "none", border: "none", color: "#dc2626", fontWeight: 600, cursor: "pointer" }}>
                       Remove
                     </button>
                   </div>

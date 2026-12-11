@@ -787,7 +787,7 @@ export default function AdminSupportDetail({ ticketId }: AdminSupportDetailProps
                   <span>This ticket is closed. Reopen it to reply.</span>
                 </div>
                 {ticket.closedAt && (
-                  <span style={{ fontSize: 13 }}>
+                  <span className="type-body-sm">
                     Closed on {formatFullDateTime(ticket.closedAt)}
                   </span>
                 )}

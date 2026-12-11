@@ -30,9 +30,6 @@
 
 .title {
   margin: 0;
-  font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 600;
   color: var(--ink);
 }
 
@@ -56,7 +53,6 @@
 
 .subtitle {
   margin: 0 0 18px;
-  font-size: 14px;
   color: var(--dove-gray);
 }
 
@@ -73,7 +69,7 @@
   border-radius: 8px;
   background: var(--seashell);
   font-family: var(--font-mono);
-  font-size: 13px;
+  font-size: var(--type-body-sm-size);
   font-weight: 500;
   color: var(--ink);
   cursor: pointer;

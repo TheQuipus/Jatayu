@@ -12,7 +12,7 @@
 
 .benefitsTitle { 
   grid-column: 2 / span 2;
-  font-size: clamp(48px, 6.95vw, 100px); 
+  font-size: var(--type-marketing-xl-size);
   line-height: .92; 
 }
 
@@ -51,7 +51,7 @@
   width: 100%;
   margin-top: 40px;
   font-family: var(--font-body); 
-  font-size: 16px; 
+  font-size: var(--type-body-lg-size);
   line-height: 1.4; 
   color: var(--fold-muted);
 }

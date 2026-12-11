@@ -116,7 +116,7 @@ export default function ReviewStep({
 
         <div className={styles.reviewBlockCard} style={{ marginBottom: "20px" }}>
           <div className={styles.reviewBlockHeader} style={{ marginBottom: "20px" }}>
-            <h4 className={styles.reviewBlockTitle}>Your Profile</h4>
+            <h2 className={styles.reviewBlockTitle}>Your Profile</h2>
           </div>
 
           <div className={styles.reviewIdentityColumns}>
@@ -133,10 +133,10 @@ export default function ReviewStep({
               </div>
             </div>
             <div className={`${detailStyles.centerCol} ${styles.reviewCenterCol}`}>
-              <h1 className={`display ${detailStyles.displayName}`} style={{ textAlign: "left" }}>
+              <h3 className={`type-h2 ${styles.reviewProfileName}`} style={{ textAlign: "left" }}>
                 <span>{firstName}</span>
                 <span className="t-muted"> {lastName}</span>
-              </h1>
+              </h3>
 
               <p className={detailStyles.roleSub} style={{ textAlign: "left" }}>{categoryLabel || "Domain not selected"}</p>
 
@@ -185,7 +185,7 @@ export default function ReviewStep({
         <div className={styles.reviewSplitRow} style={{ marginBottom: "20px" }}>
           <div className={styles.reviewBlockCard}>
             <div className={styles.reviewBlockHeader}>
-              <h4 className={styles.reviewBlockTitle}>Guidance Overview</h4>
+              <h2 className={styles.reviewBlockTitle}>Guidance Overview</h2>
             </div>
 
             <div className={styles.reviewBlockContent}>

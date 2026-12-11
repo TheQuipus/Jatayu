@@ -48,11 +48,108 @@
   --font-body: var(--font-inter);
   --font-num: var(--font-roboto);
 
+  /* global typography scale tokens */
+  --type-display-size: 48px;
+  --type-display-lh: 1.05;
+  --type-display-ls: -0.05em;
+
+  --type-h1-size: 36px;
+  --type-h1-lh: 1.25;
+  --type-h1-ls: -0.03em;
+
+  --type-h2-size: 24px;
+  --type-h2-lh: 1.25;
+  --type-h2-ls: -0.02em;
+
+  --type-h3-size: 16px;
+  --type-h3-lh: 1.35;
+  --type-h3-ls: -0.01em;
+
+  --type-h4-size: 14px;
+  --type-h4-lh: 1.35;
+  --type-h4-ls: -0.01em;
+
+  --type-lead-size: 18px;
+  --type-lead-lh: 1.5;
+
+  --type-body-lg-size: 16px;
+  --type-body-lg-lh: 1.55;
+
+  --type-body-size: 14px;
+  --type-body-lh: 1.5;
+
+  --type-body-sm-size: 13px;
+  --type-body-sm-lh: 1.45;
+
+  --type-label-size: 12px;
+  --type-label-lh: 1.35;
+  --type-label-ls: 0.03em;
+
+  --type-input-size: 16px;
+  --type-input-lh: 1.5;
+
+  --type-button-size: 14px;
+  --type-button-lh: 1.2;
+
+  --type-caption-size: 12px;
+  --type-caption-lh: 1.35;
+
+  --type-helper-size: 12px;
+  --type-helper-lh: 1.4;
+
+  --type-error-size: 12px;
+  --type-error-lh: 1.35;
+
+  --type-mono-size: 12px;
+  --type-mono-lh: 1.35;
+  --type-mono-ls: 0.04em;
+
+  --type-numeric-size: 14px;
+  --type-numeric-lh: 1.3;
+  --type-numeric-ls: -0.01em;
+
+  --type-metric-size: 24px;
+  --type-metric-lh: 1.2;
+  --type-metric-ls: 0.06em;
+
+  /* shared desktop fluid typography scale (>=1024px) */
+  --type-h1-fluid: clamp(28px, 2.639vw, 48px);
+  --type-h2-fluid: clamp(20px, 1.667vw, 32px);
+  --type-h3-fluid: clamp(16px, 1.25vw, 24px);
+  --type-lead-fluid: clamp(15px, 1.042vw, 20px);
+  --type-body-fluid: clamp(13.5px, 0.972vw, 19px);
+  --type-body-sm-fluid: clamp(12.5px, 0.903vw, 17.5px);
+  --type-caption-fluid: clamp(12px, 0.833vw, 16px);
+  --type-micro-fluid: clamp(10px, 0.7vw, 13px);
+  --type-marketing-xl-size: clamp(48px, 6.95vw, 100px);
+  --type-marketing-xl-lh: 1;
+  --type-marketing-xl-ls: -0.04em;
+  --type-marketing-md-size: clamp(42px, 4.86vw, 70px);
+  --type-marketing-md-lh: 1;
+  --type-marketing-md-ls: -0.05em;
+
+  /* Layer 3: centralized responsive semantic tokens (desktop >=1024px default) */
+  --type-page-title-size: var(--type-h1-fluid);
+  --type-page-subtitle-size: var(--type-lead-fluid);
+  --type-section-title-size: var(--type-h2-fluid);
+  --type-card-title-size: var(--type-h3-fluid);
+  --type-action-link-size: var(--type-caption-fluid);
+
   --maxw: 1440px;
   --pad: 24px;
   --grid-col: 348px;
   --grid-cols: 4;
   --grid-content: calc(var(--grid-col) * var(--grid-cols));
+}
+
+@media (max-width: 1023px) {
+  :root {
+    --type-page-title-size: clamp(24px, 5vw, 36px);
+    --type-page-subtitle-size: clamp(15px, 2.2vw, 18px);
+    --type-section-title-size: clamp(18px, 3.2vw, 22px);
+    --type-card-title-size: 16px;
+    --type-action-link-size: 12px;
+  }
 }
 
 @media (min-width: 1441px) {
@@ -194,6 +291,217 @@ main {
   font-size: 70px;
   line-height: 0.98;
   letter-spacing: -0.05em;
+  text-transform: uppercase;
+}
+
+.type-display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--type-display-size);
+  line-height: var(--type-display-lh);
+  letter-spacing: var(--type-display-ls);
+  text-transform: uppercase;
+}
+
+.type-h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--type-h1-size);
+  line-height: var(--type-h1-lh);
+  letter-spacing: var(--type-h1-ls);
+}
+
+.type-h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--type-h2-size);
+  line-height: var(--type-h2-lh);
+  letter-spacing: var(--type-h2-ls);
+}
+
+.type-h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--type-h3-size);
+  line-height: var(--type-h3-lh);
+  letter-spacing: var(--type-h3-ls);
+}
+
+.type-h4 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--type-h4-size);
+  line-height: var(--type-h4-lh);
+  letter-spacing: var(--type-h4-ls);
+}
+
+.type-lead {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: var(--type-lead-size);
+  line-height: var(--type-lead-lh);
+}
+
+.type-body-lg {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: var(--type-body-lg-size);
+  line-height: var(--type-body-lg-lh);
+}
+
+.type-body {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-lh);
+}
+
+.type-body-sm {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: var(--type-body-sm-size);
+  line-height: var(--type-body-sm-lh);
+}
+
+.type-label {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: var(--type-label-size);
+  line-height: var(--type-label-lh);
+  letter-spacing: var(--type-label-ls);
+  text-transform: uppercase;
+}
+
+.type-input {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: var(--type-input-size);
+  line-height: var(--type-input-lh);
+}
+
+.type-button {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: var(--type-button-size);
+  line-height: var(--type-button-lh);
+}
+
+.type-navigation {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: var(--type-body-size);
+  line-height: 1.35;
+}
+
+.type-caption {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-lh);
+}
+
+.type-helper {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: var(--type-helper-size);
+  line-height: var(--type-helper-lh);
+}
+
+.type-error {
+  font-family: var(--font-body);
+  font-weight: 500;
+  font-size: var(--type-error-size);
+  line-height: var(--type-error-lh);
+}
+
+.type-mono {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: var(--type-mono-size);
+  line-height: var(--type-mono-lh);
+  letter-spacing: var(--type-mono-ls);
+}
+
+.type-numeric {
+  font-family: var(--font-num);
+  font-weight: 600;
+  font-size: var(--type-numeric-size);
+  line-height: var(--type-numeric-lh);
+  letter-spacing: var(--type-numeric-ls);
+}
+
+.type-metric {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: var(--type-metric-size);
+  line-height: var(--type-metric-lh);
+  letter-spacing: var(--type-metric-ls);
+}
+
+/* Layer 3: responsive semantic typography classes */
+.type-page-title,
+.type-dashboard-greeting {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--type-page-title-size);
+  line-height: var(--type-h1-lh);
+  letter-spacing: var(--type-h1-ls);
+}
+
+.type-page-subtitle {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: var(--type-page-subtitle-size);
+  line-height: var(--type-lead-lh);
+}
+
+.type-section-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--type-section-title-size);
+  line-height: var(--type-h2-lh);
+  letter-spacing: var(--type-h2-ls);
+}
+
+.type-card-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--type-card-title-size);
+  line-height: var(--type-h3-lh);
+  letter-spacing: var(--type-h3-ls);
+}
+
+.type-modal-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--type-h2-size);
+  line-height: var(--type-h2-lh);
+  letter-spacing: var(--type-h2-ls);
+}
+
+.type-action-link {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: var(--type-action-link-size);
+  line-height: var(--type-mono-lh);
+  letter-spacing: var(--type-mono-ls);
+}
+
+.type-marketing-xl {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--type-marketing-xl-size);
+  line-height: var(--type-marketing-xl-lh);
+  letter-spacing: var(--type-marketing-xl-ls);
+  text-transform: uppercase;
+}
+
+.type-marketing-md {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--type-marketing-md-size);
+  line-height: var(--type-marketing-md-lh);
+  letter-spacing: var(--type-marketing-md-ls);
   text-transform: uppercase;
 }
 

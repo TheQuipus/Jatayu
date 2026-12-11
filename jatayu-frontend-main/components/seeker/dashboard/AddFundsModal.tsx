@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import PrimaryButton from "@/components/ui/PrimaryButton";
+import Typography from "@/components/ui/Typography";
 import { openRazorpayCheckout } from "@/lib/razorpay";
 import {
   createWalletTopupOrder,
@@ -105,9 +106,9 @@ export default function AddFundsModal({
     >
       <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
         <div className={styles.header}>
-          <h2 id="add-funds-title" className={styles.title}>
+          <Typography as="h2" id="add-funds-title" variant="modalTitle" className={styles.title}>
             Add Funds to Wallet
-          </h2>
+          </Typography>
           <button
             type="button"
             className={styles.closeBtn}
@@ -119,10 +120,10 @@ export default function AddFundsModal({
           </button>
         </div>
 
-        <p className={styles.subtitle}>
+        <Typography as="p" variant="body" className={styles.subtitle}>
           Current balance: <strong>₹{currentBalance.toLocaleString("en-IN")}</strong>. Credits apply
           automatically at checkout.
-        </p>
+        </Typography>
 
         <div className={styles.presets}>
           {PRESET_AMOUNTS.map((preset) => (

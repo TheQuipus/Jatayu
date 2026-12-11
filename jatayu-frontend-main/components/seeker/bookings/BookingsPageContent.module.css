@@ -21,7 +21,7 @@
   background: transparent;
   color: var(--dove-gray);
   font-family: var(--font-body);
-  font-size: 14px;
+  font-size: var(--type-button-size);
   font-weight: 600;
   cursor: pointer;
   transition: color 0.2s ease;

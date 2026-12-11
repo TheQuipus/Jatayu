@@ -75,7 +75,7 @@ export default function RejectConfirmModal({
                   const isReject = item.decision === "reject";
                   const statusLabel = isReject ? "Rejected" : "Needs Clarification";
                   return (
-                    <div key={item.sectionTitle} style={{ fontSize: "12px", lineHeight: "1.4" }}>
+                    <div key={item.sectionTitle} className="type-helper">
                       <strong style={{ color: isReject ? "#b91c1c" : "#b45309" }}>
                         {item.sectionTitle} ({statusLabel}):
                       </strong>
@@ -87,7 +87,7 @@ export default function RejectConfirmModal({
                 })}
               </div>
             ) : (
-              <p style={{ fontSize: "12px", color: "var(--scorpion)", margin: 0, fontStyle: "italic" }}>
+              <p className="type-helper" style={{ color: "var(--scorpion)", margin: 0, fontStyle: "italic" }}>
                 No sections have review issues.
               </p>
             )}
@@ -108,7 +108,7 @@ export default function RejectConfirmModal({
                 required
               />
               {errorMsg && (
-                <p style={{ color: "#ef4444", fontSize: "12px", margin: "4px 0 0 0" }}>
+                <p className="type-error" style={{ color: "#ef4444", margin: "4px 0 0 0" }}>
                   {errorMsg}
                 </p>
               )}
