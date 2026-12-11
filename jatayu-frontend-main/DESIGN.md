@@ -48,8 +48,7 @@ Jatayu embodies an **authoritative, high-performance, editorial-cyberpunk aesthe
 ### 3.1 Design System Overview
 - **Purpose:** Establish a single source of truth for typography across `jatayu-frontend-main` using layered CSS tokens, centralized responsive rules, utility classes, and a polymorphic React primitive.
 - **Current Implementation Scope:**
-  - **Implemented:** Global foundation, semantic, and responsive tokens in `app/globals.css`; reusable `<Typography>` primitive in `components/ui/Typography.tsx`; standardized typography across **Seeker**, **Expert**, and **Admin Panel** (shell, dashboard, applications, review, approval/rejection, sessions/disputes, support, settings, and user management).
-  - **Planned (Not Yet Migrated):** **Landing / Public Website** (excluding shared Seeker/Expert/Admin components).
+  - **Implemented:** Global foundation, semantic, and responsive tokens in `app/globals.css`; reusable `<Typography>` primitive in `components/ui/Typography.tsx`; standardized typography across **Landing / Public Website**, **Seeker**, **Expert**, and **Admin Panel**.
 - **Core Principles:** Single source of truth; separation of semantic HTML (`as` prop) from visual styling (`variant` prop); larger-valid-size rule for cross-section parity; contextual styling (color, alignment, margin, truncation) kept in CSS Modules.
 
 ### 3.2 Four-Layer Typography Architecture
@@ -75,29 +74,32 @@ flowchart TD
 > **Note:** Weights `300`, `650`, and `900`, as well as unimported fonts (`Geist`, `Cinzel`, `Space Mono`, `Arial`), are not loaded and must not be used.
 
 ### 3.4 Foundation Typography Tokens (`app/globals.css`)
-- **Display:** `--type-display-size: 48px`, `--type-display-lh: 1.05`, `--type-display-ls: -0.05em`
-- **Static Headings:** `--type-h1-*` (`36px` / `1.25` / `-0.03em`), `--type-h2-*` (`22px` / `1.25` / `-0.02em`), `--type-h3-*` (`16px` / `1.35` / `-0.01em`), `--type-h4-*` (`14px` / `1.35` / `-0.01em`)
-- **Body & UI:** `--type-lead-*` (`18px` / `1.5`), `--type-body-*` (`14px` / `1.5`), `--type-body-sm-*` (`13px` / `1.45`), `--type-label-*` (`12px` / `1.35` / `0.03em` / `uppercase`), `--type-input-*` (`16px` / `1.5`), `--type-button-*` (`14px` / `1.2`), `--type-caption-*` (`12px` / `1.35`), `--type-helper-*` (`12px` / `1.4`), `--type-error-*` (`12px` / `1.35`), `--type-mono-*` (`12px` / `1.35` / `0.04em`), `--type-numeric-*` (`14px` / `1.3` / `-0.01em`), `--type-metric-*` (`24px` / `1.2` / `0.06em`)
-- **Desktop Fluid Scale (`>=1024px`):** `--type-h1-fluid`, `--type-h2-fluid`, `--type-h3-fluid`, `--type-lead-fluid`, `--type-body-fluid`, `--type-body-sm-fluid`, `--type-caption-fluid`, `--type-micro-fluid`
+- **Display & Marketing:** `--type-display-size: 48px` (`1.05` / `-0.05em`), `--type-marketing-xl-size: clamp(48px, 6.95vw, 100px)` (`1` / `-0.04em`), `--type-marketing-md-size: clamp(42px, 4.86vw, 70px)` (`1` / `-0.05em`)
+- **Static Headings:** `--type-h1-*` (`36px` / `1.25` / `-0.03em`), `--type-h2-*` (`24px` / `1.25` / `-0.02em`), `--type-h3-*` (`16px` / `1.35` / `-0.01em`), `--type-h4-*` (`14px` / `1.35` / `-0.01em`)
+- **Body & UI:** `--type-lead-*` (`18px` / `1.5`), `--type-body-lg-*` (`16px` / `1.55`), `--type-body-*` (`14px` / `1.5`), `--type-body-sm-*` (`13px` / `1.45`), `--type-label-*` (`12px` / `1.35` / `0.03em` / `uppercase`), `--type-input-*` (`16px` / `1.5`), `--type-button-*` (`14px` / `1.2`), `--type-caption-*` (`12px` / `1.35`), `--type-helper-*` (`12px` / `1.4`), `--type-error-*` (`12px` / `1.35`), `--type-mono-*` (`12px` / `1.35` / `0.04em`), `--type-numeric-*` (`14px` / `1.3` / `-0.01em`), `--type-metric-*` (`24px` / `1.2` / `0.06em`)
+- **Desktop Fluid Scale (`>=1024px`):** `--type-h1-fluid: clamp(28px, 2.639vw, 48px)`, `--type-h2-fluid: clamp(20px, 1.667vw, 32px)`, `--type-h3-fluid`, `--type-lead-fluid`, `--type-body-fluid`, `--type-body-sm-fluid`, `--type-caption-fluid`, `--type-micro-fluid`
 
-### 3.5 Semantic Typography Variants (25 Variants)
+### 3.5 Semantic Typography Variants (28 Variants)
 
 | Variant | `.type-*` Class | Purpose | Font Family | Font Size (Desktop / `<=1023px`) | Weight | Line Height | Letter Spacing |
 |---|---|---|---|---|---|---|---|
 | `display` | `.type-display` | Auth/hero display | `--font-display` | `48px` (static) | `600` | `1.05` | `-0.05em` (`uppercase`) |
-| `dashboardGreeting` | `.type-dashboard-greeting` | Dashboard H1 greeting | `--font-display` | `clamp(28px, 2.5vw, 48px)` / `clamp(24px, 5vw, 36px)` | `600` | `1.25` | `-0.03em` |
-| `pageTitle` | `.type-page-title` | App page H1 | `--font-display` | `clamp(28px, 2.5vw, 48px)` / `clamp(24px, 5vw, 36px)` | `600` | `1.25` | `-0.03em` |
+| `marketingXl` | `.type-marketing-xl` | Landing XL section display | `--font-display` | `clamp(48px, 6.95vw, 100px)` | `600` | `1` | `-0.04em` (`uppercase`) |
+| `marketingMd` | `.type-marketing-md` | Landing MD section display | `--font-display` | `clamp(42px, 4.86vw, 70px)` | `600` | `1` | `-0.05em` (`uppercase`) |
+| `dashboardGreeting` | `.type-dashboard-greeting` | Dashboard H1 greeting | `--font-display` | `clamp(28px, 2.639vw, 48px)` / `clamp(24px, 5vw, 36px)` | `600` | `1.25` | `-0.03em` |
+| `pageTitle` | `.type-page-title` | App/legal page H1 | `--font-display` | `clamp(28px, 2.639vw, 48px)` / `clamp(24px, 5vw, 36px)` | `600` | `1.25` | `-0.03em` |
 | `pageSubtitle` | `.type-page-subtitle` | App page subtitle | `--font-body` | `clamp(15px, 1.042vw, 20px)` / `clamp(15px, 2.2vw, 18px)` | `400` | `1.5` | `0` |
-| `sectionTitle` | `.type-section-title` | Dashboard/page H2 | `--font-display` | `clamp(20px, 1.528vw, 30px)` / `clamp(18px, 3.2vw, 22px)` | `600` | `1.25` | `-0.02em` |
+| `sectionTitle` | `.type-section-title` | Dashboard/page H2 | `--font-display` | `clamp(20px, 1.667vw, 32px)` / `clamp(18px, 3.2vw, 22px)` | `600` | `1.25` | `-0.02em` |
 | `cardTitle` | `.type-card-title` | Card / compact H3 | `--font-display` | `clamp(16px, 1.25vw, 24px)` / `16px` | `600` | `1.35` | `-0.01em` |
-| `modalTitle` | `.type-modal-title` | Modal H2 | `--font-display` | `22px` (static) | `600` | `1.25` | `-0.02em` |
+| `modalTitle` | `.type-modal-title` | Modal H2 | `--font-display` | `24px` (static) | `600` | `1.25` | `-0.02em` |
 | `actionLink` | `.type-action-link` | "See all" / "View all" | `--font-mono` | `clamp(12px, 0.833vw, 16px)` / `12px` | `500` | `1.35` | `0.04em` |
 | `h1` | `.type-h1` | Static H1 (onboarding) | `--font-display` | `36px` | `600` | `1.25` | `-0.03em` |
-| `h2` | `.type-h2` | Static H2 | `--font-display` | `22px` | `600` | `1.25` | `-0.02em` |
+| `h2` | `.type-h2` | Static H2 | `--font-display` | `24px` | `600` | `1.25` | `-0.02em` |
 | `h3` | `.type-h3` | Static H3 | `--font-display` | `16px` | `600` | `1.35` | `-0.01em` |
 | `h4` | `.type-h4` | Static H4 | `--font-display` | `14px` | `600` | `1.35` | `-0.01em` |
 | `lead` | `.type-lead` | Onboarding lead copy | `--font-body` | `18px` | `400` | `1.5` | `0` |
-| `body` | `.type-body` | Primary body copy | `--font-body` | `14px` | `400` | `1.5` | `0` |
+| `bodyLg` | `.type-body-lg` | Editorial / Landing body | `--font-body` | `16px` | `400` | `1.55` | `0` |
+| `body` | `.type-body` | Primary app body copy | `--font-body` | `14px` | `400` | `1.5` | `0` |
 | `bodySm` | `.type-body-sm` | Secondary body copy | `--font-body` | `13px` | `400` | `1.45` | `0` |
 | `navigation` | `.type-navigation` | Sidebar/nav links | `--font-body` | `14px` | `500` | `1.35` | `0` |
 | `label` | `.type-label` | Form labels | `--font-body` | `12px` (`uppercase`) | `600` | `1.35` | `0.03em` |
@@ -115,9 +117,9 @@ Breakpoints in `app/globals.css`: Desktop default (`>= 1024px`) and Tablet/Mobil
 
 | Role | 1920px | 1440px | 1152px | 1024px | 1023px | 768px | 480px | 375px |
 |---|---|---|---|---|---|---|---|---|
-| `pageTitle` / `dashboardGreeting` | `48px` | `36px` | `28.8px` | `28px` | `36px` | `36px` | `24px` | `24px` |
+| `pageTitle` / `dashboardGreeting` | `48px` | `38px` | `30.4px` | `28px` | `36px` | `36px` | `24px` | `24px` |
 | `pageSubtitle` | `20px` | `15px` | `15px` | `15px` | `18px` | `16.9px` | `15px` | `15px` |
-| `sectionTitle` | `29.3px` | `22px` | `20px` | `20px` | `22px` | `22px` | `18px` | `18px` |
+| `sectionTitle` | `32px` | `24px` | `20px` | `20px` | `22px` | `22px` | `18px` | `18px` |
 | `cardTitle` | `24px` | `18px` | `16px` | `16px` | `16px` | `16px` | `16px` | `16px` |
 | `actionLink` | `16px` | `12px` | `12px` | `12px` | `12px` | `12px` | `12px` | `12px` |
 
