@@ -21,7 +21,7 @@
   grid-column: 2 / 5;
   justify-self: start;
   margin: 0;
-  font-size: clamp(48px, 6.95vw, 100px);
+  font-size: var(--type-marketing-xl-size);
   line-height: 0.92;
   letter-spacing: -0.06em;
 }
@@ -50,7 +50,7 @@
 
 .workflowDesc {
   font-family: var(--font-body);
-  font-size: 16px;
+  font-size: var(--type-body-lg-size);
   line-height: 1.35;
   letter-spacing: -0.03em;
   color: var(--silver-chalice);

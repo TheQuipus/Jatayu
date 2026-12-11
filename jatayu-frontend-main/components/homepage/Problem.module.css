@@ -71,7 +71,7 @@
 
 .problemDesc {
   font-family: var(--font-body);
-  font-size: 18px;
+  font-size: var(--type-lead-size);
   line-height: 1.4;
   color: var(--fold-muted);
   max-width: 80%;
