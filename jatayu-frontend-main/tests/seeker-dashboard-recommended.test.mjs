@@ -62,11 +62,24 @@ function renderSection(props) {
     return { type: "LinkStub", props: p };
   };
 
+  const typographyMod = loadTsModule("components/ui/Typography.tsx", {
+    react: {
+      createElement: (type, p, ...children) => ({
+        type,
+        props: {
+          ...(p || {}),
+          children: children.length === 1 ? children[0] : children,
+        },
+      }),
+    },
+  });
+
   const mod = loadTsModule("components/seeker/dashboard/RecommendedExpertsSection.tsx", {
     "react/jsx-runtime": { jsx, jsxs: jsx },
     "next/link": { default: LinkStub },
     "@/components/ui/ExpertCard": { default: ExpertCardStub },
     "@/components/ui/Spinner": { default: SpinnerStub },
+    "@/components/ui/Typography": typographyMod,
     "./SeekerDashboard.module.css": {
       default: {
         contentSection: "contentSection",
