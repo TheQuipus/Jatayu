@@ -13,6 +13,7 @@ export type TypographyVariant =
   | "h3"
   | "h4"
   | "lead"
+  | "bodyLg"
   | "body"
   | "bodySm"
   | "navigation"
@@ -25,7 +26,9 @@ export type TypographyVariant =
   | "mono"
   | "numeric"
   | "metric"
-  | "actionLink";
+  | "actionLink"
+  | "marketingXl"
+  | "marketingMd";
 
 const VARIANT_CLASS_MAP: Record<TypographyVariant, string> = {
   display: "type-display",
@@ -40,6 +43,7 @@ const VARIANT_CLASS_MAP: Record<TypographyVariant, string> = {
   h3: "type-h3",
   h4: "type-h4",
   lead: "type-lead",
+  bodyLg: "type-body-lg",
   body: "type-body",
   bodySm: "type-body-sm",
   navigation: "type-navigation",
@@ -53,6 +57,8 @@ const VARIANT_CLASS_MAP: Record<TypographyVariant, string> = {
   numeric: "type-numeric",
   metric: "type-metric",
   actionLink: "type-action-link",
+  marketingXl: "type-marketing-xl",
+  marketingMd: "type-marketing-md",
 };
 
 const DEFAULT_ELEMENT_MAP: Record<TypographyVariant, ElementType> = {
@@ -68,6 +74,7 @@ const DEFAULT_ELEMENT_MAP: Record<TypographyVariant, ElementType> = {
   h3: "h3",
   h4: "h4",
   lead: "p",
+  bodyLg: "p",
   body: "p",
   bodySm: "p",
   navigation: "span",
@@ -81,6 +88,8 @@ const DEFAULT_ELEMENT_MAP: Record<TypographyVariant, ElementType> = {
   numeric: "span",
   metric: "span",
   actionLink: "span",
+  marketingXl: "h2",
+  marketingMd: "h2",
 };
 
 export type TypographyProps<T extends ElementType = "p"> = {

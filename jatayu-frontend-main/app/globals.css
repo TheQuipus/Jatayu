@@ -57,7 +57,7 @@
   --type-h1-lh: 1.25;
   --type-h1-ls: -0.03em;
 
-  --type-h2-size: 22px;
+  --type-h2-size: 24px;
   --type-h2-lh: 1.25;
   --type-h2-ls: -0.02em;
 
@@ -71,6 +71,9 @@
 
   --type-lead-size: 18px;
   --type-lead-lh: 1.5;
+
+  --type-body-lg-size: 16px;
+  --type-body-lg-lh: 1.55;
 
   --type-body-size: 14px;
   --type-body-lh: 1.5;
@@ -110,14 +113,20 @@
   --type-metric-ls: 0.06em;
 
   /* shared desktop fluid typography scale (>=1024px) */
-  --type-h1-fluid: clamp(28px, 2.5vw, 48px);
-  --type-h2-fluid: clamp(20px, 1.528vw, 30px);
+  --type-h1-fluid: clamp(28px, 2.639vw, 48px);
+  --type-h2-fluid: clamp(20px, 1.667vw, 32px);
   --type-h3-fluid: clamp(16px, 1.25vw, 24px);
   --type-lead-fluid: clamp(15px, 1.042vw, 20px);
   --type-body-fluid: clamp(13.5px, 0.972vw, 19px);
   --type-body-sm-fluid: clamp(12.5px, 0.903vw, 17.5px);
   --type-caption-fluid: clamp(12px, 0.833vw, 16px);
   --type-micro-fluid: clamp(10px, 0.7vw, 13px);
+  --type-marketing-xl-size: clamp(48px, 6.95vw, 100px);
+  --type-marketing-xl-lh: 1;
+  --type-marketing-xl-ls: -0.04em;
+  --type-marketing-md-size: clamp(42px, 4.86vw, 70px);
+  --type-marketing-md-lh: 1;
+  --type-marketing-md-ls: -0.05em;
 
   /* Layer 3: centralized responsive semantic tokens (desktop >=1024px default) */
   --type-page-title-size: var(--type-h1-fluid);
@@ -333,6 +342,13 @@ main {
   line-height: var(--type-lead-lh);
 }
 
+.type-body-lg {
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-size: var(--type-body-lg-size);
+  line-height: var(--type-body-lg-lh);
+}
+
 .type-body {
   font-family: var(--font-body);
   font-weight: 400;
@@ -469,6 +485,24 @@ main {
   font-size: var(--type-action-link-size);
   line-height: var(--type-mono-lh);
   letter-spacing: var(--type-mono-ls);
+}
+
+.type-marketing-xl {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--type-marketing-xl-size);
+  line-height: var(--type-marketing-xl-lh);
+  letter-spacing: var(--type-marketing-xl-ls);
+  text-transform: uppercase;
+}
+
+.type-marketing-md {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--type-marketing-md-size);
+  line-height: var(--type-marketing-md-lh);
+  letter-spacing: var(--type-marketing-md-ls);
+  text-transform: uppercase;
 }
 
 .t-dark {
