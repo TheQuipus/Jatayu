@@ -46,7 +46,7 @@
 
 .contactBlurb {
   font-family: var(--font-body);
-  font-size: 16px;
+  font-size: var(--type-body-lg-size);
   line-height: 1.4;
   color: rgba(255, 255, 255, .92);
   max-width: 260px;
@@ -68,7 +68,7 @@
 
 .contactActionText {
   font-family: var(--font-body);
-  font-size: 18px;
+  font-size: var(--type-lead-size);
   line-height: 25px;
   color: rgba(255, 255, 255, .95);
 }
@@ -83,7 +83,7 @@
 .contactTitle {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: clamp(48px, 6.95vw, 100px);
+  font-size: var(--type-marketing-xl-size);
   line-height: 0.95;
   letter-spacing: -.05em;
   text-transform: uppercase;
