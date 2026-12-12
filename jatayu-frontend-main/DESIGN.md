@@ -240,3 +240,19 @@ Reuse existing variants; never introduce arbitrary `px`/`rem` sizes, unloaded fo
 - **Layering & Depth:**
   - Backdrops use rich dark blur glassmorphism (`backdrop-filter: blur(8px)` with `rgba(8, 10, 16, 0.88)`).
   - Modals and floating sheets utilize high-elevation smooth shadows (`box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5)`).
+
+---
+
+## 6. Admin Finance & Payouts Module
+
+- **Routes & Navigation (`components/admin/AdminShell.tsx`, `lib/adminDashboard.ts`):**
+  - Expandable `Finance & Payouts` parent link (`/admin/finance`) with an independent chevron toggle (`aria-expanded`) and three child routes: `Refund Management` (`/admin/finance/refunds`), `Payment Transactions` (`/admin/finance/transactions`), and `Payout Management` (`/admin/finance/payouts`).
+  - Desktop (`>=1024px`) supports hover discovery when expanded; tablet and mobile (`<=1023.98px`) use tap-based expansion and close the mobile drawer on navigation.
+- **Reusable Finance Primitives (`components/admin/finance/shared/`):**
+  - **Metric Cards (`FinanceMetricGrid`):** Reuses `<ChamferCardBorder variant="trust" />`, adapting 6/5-column desktop grids down to 3 columns (`<=1279px`), 2 columns (`<=767px`), and 1 column (`<=479px`).
+  - **Typography Usage:** Uses `<Typography>` and `.type-*` utility classes exclusively (`pageTitle`, `pageSubtitle`, `sectionTitle`, `cardTitle`, `modalTitle`, `metric`, `numeric`, `label`, `button`, `body`, `bodySm`, `caption`, `mono`, `actionLink`).
+  - **Status Badges (`FinanceStatusBadge`):** Distinct semantic tones (`success`, `warning`, `danger`, `info`, `purple`, `neutral`, `dark`) with explicit text labels and optional status dots so status is never conveyed by colour alone.
+  - **Tables & Modals:** Controlled `overflow-x: auto` table containers prevent full-page horizontal scroll; `FinanceModal` and `FinanceConfirmationModal` use portal rendering, `Escape`-key dismissal, and body scroll locking.
+  - **Date Range Calendar (`components/ui/DateRangeCalendar.tsx`):** Reusable single-month popover calendar supporting arbitrary single-day, multi-day, multi-month, and cross-year ranges with Apply/Cancel/Reset controls and responsive mobile centering.
+  - **Cursor-Based Desktop Sidebar (`hooks/useAutoHideSidebar.ts`):** Enabled exclusively on `@media (min-width: 1024px) and (hover: hover) and (pointer: fine)` across `AdminShell`, `SeekerShell`, and `ExpertShell`. Remains permanently visible in flex layout as a collapsed icon rail (`--admin-sidebar-collapsed-w` / `--seeker-sidebar-collapsed-w`), expands smoothly on pointer hover or keyboard focus so main content adjusts fluidly, collapses after `220ms` on cursor exit, integrates with the manual toggle button via a single source of truth, and leaves touch/mobile drawers unchanged.
+

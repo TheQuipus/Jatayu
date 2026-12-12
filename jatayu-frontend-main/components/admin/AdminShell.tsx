@@ -16,6 +16,7 @@ import {
   CalendarCheck,
   ChevronDown,
   Headphones,
+  IndianRupee,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -31,6 +32,10 @@ import RealtimeNotificationToast from "@/components/ui/RealtimeNotificationToast
 import {
   ADMIN_DASHBOARD_HREF,
   ADMIN_EXPERT_PATH_PREFIXES,
+  ADMIN_FINANCE_HREF,
+  ADMIN_FINANCE_PAYOUTS_HREF,
+  ADMIN_FINANCE_REFUNDS_HREF,
+  ADMIN_FINANCE_TRANSACTIONS_HREF,
   ADMIN_NAV,
   ADMIN_SESSIONS_HREF,
   ADMIN_SESSIONS_PATH_PREFIXES,
@@ -50,6 +55,7 @@ import {
   type AdminAuthUser,
 } from "@/lib/api";
 import { useAdminIdleTimeout } from "@/hooks/useAdminIdleTimeout";
+import { useAutoHideSidebar } from "@/hooks/useAutoHideSidebar";
 import AdminIdleWarningModal from "@/components/admin/AdminIdleWarningModal";
 import { triggerAdminSessionLogout } from "@/lib/adminIdleSession";
 import {
@@ -214,6 +220,115 @@ function UserManagementNavGroup({
   );
 }
 
+const FINANCE_SUB_ITEMS = [
+  { href: ADMIN_FINANCE_REFUNDS_HREF, label: "Refund Management", shortLabel: "Ref" },
+  { href: ADMIN_FINANCE_TRANSACTIONS_HREF, label: "Payment Transactions", shortLabel: "Txn" },
+  { href: ADMIN_FINANCE_PAYOUTS_HREF, label: "Payout Management", shortLabel: "Pay" },
+] as const;
+
+function FinanceNavGroup({
+  pathname,
+  isCollapsed,
+  onNavigate,
+}: {
+  pathname: string;
+  isCollapsed?: boolean;
+  onNavigate?: () => void;
+}) {
+  const path = normalizeAdminPath(pathname);
+  const financeOverviewActive = path === normalizeAdminPath(ADMIN_FINANCE_HREF);
+  const financeChildActive = FINANCE_SUB_ITEMS.some(
+    (item) => path === normalizeAdminPath(item.href) || path.startsWith(`${normalizeAdminPath(item.href)}/`),
+  );
+  const financeActive = financeOverviewActive || financeChildActive;
+
+  const [isSubmenuOpen, setIsSubmenuOpen] = useState<boolean>(() => financeActive);
+  const prevPathRef = useRef(path);
+
+  useEffect(() => {
+    if (prevPathRef.current !== path) {
+      prevPathRef.current = path;
+      if (!financeActive) {
+        setIsSubmenuOpen(false);
+      } else if (financeChildActive) {
+        setIsSubmenuOpen(true);
+      }
+    }
+  }, [path, financeActive, financeChildActive]);
+
+  return (
+    <div className={styles.navGroup}>
+      <div
+        className={`${styles.navLink} ${styles.navSplitRow} ${
+          financeOverviewActive
+            ? styles.navLinkActive
+            : financeChildActive
+              ? styles.navLinkParentActive
+              : ""
+        }`.trim()}
+      >
+        <Link
+          href={ADMIN_FINANCE_HREF}
+          className={styles.navSplitLink}
+          aria-current={financeOverviewActive ? "page" : undefined}
+          title={isCollapsed ? "Finance & Payouts" : undefined}
+          onClick={() => {
+            setIsSubmenuOpen(true);
+            onNavigate?.();
+          }}
+        >
+          <IndianRupee size={16} aria-hidden="true" />
+          {!isCollapsed && <span className={styles.navLabelText}>Finance &amp; Payouts</span>}
+        </Link>
+        {!isCollapsed && (
+          <button
+            type="button"
+            className={styles.navSplitChevronBtn}
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsSubmenuOpen((prev) => !prev);
+            }}
+            aria-expanded={isSubmenuOpen}
+            aria-controls="admin-finance-subnav"
+            aria-label={isSubmenuOpen ? "Collapse Finance & Payouts submenu" : "Expand Finance & Payouts submenu"}
+          >
+            <ChevronDown
+              size={16}
+              aria-hidden="true"
+              className={`${styles.navChevron} ${isSubmenuOpen ? styles.navChevronOpen : ""}`}
+            />
+          </button>
+        )}
+      </div>
+
+      {!isCollapsed && isSubmenuOpen ? (
+        <div
+          id="admin-finance-subnav"
+          className={styles.navSubList}
+          role="group"
+          aria-label="Finance and Payouts sections"
+        >
+          {FINANCE_SUB_ITEMS.map((sub) => {
+            const subPath = normalizeAdminPath(sub.href);
+            const subActive = path === subPath || path.startsWith(`${subPath}/`);
+            return (
+              <Link
+                key={sub.href}
+                href={sub.href}
+                className={`${styles.navSubLink} ${subActive ? styles.navSubLinkActive : ""}`}
+                aria-current={subActive ? "page" : undefined}
+                onClick={onNavigate}
+              >
+                {sub.label}
+              </Link>
+            );
+          })}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 function SettingsNavGroup({
   pathname,
   isCollapsed,
@@ -304,7 +419,23 @@ export default function AdminShell({ children }: AdminShellProps) {
   const [pendingCount, setPendingCount] = useState(0);
   const [openSupportCount, setOpenSupportCount] = useState(0);
 
-  const effectiveCollapsed = isCompactViewport ? false : isCollapsed;
+  const { isHoverRailEnabled, isRailExpanded, toggleManual, sidebarHandlers } =
+    useAutoHideSidebar({
+      sidebarRef,
+      disabled: isCompactViewport,
+    });
+  const effectiveCollapsed = isCompactViewport
+    ? false
+    : isHoverRailEnabled
+      ? !isRailExpanded
+      : isCollapsed;
+  const handleToggleSidebar = useCallback(() => {
+    if (isHoverRailEnabled) {
+      toggleManual();
+    } else {
+      setIsCollapsed((prev) => !prev);
+    }
+  }, [isHoverRailEnabled, toggleManual]);
 
   const closeMobileMenu = useCallback((returnFocus = false) => {
     setOpenPathname(null);
@@ -500,6 +631,7 @@ export default function AdminShell({ children }: AdminShellProps) {
         role={isMobileViewport && isMobileOpen ? "dialog" : undefined}
         aria-modal={isMobileViewport && isMobileOpen ? true : undefined}
         inert={(isMobileViewport && !isMobileOpen) || (isTabletViewport && isTabletHidden) ? true : undefined}
+        {...sidebarHandlers}
       >
         <div className={styles.brandContainer}>
           {!effectiveCollapsed ? (
@@ -517,7 +649,7 @@ export default function AdminShell({ children }: AdminShellProps) {
               <button
                 type="button"
                 className={styles.collapseBtn}
-                onClick={() => setIsCollapsed(!isCollapsed)}
+                onClick={handleToggleSidebar}
                 aria-label="Collapse sidebar"
               >
                 <PanelLeftClose size={16} />
@@ -548,7 +680,7 @@ export default function AdminShell({ children }: AdminShellProps) {
             <button
               type="button"
               className={`${styles.collapseBtn} ${styles.collapseBtnCollapsed}`}
-              onClick={() => setIsCollapsed(!isCollapsed)}
+              onClick={handleToggleSidebar}
               aria-label="Expand sidebar"
             >
               <PanelLeftOpen size={16} />
@@ -573,6 +705,11 @@ export default function AdminShell({ children }: AdminShellProps) {
           />
           <NavLink
             item={{ id: "sessions", label: "Sessions", href: ADMIN_SESSIONS_HREF }}
+            pathname={pathname}
+            isCollapsed={effectiveCollapsed}
+            onNavigate={() => setOpenPathname(null)}
+          />
+          <FinanceNavGroup
             pathname={pathname}
             isCollapsed={effectiveCollapsed}
             onNavigate={() => setOpenPathname(null)}

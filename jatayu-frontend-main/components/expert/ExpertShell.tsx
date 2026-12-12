@@ -43,6 +43,7 @@ import { clearAuthSession, getStoredAuthUser } from "@/lib/expertAuth";
 import { getStoredRequests } from "@/lib/expertRequests";
 import { getExpertRequests, getExpertToken, expertLogout } from "@/lib/api";
 import { useExpertIdleTimeout } from "@/hooks/useExpertIdleTimeout";
+import { useAutoHideSidebar } from "@/hooks/useAutoHideSidebar";
 import ExpertIdleWarningModal from "@/components/expert/ExpertIdleWarningModal";
 import { triggerExpertSessionLogout } from "@/lib/expertIdleSession";
 import { fetchNotificationUnreadCount } from "@/lib/notificationApi";
@@ -218,7 +219,16 @@ export default function ExpertShell({ children }: ExpertShellProps) {
   const tabletCollapseRef = useRef<HTMLButtonElement>(null);
   const shellContext = useMemo(() => ({ setBreadcrumbs, setIsInActiveRoom }), []);
 
-  const effectiveCollapsed = isCompactViewport ? false : isCollapsed;
+  const { isHoverRailEnabled, isRailExpanded, toggleManual, sidebarHandlers } =
+    useAutoHideSidebar({
+      sidebarRef,
+      disabled: isCompactViewport,
+    });
+  const effectiveCollapsed = isCompactViewport
+    ? false
+    : isHoverRailEnabled
+      ? !isRailExpanded
+      : isCollapsed;
 
   const closeMobileMenu = useCallback((returnFocus = false) => {
     setOpenPathname(null);
@@ -304,6 +314,10 @@ export default function ExpertShell({ children }: ExpertShellProps) {
   }, [isMobileOpen, isMobileViewport, closeMobileMenu]);
 
   const handleToggleCollapse = () => {
+    if (isHoverRailEnabled) {
+      toggleManual();
+      return;
+    }
     setIsCollapsed((prev) => {
       const next = !prev;
       try {
@@ -547,6 +561,7 @@ export default function ExpertShell({ children }: ExpertShellProps) {
           role={isMobileViewport && isMobileOpen ? "dialog" : undefined}
           aria-modal={isMobileViewport && isMobileOpen ? true : undefined}
           inert={isTabletViewport && isTabletHidden ? true : undefined}
+          {...sidebarHandlers}
         >
           <div
             className={`${styles.brandRow} ${

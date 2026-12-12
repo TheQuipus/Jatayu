@@ -16,7 +16,7 @@
 .registerRight {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: safe center;
   min-width: 0;
   padding: 48px 40px;
   /* background: rgba(30, 30, 30, 0.8);
@@ -403,9 +403,9 @@
    ========================================================================== */
 @media (min-width: 1024px) {
   .registerCard {
-    height: clamp(560px, calc(100vh - 112px), 768px);
+    height: auto;
     min-height: min(560px, calc(100vh - 112px));
-    max-height: 768px;
+    max-height: none;
   }
 
   .registerRightScroll {

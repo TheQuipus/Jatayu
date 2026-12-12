@@ -1,0 +1,261 @@
+.wrapper {
+  position: relative;
+  display: inline-block;
+}
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--mercury);
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.trigger:hover {
+  border-color: var(--ink);
+  background: var(--seashell);
+}
+
+.trigger:focus-visible {
+  outline: 2px solid var(--pomegranate);
+  outline-offset: 2px;
+}
+
+.triggerIcon {
+  color: var(--scorpion);
+  flex-shrink: 0;
+}
+
+.triggerChevron {
+  color: var(--dove-gray);
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+
+.triggerChevronOpen {
+  transform: rotate(180deg);
+}
+
+.popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  z-index: 350;
+  width: 304px;
+  max-width: calc(100vw - 24px);
+  padding: 14px;
+  border: 1px solid var(--mercury);
+  border-radius: 10px;
+  background: var(--white);
+  box-shadow: 0 16px 38px rgba(8, 10, 16, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.popoverAlignLeft {
+  left: 0;
+}
+
+.popoverAlignRight {
+  right: 0;
+}
+
+.navHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.navBtn {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--mercury);
+  border-radius: 6px;
+  background: var(--white);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.navBtn:hover {
+  border-color: var(--ink);
+  background: var(--seashell);
+}
+
+.navBtn:focus-visible {
+  outline: 2px solid var(--pomegranate);
+  outline-offset: 1px;
+}
+
+.monthYearSelects {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  justify-content: center;
+}
+
+.selectControl {
+  height: 30px;
+  padding: 0 6px;
+  border: 1px solid var(--mercury);
+  border-radius: 6px;
+  background: var(--seashell);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.selectControl:focus-visible {
+  outline: 2px solid var(--pomegranate);
+  outline-offset: 1px;
+}
+
+.weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+  color: var(--dove-gray);
+}
+
+.daysGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 2px 0;
+}
+
+.dayCell {
+  position: relative;
+  height: 34px;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.dayCell:hover:not(:disabled):not(.dayEdge) {
+  background: var(--seashell);
+}
+
+.dayCell:focus-visible {
+  outline: 2px solid var(--pomegranate);
+  outline-offset: -2px;
+}
+
+.dayOutside {
+  color: var(--silver-chalice);
+}
+
+.dayToday {
+  box-shadow: inset 0 0 0 1px var(--ink);
+}
+
+.dayInRange {
+  background: color-mix(in srgb, var(--pomegranate) 12%, var(--white));
+  border-radius: 0;
+  color: var(--ink);
+}
+
+.dayEdge {
+  background: var(--pomegranate);
+  color: var(--white);
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+.draftSummary {
+  padding: 6px 10px;
+  border: 1px solid var(--mercury);
+  border-radius: 6px;
+  background: var(--seashell);
+  color: var(--scorpion);
+  text-align: center;
+}
+
+.footerActions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.footerRight {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btnReset,
+.btnCancel,
+.btnApply {
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.btnReset,
+.btnCancel {
+  border: 1px solid var(--mercury);
+  background: var(--white);
+  color: var(--scorpion);
+}
+
+.btnReset:hover,
+.btnCancel:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.btnApply {
+  border: 1px solid var(--pomegranate);
+  background: var(--pomegranate);
+  color: var(--white);
+}
+
+.btnApply:hover:not(:disabled) {
+  background: var(--thunderbird);
+  border-color: var(--thunderbird);
+}
+
+.btnApply:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 639px) {
+  .wrapper {
+    width: 100%;
+  }
+
+  .trigger {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .popover {
+    position: fixed;
+    left: 50%;
+    right: auto;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: min(320px, calc(100vw - 24px));
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
+  }
+}
