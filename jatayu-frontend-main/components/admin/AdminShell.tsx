@@ -55,6 +55,7 @@ import {
   type AdminAuthUser,
 } from "@/lib/api";
 import { useAdminIdleTimeout } from "@/hooks/useAdminIdleTimeout";
+import { useAutoHideSidebar } from "@/hooks/useAutoHideSidebar";
 import AdminIdleWarningModal from "@/components/admin/AdminIdleWarningModal";
 import { triggerAdminSessionLogout } from "@/lib/adminIdleSession";
 import {
@@ -415,7 +416,23 @@ export default function AdminShell({ children }: AdminShellProps) {
   const [pendingCount, setPendingCount] = useState(0);
   const [openSupportCount, setOpenSupportCount] = useState(0);
 
-  const effectiveCollapsed = isCompactViewport ? false : isCollapsed;
+  const { isHoverRailEnabled, isRailExpanded, toggleManual, sidebarHandlers } =
+    useAutoHideSidebar({
+      sidebarRef,
+      disabled: isCompactViewport,
+    });
+  const effectiveCollapsed = isCompactViewport
+    ? false
+    : isHoverRailEnabled
+      ? !isRailExpanded
+      : isCollapsed;
+  const handleToggleSidebar = useCallback(() => {
+    if (isHoverRailEnabled) {
+      toggleManual();
+    } else {
+      setIsCollapsed((prev) => !prev);
+    }
+  }, [isHoverRailEnabled, toggleManual]);
 
   const closeMobileMenu = useCallback((returnFocus = false) => {
     setOpenPathname(null);
@@ -611,6 +628,7 @@ export default function AdminShell({ children }: AdminShellProps) {
         role={isMobileViewport && isMobileOpen ? "dialog" : undefined}
         aria-modal={isMobileViewport && isMobileOpen ? true : undefined}
         inert={(isMobileViewport && !isMobileOpen) || (isTabletViewport && isTabletHidden) ? true : undefined}
+        {...sidebarHandlers}
       >
         <div className={styles.brandContainer}>
           {!effectiveCollapsed ? (
@@ -628,7 +646,7 @@ export default function AdminShell({ children }: AdminShellProps) {
               <button
                 type="button"
                 className={styles.collapseBtn}
-                onClick={() => setIsCollapsed(!isCollapsed)}
+                onClick={handleToggleSidebar}
                 aria-label="Collapse sidebar"
               >
                 <PanelLeftClose size={16} />
@@ -659,7 +677,7 @@ export default function AdminShell({ children }: AdminShellProps) {
             <button
               type="button"
               className={`${styles.collapseBtn} ${styles.collapseBtnCollapsed}`}
-              onClick={() => setIsCollapsed(!isCollapsed)}
+              onClick={handleToggleSidebar}
               aria-label="Expand sidebar"
             >
               <PanelLeftOpen size={16} />

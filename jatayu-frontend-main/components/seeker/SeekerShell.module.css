@@ -769,3 +769,9 @@
     max-width: min(100%, 2000px);
   }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .shell .sidebar {
+    transition: none;
+  }
+}

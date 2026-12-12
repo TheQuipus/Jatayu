@@ -31,6 +31,7 @@ import {
 import { clearSeekerAuthSession } from "@/lib/seekerAuth";
 import { getSeekerToken, seekerLogout } from "@/lib/api";
 import { useSeekerIdleTimeout } from "@/hooks/useSeekerIdleTimeout";
+import { useAutoHideSidebar } from "@/hooks/useAutoHideSidebar";
 import SeekerIdleWarningModal from "@/components/seeker/SeekerIdleWarningModal";
 import { triggerSeekerSessionLogout } from "@/lib/seekerIdleSession";
 import {
@@ -110,7 +111,16 @@ export default function SeekerShell({ children }: SeekerShellProps) {
   const tabletCollapseRef = useRef<HTMLButtonElement>(null);
   const shellContext = useMemo(() => ({ setBreadcrumbs }), []);
 
-  const effectiveCollapsed = isCompactViewport ? false : isCollapsed;
+  const { isHoverRailEnabled, isRailExpanded, toggleManual, sidebarHandlers } =
+    useAutoHideSidebar({
+      sidebarRef,
+      disabled: isCompactViewport,
+    });
+  const effectiveCollapsed = isCompactViewport
+    ? false
+    : isHoverRailEnabled
+      ? !isRailExpanded
+      : isCollapsed;
 
   const closeMobileMenu = useCallback((returnFocus = false) => {
     setOpenPathname(null);
@@ -196,6 +206,10 @@ export default function SeekerShell({ children }: SeekerShellProps) {
   }, [isMobileOpen, isMobileViewport, closeMobileMenu]);
 
   const handleToggleCollapse = () => {
+    if (isHoverRailEnabled) {
+      toggleManual();
+      return;
+    }
     setIsCollapsed((prev) => {
       const next = !prev;
       try {
@@ -331,6 +345,7 @@ export default function SeekerShell({ children }: SeekerShellProps) {
           role={isMobileViewport && isMobileOpen ? "dialog" : undefined}
           aria-modal={isMobileViewport && isMobileOpen ? true : undefined}
           inert={isTabletViewport && isTabletHidden ? true : undefined}
+          {...sidebarHandlers}
         >
           <div
             className={`${styles.brandContainer} ${
