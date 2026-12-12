@@ -61,6 +61,7 @@
   .pageContainer {
     align-items: safe center;
     overflow-x: hidden;
+    overflow-y: auto;
   }
 }
 
