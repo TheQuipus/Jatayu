@@ -240,18 +240,21 @@ function FinanceNavGroup({
   const financeChildActive = FINANCE_SUB_ITEMS.some(
     (item) => path === normalizeAdminPath(item.href) || path.startsWith(`${normalizeAdminPath(item.href)}/`),
   );
+  const financeActive = financeOverviewActive || financeChildActive;
 
-  const [isSubmenuOpen, setIsSubmenuOpen] = useState<boolean>(() => financeChildActive);
+  const [isSubmenuOpen, setIsSubmenuOpen] = useState<boolean>(() => financeActive);
   const prevPathRef = useRef(path);
 
   useEffect(() => {
     if (prevPathRef.current !== path) {
       prevPathRef.current = path;
-      if (financeChildActive) {
+      if (!financeActive) {
+        setIsSubmenuOpen(false);
+      } else if (financeChildActive) {
         setIsSubmenuOpen(true);
       }
     }
-  }, [path, financeChildActive]);
+  }, [path, financeActive, financeChildActive]);
 
   return (
     <div className={styles.navGroup}>
@@ -259,7 +262,7 @@ function FinanceNavGroup({
         className={`${styles.navLink} ${styles.navSplitRow} ${
           financeOverviewActive
             ? styles.navLinkActive
-            : financeChildActive || isSubmenuOpen
+            : financeChildActive
               ? styles.navLinkParentActive
               : ""
         }`.trim()}
