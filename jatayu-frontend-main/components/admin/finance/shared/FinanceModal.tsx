@@ -33,6 +33,10 @@ export function FinanceModal({
     () => false,
   );
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!mounted || !isOpen) return;
@@ -47,7 +51,7 @@ export function FinanceModal({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
-        onClose();
+        onCloseRef.current();
       }
     };
 
@@ -56,7 +60,7 @@ export function FinanceModal({
       document.body.style.overflow = prevOverflow;
       document.removeEventListener("keydown", handleKeyDown);
     };
-  }, [mounted, isOpen, onClose]);
+  }, [mounted, isOpen]);
 
   if (!mounted || !isOpen) return null;
 

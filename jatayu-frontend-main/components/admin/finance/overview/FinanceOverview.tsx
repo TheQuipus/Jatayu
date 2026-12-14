@@ -280,7 +280,6 @@ export default function FinanceOverview() {
       <div className="container">
         <div className={styles.pageInner}>
           <FinancePageHeader
-            breadcrumbs={[{ label: "Finance & Payouts" }]}
             titleAccent="Finance"
             title="& Payouts"
             badges={<FinanceStatusBadge label="LIVE DATA" tone="success" showDot />}

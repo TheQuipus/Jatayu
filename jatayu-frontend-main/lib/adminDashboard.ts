@@ -36,6 +36,7 @@ export const ADMIN_FINANCE_HREF = "/admin/finance";
 export const ADMIN_FINANCE_REFUNDS_HREF = "/admin/finance/refunds";
 export const ADMIN_FINANCE_TRANSACTIONS_HREF = "/admin/finance/transactions";
 export const ADMIN_FINANCE_PAYOUTS_HREF = "/admin/finance/payouts";
+export const ADMIN_CATEGORIES_HREF = "/admin/categories";
 export const ADMIN_SUPPORT_HREF = "/admin/support";
 export const ADMIN_SETTINGS_HREF = "/admin/settings";
 export const ADMIN_LOGIN_HREF = "/admin";
@@ -62,6 +63,10 @@ export const ADMIN_FINANCE_PATH_PREFIXES = [
 
 export const ADMIN_SUPPORT_PATH_PREFIXES = [
   "/admin/support",
+] as const;
+
+export const ADMIN_CATEGORIES_PATH_PREFIXES = [
+  "/admin/categories",
 ] as const;
 
 export const ADMIN_PROFILE = {

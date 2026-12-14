@@ -17,6 +17,7 @@ import {
   ChevronDown,
   Headphones,
   IndianRupee,
+  Layers,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -30,6 +31,8 @@ import {
 import NotificationPanel from "@/components/seeker/NotificationPanel";
 import RealtimeNotificationToast from "@/components/ui/RealtimeNotificationToast";
 import {
+  ADMIN_CATEGORIES_HREF,
+  ADMIN_CATEGORIES_PATH_PREFIXES,
   ADMIN_DASHBOARD_HREF,
   ADMIN_EXPERT_PATH_PREFIXES,
   ADMIN_FINANCE_HREF,
@@ -67,6 +70,7 @@ import styles from "./AdminShell.module.css";
 const NAV_ICONS = {
   dashboard: LayoutDashboard,
   expert: UserCheck,
+  categories: Layers,
   sessions: CalendarCheck,
   support: Headphones,
 } as const;
@@ -94,6 +98,10 @@ function isNavActive(pathname: string, itemId: string, href: string): boolean {
 
   if (itemId === "sessions") {
     return ADMIN_SESSIONS_PATH_PREFIXES.some((prefix) => path.startsWith(prefix));
+  }
+
+  if (itemId === "categories") {
+    return ADMIN_CATEGORIES_PATH_PREFIXES.some((prefix) => path.startsWith(prefix));
   }
 
   if (itemId === "support") {
@@ -705,6 +713,12 @@ export default function AdminShell({ children }: AdminShellProps) {
           />
           <NavLink
             item={{ id: "sessions", label: "Sessions", href: ADMIN_SESSIONS_HREF }}
+            pathname={pathname}
+            isCollapsed={effectiveCollapsed}
+            onNavigate={() => setOpenPathname(null)}
+          />
+          <NavLink
+            item={{ id: "categories", label: "Category Management", href: ADMIN_CATEGORIES_HREF }}
             pathname={pathname}
             isCollapsed={effectiveCollapsed}
             onNavigate={() => setOpenPathname(null)}

@@ -12,7 +12,7 @@ export interface BreadcrumbItem {
 }
 
 interface FinancePageHeaderProps {
-  breadcrumbs: BreadcrumbItem[];
+  breadcrumbs?: BreadcrumbItem[];
   title: string;
   titleAccent?: string;
   subtitle?: string;
@@ -30,29 +30,31 @@ export default function FinancePageHeader({
 }: FinancePageHeaderProps) {
   return (
     <header>
-      <nav aria-label="Breadcrumb" className={styles.breadcrumbs}>
-        {breadcrumbs.map((crumb, index) => {
-          const isLast = index === breadcrumbs.length - 1;
-          return (
-            <span key={crumb.label} className={styles.cellInline}>
-              {index > 0 && <ChevronRight size={14} aria-hidden="true" />}
-              {crumb.href && !isLast ? (
-                <Link href={crumb.href} className={`type-mono ${styles.breadcrumbLink}`}>
-                  {crumb.label}
-                </Link>
-              ) : (
-                <Typography
-                  as="span"
-                  variant="mono"
-                  className={isLast ? styles.breadcrumbCurrent : undefined}
-                >
-                  {crumb.label}
-                </Typography>
-              )}
-            </span>
-          );
-        })}
-      </nav>
+      {breadcrumbs && breadcrumbs.length > 0 && (
+        <nav aria-label="Breadcrumb" className={styles.breadcrumbs}>
+          {breadcrumbs.map((crumb, index) => {
+            const isLast = index === breadcrumbs.length - 1;
+            return (
+              <span key={crumb.label} className={styles.cellInline}>
+                {index > 0 && <ChevronRight size={14} aria-hidden="true" />}
+                {crumb.href && !isLast ? (
+                  <Link href={crumb.href} className={`type-mono ${styles.breadcrumbLink}`}>
+                    {crumb.label}
+                  </Link>
+                ) : (
+                  <Typography
+                    as="span"
+                    variant="mono"
+                    className={isLast ? styles.breadcrumbCurrent : undefined}
+                  >
+                    {crumb.label}
+                  </Typography>
+                )}
+              </span>
+            );
+          })}
+        </nav>
+      )}
 
       <div className={styles.headerRow}>
         <div className={styles.headerText}>
