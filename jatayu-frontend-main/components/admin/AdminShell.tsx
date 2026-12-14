@@ -40,6 +40,7 @@ import {
   ADMIN_FINANCE_REFUNDS_HREF,
   ADMIN_FINANCE_TRANSACTIONS_HREF,
   ADMIN_NAV,
+  ADMIN_SESSION_TYPES_HREF,
   ADMIN_SESSIONS_HREF,
   ADMIN_SESSIONS_PATH_PREFIXES,
   ADMIN_SETTINGS_HREF,
@@ -221,6 +222,81 @@ function UserManagementNavGroup({
             onClick={onNavigate}
           >
             {isCollapsed ? "Skr" : "Seeker"}
+          </Link>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+function CategoryManagementNavGroup({
+  pathname,
+  isCollapsed,
+  onNavigate,
+}: {
+  pathname: string;
+  isCollapsed?: boolean;
+  onNavigate?: () => void;
+}) {
+  const path = normalizeAdminPath(pathname);
+  const categoriesActive =
+    path === normalizeAdminPath(ADMIN_CATEGORIES_HREF) ||
+    path.startsWith(`${normalizeAdminPath(ADMIN_CATEGORIES_HREF)}/`);
+  const sessionTypesActive =
+    path === normalizeAdminPath(ADMIN_SESSION_TYPES_HREF) ||
+    path.startsWith(`${normalizeAdminPath(ADMIN_SESSION_TYPES_HREF)}/`);
+  const groupActive = categoriesActive || sessionTypesActive;
+
+  const [toggleOverride, setToggleOverride] = useState<{ path: string; expanded: boolean } | null>(
+    null,
+  );
+  const expanded =
+    toggleOverride && toggleOverride.path === path ? toggleOverride.expanded : groupActive;
+
+  return (
+    <div className={styles.navGroup}>
+      <button
+        type="button"
+        className={`${styles.navLink} ${styles.navLinkToggle} ${groupActive || expanded ? styles.navLinkParentActive : ""}`}
+        onClick={() => setToggleOverride({ path, expanded: !expanded })}
+        aria-expanded={expanded}
+        aria-controls="admin-categories-subnav"
+        title={isCollapsed ? "Category Management" : undefined}
+      >
+        <Layers size={16} aria-hidden="true" />
+        {!isCollapsed && <span className={styles.navLabelText}>Category Management</span>}
+        {!isCollapsed && (
+          <ChevronDown
+            size={16}
+            aria-hidden="true"
+            className={`${styles.navChevron} ${expanded ? styles.navChevronOpen : ""}`}
+          />
+        )}
+      </button>
+      {expanded ? (
+        <div
+          id="admin-categories-subnav"
+          className={styles.navSubList}
+          role="group"
+          aria-label="Category Management sections"
+        >
+          <Link
+            href={ADMIN_CATEGORIES_HREF}
+            className={`${styles.navSubLink} ${categoriesActive ? styles.navSubLinkActive : ""}`}
+            aria-current={categoriesActive ? "page" : undefined}
+            title={isCollapsed ? "Professional Categories" : undefined}
+            onClick={onNavigate}
+          >
+            {isCollapsed ? "Cat" : "Professional Categories"}
+          </Link>
+          <Link
+            href={ADMIN_SESSION_TYPES_HREF}
+            className={`${styles.navSubLink} ${sessionTypesActive ? styles.navSubLinkActive : ""}`}
+            aria-current={sessionTypesActive ? "page" : undefined}
+            title={isCollapsed ? "Session Types" : undefined}
+            onClick={onNavigate}
+          >
+            {isCollapsed ? "Ses" : "Session Types"}
           </Link>
         </div>
       ) : null}
@@ -717,8 +793,7 @@ export default function AdminShell({ children }: AdminShellProps) {
             isCollapsed={effectiveCollapsed}
             onNavigate={() => setOpenPathname(null)}
           />
-          <NavLink
-            item={{ id: "categories", label: "Category Management", href: ADMIN_CATEGORIES_HREF }}
+          <CategoryManagementNavGroup
             pathname={pathname}
             isCollapsed={effectiveCollapsed}
             onNavigate={() => setOpenPathname(null)}
