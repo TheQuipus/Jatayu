@@ -37,6 +37,7 @@ import {
   DEFAULT_BOOKING_POKE_CONFIG,
   getBookingPokeConfig,
 } from '../../config/bookingPokes.js';
+import defaultSessionTypeService from '../admin/sessionTypeService.js';
 
 const ACTIVE_BOOKING_STATUSES = ['payment_pending', 'payment_verified', 'awaiting_expert', 'confirmed'];
 const SLOT_DURATION_MINUTES = 30;
@@ -290,10 +291,11 @@ export async function getExpertBookingOptions(expertIdentifier, from, days = 28)
       prices[key] = val;
     }
   }
+  const sessionTypeLookup = await defaultSessionTypeService.buildSessionTypeLookup().catch(() => null);
   const formats = Array.from(new Set(
     (parseJson(expert.selectedFormats, []) || [])
       .map(normalizeType)
-      .filter((type) => SUPPORTED_TYPES.has(type)),
+      .filter((type) => SUPPORTED_TYPES.has(type) && (!sessionTypeLookup || sessionTypeLookup.isBookable(type))),
   ));
   return {
     expertId: expert.id,
@@ -305,6 +307,7 @@ export async function getExpertBookingOptions(expertIdentifier, from, days = 28)
     allowInstantBookings: preferences.allowInstantBookings,
     formats,
     formatPrices: prices,
+    sessionTypes: sessionTypeLookup ? sessionTypeLookup.supportedActive : undefined,
     availabilities: (expert.availabilities || []).map((item) => ({
       id: item.id,
       days: parseJson(item.days, []),
@@ -324,6 +327,10 @@ export async function createBookingOrder(seekerId, input) {
     ? SLOT_DURATION_MINUTES
     : Number(input.durationMinutes);
   if (!SUPPORTED_TYPES.has(consultationType)) throw new Error('INVALID_CONSULTATION_TYPE');
+  const sessionTypeLookup = await defaultSessionTypeService.buildSessionTypeLookup().catch(() => null);
+  if (sessionTypeLookup && !sessionTypeLookup.isBookable(consultationType)) {
+    throw new Error('SESSION_TYPE_UNAVAILABLE');
+  }
   if (!input.expertId || !input.idempotencyKey || !input.subject?.trim() || !input.context?.trim()) {
     throw new Error('MISSING_BOOKING_FIELDS');
   }

@@ -42,6 +42,7 @@ const ERROR_RESPONSES = {
   MISSING_BOOKING_FIELDS: [400, 'expertId, idempotencyKey, subject, context, and scheduledStartAt are required'],
   INVALID_BOOKING_FIELDS: [422, 'Booking fields exceed their allowed length'],
   INVALID_CONSULTATION_TYPE: [422, 'Unsupported consultation type'],
+  SESSION_TYPE_UNAVAILABLE: [422, 'This session type is currently unavailable for booking'],
   INVALID_BOOKING_TIME: [422, 'scheduledStartAt must be a valid future ISO date'],
   BOOKING_TIME_PASSED: [422, 'The selected session start time has already passed. Please select a new slot.'],
   BOOKING_LEAD_TIME_NOT_MET: [422, 'The selected slot no longer meets the expert minimum notice period. Please select a new slot.'],

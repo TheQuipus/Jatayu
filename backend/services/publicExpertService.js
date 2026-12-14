@@ -2,6 +2,7 @@ import { Op } from 'sequelize';
 import { Availability, Credential, Expert, ExpertSampleAnswer } from '../models/index.js';
 import { normalizeCategoryKey } from '../utils/expertCategory.js';
 import defaultCategoryService from './admin/categoryService.js';
+import defaultSessionTypeService from './admin/sessionTypeService.js';
 
 function parseJson(value, fallback) {
   if (value === null || value === undefined) return fallback;
@@ -106,7 +107,7 @@ function serializePublicSampleAnswers(items = []) {
 
 export function serializePublicExpert(
   expert,
-  { includeCredentials = true, includeSampleAnswers = false, categoryLookup = null } = {},
+  { includeCredentials = true, includeSampleAnswers = false, categoryLookup = null, sessionTypeLookup = null } = {},
 ) {
   const values = publicExpertValues(expert);
   const matchedCategory = categoryLookup && expert.category
@@ -130,6 +131,18 @@ export function serializePublicExpert(
     targetAudience: parseJson(expert.targetAudience, expert.targetAudience),
     timezone: expert.timezone,
     selectedFormats: asStringArray(expert.selectedFormats),
+    activeFormats: (() => {
+      const raw = asStringArray(expert.selectedFormats);
+      if (!sessionTypeLookup) return raw;
+      return uniqueStrings(
+        raw
+          .filter((fmt) => sessionTypeLookup.isBookable(fmt))
+          .map((fmt) => sessionTypeLookup.findSessionType(fmt)?.id || fmt),
+      );
+    })(),
+    sessionTypeLabels: sessionTypeLookup
+      ? Object.fromEntries(sessionTypeLookup.active.map((st) => [st.id, st.name]))
+      : undefined,
     selectedLengths: asStringArray(expert.selectedLengths),
     formatPrices: values.formatPrices,
     price: values.price,
@@ -176,6 +189,10 @@ function matchesCategoryFilter(selectedCategories, expert) {
 
 export function matchesNonSearchFilters(expert, filters) {
   if (!matchesCategoryFilter(filters.categories, expert)) return false;
+  if (filters.sessionTypes && filters.sessionTypes.length > 0) {
+    const expertFormats = (expert.activeFormats || expert.selectedFormats || []).map(normalized);
+    if (!filters.sessionTypes.some((st) => expertFormats.includes(normalized(st)))) return false;
+  }
   if (!matchesAny(filters.languages, expert.languages)) return false;
   if (filters.ratings.length > 0 && !filters.ratings.some((minimumRating) => expert.rating >= minimumRating)) return false;
   if (filters.minPrice !== null && (expert.price === null || expert.price < filters.minPrice)) return false;
@@ -249,6 +266,7 @@ export function parsePublicExpertListQuery(query) {
   const maxPrice = query.maxPrice === undefined ? null : Number(query.maxPrice);
   const search = String(query.search || '').trim();
   const categories = queryValues(query.category);
+  const sessionTypes = queryValues(query.sessionType);
   const languages = queryValues(query.language);
   const availability = queryValues(query.availability).map(Number);
   const ratings = queryValues(query.ratings)
@@ -270,25 +288,38 @@ export function parsePublicExpertListQuery(query) {
     errors.push('ratings values must be between 1 and 5');
   }
   if (!allowedSorts.has(sort)) errors.push('sort is invalid');
-  return { page, limit, minPrice, maxPrice, search, categories, languages, availability, ratings, sort, errors };
+  return { page, limit, minPrice, maxPrice, search, categories, sessionTypes, languages, availability, ratings, sort, errors };
 }
 
 export async function findPublicExperts(filters) {
-  const [experts, categoryLookup] = await Promise.all([
+  const [experts, categoryLookup, sessionTypeLookup] = await Promise.all([
     Expert.findAll({
       where: { status: 'approved' },
       include: [{ model: Availability, as: 'availabilities', required: false }],
       order: [['updatedAt', 'DESC']],
     }),
     defaultCategoryService.buildCategoryLookup().catch(() => null),
+    defaultSessionTypeService.buildSessionTypeLookup().catch(() => null),
   ]);
-  const all = experts.map((expert) => serializePublicExpert(expert, { includeCredentials: false, categoryLookup }));
-  const effectiveFilters = categoryLookup && filters.categories.length > 0
-    ? {
-        ...filters,
-        categories: uniqueStrings(filters.categories.flatMap((cat) => categoryLookup.expandFilterValues(cat))),
-      }
-    : filters;
+  const all = experts.map((expert) => serializePublicExpert(expert, {
+    includeCredentials: false,
+    categoryLookup,
+    sessionTypeLookup,
+  }));
+  const activeSessionFilterValues = sessionTypeLookup && filters.sessionTypes?.length > 0
+    ? uniqueStrings(
+        filters.sessionTypes
+          .filter((st) => sessionTypeLookup.isBookable(st))
+          .flatMap((st) => sessionTypeLookup.expandFilterValues(st)),
+      )
+    : (filters.sessionTypes || []);
+  const effectiveFilters = {
+    ...filters,
+    categories: categoryLookup && filters.categories.length > 0
+      ? uniqueStrings(filters.categories.flatMap((cat) => categoryLookup.expandFilterValues(cat)))
+      : filters.categories,
+    sessionTypes: activeSessionFilterValues,
+  };
   const search = normalized(effectiveFilters.search);
   const filtered = all.filter((expert) => {
     if (search) {

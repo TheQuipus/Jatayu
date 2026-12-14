@@ -15,6 +15,7 @@ import { triggerNotification } from '../utils/templateNotificationService.js';
 import { sendNotification } from '../services/notificationService.js';
 import { appendSectionAuditEvent } from '../utils/applicationAuditLog.js';
 import defaultCategoryService, { CategoryError } from '../services/admin/categoryService.js';
+import defaultSessionTypeService, { SessionTypeError } from '../services/admin/sessionTypeService.js';
 import { recordExpertLifecycleEvent } from '../services/expert/expertTimelineService.js';
 import {
   getExpertSampleAnswersSummary,
@@ -296,7 +297,23 @@ export const updateProfile = async (req, res) => {
       }
 
       if (!isSectionApproved('preferences')) {
-        if (selectedFormats !== undefined) expert.selectedFormats = selectedFormats;
+        if (selectedFormats !== undefined) {
+          const nextFormats = Array.isArray(selectedFormats) ? selectedFormats : [];
+          const existingFormats = Array.isArray(expert.selectedFormats)
+            ? expert.selectedFormats
+            : (parseJsonField(expert.selectedFormats) || []);
+          const stLookup = await defaultSessionTypeService.buildSessionTypeLookup({ includeInactive: true }).catch(() => null);
+          const existingCanonicalIds = new Set(
+            existingFormats.map((f) => stLookup?.findSessionType(f)?.id || String(f || '').trim().toLowerCase()),
+          );
+          for (const fmt of nextFormats) {
+            const canonicalId = stLookup?.findSessionType(fmt)?.id || String(fmt || '').trim().toLowerCase();
+            if (canonicalId && !existingCanonicalIds.has(canonicalId)) {
+              await defaultSessionTypeService.validateAssignableSessionType(fmt);
+            }
+          }
+          expert.selectedFormats = selectedFormats;
+        }
         if (selectedLengths !== undefined) expert.selectedLengths = selectedLengths;
         if (formatPrices !== undefined) expert.formatPrices = formatPrices;
       }
@@ -509,7 +526,7 @@ export const updateProfile = async (req, res) => {
       message: error.message,
       code: error.parent?.code || error.code,
     });
-    if (error instanceof CategoryError) {
+    if (error instanceof CategoryError || error instanceof SessionTypeError) {
       return res.status(error.status).json({ message: error.message, code: error.code });
     }
     if (error.statusCode) {
