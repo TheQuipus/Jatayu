@@ -31,6 +31,8 @@ import BookingDispute from './seeker/BookingDispute.js';
 import ExpertPayout from './seeker/ExpertPayout.js';
 import SupportTicket from './SupportTicket.js';
 import SupportReply from './SupportReply.js';
+import Category from './Category.js';
+import CategoryAuditLog from './CategoryAuditLog.js';
 
 // Expert-module relationships (same database connection)
 Expert.hasMany(Credential, { foreignKey: 'expertId', as: 'credentials', onDelete: 'CASCADE' });
@@ -150,4 +152,6 @@ export {
   ExpertPayout,
   SupportTicket,
   SupportReply,
+  Category,
+  CategoryAuditLog,
 };

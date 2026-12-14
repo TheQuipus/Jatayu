@@ -43,6 +43,14 @@ import {
   releasePayout,
   syncPayouts,
 } from '../controllers/adminPayoutController.js';
+import {
+  createAdminCategory,
+  deleteAdminCategory,
+  listAdminCategories,
+  listCategoryAuditLogs,
+  toggleAdminCategoryStatus,
+  updateAdminCategory,
+} from '../controllers/adminCategoryController.js';
 
 const router = express.Router();
 
@@ -104,5 +112,13 @@ router.get('/support/tickets/:ticketId', protectAdmin, getAdminSupportTicket);
 router.post('/support/tickets/:ticketId/reply', protectAdmin, replyAdminSupportTicket);
 router.post('/support/tickets/:ticketId/close', protectAdmin, closeAdminSupportTicket);
 router.post('/support/tickets/:ticketId/reopen', protectAdmin, reopenAdminSupportTicket);
+
+// Admin Category Management
+router.get('/categories', protectAdmin, listAdminCategories);
+router.post('/categories', protectAdmin, createAdminCategory);
+router.patch('/categories/:categoryId', protectAdmin, updateAdminCategory);
+router.patch('/categories/:categoryId/status', protectAdmin, toggleAdminCategoryStatus);
+router.delete('/categories/:categoryId', protectAdmin, deleteAdminCategory);
+router.get('/categories/audit-logs', protectAdmin, listCategoryAuditLogs);
 
 export default router;
