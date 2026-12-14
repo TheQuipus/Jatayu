@@ -4,6 +4,7 @@ import {
   parsePublicExpertListQuery,
   serializePublicExpert,
 } from '../services/publicExpertService.js';
+import defaultCategoryService from '../services/admin/categoryService.js';
 
 export const getPublicExperts = async (req, res) => {
   const filters = parsePublicExpertListQuery(req.query);
@@ -26,8 +27,9 @@ export const getPublicExpert = async (req, res) => {
       return res.status(404).json({ message: 'Expert not found' });
     }
 
+    const categoryLookup = await defaultCategoryService.buildCategoryLookup().catch(() => null);
     return res.status(200).json({
-      expert: serializePublicExpert(expert, { includeCredentials: true, includeSampleAnswers: true }),
+      expert: serializePublicExpert(expert, { includeCredentials: true, includeSampleAnswers: true, categoryLookup }),
     });
   } catch (error) {
     console.error('Get Public Expert Error:', error);

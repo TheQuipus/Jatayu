@@ -9,6 +9,7 @@ import {
 import { triggerNotification } from '../../utils/templateNotificationService.js';
 import { getSetting } from '../../utils/settingsHelper.js';
 import { sendNotification } from '../../services/notificationService.js';
+import defaultCategoryService, { CategoryError } from '../../services/admin/categoryService.js';
 import {
   getSeekerOnboardingProgress,
   hasCompletedSeekerStep,
@@ -205,9 +206,16 @@ async function rewardOnboardingStep(seeker, step, transaction) {
   };
 }
 
-function serializeSeeker(seeker) {
+function serializeSeeker(seeker, categoryLookup = null) {
   const data = seeker.toJSON();
   delete data.password;
+  if (categoryLookup && data.category) {
+    const matched = categoryLookup.findCategory(data.category);
+    if (matched) {
+      data.categoryId = matched.id;
+      data.category = matched.name;
+    }
+  }
   const onboarding = getSeekerOnboardingProgress(seeker);
   return {
     ...data,
@@ -235,13 +243,19 @@ export const getProfile = async (req, res) => {
       return res.status(404).json({ message: 'Seeker not found' });
     }
 
-    const idleConfig = req.seekerIdleConfig || (await getSeekerIdleConfig());
+    const [idleConfig, categoryLookup] = await Promise.all([
+      req.seekerIdleConfig || getSeekerIdleConfig(),
+      defaultCategoryService.buildCategoryLookup().catch(() => null),
+    ]);
     return res.status(200).json({
-      ...serializeSeeker(seeker),
+      ...serializeSeeker(seeker, categoryLookup),
       idleConfig,
       lastActivityAt: req.seekerSession?.lastActivityAt || null,
     });
   } catch (error) {
+    if (error instanceof CategoryError) {
+      return res.status(error.status).json({ message: error.message, code: error.code });
+    }
     console.error('Get Seeker Profile Error:', error);
     return res.status(500).json({ message: 'Server error retrieving profile', error: error.message });
   }
@@ -263,6 +277,18 @@ export const updateProfile = async (req, res) => {
         lock: transaction.LOCK.UPDATE,
       });
       if (!seeker) return null;
+
+      if (payload.category !== undefined) {
+        const nextCat = String(payload.category ?? '').trim();
+        const currentCat = String(seeker.category ?? '').trim();
+        if (nextCat && nextCat !== currentCat) {
+          try {
+            await defaultCategoryService.validateAssignableCategory(nextCat);
+          } catch (catErr) {
+            if (catErr instanceof CategoryError) throw catErr;
+          }
+        }
+      }
 
       if (payload.phone) {
         const existing = await Seeker.findOne({
@@ -319,6 +345,9 @@ export const updateProfile = async (req, res) => {
       creditAward: result.creditAward,
     });
   } catch (error) {
+    if (error instanceof CategoryError) {
+      return res.status(error.status).json({ message: error.message, code: error.code });
+    }
     if (
       error?.code === 'PHONE_EXISTS'
       || error?.status === 409
@@ -347,6 +376,18 @@ export const submitOnboarding = async (req, res) => {
         lock: transaction.LOCK.UPDATE,
       });
       if (!seeker) return null;
+
+      if (payload.category !== undefined) {
+        const nextCat = String(payload.category ?? '').trim();
+        const currentCat = String(seeker.category ?? '').trim();
+        if (nextCat && nextCat !== currentCat) {
+          try {
+            await defaultCategoryService.validateAssignableCategory(nextCat);
+          } catch (catErr) {
+            if (catErr instanceof CategoryError) throw catErr;
+          }
+        }
+      }
 
       if (payload.phone) {
         const existing = await Seeker.findOne({
@@ -407,6 +448,9 @@ export const submitOnboarding = async (req, res) => {
       creditAward: result.creditAward,
     });
   } catch (error) {
+    if (error instanceof CategoryError) {
+      return res.status(error.status).json({ message: error.message, code: error.code });
+    }
     if (
       error?.code === 'PHONE_EXISTS'
       || error?.status === 409
@@ -460,6 +504,9 @@ export const improveSeekerNeeds = async (req, res) => {
 
     return res.status(200).json(responsePayload);
   } catch (error) {
+    if (error instanceof CategoryError) {
+      return res.status(error.status).json({ message: error.message, code: error.code });
+    }
     if (error instanceof AiNotConfiguredError || error?.code === 'AI_NOT_CONFIGURED') {
       return res.status(503).json({
         message: error.message,

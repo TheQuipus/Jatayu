@@ -1,6 +1,7 @@
 import { Op } from 'sequelize';
 import { Availability, Credential, Expert, ExpertSampleAnswer } from '../models/index.js';
 import { normalizeCategoryKey } from '../utils/expertCategory.js';
+import defaultCategoryService from './admin/categoryService.js';
 
 function parseJson(value, fallback) {
   if (value === null || value === undefined) return fallback;
@@ -105,9 +106,13 @@ function serializePublicSampleAnswers(items = []) {
 
 export function serializePublicExpert(
   expert,
-  { includeCredentials = true, includeSampleAnswers = false } = {},
+  { includeCredentials = true, includeSampleAnswers = false, categoryLookup = null } = {},
 ) {
   const values = publicExpertValues(expert);
+  const matchedCategory = categoryLookup && expert.category
+    ? categoryLookup.findCategory(expert.category)
+    : null;
+  const resolvedCategory = matchedCategory ? matchedCategory.name : expert.category;
   return {
     id: expert.id,
     fullName: expert.fullName,
@@ -115,7 +120,8 @@ export function serializePublicExpert(
     tagLine: expert.tagLine,
     bio: expert.bio,
     profilePhotoSrc: expert.profilePhotoSrc,
-    category: expert.category,
+    categoryId: matchedCategory ? matchedCategory.id : undefined,
+    category: resolvedCategory,
     skills: values.skills,
     focusAreas: values.focusAreas,
     topics: uniqueStrings([...values.skills, ...values.focusAreas]),
@@ -268,13 +274,22 @@ export function parsePublicExpertListQuery(query) {
 }
 
 export async function findPublicExperts(filters) {
-  const experts = await Expert.findAll({
-    where: { status: 'approved' },
-    include: [{ model: Availability, as: 'availabilities', required: false }],
-    order: [['updatedAt', 'DESC']],
-  });
-  const all = experts.map((expert) => serializePublicExpert(expert, { includeCredentials: false }));
-  const search = normalized(filters.search);
+  const [experts, categoryLookup] = await Promise.all([
+    Expert.findAll({
+      where: { status: 'approved' },
+      include: [{ model: Availability, as: 'availabilities', required: false }],
+      order: [['updatedAt', 'DESC']],
+    }),
+    defaultCategoryService.buildCategoryLookup().catch(() => null),
+  ]);
+  const all = experts.map((expert) => serializePublicExpert(expert, { includeCredentials: false, categoryLookup }));
+  const effectiveFilters = categoryLookup && filters.categories.length > 0
+    ? {
+        ...filters,
+        categories: uniqueStrings(filters.categories.flatMap((cat) => categoryLookup.expandFilterValues(cat))),
+      }
+    : filters;
+  const search = normalized(effectiveFilters.search);
   const filtered = all.filter((expert) => {
     if (search) {
       const searchable = [
@@ -283,7 +298,7 @@ export async function findPublicExperts(filters) {
       ].map(normalized).join(' ');
       if (!searchable.includes(search)) return false;
     }
-    return matchesNonSearchFilters(expert, filters);
+    return matchesNonSearchFilters(expert, effectiveFilters);
   });
 
   filtered.sort((left, right) => {
@@ -321,8 +336,8 @@ export async function findPublicExperts(filters) {
     },
   };
 
-  if (search && filtered.length === 0 && filters.page === 1) {
-    response.suggestions = findFallbackSuggestions(all, filters);
+  if (search && filtered.length === 0 && effectiveFilters.page === 1) {
+    response.suggestions = findFallbackSuggestions(all, effectiveFilters);
   }
 
   return response;

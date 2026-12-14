@@ -26,6 +26,7 @@ import {
 } from '../utils/expertDropoutAnalysis.js';
 import { recordExpertLifecycleEvent } from '../services/expert/expertTimelineService.js';
 import { computeApplicationStats } from '../services/admin/applicationStatsService.js';
+import defaultCategoryService from '../services/admin/categoryService.js';
 
 const FRONTEND_TO_BACKEND_STATUS = {
   not_submitted: 'draft',
@@ -155,8 +156,15 @@ function buildDetailWhere(id) {
   };
 }
 
-function serializeExpert(expert) {
+function serializeExpert(expert, categoryLookup = null) {
   const json = expert.toJSON();
+  if (categoryLookup && json.category) {
+    const matched = categoryLookup.findCategory(json.category);
+    if (matched) {
+      json.categoryId = matched.id;
+      json.category = matched.name;
+    }
+  }
   let metadata = json.onboardingMetadata;
 
   // Older profile updates could store a JSON string as an object whose keys
@@ -276,8 +284,9 @@ export const listApplications = async (req, res) => {
     await Promise.all(experts.map((expert) => ensureReviewMetadata(expert)));
 
     const totalPages = Math.max(1, Math.ceil(total / limit));
+    const categoryLookup = await defaultCategoryService.buildCategoryLookup().catch(() => null);
     return res.status(200).json({
-      items: experts.map(serializeExpert),
+      items: experts.map((item) => serializeExpert(item, categoryLookup)),
       pagination: {
         page,
         limit,
@@ -308,7 +317,8 @@ export const getApplication = async (req, res) => {
 
     await ensureReviewMetadata(expert);
 
-    return res.status(200).json(serializeExpert(expert));
+    const categoryLookup = await defaultCategoryService.buildCategoryLookup().catch(() => null);
+    return res.status(200).json(serializeExpert(expert, categoryLookup));
   } catch (error) {
     console.error('Get Application Error:', error);
     return res.status(500).json({ message: 'Server error retrieving application', error: error.message });
