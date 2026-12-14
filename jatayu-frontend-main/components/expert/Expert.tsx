@@ -10,6 +10,7 @@ import PriceFilterSection from "./PriceFilterSection";
 
 export type ExpertFilterKey =
   | "topic"
+  | "sessionType"
   | "language"
   | "rating"
   | "price"
@@ -26,6 +27,7 @@ import {
   getSeekerCategoryLabel,
 } from "@/lib/seekerCategories";
 import { fetchActiveCategories, type CategoryRecord } from "@/lib/categoriesApi";
+import { fetchActiveSessionTypes, type SessionTypeRecord } from "@/lib/sessionTypesApi";
 import {
   DISCOVER_ABSOLUTE_MAX_PRICE,
   DISCOVER_ABSOLUTE_MIN_PRICE,
@@ -143,6 +145,12 @@ export default function Expert({
   const [shouldShowBreadcrumb, setShouldShowBreadcrumb] = useState(showBreadcrumb);
   const { bookmarkedExperts, toggleBookmark } = useBookmarks();
   const [selectedTopics, setSelectedTopics] = useState<ExpertiseTag[]>([]);
+  const [selectedSessionTypes, setSelectedSessionTypes] = useState<string[]>(() => {
+    if (typeof window === "undefined") return [];
+    const raw = new URLSearchParams(window.location.search).get("sessionType") || "";
+    return raw.split(",").map((s) => s.trim()).filter(Boolean);
+  });
+  const [activeSessionTypes, setActiveSessionTypes] = useState<SessionTypeRecord[] | null>(null);
   const [selectedLanguages, setSelectedLanguages] = useState<string[]>([]);
   const [selectedRatings, setSelectedRatings] = useState<RatingFilterId[]>([]);
   const [priceRange, setPriceRange] = useState<[number, number]>([
@@ -222,6 +230,30 @@ export default function Expert({
         });
       }
     });
+    fetchActiveSessionTypes({ onlySupported: true })
+      .then((types) => {
+        if (!active) return;
+        setActiveSessionTypes(types);
+        setSelectedSessionTypes((prev) => {
+          if (prev.length === 0) return prev;
+          const next = prev
+            .map((val) => {
+              const lower = String(val).trim().toLowerCase();
+              const match = types.find(
+                (t) =>
+                  t.id.toLowerCase() === lower ||
+                  t.name.toLowerCase() === lower ||
+                  t.aliases.some((a) => a.toLowerCase() === lower),
+              );
+              return match ? match.id : null;
+            })
+            .filter((v): v is string => Boolean(v));
+          return Array.from(new Set(next));
+        });
+      })
+      .catch(() => {
+        if (active) setActiveSessionTypes([]);
+      });
     return () => {
       active = false;
     };
@@ -265,6 +297,20 @@ export default function Expert({
       label: cat.name,
     }));
   }, [activeCategories]);
+
+  const effectiveSelectedSessionTypes = useMemo(() => {
+    if (!activeSessionTypes) return selectedSessionTypes;
+    const activeIds = new Set(activeSessionTypes.map((st) => st.id));
+    return selectedSessionTypes.filter((id) => activeIds.has(id));
+  }, [activeSessionTypes, selectedSessionTypes]);
+
+  const sessionTypeOptions = useMemo(() => {
+    if (!activeSessionTypes) return [];
+    return activeSessionTypes.map((st) => ({
+      value: st.id,
+      label: st.name,
+    }));
+  }, [activeSessionTypes]);
 
   const topicOptions = seeker ? seekerTopicOptions : publicTopicOptions;
 
@@ -364,6 +410,14 @@ export default function Expert({
         label: activeMatch ? activeMatch.name : getOptionLabel("topic", value, seeker),
       });
     });
+    effectiveSelectedSessionTypes.forEach((value) => {
+      const activeMatch = activeSessionTypes?.find((st) => st.id === value);
+      items.push({
+        key: "sessionType",
+        value,
+        label: activeMatch ? activeMatch.name : value,
+      });
+    });
     selectedLanguages.forEach((value) => {
       items.push({ key: "language", value, label: getOptionLabel("language", value, seeker) });
     });
@@ -384,12 +438,14 @@ export default function Expert({
     return items;
   }, [
     effectiveSelectedTopics,
+    effectiveSelectedSessionTypes,
     selectedLanguages,
     selectedRatings,
     priceRange,
     selectedAvailabilities,
     seeker,
     activeCategories,
+    activeSessionTypes,
   ]);
 
   const filteredExperts = useMemo(() => {
@@ -501,6 +557,7 @@ export default function Expert({
   }, [
     searchQuery,
     effectiveSelectedTopics,
+    effectiveSelectedSessionTypes,
     selectedLanguages,
     selectedRatings,
     priceRange,
@@ -611,6 +668,7 @@ export default function Expert({
           limit: 12,
           search: searchQuery.trim() || undefined,
           category: effectiveSelectedTopics.length > 0 ? effectiveSelectedTopics.join(",") : undefined,
+          sessionType: effectiveSelectedSessionTypes.length > 0 ? effectiveSelectedSessionTypes.join(",") : undefined,
           topics: effectiveSelectedTopics.length > 0 ? effectiveSelectedTopics : undefined,
           languages: selectedLanguages.length > 0 ? selectedLanguages : undefined,
           ratings: selectedRatings.length > 0 ? selectedRatings : undefined,
@@ -751,6 +809,9 @@ export default function Expert({
       case "rating":
         setSelectedRatings((current) => current.filter((item) => item !== value));
         break;
+      case "sessionType":
+        setSelectedSessionTypes((current) => current.filter((item) => item !== value));
+        break;
       case "price":
         setPriceRange([ABSOLUTE_MIN_PRICE, ABSOLUTE_MAX_PRICE]);
         break;
@@ -763,6 +824,7 @@ export default function Expert({
   const clearAllFilters = () => {
     clearPreselectBanner();
     setSelectedTopics([]);
+    setSelectedSessionTypes([]);
     setSelectedLanguages([]);
     setSelectedRatings([]);
     setPriceRange([ABSOLUTE_MIN_PRICE, ABSOLUTE_MAX_PRICE]);
@@ -886,6 +948,22 @@ export default function Expert({
                   }}
                   defaultOpen={true}
                 />
+                {sessionTypeOptions.length > 0 && (
+                  <ExpertFilterSection
+                    filterKey="sessionType"
+                    placeholder="Session Types"
+                    options={sessionTypeOptions}
+                    selectedValues={effectiveSelectedSessionTypes}
+                    onToggleValue={(value) => {
+                      clearPreselectBanner();
+                      setSelectedSessionTypes((current) => toggleSelection(current, value));
+                    }}
+                    onClear={() => {
+                      clearPreselectBanner();
+                      setSelectedSessionTypes([]);
+                    }}
+                  />
+                )}
                 <ExpertFilterSection
                   filterKey="language"
                   placeholder="Languages"

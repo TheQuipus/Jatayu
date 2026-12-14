@@ -49,6 +49,8 @@ export type Expert = {
   email?: string;
   phone?: string;
   formats?: string[];
+  activeFormats?: string[];
+  sessionTypeLabels?: Record<string, string>;
   formatPrices?: Record<string, string | number>;
   availabilities?: ExpertAvailability[];
   timezone?: string;
@@ -932,6 +934,28 @@ export function normalizeExpert(rawData: Record<string, unknown>): Expert {
     )
   );
 
+  const activeFormatsRaw = Array.isArray(data.activeFormats)
+    ? data.activeFormats.map(String)
+    : undefined;
+  const activeFormats = activeFormatsRaw
+    ? Array.from(
+        new Set(
+          activeFormatsRaw.flatMap((f) => {
+            if (f === "written") return ["written", "text"];
+            if (f === "text") return ["text", "written"];
+            if (f === "group") return ["group", "live"];
+            if (f === "live") return ["live", "group"];
+            return [f];
+          }),
+        ),
+      )
+    : undefined;
+
+  const sessionTypeLabels =
+    data.sessionTypeLabels && typeof data.sessionTypeLabels === "object"
+      ? (data.sessionTypeLabels as Record<string, string>)
+      : undefined;
+
   const availabilitiesRaw = Array.isArray(data.availabilities)
     ? data.availabilities
     : Array.isArray(meta.availabilities)
@@ -960,6 +984,8 @@ export function normalizeExpert(rawData: Record<string, unknown>): Expert {
     experienceLevel,
     location,
     formats,
+    activeFormats,
+    sessionTypeLabels,
     formatPrices,
     availabilities,
     timezone: typeof data.timezone === "string" ? data.timezone : undefined,

@@ -46,6 +46,7 @@ import {
   type ExperienceLevel,
 } from "@/lib/expertProfile";
 import { fetchActiveCategories } from "@/lib/categoriesApi";
+import { fetchActiveSessionTypes, type SessionTypeRecord } from "@/lib/sessionTypesApi";
 import {
   addExpertSecondarySkill,
   cleanExpertCategorySkills,
@@ -247,6 +248,7 @@ export default function ExpertProfileEditor() {
   const [educationDegrees, setEducationDegrees] = useState<EducationDegree[]>([]);
   const [selectedFormats, setSelectedFormats] = useState<string[]>([]);
   const [formatPrices, setFormatPrices] = useState<Record<string, string>>({});
+  const [activeSessionTypes, setActiveSessionTypes] = useState<SessionTypeRecord[]>([]);
   const [selectedLengths, setSelectedLengths] = useState<string[]>([]);
   const [acceptCustomRequests, setAcceptCustomRequests] = useState(false);
   const [selectedAudiences, setSelectedAudiences] = useState<string[]>([]);
@@ -563,6 +565,11 @@ export default function ExpertProfileEditor() {
       setActiveCategoryOptions(cats.map((c) => ({ id: c.id, label: c.name })));
       setCategoriesLoaded(true);
     });
+    fetchActiveSessionTypes({ onlySupported: true })
+      .then((types) => {
+        if (active) setActiveSessionTypes(types);
+      })
+      .catch(() => null);
     return () => {
       active = false;
     };
@@ -2238,23 +2245,32 @@ export default function ExpertProfileEditor() {
 
         {/* Formats Grid */}
         <div className={styles.formatsGrid}>
-          {CONSULTATION_FORMATS.map((fmt) => {
-            const isEnabled = selectedFormats.includes(fmt.id);
+          {activeSessionTypes.map((st) => {
+            const existingAlias = st.aliases.find(
+              (a) => selectedFormats.includes(a) || formatPrices[a] !== undefined,
+            );
+            const formatKey =
+              existingAlias ||
+              (st.id === "text" && selectedFormats.includes("written") ? "written" : st.id);
+            const fallbackDesc = CONSULTATION_FORMATS.find(
+              (f) => f.id === formatKey || f.id === st.id || st.aliases.includes(f.id),
+            )?.desc;
+            const isEnabled = selectedFormats.includes(formatKey);
             return (
               <div
-                key={fmt.id}
+                key={st.id}
                 className={`${styles.formatCard} ${isEnabled ? styles.formatCardActive : ""}`}
               >
                 <div className={styles.formatCardTop}>
-                  <h4 className={styles.formatTitle}>{fmt.title}</h4>
+                  <h4 className={styles.formatTitle}>{st.name}</h4>
                   <input
                     type="checkbox"
                     checked={isEnabled}
-                    onChange={() => handleToggleFormat(fmt.id)}
-                    aria-label={`Enable ${fmt.title}`}
+                    onChange={() => handleToggleFormat(formatKey)}
+                    aria-label={`Enable ${st.name}`}
                   />
                 </div>
-                <p className={styles.formatDesc}>{fmt.desc.replace(/\n/g, " ")}</p>
+                <p className={styles.formatDesc}>{(st.description || fallbackDesc || "").replace(/\n/g, " ")}</p>
 
                 {isEnabled && (
                   <div className={styles.formatPriceRow}>
@@ -2262,8 +2278,8 @@ export default function ExpertProfileEditor() {
                       <span className={styles.currencyPrefix}>₹</span>
                       <input
                         type="number"
-                        value={formatPrices[fmt.id] ?? "25"}
-                        onChange={(e) => handlePriceChange(fmt.id, e.target.value)}
+                        value={formatPrices[formatKey] ?? "25"}
+                        onChange={(e) => handlePriceChange(formatKey, e.target.value)}
                         className={styles.priceInput}
                         placeholder="0"
                         min="0"

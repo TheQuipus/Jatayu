@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { fetchActiveSessionTypes, type SessionTypeRecord } from "@/lib/sessionTypesApi";
 import {
   checkoutConsultationTypes,
   resolveConsultationPerMinuteRate,
@@ -38,6 +39,19 @@ export default function StepConsultationType({
 }: StepConsultationTypeProps) {
   const [internalDuration, setInternalDuration] = useState<string>("15min");
   const [internalCustomMinutes, setInternalCustomMinutes] = useState<string>("");
+  const [activeSessionTypes, setActiveSessionTypes] = useState<SessionTypeRecord[] | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchActiveSessionTypes({ onlySupported: true })
+      .then((list) => {
+        if (active) setActiveSessionTypes(list);
+      })
+      .catch(() => null);
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const currentDuration = selectedDuration ?? internalDuration;
   const currentCustomMinutes = customDurationMinutes ?? internalCustomMinutes;
@@ -53,7 +67,9 @@ export default function StepConsultationType({
   };
 
   const rawFormats =
-    expert.formats && expert.formats.length > 0
+    Array.isArray(expert.activeFormats)
+      ? expert.activeFormats
+      : expert.formats && expert.formats.length > 0
       ? expert.formats
       : expert.formatPrices
       ? Object.keys(expert.formatPrices)
@@ -66,11 +82,23 @@ export default function StepConsultationType({
     return normalized;
   });
 
-  const filteredTypes = checkoutConsultationTypes.filter((opt) =>
-    availableFormats.includes(opt.id)
-  );
+  const filteredTypes = checkoutConsultationTypes
+    .filter((opt) => {
+      if (!availableFormats.includes(opt.id)) return false;
+      if (activeSessionTypes && !activeSessionTypes.some((st) => st.id === opt.id)) return false;
+      return true;
+    })
+    .map((opt) => {
+      const master = activeSessionTypes?.find((st) => st.id === opt.id);
+      const labelFromExpert = expert.sessionTypeLabels?.[opt.id];
+      return {
+        ...opt,
+        title: master?.name || labelFromExpert || opt.title,
+        desc: master?.description || opt.desc,
+      };
+    });
 
-  const displayTypes = filteredTypes.length > 0 ? filteredTypes : checkoutConsultationTypes;
+  const displayTypes = filteredTypes;
   const isCustomDurationInvalid =
     currentDuration === "custom"
     && resolveDurationMinutes("custom", currentCustomMinutes) === null;

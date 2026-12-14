@@ -130,7 +130,9 @@ export default function Checkout({ expert, seeker = false }: CheckoutProps) {
   const [bookingError, setBookingError] = useState("");
   const [confirmedBookingId, setConfirmedBookingId] = useState("");
   const initialRawFormat = String(
-    expert.formats && expert.formats.length > 0
+    expert.activeFormats && expert.activeFormats.length > 0
+      ? expert.activeFormats[0]
+      : expert.formats && expert.formats.length > 0
       ? expert.formats[0]
       : expert.formatPrices && Object.keys(expert.formatPrices).length > 0
       ? Object.keys(expert.formatPrices)[0]
