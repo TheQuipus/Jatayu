@@ -45,6 +45,7 @@ import {
   type ExpertProfileData,
   type ExperienceLevel,
 } from "@/lib/expertProfile";
+import { fetchActiveCategories } from "@/lib/categoriesApi";
 import {
   addExpertSecondarySkill,
   cleanExpertCategorySkills,
@@ -347,15 +348,6 @@ export default function ExpertProfileEditor() {
           ...mappedProfile,
           skills: getSecondarySkills(mappedProfile.category, mappedProfile.skills),
         });
-        if (
-          mappedProfile.category &&
-          !EXPERT_SKILL_CATEGORIES.some((category) =>
-            category.id === mappedProfile.category.trim().toLowerCase()
-            || category.label.toLowerCase() === mappedProfile.category.trim().toLowerCase(),
-          )
-        ) {
-          setCustomPrimarySkill(mappedProfile.category);
-        }
         setRegisteredEmail(getBackendExpertEmail(record));
         setAppId(record.applicationNumber || "");
         setReviewStatus(record.status || "draft");
@@ -559,16 +551,39 @@ export default function ExpertProfileEditor() {
     return () => window.clearTimeout(timer);
   }, [credentialsLoading, isSampleAnswersEligible]);
 
+  const [activeCategoryOptions, setActiveCategoryOptions] = useState<
+    Array<{ id: string; label: string }>
+  >([]);
+  const [categoriesLoaded, setCategoriesLoaded] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetchActiveCategories().then((cats) => {
+      if (!active) return;
+      setActiveCategoryOptions(cats.map((c) => ({ id: c.id, label: c.name })));
+      setCategoriesLoaded(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const isUploadedPhoto =
     profile.avatar.startsWith("blob:") || profile.avatar.startsWith("data:");
   const secondarySkills = getSecondarySkills(profile.category, profile.skills);
-  const matchedPrimaryCategory = EXPERT_SKILL_CATEGORIES.find((category) =>
-    category.id === profile.category.trim().toLowerCase()
-    || category.label.toLowerCase() === profile.category.trim().toLowerCase(),
+  const catIdLower = (profile.categoryId || "").trim().toLowerCase();
+  const catLower = profile.category.trim().toLowerCase();
+  const matchedPrimaryCategory = activeCategoryOptions.find((category) =>
+    (catIdLower && category.id.toLowerCase() === catIdLower)
+    || category.id.toLowerCase() === catLower
+    || category.label.toLowerCase() === catLower,
   );
   const primarySkill = matchedPrimaryCategory?.label || profile.category.trim();
-  const primaryCategoryIsCustom = Boolean(primarySkill)
+  const primaryCategoryIsCustom = categoriesLoaded
+    && Boolean(primarySkill)
     && !matchedPrimaryCategory;
+  const displayedCustomPrimarySkill =
+    customPrimarySkill || (primaryCategoryIsCustom ? primarySkill : "");
   const categoryRecommendations = customSkillRecommendations[primarySkill.toLowerCase()] || [];
   const isRecommendingPrimarySkill = isAddingCustomPrimarySkill
     || loadingSkillCategory === primarySkill.toLowerCase();
@@ -716,9 +731,11 @@ export default function ExpertProfileEditor() {
     setSaved(false);
   };
 
-  const handleSelectPrimarySkill = (category: string) => {
-    const selection = selectExpertPrimarySkill(profile.category, category, profile.skills);
-    if (profile.category !== selection.category) {
+  const handleSelectPrimarySkill = (category: string, categoryId?: string) => {
+    const currentIdentity = profile.categoryId || profile.category;
+    const nextIdentity = categoryId || category;
+    const selection = selectExpertPrimarySkill(currentIdentity, nextIdentity, profile.skills);
+    if (currentIdentity !== nextIdentity) {
       setSaved(false);
       setSkillSelectionNotice(
         profile.skills.length > 0
@@ -727,7 +744,8 @@ export default function ExpertProfileEditor() {
       );
       setProfile((current) => ({
         ...current,
-        category: selection.category,
+        category,
+        categoryId: categoryId || undefined,
         skills: selection.skills,
       }));
     }
@@ -738,11 +756,11 @@ export default function ExpertProfileEditor() {
     const trimmed = primarySkillInput.trim();
     if (!trimmed || isRecommendingPrimarySkill) return;
 
-    const matchingCategory = EXPERT_SKILL_CATEGORIES.find(
+    const matchingCategory = activeCategoryOptions.find(
       (category) => category.label.toLowerCase() === trimmed.toLowerCase(),
     );
     if (matchingCategory) {
-      handleSelectPrimarySkill(matchingCategory.label);
+      handleSelectPrimarySkill(matchingCategory.label, matchingCategory.id);
       setPrimarySkillInput("");
       return;
     }
@@ -1390,14 +1408,14 @@ export default function ExpertProfileEditor() {
             Choose one primary area, as in onboarding. Changing it clears selected Core Skills.
           </p>
           <div className={styles.chipsGrid} aria-label="Primary skill categories">
-            {EXPERT_SKILL_CATEGORIES.map((category) => {
+            {activeCategoryOptions.map((category) => {
               const isSelected = matchedPrimaryCategory?.id === category.id;
               return (
                 <button
                   key={category.id}
                   type="button"
                   className={`${styles.selectableChip} ${isSelected ? styles.selectableChipActive : ""}`}
-                  onClick={() => handleSelectPrimarySkill(isSelected ? "" : category.label)}
+                  onClick={() => handleSelectPrimarySkill(isSelected ? "" : category.label, isSelected ? "" : category.id)}
                   aria-pressed={isSelected}
                 >
                   {isSelected && <Check size={13} />}
@@ -1405,15 +1423,15 @@ export default function ExpertProfileEditor() {
                 </button>
               );
             })}
-            {customPrimarySkill && (
+            {displayedCustomPrimarySkill && (
               <button
                 type="button"
                 className={`${styles.selectableChip} ${primaryCategoryIsCustom ? styles.selectableChipActive : ""}`}
-                onClick={() => handleSelectPrimarySkill(primaryCategoryIsCustom ? "" : customPrimarySkill)}
+                onClick={() => handleSelectPrimarySkill(primaryCategoryIsCustom ? "" : displayedCustomPrimarySkill)}
                 aria-pressed={primaryCategoryIsCustom}
               >
                 {primaryCategoryIsCustom && <Check size={13} />}
-                {customPrimarySkill}
+                {displayedCustomPrimarySkill}
               </button>
             )}
           </div>

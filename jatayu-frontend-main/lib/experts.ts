@@ -765,26 +765,28 @@ export function normalizeExpert(rawData: Record<string, unknown>): Expert {
     : [];
 
   const topics = topicsRaw.map(String) as ExpertiseTag[];
-  const resolvedTopics: ExpertiseTag[] =
-    topics.length > 0
-      ? topics
-      : data.category || meta.category
-      ? ([String(data.category || meta.category)] as ExpertiseTag[])
-      : [];
-
   const category =
-    typeof data.categoryLabel === "string" && data.categoryLabel.trim()
+    typeof data.category === "string" && data.category.trim()
+      ? data.category.trim()
+      : typeof data.categoryLabel === "string" && data.categoryLabel.trim()
       ? data.categoryLabel.trim()
       : typeof meta.categoryLabel === "string" && meta.categoryLabel.trim()
       ? meta.categoryLabel.trim()
-      : typeof data.category === "string" && data.category.trim()
-      ? data.category.trim()
       : typeof meta.category === "string" && meta.category.trim()
       ? meta.category.trim()
-      : resolvedTopics[0] || "Consultation";
+      : topics[0] || "Consultation";
 
-  const fallbackBio = role
-    ? `Expert in ${role}${resolvedTopics.length > 0 ? ` specializing in ${resolvedTopics.join(", ")}` : ""}.`
+  const resolvedTopics: ExpertiseTag[] =
+    topics.length > 0
+      ? topics
+      : category && category !== "Consultation"
+      ? ([category] as ExpertiseTag[])
+      : [];
+
+  const resolvedRole = role || category;
+
+  const fallbackBio = resolvedRole
+    ? `Expert in ${resolvedRole}${resolvedTopics.length > 0 ? ` specializing in ${resolvedTopics.join(", ")}` : ""}.`
     : category
     ? `Expert in ${category}.`
     : "Verified Jatayu Expert available for 1:1 consultation sessions.";
@@ -943,7 +945,7 @@ export function normalizeExpert(rawData: Record<string, unknown>): Expert {
   return {
     id: typeof data.id === "string" ? data.id : undefined,
     name,
-    role,
+    role: resolvedRole,
     desc,
     bio,
     image,

@@ -20,6 +20,7 @@ export type BackendExpertProfile = {
   tagLine?: string;
   bio?: string;
   category?: string;
+  categoryId?: string;
   skills?: string[];
   experienceLevel?: string;
   focusAreas?: string[] | null;
@@ -215,6 +216,7 @@ export function mapBackendProfileToExpertData(
     tagLine: normalizedExpert.tagLine || "",
     bio: normalizedExpert.bio || "",
     category: normalizedExpert.category || "",
+    categoryId: normalizedExpert.categoryId || undefined,
     skills: asStringArray(normalizedExpert.skills),
     experienceLevel: (normalizedExpert.experienceLevel as ExperienceLevel) || "",
     languages,
@@ -300,7 +302,7 @@ export async function saveExpertProfileData(
       professionalTitle: profile.role,
       tagLine: profile.tagLine,
       bio: profile.bio,
-      category: profile.category,
+      category: profile.categoryId || profile.category,
       skills: profile.skills,
       experienceLevel: profile.experienceLevel,
       profilePhotoSrc: photoFile || profile.avatar === "/assets/img/profile-placeholder.svg" ? undefined : profile.avatar,

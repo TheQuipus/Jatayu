@@ -509,7 +509,7 @@ export default function ExpertShell({ children }: ExpertShellProps) {
       const saved = getExpertProfile();
       setProfile({
         name: saved.name || EXPERT_PROFILE.name,
-        role: saved.role || EXPERT_PROFILE.role,
+        role: saved.role || saved.category || EXPERT_PROFILE.role,
         avatar: saved.avatar || EXPERT_PROFILE.avatar,
       });
     };
@@ -518,7 +518,7 @@ export default function ExpertShell({ children }: ExpertShellProps) {
       .then((saved) => {
         setProfile({
           name: saved.name || EXPERT_PROFILE.name,
-          role: saved.role || EXPERT_PROFILE.role,
+          role: saved.role || saved.category || EXPERT_PROFILE.role,
           avatar: saved.avatar || EXPERT_PROFILE.avatar,
         });
       })

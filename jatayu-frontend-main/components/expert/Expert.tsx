@@ -22,10 +22,10 @@ import {
   type PublicExpertsQueryParams,
 } from "@/lib/api";
 import {
-  SEEKER_PREDEFINED_CATEGORIES,
   SEEKER_PRESET_LANGUAGES,
   getSeekerCategoryLabel,
 } from "@/lib/seekerCategories";
+import { fetchActiveCategories, type CategoryRecord } from "@/lib/categoriesApi";
 import {
   DISCOVER_ABSOLUTE_MAX_PRICE,
   DISCOVER_ABSOLUTE_MIN_PRICE,
@@ -54,10 +54,6 @@ const ABSOLUTE_MIN_PRICE = DISCOVER_ABSOLUTE_MIN_PRICE;
 const ABSOLUTE_MAX_PRICE = DISCOVER_ABSOLUTE_MAX_PRICE;
 
 const publicTopicOptions = expertiseTags.map((tag) => ({ value: tag, label: tag }));
-const seekerTopicOptions = SEEKER_PREDEFINED_CATEGORIES.map((cat) => ({
-  value: cat.id,
-  label: cat.label,
-}));
 const ratingOptions = ratingFilters.map((filter) => ({
   value: filter.id,
   label: filter.label,
@@ -197,7 +193,53 @@ export default function Expert({
   const [isPreselectBannerActive, setIsPreselectBannerActive] = useState(false);
   const [isUsingFallbackList, setIsUsingFallbackList] = useState(false);
   const [apiLanguages, setApiLanguages] = useState<string[]>([]);
+  const [activeCategories, setActiveCategories] = useState<CategoryRecord[] | null>(null);
+  const activeCategoriesRef = useRef<CategoryRecord[] | null>(null);
   const preselectRef = useRef<SeekerDiscoverPreselect | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchActiveCategories().then((cats) => {
+      if (!active) return;
+      activeCategoriesRef.current = cats;
+      setActiveCategories(cats);
+      if (seeker) {
+        setSelectedTopics((prev) => {
+          if (prev.length === 0) return prev;
+          const next = prev
+            .map((val) => {
+              const lower = String(val).trim().toLowerCase();
+              const match = cats.find(
+                (c) => c.id.toLowerCase() === lower || c.name.toLowerCase() === lower,
+              );
+              return match ? (match.id as ExpertiseTag) : null;
+            })
+            .filter((v): v is ExpertiseTag => Boolean(v));
+          const deduped = [...new Set(next)];
+          return deduped.length === prev.length && deduped.every((v, i) => v === prev[i])
+            ? prev
+            : deduped;
+        });
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [seeker]);
+
+  const effectiveSelectedTopics = useMemo(() => {
+    if (!seeker || !activeCategories) return selectedTopics;
+    const next = selectedTopics
+      .map((val) => {
+        const lower = String(val).trim().toLowerCase();
+        const match = activeCategories.find(
+          (c) => c.id.toLowerCase() === lower || c.name.toLowerCase() === lower,
+        );
+        return match ? (match.id as ExpertiseTag) : null;
+      })
+      .filter((v): v is ExpertiseTag => Boolean(v));
+    return [...new Set(next)];
+  }, [seeker, activeCategories, selectedTopics]);
 
   const staticLanguages = useMemo(
     () => getAvailableLanguages(featuredExperts),
@@ -215,6 +257,14 @@ export default function Expert({
     }
     return [...merged.values()].sort((a, b) => a.localeCompare(b));
   }, [seeker, staticLanguages, apiLanguages]);
+
+  const seekerTopicOptions = useMemo(() => {
+    if (!activeCategories) return [];
+    return activeCategories.map((cat) => ({
+      value: cat.id,
+      label: cat.name,
+    }));
+  }, [activeCategories]);
 
   const topicOptions = seeker ? seekerTopicOptions : publicTopicOptions;
 
@@ -238,7 +288,10 @@ export default function Expert({
     });
 
     // Categories
-    expertiseTags.forEach((topic) => {
+    const categorySuggestionLabels = activeCategories
+      ? activeCategories.map((c) => c.name)
+      : expertiseTags;
+    categorySuggestionLabels.forEach((topic) => {
       const score = matchScore(topic, query);
       if (score > 0) {
         results.push({ type: "category", text: topic, score });
@@ -263,7 +316,7 @@ export default function Expert({
       ...r,
       key: `${r.type}-${r.text}`,
     }));
-  }, [searchQuery, availableLanguages]);
+  }, [searchQuery, availableLanguages, activeCategories]);
 
   const selectSuggestion = (suggestion: { text: string }) => {
     clearPreselectBanner();
@@ -301,8 +354,15 @@ export default function Expert({
   const appliedFilters = useMemo(() => {
     const items: AppliedFilter[] = [];
 
-    selectedTopics.forEach((value) => {
-      items.push({ key: "topic", value, label: getOptionLabel("topic", value, seeker) });
+    effectiveSelectedTopics.forEach((value) => {
+      const activeMatch = activeCategories?.find(
+        (c) => c.id === value || c.name.toLowerCase() === value.toLowerCase(),
+      );
+      items.push({
+        key: "topic",
+        value,
+        label: activeMatch ? activeMatch.name : getOptionLabel("topic", value, seeker),
+      });
     });
     selectedLanguages.forEach((value) => {
       items.push({ key: "language", value, label: getOptionLabel("language", value, seeker) });
@@ -323,12 +383,13 @@ export default function Expert({
 
     return items;
   }, [
-    selectedTopics,
+    effectiveSelectedTopics,
     selectedLanguages,
     selectedRatings,
     priceRange,
     selectedAvailabilities,
     seeker,
+    activeCategories,
   ]);
 
   const filteredExperts = useMemo(() => {
@@ -353,8 +414,8 @@ export default function Expert({
       }
 
       if (
-        selectedTopics.length > 0 &&
-        !selectedTopics.some((topic) => expert.topics.includes(topic))
+        effectiveSelectedTopics.length > 0 &&
+        !effectiveSelectedTopics.some((topic) => expert.topics.includes(topic))
       ) {
         return false;
       }
@@ -413,7 +474,7 @@ export default function Expert({
     });
   }, [
     normalizedSearchQuery,
-    selectedTopics,
+    effectiveSelectedTopics,
     selectedLanguages,
     selectedRatings,
     priceRange,
@@ -439,7 +500,7 @@ export default function Expert({
     setHasNextPage(true);
   }, [
     searchQuery,
-    selectedTopics,
+    effectiveSelectedTopics,
     selectedLanguages,
     selectedRatings,
     priceRange,
@@ -491,7 +552,21 @@ export default function Expert({
         if (hasAnyPreselect) {
           preselectRef.current = preselect;
           if (preselect.categories.length > 0) {
-            setSelectedTopics(preselect.categories as ExpertiseTag[]);
+            setSelectedTopics(() => {
+              const incoming = preselect.categories as ExpertiseTag[];
+              const currentActive = activeCategoriesRef.current;
+              if (!currentActive) return incoming;
+              const valid = incoming
+                .map((val) => {
+                  const lower = String(val).trim().toLowerCase();
+                  const match = currentActive.find(
+                    (c) => c.id.toLowerCase() === lower || c.name.toLowerCase() === lower,
+                  );
+                  return match ? (match.id as ExpertiseTag) : null;
+                })
+                .filter((v): v is ExpertiseTag => Boolean(v));
+              return [...new Set(valid)];
+            });
           }
           if (preselect.languages.length > 0) {
             setSelectedLanguages(preselect.languages);
@@ -518,7 +593,7 @@ export default function Expert({
 
   // Fetch data from API (/api/public/experts or /api/seeker/discover)
   useEffect(() => {
-    if (!isPreselectReady) return;
+    if (!isPreselectReady || (seeker && activeCategories === null)) return;
     let isCancelled = false;
 
     async function fetchExpertsData() {
@@ -535,8 +610,8 @@ export default function Expert({
           page,
           limit: 12,
           search: searchQuery.trim() || undefined,
-          category: selectedTopics.length > 0 ? selectedTopics.join(",") : undefined,
-          topics: selectedTopics.length > 0 ? selectedTopics : undefined,
+          category: effectiveSelectedTopics.length > 0 ? effectiveSelectedTopics.join(",") : undefined,
+          topics: effectiveSelectedTopics.length > 0 ? effectiveSelectedTopics : undefined,
           languages: selectedLanguages.length > 0 ? selectedLanguages : undefined,
           ratings: selectedRatings.length > 0 ? selectedRatings : undefined,
           minPrice: priceRange[0] > ABSOLUTE_MIN_PRICE ? priceRange[0] : undefined,
@@ -571,7 +646,7 @@ export default function Expert({
           preselectRef.current !== null &&
           areFiltersEqualToPreselect(
             {
-              selectedTopics,
+              selectedTopics: effectiveSelectedTopics,
               selectedLanguages,
               selectedRatings,
               priceRange,
@@ -623,10 +698,11 @@ export default function Expert({
     };
   }, [
     isPreselectReady,
+    activeCategories,
     seeker,
     page,
     searchQuery,
-    selectedTopics,
+    effectiveSelectedTopics,
     selectedLanguages,
     selectedRatings,
     priceRange,
@@ -797,7 +873,7 @@ export default function Expert({
                   filterKey="topic"
                   placeholder="Categories"
                   options={topicOptions}
-                  selectedValues={selectedTopics}
+                  selectedValues={effectiveSelectedTopics}
                   onToggleValue={(value) => {
                     clearPreselectBanner();
                     setSelectedTopics((current) =>
