@@ -24,7 +24,8 @@
     "migrate:seeker-lifecycle": "node scripts/migrateSeekerLifecycleEvents.js",
     "migrate:seeker-columns": "node scripts/migrateSeekerColumns.js",
     "migrate:booking-disputes": "node scripts/migrateBookingDisputes.js",
-    "migrate:expert-payouts": "node scripts/migrateExpertPayouts.js"
+    "migrate:expert-payouts": "node scripts/migrateExpertPayouts.js",
+    "migrate:session-types": "node scripts/migrateSessionTypes.js"
   },
   "dependencies": {
     "@getbrevo/brevo": "^6.0.2",

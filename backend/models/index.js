@@ -33,6 +33,8 @@ import SupportTicket from './SupportTicket.js';
 import SupportReply from './SupportReply.js';
 import Category from './Category.js';
 import CategoryAuditLog from './CategoryAuditLog.js';
+import SessionType from './SessionType.js';
+import SessionTypeAuditLog from './SessionTypeAuditLog.js';
 
 // Expert-module relationships (same database connection)
 Expert.hasMany(Credential, { foreignKey: 'expertId', as: 'credentials', onDelete: 'CASCADE' });
@@ -154,4 +156,6 @@ export {
   SupportReply,
   Category,
   CategoryAuditLog,
+  SessionType,
+  SessionTypeAuditLog,
 };

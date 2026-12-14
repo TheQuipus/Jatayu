@@ -7,6 +7,7 @@ import { ensureBookingCancellationSchema } from '../../scripts/migrateBookingCan
 import { migrateBookingReviews } from '../../scripts/migrateBookingReviews.js';
 import { ensureSeekerColumns } from '../../scripts/migrateSeekerColumns.js';
 import { ensureBookingDisputesSchema } from '../../scripts/migrateBookingDisputes.js';
+import { ensureSessionTypesSchema } from '../../scripts/migrateSessionTypes.js';
 
 export { expertDb, seekerDb, adminDb };
 
@@ -42,6 +43,7 @@ export async function syncAllDatabases(syncOptions = {}) {
   console.log('Seeker database tables synchronized.');
 
   await adminDb.sync(syncOptions);
+  await ensureSessionTypesSchema();
   console.log('Admin database tables synchronized.');
 }
 

@@ -51,6 +51,14 @@ import {
   toggleAdminCategoryStatus,
   updateAdminCategory,
 } from '../controllers/adminCategoryController.js';
+import {
+  createAdminSessionType,
+  deleteAdminSessionType,
+  listAdminSessionTypes,
+  listSessionTypeAuditLogs,
+  toggleAdminSessionTypeStatus,
+  updateAdminSessionType,
+} from '../controllers/adminSessionTypeController.js';
 
 const router = express.Router();
 
@@ -120,5 +128,13 @@ router.patch('/categories/:categoryId', protectAdmin, updateAdminCategory);
 router.patch('/categories/:categoryId/status', protectAdmin, toggleAdminCategoryStatus);
 router.delete('/categories/:categoryId', protectAdmin, deleteAdminCategory);
 router.get('/categories/audit-logs', protectAdmin, listCategoryAuditLogs);
+
+// Admin Session Type Management
+router.get('/session-types', protectAdmin, listAdminSessionTypes);
+router.get('/session-types/audit-logs', protectAdmin, listSessionTypeAuditLogs);
+router.post('/session-types', protectAdmin, createAdminSessionType);
+router.patch('/session-types/:sessionTypeId', protectAdmin, updateAdminSessionType);
+router.patch('/session-types/:sessionTypeId/status', protectAdmin, toggleAdminSessionTypeStatus);
+router.delete('/session-types/:sessionTypeId', protectAdmin, deleteAdminSessionType);
 
 export default router;
