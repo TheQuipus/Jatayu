@@ -86,6 +86,17 @@ import {
   toggleAdminTaxStatus,
   updateAdminTax,
 } from '../controllers/adminTaxController.js';
+import {
+  exportAdminGmvTransactions,
+  getAdminFinancialAuditLogs,
+  getAdminGmvBreakdown,
+  getAdminGmvSummary,
+  getAdminReconciliationExceptions,
+  listAdminGmvTransactions,
+  listAdminRefunds,
+  triggerAdminReconciliation,
+  updateAdminReconciliationException,
+} from '../controllers/adminGmvController.js';
 
 const router = express.Router();
 
@@ -190,5 +201,16 @@ router.post('/taxes', protectAdmin, createAdminTax);
 router.patch('/taxes/:id', protectAdmin, updateAdminTax);
 router.patch('/taxes/:id/status', protectAdmin, toggleAdminTaxStatus);
 router.delete('/taxes/:id', protectAdmin, deleteAdminTax);
+
+// Admin GMV & Financial Reporting
+router.get('/gmv/summary', protectAdmin, getAdminGmvSummary);
+router.get('/gmv/transactions', protectAdmin, listAdminGmvTransactions);
+router.get('/gmv/breakdown', protectAdmin, getAdminGmvBreakdown);
+router.get('/gmv/export', protectAdmin, exportAdminGmvTransactions);
+router.get('/gmv/audit-logs', protectAdmin, getAdminFinancialAuditLogs);
+router.get('/gmv/reconciliation', protectAdmin, getAdminReconciliationExceptions);
+router.post('/gmv/reconciliation/run', protectAdmin, triggerAdminReconciliation);
+router.patch('/gmv/reconciliation/:exceptionId', protectAdmin, updateAdminReconciliationException);
+router.get('/refunds', protectAdmin, listAdminRefunds);
 
 export default router;
