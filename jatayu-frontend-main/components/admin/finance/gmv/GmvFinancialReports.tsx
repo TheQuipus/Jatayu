@@ -4,8 +4,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Download, RefreshCw, Search, ShieldCheck } from "lucide-react";
 import sharedStyles from "@/components/admin/finance/shared/FinanceShared.module.css";
 import FinanceStatusBadge, { type FinanceBadgeTone } from "@/components/admin/finance/shared/FinanceStatusBadge";
-import FinanceModal from "@/components/admin/finance/shared/FinanceModal";
-import { Typography } from "@/components/ui/Typography";
+import { FinanceModal } from "@/components/admin/finance/shared/FinanceModal";
+import Typography from "@/components/ui/Typography";
 import { ApiError } from "@/lib/api";
 import {
   downloadGmvExport,
@@ -119,6 +119,7 @@ export default function GmvFinancialReports() {
   }), [appliedSearch, startDate, endDate, paymentModel, paymentStatus, refundStatus, payoutStatus, sortBy, sortOrder, page]);
 
   const loadGmvData = useCallback(async () => {
+    await Promise.resolve();
     setLoading(true);
     setError(null);
     setUnauthorized(false);
@@ -146,10 +147,14 @@ export default function GmvFinancialReports() {
   }, [buildFilterParams]);
 
   useEffect(() => {
-    void loadGmvData();
+    const id = window.setTimeout(() => {
+      void loadGmvData();
+    }, 0);
+    return () => window.clearTimeout(id);
   }, [loadGmvData]);
 
   const loadReconciliation = useCallback(async () => {
+    await Promise.resolve();
     setReconLoading(true);
     try {
       const res = await fetchReconciliationExceptions(reconStatusFilter, 1);
@@ -162,6 +167,7 @@ export default function GmvFinancialReports() {
   }, [reconStatusFilter]);
 
   const loadAuditLogs = useCallback(async () => {
+    await Promise.resolve();
     setAuditLoading(true);
     try {
       const res = await fetchFinancialAuditLogs(1, "all");
@@ -172,8 +178,11 @@ export default function GmvFinancialReports() {
   }, []);
 
   useEffect(() => {
-    if (activeTab === "reconciliation") void loadReconciliation();
-    if (activeTab === "audit") void loadAuditLogs();
+    const id = window.setTimeout(() => {
+      if (activeTab === "reconciliation") void loadReconciliation();
+      if (activeTab === "audit") void loadAuditLogs();
+    }, 0);
+    return () => window.clearTimeout(id);
   }, [activeTab, loadReconciliation, loadAuditLogs]);
 
   const handleExport = async (format: "csv" | "excel") => {
@@ -456,6 +465,23 @@ export default function GmvFinancialReports() {
               <option value="processing">Processing</option>
               <option value="paid">Paid</option>
               <option value="failed">Failed</option>
+            </select>
+            <select
+              aria-label="Sort by"
+              className={`${sharedStyles.formSelect} type-input`}
+              value={`${sortBy}:${sortOrder}`}
+              onChange={(e) => {
+                const [field, order] = e.target.value.split(":");
+                setSortBy(field || "finalizedAt");
+                setSortOrder((order as "asc" | "desc") || "desc");
+                setPage(1);
+              }}
+            >
+              <option value="finalizedAt:desc">Newest First</option>
+              <option value="finalizedAt:asc">Oldest First</option>
+              <option value="grossGmvPaise:desc">Gross GMV (High–Low)</option>
+              <option value="netGmvPaise:desc">Net GMV (High–Low)</option>
+              <option value="totalCollectedPaise:desc">Collected (High–Low)</option>
             </select>
           </div>
 
@@ -744,64 +770,66 @@ export default function GmvFinancialReports() {
         </div>
       )}
 
-      <FinanceModal
-        open={Boolean(selectedBookingId)}
-        onClose={() => setSelectedBookingId(null)}
-        title={`Booking Financial Breakdown`}
-      >
-        {detailLoading ? (
-          <Typography variant="bodySm" as="p">Loading financial snapshot...</Typography>
-        ) : !detailData?.snapshot ? (
-          <Typography variant="bodySm" as="p">No immutable snapshot recorded for this booking.</Typography>
-        ) : (
-          <div>
-            <div className={styles.detailGrid}>
-              <div className={styles.detailItem}>
-                <Typography variant="caption" as="span" className={styles.subMeta}>Booking ID</Typography>
-                <Typography variant="mono" as="span">{detailData.bookingId}</Typography>
+      {selectedBookingId && (
+        <FinanceModal
+          isOpen={Boolean(selectedBookingId)}
+          onClose={() => setSelectedBookingId(null)}
+          title="Booking Financial Breakdown"
+        >
+          {detailLoading ? (
+            <Typography variant="bodySm" as="p">Loading financial snapshot...</Typography>
+          ) : !detailData?.snapshot ? (
+            <Typography variant="bodySm" as="p">No immutable snapshot recorded for this booking.</Typography>
+          ) : (
+            <div>
+              <div className={styles.detailGrid}>
+                <div className={styles.detailItem}>
+                  <Typography variant="caption" as="span" className={styles.subMeta}>Booking ID</Typography>
+                  <Typography variant="mono" as="span">{detailData.bookingId}</Typography>
+                </div>
+                <div className={styles.detailItem}>
+                  <Typography variant="caption" as="span" className={styles.subMeta}>Gross GMV</Typography>
+                  <Typography variant="numeric" as="span">{formatInr(detailData.snapshot.grossGmvPaise, detailData.snapshot.currency)}</Typography>
+                </div>
+                <div className={styles.detailItem}>
+                  <Typography variant="caption" as="span" className={styles.subMeta}>Net GMV</Typography>
+                  <Typography variant="numeric" as="span">{formatInr(detailData.snapshot.netGmvPaise, detailData.snapshot.currency)}</Typography>
+                </div>
+                <div className={styles.detailItem}>
+                  <Typography variant="caption" as="span" className={styles.subMeta}>Rule / Calc Version</Typography>
+                  <Typography variant="mono" as="span">
+                    {detailData.snapshot.calculationVersion} / {detailData.snapshot.commercialRuleVersion}
+                  </Typography>
+                </div>
               </div>
-              <div className={styles.detailItem}>
-                <Typography variant="caption" as="span" className={styles.subMeta}>Gross GMV</Typography>
-                <Typography variant="numeric" as="span">{formatInr(detailData.snapshot.grossGmvPaise, detailData.snapshot.currency)}</Typography>
-              </div>
-              <div className={styles.detailItem}>
-                <Typography variant="caption" as="span" className={styles.subMeta}>Net GMV</Typography>
-                <Typography variant="numeric" as="span">{formatInr(detailData.snapshot.netGmvPaise, detailData.snapshot.currency)}</Typography>
-              </div>
-              <div className={styles.detailItem}>
-                <Typography variant="caption" as="span" className={styles.subMeta}>Rule / Calc Version</Typography>
-                <Typography variant="mono" as="span">
-                  {detailData.snapshot.calculationVersion} / {detailData.snapshot.commercialRuleVersion}
-                </Typography>
-              </div>
+              {detailData.stages.length > 0 && (
+                <div style={{ marginBottom: 14 }}>
+                  <Typography variant="label" as="h4" style={{ marginBottom: 6 }}>Payment Stages</Typography>
+                  {detailData.stages.map((st) => (
+                    <div key={st.id} className={styles.breakdownRow}>
+                      <span>Stage {st.stageNumber}: {st.stageLabel || "Installment"}</span>
+                      <span>{formatInr(st.amountPaise)} ({st.status})</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {detailData.refunds.length > 0 && (
+                <div style={{ marginBottom: 14 }}>
+                  <Typography variant="label" as="h4" style={{ marginBottom: 6 }}>Refunds</Typography>
+                  {detailData.refunds.map((rf) => (
+                    <div key={rf.id} className={styles.breakdownRow}>
+                      <span>{rf.refundType} ({rf.status})</span>
+                      <span>
+                        Service: {formatInr(rf.refundedServiceValuePaise)} | Tax: {formatInr(rf.refundedCustomerTaxPaise)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
-            {detailData.stages.length > 0 && (
-              <div style={{ marginBottom: 14 }}>
-                <Typography variant="label" as="h4" style={{ marginBottom: 6 }}>Payment Stages</Typography>
-                {detailData.stages.map((st) => (
-                  <div key={st.id} className={styles.breakdownRow}>
-                    <span>Stage {st.stageNumber}: {st.stageLabel || "Installment"}</span>
-                    <span>{formatInr(st.amountPaise)} ({st.status})</span>
-                  </div>
-                ))}
-              </div>
-            )}
-            {detailData.refunds.length > 0 && (
-              <div style={{ marginBottom: 14 }}>
-                <Typography variant="label" as="h4" style={{ marginBottom: 6 }}>Refunds</Typography>
-                {detailData.refunds.map((rf) => (
-                  <div key={rf.id} className={styles.breakdownRow}>
-                    <span>{rf.refundType} ({rf.status})</span>
-                    <span>
-                      Service: {formatInr(rf.refundedServiceValuePaise)} | Tax: {formatInr(rf.refundedCustomerTaxPaise)}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-      </FinanceModal>
+          )}
+        </FinanceModal>
+      )}
     </div>
   );
 }

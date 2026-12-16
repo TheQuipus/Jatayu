@@ -181,11 +181,11 @@ async function adminFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
     headers.set("Content-Type", "application/json");
   }
   const res = await fetch(`${BASE_URL}${path}`, { ...init, headers });
-  if (res.status === 401) {
-    handleAdminApiUnauthorized();
-    throw new ApiError("Your admin session has expired. Please sign in again.", 401, "UNAUTHORIZED");
-  }
   const body = await res.json().catch(() => null);
+  if (res.status === 401 || res.status === 403) {
+    handleAdminApiUnauthorized(res.status, typeof body?.code === "string" ? body.code : undefined);
+    throw new ApiError("Your admin session has expired. Please sign in again.", res.status, "UNAUTHORIZED");
+  }
   if (!res.ok) {
     throw new ApiError(body?.message || "Request failed", res.status, body?.code);
   }
@@ -217,9 +217,9 @@ export async function downloadGmvExport(params: GmvFilterParams = {}, format: "c
   const res = await fetch(`${BASE_URL}/api/admin/gmv/export${qs}${joinChar}format=${format}`, {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
-  if (res.status === 401) {
-    handleAdminApiUnauthorized();
-    throw new ApiError("Your admin session has expired. Please sign in again.", 401, "UNAUTHORIZED");
+  if (res.status === 401 || res.status === 403) {
+    handleAdminApiUnauthorized(res.status);
+    throw new ApiError("Your admin session has expired. Please sign in again.", res.status, "UNAUTHORIZED");
   }
   if (!res.ok) {
     throw new ApiError("Unable to export GMV report.", res.status);
