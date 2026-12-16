@@ -37,6 +37,13 @@ import { getSecurity, updateTwoFactor, updatePassword, logoutOtherSessions, revo
 import { calendarCallback, connectCalendar, getCalendarConnections, removeCalendarConnection, syncCalendarNow } from '../controllers/expertCalendarController.js';
 import { getEarnings } from '../controllers/expertEarningsController.js';
 import {
+  createExpertDiscount,
+  deleteExpertDiscount,
+  listExpertDiscounts,
+  toggleExpertDiscountStatus,
+  updateExpertDiscount,
+} from '../controllers/expertDiscountController.js';
+import {
   createExpertBookingDispute,
   getExpertBookingDisputes,
 } from '../controllers/adminDisputeController.js';
@@ -123,6 +130,11 @@ router.get('/account/export', protect, securityAction(exportAccountData));
 router.post('/account/logout', protectIdleExempt, securityAction(logoutCurrentSession));
 router.delete('/account', protect, securityAction(softDeleteAccount));
 router.get('/earnings', protect, getEarnings);
+router.get('/discounts', protect, listExpertDiscounts);
+router.post('/discounts', protect, createExpertDiscount);
+router.patch('/discounts/:discountId', protect, updateExpertDiscount);
+router.patch('/discounts/:discountId/status', protect, toggleExpertDiscountStatus);
+router.delete('/discounts/:discountId', protect, deleteExpertDiscount);
 router.get('/calendar-connections', protect, getCalendarConnections);
 router.post('/calendar-connections/:provider/connect', protect, connectCalendar);
 router.delete('/calendar-connections/:provider', protect, removeCalendarConnection);
