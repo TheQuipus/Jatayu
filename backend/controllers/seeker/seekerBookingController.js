@@ -75,6 +75,9 @@ const ERROR_RESPONSES = {
   BOOKING_ALREADY_DECLINED: [409, 'Declined bookings cannot be cancelled'],
   BOOKING_NOT_CANCELLABLE: [409, 'This booking cannot be cancelled in its current state'],
   PAYMENT_NOT_CAPTURED: [409, 'The captured booking payment could not be found'],
+  DISCOUNT_OVERRIDDEN_BY_EXPERT: [409, 'The selected Admin discount is overridden by an eligible Expert discount.'],
+  SELECTED_DISCOUNT_UNAVAILABLE: [409, 'The selected discount is invalid, expired, or no longer eligible.'],
+  MULTIPLE_DISCOUNTS_NOT_ALLOWED: [400, 'Only one discount can be applied per booking.'],
 };
 
 function handleBookingError(error, res, operation) {

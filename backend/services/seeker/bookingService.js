@@ -6,8 +6,13 @@ import {
   Availability,
   Booking,
   BookingAuditLog,
+  BookingFinancialSnapshot,
   BookingPayment,
+  BookingPaymentStage,
+  BookingRefund,
   Expert,
+  FinancialAuditLog,
+  ReconciliationException,
   Seeker,
   SeekerCreditTransaction,
   seekerDb,
@@ -41,6 +46,16 @@ import defaultDiscountService from '../discount/discountService.js';
 import defaultSessionTypeService from '../admin/sessionTypeService.js';
 import defaultTaxService from '../admin/taxService.js';
 import defaultCommissionService from '../admin/commissionService.js';
+import defaultCategoryService from '../admin/categoryService.js';
+import {
+  allocateMultiStagePayments,
+  calculateBookingFinancials,
+} from '../financial/financialCalculationEngine.js';
+import {
+  applyRefundToSnapshot,
+  createImmutableBookingSnapshot,
+  recogniseBookingGmv,
+} from '../financial/financialSnapshotService.js';
 
 const ACTIVE_BOOKING_STATUSES = ['payment_pending', 'payment_verified', 'awaiting_expert', 'confirmed'];
 const SLOT_DURATION_MINUTES = 30;
@@ -353,38 +368,63 @@ export async function previewBookingDiscount(seekerId, input) {
   if (!perMinutePaise) throw new Error('FORMAT_NOT_OFFERED');
 
   const originalConsultationFee = perMinutePaise * requestedDuration;
-  const resolvedDiscount = await defaultDiscountService.resolveBestDiscountForBooking({
+  const discountResolution = await defaultDiscountService.resolveEligibleDiscountsForBooking({
     expert,
     consultationType,
     originalFeePaise: originalConsultationFee,
     seekerId: seekerId || null,
     couponCode: input.couponCode || input.discountCode || null,
+    selectedDiscountId: input.selectedDiscountId || null,
+    selectedDiscountIds: input.selectedDiscountIds || null,
   });
 
-  const discountAmount = resolvedDiscount ? resolvedDiscount.discountAmountPaise : 0;
-  const consultationFee = Math.max(0, originalConsultationFee - discountAmount);
+  const resolvedDiscount = discountResolution.selectedDiscount;
   const platformFee = Math.max(0, Number.parseInt(process.env.BOOKING_PLATFORM_FEE_PAISE || '0', 10) || 0);
-  const taxableAmount = consultationFee + platformFee;
   const { sessionTypeId, tax } = await defaultTaxService
     .resolveApplicableTaxForSessionType(consultationType)
     .catch(() => ({ sessionTypeId: null, tax: null }));
-  const taxAmount = tax ? defaultTaxService.calculateTaxPaise(taxableAmount, tax.taxPercentage) : 0;
-  const gst = taxAmount;
-  const totalAmount = consultationFee + platformFee + gst;
+
+  const financials = calculateBookingFinancials({
+    originalPricePaise: originalConsultationFee,
+    quantity: 1,
+    selectedDiscount: resolvedDiscount?.discount || null,
+    discountAmountPaise: resolvedDiscount ? resolvedDiscount.discountAmountPaise : 0,
+    customerChargesPaise: platformFee,
+    taxConfig: tax ? { id: tax.taxConfigId, name: tax.taxName, percentage: tax.taxPercentage } : null,
+    commissionConfig: null,
+    currency: 'INR',
+  });
 
   return {
-    originalConsultationFee,
-    discountAmount,
-    consultationFee,
-    platformFee,
-    gst,
-    taxAmount,
-    taxName: tax ? tax.taxName : null,
-    taxPercentage: tax ? tax.taxPercentage : 0,
-    taxConfigId: tax ? tax.taxConfigId : null,
+    originalConsultationFee: financials.grossGmvPaise,
+    discountAmount: financials.totalDiscountPaise,
+    quipusDiscountAmount: financials.quipusDiscountPaise,
+    expertDiscountAmount: financials.expertDiscountPaise,
+    consultationFee: financials.netBookingValuePaise,
+    platformFee: financials.customerChargesPaise,
+    gst: financials.customerTaxPaise,
+    taxAmount: financials.customerTaxPaise,
+    taxName: financials.taxName,
+    taxPercentage: financials.customerTaxRate,
+    taxConfigId: financials.taxConfigId,
     sessionTypeId,
-    taxableAmount,
-    totalAmount,
+    taxableAmount: financials.taxableAmountPaise,
+    totalAmount: financials.totalCustomerPayablePaise,
+    availableDiscounts: discountResolution.availableDiscounts.map((item) => ({
+      id: item.discount.id,
+      name: item.discount.name,
+      code: item.discount.code || null,
+      source: item.discount.createdByRole,
+      scope: item.discount.scope,
+      discountType: item.discount.discountType,
+      discountValue: Number(item.discount.discountValue),
+      discountAmountPaise: item.discountAmountPaise,
+      finalFeePaise: item.finalFeePaise,
+      startDate: item.discount.startDate,
+      endDate: item.discount.endDate,
+      label: defaultDiscountService.formatDiscountBadgeLabel(item.discount),
+    })),
+    invalidSelectedDiscount: discountResolution.invalidSelectedDiscount || null,
     appliedDiscount: resolvedDiscount ? {
       id: resolvedDiscount.discount.id,
       name: resolvedDiscount.discount.name,
@@ -393,6 +433,7 @@ export async function previewBookingDiscount(seekerId, input) {
       scope: resolvedDiscount.discount.scope,
       discountType: resolvedDiscount.discount.discountType,
       discountValue: Number(resolvedDiscount.discount.discountValue),
+      discountAmountPaise: resolvedDiscount.discountAmountPaise,
       label: defaultDiscountService.formatDiscountBadgeLabel(resolvedDiscount.discount),
     } : null,
   };
@@ -463,35 +504,64 @@ export async function createBookingOrder(seekerId, input) {
   if (existing) return { booking: existing, payment: existing.payments?.[0], reused: true };
 
   const inputCouponCode = input.couponCode || input.discountCode || null;
-  const resolvedDiscount = await defaultDiscountService.resolveBestDiscountForBooking({
+  const inputSelectedDiscountId = input.selectedDiscountId || null;
+  const inputSelectedDiscountIds = input.selectedDiscountIds || null;
+  const discountResolution = await defaultDiscountService.resolveEligibleDiscountsForBooking({
     expert,
     consultationType,
     originalFeePaise: originalConsultationFee,
     seekerId,
     couponCode: inputCouponCode,
+    selectedDiscountId: inputSelectedDiscountId,
+    selectedDiscountIds: inputSelectedDiscountIds,
   }).catch((err) => {
-    if (!inputCouponCode && (err?.original?.code === 'ER_NO_SUCH_TABLE' || err?.name === 'SequelizeAccessDeniedError')) {
-      return null;
+    if (!inputCouponCode && !inputSelectedDiscountId && (err?.original?.code === 'ER_NO_SUCH_TABLE' || err?.name === 'SequelizeAccessDeniedError')) {
+      return { availableDiscounts: [], suppressedAdminDiscounts: [], selectedDiscount: null, invalidSelectedDiscount: null };
     }
     throw err;
   });
-  const discountAmount = resolvedDiscount ? resolvedDiscount.discountAmountPaise : 0;
-  const consultationFee = Math.max(0, originalConsultationFee - discountAmount);
 
+  if (discountResolution.invalidSelectedDiscount) {
+    const err = new Error(discountResolution.invalidSelectedDiscount.reason);
+    err.statusCode = 409;
+    err.code = discountResolution.invalidSelectedDiscount.reason;
+    throw err;
+  }
+
+  const resolvedDiscount = discountResolution.selectedDiscount;
   const platformFee = Math.max(0, Number.parseInt(process.env.BOOKING_PLATFORM_FEE_PAISE || '0', 10) || 0);
-  const taxableAmount = consultationFee + platformFee;
   const { sessionTypeId, tax } = await defaultTaxService
     .resolveApplicableTaxForSessionType(consultationType)
     .catch(() => ({ sessionTypeId: null, tax: null }));
-  const taxAmount = tax ? defaultTaxService.calculateTaxPaise(taxableAmount, tax.taxPercentage) : 0;
-  const gst = taxAmount;
-  const totalAmount = consultationFee + platformFee + gst;
-
   const resolvedCommission = await defaultCommissionService.resolveApplicableCommission(expert.id);
-  const commissionAmount = defaultCommissionService.calculateCommissionPaise(
-    consultationFee,
-    resolvedCommission.percentage,
-  );
+  const paymentModel = input.paymentModel === 'multi_stage' ? 'multi_stage' : 'single';
+
+  const baseFinancials = calculateBookingFinancials({
+    originalPricePaise: originalConsultationFee,
+    quantity: 1,
+    selectedDiscount: resolvedDiscount?.discount || null,
+    discountAmountPaise: resolvedDiscount ? resolvedDiscount.discountAmountPaise : 0,
+    customerChargesPaise: platformFee,
+    taxConfig: tax ? { id: tax.taxConfigId, name: tax.taxName, percentage: tax.taxPercentage } : null,
+    commissionConfig: resolvedCommission,
+    paymentModel,
+    currency: 'INR',
+  });
+
+  const discountAmount = baseFinancials.totalDiscountPaise;
+  const consultationFee = baseFinancials.netBookingValuePaise;
+  const taxableAmount = baseFinancials.taxableAmountPaise;
+  const taxAmount = baseFinancials.customerTaxPaise;
+  const gst = taxAmount;
+  const totalAmount = baseFinancials.totalCustomerPayablePaise;
+  const commissionAmount = baseFinancials.platformCommissionPaise;
+
+  const [catLookup, stLookup] = await Promise.all([
+    defaultCategoryService.buildCategoryLookup({ includeInactive: true }).catch(() => null),
+    sessionTypeLookup ? Promise.resolve(sessionTypeLookup) : defaultSessionTypeService.buildSessionTypeLookup({ includeInactive: true }).catch(() => null),
+  ]);
+  const resolvedCategory = expert.category ? catLookup?.findCategory(expert.category) : null;
+  const resolvedSessionType = stLookup?.findSessionType(consultationType) || null;
 
   const creditValue = Math.max(1, Number.parseInt(process.env.SEEKER_CREDIT_VALUE_PAISE || '100', 10) || 100);
   const bookingId = crypto.randomUUID();
@@ -594,6 +664,63 @@ export async function createBookingOrder(seekerId, input) {
           metadata: { bookingId, creditValuePaise: creditValue },
         }, { transaction });
       }
+
+      const finalSnapshotFinancials = {
+        ...baseFinancials,
+        creditsAppliedPaise: creditAmount,
+        cashPayablePaise: payableAmount,
+      };
+      const snapshot = await createImmutableBookingSnapshot({
+        bookingId: created.id,
+        seekerId,
+        expertId: expert.id,
+        categoryId: resolvedCategory?.id || null,
+        categoryName: resolvedCategory?.name || expert.category || null,
+        sessionTypeId: resolvedSessionType?.id || sessionTypeId || consultationType,
+        sessionTypeName: resolvedSessionType?.name || consultationType,
+        consultationType,
+        financials: finalSnapshotFinancials,
+        actor: { role: 'seeker', id: seekerId },
+        transaction,
+      });
+
+      if (paymentModel === 'multi_stage' && payableAmount > 0) {
+        const weights = Array.isArray(input.stageWeightsBps) && input.stageWeightsBps.length > 0
+          ? input.stageWeightsBps
+          : [5000, 5000];
+        const allocatedStages = allocateMultiStagePayments({
+          totalPayablePaise: payableAmount,
+          netBookingValuePaise: finalSnapshotFinancials.netBookingValuePaise,
+          customerTaxPaise: finalSnapshotFinancials.customerTaxPaise,
+          stageWeightsBps: weights,
+          stageLabels: Array.isArray(input.stageLabels) ? input.stageLabels : [],
+          currency: created.currency,
+        });
+        for (const st of allocatedStages) {
+          await BookingPaymentStage.create({
+            bookingId: created.id,
+            snapshotId: snapshot.id,
+            stageNumber: st.stageNumber,
+            stageLabel: st.stageLabel,
+            amountPaise: st.amountPaise,
+            serviceComponentPaise: st.serviceComponentPaise,
+            taxComponentPaise: st.taxComponentPaise,
+            currency: st.currency,
+            status: 'pending',
+          }, { transaction });
+        }
+      }
+
+      if (paidWithCredits) {
+        await recogniseBookingGmv({
+          bookingId: created.id,
+          collectedAmountPaise: 0,
+          transactionReference: `credits:${created.id}`,
+          actor: { role: 'seeker', id: seekerId },
+          externalTransaction: transaction,
+        });
+      }
+
       return created;
     });
   } catch (error) {
@@ -612,21 +739,42 @@ export async function createBookingOrder(seekerId, input) {
     if (booking.status === 'confirmed') void syncBookingToExternalCalendars(booking).catch((error) => console.error('Calendar sync error:', error.message));
     return { booking, payment: null, reused: false };
   }
+
+  let firstStage = null;
+  if (paymentModel === 'multi_stage') {
+    firstStage = await BookingPaymentStage.findOne({
+      where: { bookingId: booking.id, stageNumber: 1 },
+    });
+  }
+  const orderAmountPaise = firstStage ? Number(firstStage.amountPaise) : booking.payableAmount;
+
   try {
     const order = await getRazorpayClient().orders.create({
-      amount: booking.payableAmount,
+      amount: orderAmountPaise,
       currency: booking.currency,
       receipt: `booking_${booking.id.replace(/-/g, '').slice(0, 30)}`,
-      notes: { bookingId: booking.id, seekerId, expertId: expert.id },
+      notes: {
+        bookingId: booking.id,
+        seekerId,
+        expertId: expert.id,
+        ...(firstStage ? { stageId: firstStage.id, stageNumber: String(firstStage.stageNumber) } : {}),
+      },
     });
     const payment = await BookingPayment.create({
       bookingId: booking.id,
+      stageId: firstStage ? firstStage.id : null,
+      paymentType: firstStage ? 'stage' : 'full',
+      idempotencyKey: `${booking.id}:${firstStage ? `stage:${firstStage.stageNumber}` : 'full'}:${order.id}`,
       razorpayOrderId: order.id,
-      amount: booking.payableAmount,
+      amount: orderAmountPaise,
       currency: booking.currency,
       status: 'order_created',
+      initiatedAt: new Date(),
       providerPayload: { order },
     });
+    if (firstStage) {
+      await firstStage.update({ status: 'initiated' });
+    }
     return { booking, payment, reused: false };
   } catch (error) {
     await failBookingPayment(booking.id, { code: 'ORDER_CREATION_FAILED', description: error.message });
@@ -667,7 +815,8 @@ export async function verifyBookingPayment(seekerId, bookingId, input) {
   return Booking.findByPk(booking.id, { include: ['payments'] });
 }
 
-export async function confirmBookingPayment(bookingId, paymentId) {
+export async function confirmBookingPayment(bookingId, paymentId, options = {}) {
+  const { orderId = null, paymentMethod = null } = options;
   const pendingBooking = await Booking.findByPk(bookingId, { attributes: ['expertId'] });
   const expert = pendingBooking
     ? await Expert.findByPk(pendingBooking.expertId, { attributes: ['id', 'onboardingMetadata'] })
@@ -675,20 +824,65 @@ export async function confirmBookingPayment(bookingId, paymentId) {
   const autoAcceptBookings = getExpertBookingPreferences(expert).autoAcceptBookings;
   const booking = await seekerDb.transaction(async (transaction) => {
     const booking = await Booking.findByPk(bookingId, { transaction, lock: transaction.LOCK.UPDATE });
-    if (!booking || ['awaiting_expert', 'confirmed', 'declined'].includes(booking.status)) return booking;
-    const payment = await BookingPayment.findOne({ where: { bookingId }, transaction, lock: transaction.LOCK.UPDATE });
+    if (!booking || ['declined', 'cancelled'].includes(booking.status)) return booking;
+    const paymentWhere = orderId ? { bookingId, razorpayOrderId: orderId } : { bookingId };
+    const payment = await BookingPayment.findOne({ where: paymentWhere, transaction, lock: transaction.LOCK.UPDATE });
     if (!payment) return null;
-    booking.status = autoAcceptBookings ? 'confirmed' : 'awaiting_expert';
-    booking.paymentStatus = 'paid';
-    booking.expertRequestedAt = booking.expertRequestedAt || new Date();
-    booking.expertRespondedAt = autoAcceptBookings ? (booking.expertRespondedAt || new Date()) : null;
-    booking.confirmedAt = autoAcceptBookings ? (booking.confirmedAt || new Date()) : null;
-    booking.expiresAt = null;
+
+    // Idempotency: if this payment was already marked paid, never double-recognise GMV or collection
+    if (payment.status === 'paid') {
+      return booking;
+    }
+
+    const paidAt = payment.paidAt || new Date();
     payment.status = 'paid';
     payment.razorpayPaymentId = paymentId || payment.razorpayPaymentId;
-    payment.paidAt = payment.paidAt || new Date();
+    if (paymentMethod) payment.paymentMethod = paymentMethod;
+    payment.paidAt = paidAt;
     await payment.save({ transaction });
-    await booking.save({ transaction });
+
+    if (payment.stageId) {
+      const stage = await BookingPaymentStage.findByPk(payment.stageId, {
+        transaction,
+        lock: transaction.LOCK.UPDATE,
+      });
+      if (stage && stage.status !== 'paid') {
+        await stage.update({ status: 'paid', paidAt }, { transaction });
+      }
+    }
+
+    if (!['awaiting_expert', 'confirmed'].includes(booking.status)) {
+      booking.status = autoAcceptBookings ? 'confirmed' : 'awaiting_expert';
+      booking.paymentStatus = 'paid';
+      booking.expertRequestedAt = booking.expertRequestedAt || new Date();
+      booking.expertRespondedAt = autoAcceptBookings ? (booking.expertRespondedAt || new Date()) : null;
+      booking.confirmedAt = autoAcceptBookings ? (booking.confirmedAt || new Date()) : null;
+      booking.expiresAt = null;
+      await booking.save({ transaction });
+    }
+
+    await recogniseBookingGmv({
+      bookingId: booking.id,
+      collectedAmountPaise: payment.amount,
+      transactionReference: payment.razorpayPaymentId || payment.razorpayOrderId || payment.id,
+      actor: { role: 'system', id: null },
+      externalTransaction: transaction,
+    });
+
+    await FinancialAuditLog.create({
+      entityType: 'payment',
+      entityId: payment.id,
+      bookingId: booking.id,
+      eventType: 'payment_succeeded',
+      actorRole: 'system',
+      actorId: null,
+      reason: payment.stageId ? 'Stage payment confirmed' : 'Single payment confirmed',
+      previousValues: { status: 'order_created' },
+      updatedValues: { status: 'paid', amountPaise: Number(payment.amount), stageId: payment.stageId || null },
+      transactionReference: payment.razorpayPaymentId || payment.razorpayOrderId,
+      occurredAt: paidAt,
+    }, { transaction });
+
     return booking;
   });
   if (booking?.status === 'awaiting_expert') {
@@ -715,7 +909,7 @@ export async function confirmBookingPayment(bookingId, paymentId) {
 }
 
 export async function failBookingPayment(bookingId, failure = {}) {
-  return seekerDb.transaction(async (transaction) => {
+  const result = await seekerDb.transaction(async (transaction) => {
     const booking = await Booking.findByPk(bookingId, { transaction, lock: transaction.LOCK.UPDATE });
     if (!booking || ['awaiting_expert', 'confirmed', 'declined', 'payment_failed'].includes(booking.status)) return booking;
     booking.status = 'payment_failed';
@@ -728,11 +922,31 @@ export async function failBookingPayment(bookingId, failure = {}) {
       payment.failureDescription = failure.description || null;
       payment.providerPayload = failure.payload || payment.providerPayload;
       await payment.save({ transaction });
+      if (payment.stageId) {
+        await BookingPaymentStage.update(
+          { status: 'failed' },
+          { where: { id: payment.stageId }, transaction },
+        );
+      }
+      await FinancialAuditLog.create({
+        entityType: 'payment',
+        entityId: payment.id,
+        bookingId: booking.id,
+        eventType: 'payment_failed',
+        actorRole: 'system',
+        actorId: null,
+        reason: failure.description || failure.code || 'Payment failed',
+        updatedValues: { status: 'failed', failureCode: failure.code || null },
+        transactionReference: payment.razorpayOrderId,
+        occurredAt: new Date(),
+      }, { transaction });
     }
     await refundBookingCredits(booking, transaction, failure.code || 'payment_failed');
     await booking.save({ transaction });
     return booking;
   });
+  await defaultDiscountService.releaseDiscountUsage(bookingId).catch(() => null);
+  return result;
 }
 
 function refundReceipt(bookingId, failedRefundId = '') {
@@ -783,6 +997,71 @@ export async function applyBookingRefund(refundEntity) {
       : null;
     payment.status = bookingPaymentStatus;
     await payment.save({ transaction });
+
+    // Record structured BookingRefund & apply to Net GMV only when refund succeeds
+    const snapshot = await BookingFinancialSnapshot.findOne({
+      where: { bookingId: payment.bookingId },
+      transaction,
+    });
+    const totalPayableRef = snapshot ? Number(snapshot.totalCustomerPayablePaise || 0) : Number(payment.amount || 0);
+    const taxRef = snapshot ? Number(snapshot.customerTaxPaise || 0) : 0;
+    let refundedTaxPaise = 0;
+    let refundedServicePaise = refundedAmount;
+    if (totalPayableRef > 0 && taxRef > 0) {
+      refundedTaxPaise = Math.min(refundedAmount, Math.round((refundedAmount * taxRef) / totalPayableRef));
+      refundedServicePaise = Math.max(0, refundedAmount - refundedTaxPaise);
+    }
+
+    const mappedRefundStatus = status === 'refunded'
+      ? 'success'
+      : status === 'refund_failed'
+        ? 'failed'
+        : 'processing';
+
+    let refundRecord = await BookingRefund.findOne({
+      where: { gatewayRefundId: refundEntity.id },
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+    const wasAlreadySuccess = refundRecord?.status === 'success';
+
+    if (!refundRecord) {
+      refundRecord = await BookingRefund.create({
+        bookingId: payment.bookingId,
+        paymentId: payment.id,
+        gatewayRefundId: refundEntity.id,
+        idempotencyKey: `refund:${refundEntity.id}`,
+        refundType: isPartial ? 'partial' : 'full',
+        totalRefundPaise: refundedAmount,
+        refundedServiceValuePaise: refundedServicePaise,
+        refundedCustomerTaxPaise: refundedTaxPaise,
+        refundedChargesPaise: 0,
+        currency: payment.currency || 'INR',
+        status: mappedRefundStatus,
+        completedAt: mappedRefundStatus === 'success' ? new Date() : null,
+        failureReason: mappedRefundStatus === 'failed' ? 'Razorpay reported that the refund failed' : null,
+        gatewayResponse: refundEntity,
+      }, { transaction });
+    } else {
+      await refundRecord.update({
+        status: wasAlreadySuccess ? 'success' : mappedRefundStatus,
+        completedAt: mappedRefundStatus === 'success' ? (refundRecord.completedAt || new Date()) : refundRecord.completedAt,
+        failureReason: mappedRefundStatus === 'failed' ? 'Razorpay reported that the refund failed' : refundRecord.failureReason,
+        gatewayResponse: refundEntity,
+      }, { transaction });
+    }
+
+    if (mappedRefundStatus === 'success' && !wasAlreadySuccess) {
+      await applyRefundToSnapshot({
+        bookingId: payment.bookingId,
+        refundedServiceValuePaise: refundedServicePaise,
+        refundedCustomerTaxPaise: refundedTaxPaise,
+        refundedChargesPaise: 0,
+        transactionReference: refundEntity.id,
+        actor: { role: 'system', id: null },
+        externalTransaction: transaction,
+      });
+    }
 
     if (booking && ['declined', 'cancelled'].includes(booking.status)) {
       booking.paymentStatus = bookingPaymentStatus;
@@ -938,7 +1217,30 @@ export async function processBookingWebhook(payload) {
   const payment = await BookingPayment.findOne({ where: { razorpayOrderId: orderId } });
   if (!payment) return { processed: false, reason: 'No booking payment matches this order' };
   if (payload.event === 'payment.captured' || payload.event === 'order.paid') {
-    await confirmBookingPayment(payment.bookingId, paymentEntity?.id);
+    const gatewayAmount = paymentEntity?.amount ?? orderEntity?.amount_paid ?? orderEntity?.amount;
+    const gatewayCurrency = String(paymentEntity?.currency || orderEntity?.currency || payment.currency || 'INR').toUpperCase();
+    if (
+      gatewayAmount !== undefined
+      && gatewayAmount !== null
+      && (Number(gatewayAmount) !== Number(payment.amount) || gatewayCurrency !== String(payment.currency).toUpperCase())
+    ) {
+      await ReconciliationException.create({
+        exceptionType: 'collection_mismatch',
+        severity: 'high',
+        bookingId: payment.bookingId,
+        paymentId: payment.id,
+        description: `Webhook amount/currency (${gatewayCurrency} ${gatewayAmount}) mismatched expected (${payment.currency} ${payment.amount}).`,
+        expectedAmountPaise: Number(payment.amount),
+        actualAmountPaise: Number(gatewayAmount),
+        status: 'open',
+        metadata: { event: payload.event, orderId, paymentId: paymentEntity?.id || null },
+      }).catch(() => null);
+      return { processed: false, reason: 'Payment amount or currency mismatch' };
+    }
+    await confirmBookingPayment(payment.bookingId, paymentEntity?.id, {
+      orderId,
+      paymentMethod: paymentEntity?.method || null,
+    });
     return { processed: true };
   }
   if (payload.event === 'payment.failed') {
@@ -1471,6 +1773,7 @@ export async function executeBookingCancellation({
   }
 
   if (!reused) {
+    await defaultDiscountService.releaseDiscountUsage(bookingId).catch(() => null);
     if (refundOutcome === 'retry_pending') {
       void notifyAdminsRefundReviewRequired(refreshed, refundPayment).catch((error) => {
         console.error('Admin refund review alert error:', error.message);
