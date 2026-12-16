@@ -27,6 +27,21 @@ export async function ensureDiscountsSchema(admin = adminDb, seeker = seekerDb) 
   await DiscountUsage.sync();
   await DiscountAuditLog.sync();
 
+  const adminQI = admin.getQueryInterface();
+  const adminTables = await listTablesMap(adminQI);
+  const discountsTable = adminTables.get('discounts');
+  if (discountsTable) {
+    const discountCols = await adminQI.describeTable(discountsTable);
+    if (!hasColumn(discountCols, 'allowExpertDiscountOverride')) {
+      await adminQI.addColumn(discountsTable, 'allowExpertDiscountOverride', {
+        type: DataTypes.BOOLEAN,
+        allowNull: false,
+        defaultValue: false,
+      });
+      console.log(`[Auto-Migrate] Added ${discountsTable}.allowExpertDiscountOverride.`);
+    }
+  }
+
   const queryInterface = seeker.getQueryInterface();
   const tableMap = await listTablesMap(queryInterface);
   const bookingsTable = tableMap.get('bookings');

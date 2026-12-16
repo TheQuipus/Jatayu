@@ -186,6 +186,7 @@ export function serializeDiscount(
     isScheduled: effectiveStatus === 'active' && Number.isFinite(startMs) && startMs > nowMs,
     isCurrentlyActive: effectiveStatus === 'active' && Number.isFinite(startMs) && startMs <= nowMs && endMs > nowMs,
     overriddenByAdmin: Boolean(plain.overriddenByAdmin),
+    allowExpertDiscountOverride: plain.createdByRole === 'admin' ? Boolean(plain.allowExpertDiscountOverride) : false,
     label: formatDiscountBadgeLabel(plain),
     createdAt: plain.createdAt,
     updatedAt: plain.updatedAt,
@@ -212,6 +213,7 @@ function snapshotFields(row) {
     usageLimit: row.usageLimit ?? null,
     perUserLimit: row.perUserLimit ?? null,
     status: row.status,
+    allowExpertDiscountOverride: Boolean(row.allowExpertDiscountOverride),
   };
 }
 
@@ -483,6 +485,7 @@ export function createDiscountService(deps = {}) {
       usageLimit,
       perUserLimit,
       status,
+      allowExpertDiscountOverride: role === 'admin' ? Boolean(payload.allowExpertDiscountOverride) : false,
     };
   }
 
@@ -631,6 +634,9 @@ export function createDiscountService(deps = {}) {
       role: 'admin',
       existingId: row.id,
     });
+    if (row.createdByRole === 'expert') {
+      validated.allowExpertDiscountOverride = false;
+    }
 
     await row.update(validated);
 
@@ -995,17 +1001,58 @@ export function createDiscountService(deps = {}) {
     });
   }
 
-  async function resolveBestDiscountForBooking({
+  function applyAdminOverrideRules(candidates = []) {
+    const eligibleExperts = candidates.filter((item) => item.discount?.createdByRole === 'expert');
+    const hasEligibleExpert = eligibleExperts.length > 0;
+    const available = [];
+    const suppressedAdmin = [];
+
+    for (const item of candidates) {
+      if (
+        item.discount?.createdByRole === 'admin'
+        && Boolean(item.discount?.allowExpertDiscountOverride)
+        && hasEligibleExpert
+      ) {
+        suppressedAdmin.push(item);
+      } else {
+        available.push(item);
+      }
+    }
+
+    return { available, suppressedAdmin };
+  }
+
+  async function resolveEligibleDiscountsForBooking({
     expert,
     categoryId = null,
     consultationType,
     originalFeePaise,
     seekerId = null,
     couponCode = null,
+    selectedDiscountId = null,
+    selectedDiscountIds = null,
     now = new Date(),
   }) {
+    if (Array.isArray(selectedDiscountIds) && selectedDiscountIds.length > 1) {
+      throw new DiscountError(
+        'Only one discount can be applied per booking.',
+        400,
+        'MULTIPLE_DISCOUNTS_NOT_ALLOWED',
+      );
+    }
+
+    const effectiveSelectedId = selectedDiscountId
+      || (Array.isArray(selectedDiscountIds) && selectedDiscountIds.length === 1 ? selectedDiscountIds[0] : null);
+
     const original = Math.max(0, Math.round(Number(originalFeePaise || 0)));
-    if (!expert?.id || original <= 0) return null;
+    if (!expert?.id || original <= 0) {
+      return {
+        availableDiscounts: [],
+        suppressedAdminDiscounts: [],
+        selectedDiscount: null,
+        invalidSelectedDiscount: null,
+      };
+    }
 
     const [catLookup, stLookup, activeDiscounts] = await Promise.all([
       categoryId ? null : categoryService.buildCategoryLookup({ includeInactive: true }).catch(() => null),
@@ -1019,7 +1066,14 @@ export function createDiscountService(deps = {}) {
     const resolvedCategoryId = categoryId || (resolvedCategory?.status === 'active' ? resolvedCategory.id : null);
 
     if (stLookup && !stLookup.isBookable(consultationType)) {
-      return null;
+      return {
+        availableDiscounts: [],
+        suppressedAdminDiscounts: [],
+        selectedDiscount: null,
+        invalidSelectedDiscount: effectiveSelectedId
+          ? { discountId: effectiveSelectedId, reason: 'SESSION_TYPE_NOT_BOOKABLE' }
+          : null,
+      };
     }
 
     const normalizedInputCode = toNormalizedCodeKey(couponCode);
@@ -1074,27 +1128,93 @@ export function createDiscountService(deps = {}) {
       });
     }
 
+    const { available, suppressedAdmin } = applyAdminOverrideRules(eligible);
+
     if (normalizedInputCode) {
-      const codeMatched = eligible.find((item) => item.discount.normalizedCode === normalizedInputCode);
+      const codeMatched = available.find((item) => item.discount.normalizedCode === normalizedInputCode);
       if (!codeMatched) {
+        const suppressedCoupon = suppressedAdmin.find((item) => item.discount.normalizedCode === normalizedInputCode);
         throw new DiscountError(
-          'Discount code is invalid, expired, or not applicable to this booking.',
+          suppressedCoupon
+            ? 'This promo code is overridden by an active expert discount for this session.'
+            : 'Discount code is invalid, expired, or not applicable to this booking.',
           400,
           'INVALID_COUPON_CODE',
         );
       }
     }
 
-    if (eligible.length === 0) return null;
-
-    // Deterministic tie-breaker for equal priority: highest discount amount, then newest createdAt
-    eligible.sort((a, b) => {
-      if (a.priorityRank !== b.priorityRank) return a.priorityRank - b.priorityRank;
+    // Sort for deterministic display only (never auto-prioritizing Admin over Expert)
+    available.sort((a, b) => {
       if (b.discountAmountPaise !== a.discountAmountPaise) return b.discountAmountPaise - a.discountAmountPaise;
       return new Date(b.discount.createdAt).getTime() - new Date(a.discount.createdAt).getTime();
     });
 
-    return eligible[0];
+    let selectedDiscount = null;
+    let invalidSelectedDiscount = null;
+
+    if (effectiveSelectedId) {
+      const matched = available.find((item) => item.discount.id === effectiveSelectedId);
+      if (matched) {
+        selectedDiscount = matched;
+      } else {
+        const wasSuppressed = suppressedAdmin.some((item) => item.discount.id === effectiveSelectedId);
+        invalidSelectedDiscount = {
+          discountId: effectiveSelectedId,
+          reason: wasSuppressed ? 'DISCOUNT_OVERRIDDEN_BY_EXPERT' : 'SELECTED_DISCOUNT_UNAVAILABLE',
+        };
+      }
+    } else if (normalizedInputCode) {
+      selectedDiscount = available.find((item) => item.discount.normalizedCode === normalizedInputCode) || null;
+    }
+
+    return {
+      availableDiscounts: available,
+      suppressedAdminDiscounts: suppressedAdmin,
+      selectedDiscount,
+      invalidSelectedDiscount,
+    };
+  }
+
+  async function resolveBestDiscountForBooking({
+    expert,
+    categoryId = null,
+    consultationType,
+    originalFeePaise,
+    seekerId = null,
+    couponCode = null,
+    selectedDiscountId = null,
+    selectedDiscountIds = null,
+    now = new Date(),
+  }) {
+    const resolution = await resolveEligibleDiscountsForBooking({
+      expert,
+      categoryId,
+      consultationType,
+      originalFeePaise,
+      seekerId,
+      couponCode,
+      selectedDiscountId,
+      selectedDiscountIds,
+      now,
+    });
+
+    if (resolution.invalidSelectedDiscount) {
+      throw new DiscountError(
+        resolution.invalidSelectedDiscount.reason === 'DISCOUNT_OVERRIDDEN_BY_EXPERT'
+          ? 'The selected Admin discount is overridden by an eligible Expert discount.'
+          : 'The selected discount is invalid, expired, or no longer eligible.',
+        409,
+        resolution.invalidSelectedDiscount.reason,
+      );
+    }
+
+    if (resolution.selectedDiscount) {
+      return resolution.selectedDiscount;
+    }
+
+    if (resolution.availableDiscounts.length === 0) return null;
+    return resolution.availableDiscounts[0];
   }
 
   async function reserveAndRecordDiscountUsage({
@@ -1264,13 +1384,15 @@ export function createDiscountService(deps = {}) {
         }
         if (candidates.length === 0) continue;
 
-        candidates.sort((a, b) => {
-          if (a.priorityRank !== b.priorityRank) return a.priorityRank - b.priorityRank;
+        const { available } = applyAdminOverrideRules(candidates);
+        if (available.length === 0) continue;
+
+        available.sort((a, b) => {
           if (b.amountPaise !== a.amountPaise) return b.amountPaise - a.amountPaise;
           return new Date(b.discount.createdAt).getTime() - new Date(a.discount.createdAt).getTime();
         });
 
-        const winner = candidates[0].discount;
+        const winner = available[0].discount;
         const discountedPerMinutePrice = perMinRupees > 0
           ? Number(((perMinRupees * 100 - calculateDiscountAmountPaise(winner, Math.round(perMinRupees * 100))) / 100).toFixed(2))
           : null;
@@ -1286,20 +1408,22 @@ export function createDiscountService(deps = {}) {
           hasPerUserLimit: Boolean(winner.perUserLimit),
           originalPerMinutePrice: perMinRupees > 0 ? perMinRupees : null,
           discountedPerMinutePrice,
+          availableOfferCount: available.length,
+          hasMultipleOffers: available.length > 1,
         };
         serviceDiscounts[cType] = summary;
 
-        if (!bestOverall || candidates[0].priorityRank < bestOverall.priorityRank) {
+        if (!bestOverall || available[0].amountPaise > (bestOverall.amountPaise || 0)) {
           bestOverall = {
             ...summary,
-            priorityRank: candidates[0].priorityRank,
+            amountPaise: available[0].amountPaise,
           };
         }
       }
 
       let activeDiscount = null;
       if (bestOverall) {
-        const { priorityRank, ...cleanSummary } = bestOverall;
+        const { amountPaise, ...cleanSummary } = bestOverall;
         activeDiscount = cleanSummary;
       }
 
@@ -1326,6 +1450,7 @@ export function createDiscountService(deps = {}) {
     updateExpertDiscount,
     toggleExpertDiscountStatus,
     deleteExpertDiscount,
+    resolveEligibleDiscountsForBooking,
     resolveBestDiscountForBooking,
     reserveAndRecordDiscountUsage,
     releaseDiscountUsage,

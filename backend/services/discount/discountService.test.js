@@ -231,41 +231,138 @@ test('Admin can create all 5 discount scopes and audit logs are recorded', async
   assert.ok(audits.every((a) => a.action === 'created' && a.actorRole === 'admin'));
 });
 
-test('Specificity-based priority hierarchy selects more specific Admin discount over broader Admin and Expert discounts', async () => {
+test('Admin-controlled Expert Discount Override and seeker-driven single-discount selection', async () => {
   const { service, experts } = createInMemoryStores();
   const admin = { id: 'adm-1', fullName: 'Admin One' };
   const startDate = new Date(Date.now() - 3600_000).toISOString();
   const endDate = new Date(Date.now() + 86400_000).toISOString();
 
-  await service.createExpertDiscount(experts[0], {
-    name: 'Expert 50%', discountType: 'percentage', discountValue: 50, scope: 'overall', startDate, endDate,
-  });
-  await service.createAdminDiscount({
-    name: 'Admin Overall 10%', discountType: 'percentage', discountValue: 10, scope: 'overall', startDate, endDate,
-  }, admin);
-  const adminSession = await service.createAdminDiscount({
-    name: 'Admin Video 15%', discountType: 'percentage', discountValue: 15, scope: 'session', applicableSessionTypes: ['video'], startDate, endDate,
+  // 1. Override disabled: both Admin (20%) and Expert (10%) remain available; seeker can choose either
+  const adminDisabled = await service.createAdminDiscount({
+    name: 'Admin Special 20%',
+    discountType: 'percentage',
+    discountValue: 20,
+    scope: 'overall',
+    startDate,
+    endDate,
+    allowExpertDiscountOverride: false,
   }, admin);
 
-  const res1 = await service.resolveBestDiscountForBooking({
+  const expertSmall = await service.createExpertDiscount(experts[0], {
+    name: 'Expert Special 10%',
+    discountType: 'percentage',
+    discountValue: 10,
+    scope: 'overall',
+    startDate,
+    endDate,
+  });
+
+  const bothRes = await service.resolveEligibleDiscountsForBooking({
     expert: experts[0],
     consultationType: 'video',
-    originalFeePaise: 300000,
+    originalFeePaise: 100000,
     seekerId: 'seeker-1',
+    selectedDiscountId: expertSmall.id,
   });
-  assert.equal(res1.discount.id, adminSession.id);
+  assert.equal(bothRes.availableDiscounts.length, 2);
+  assert.equal(bothRes.suppressedAdminDiscounts.length, 0);
+  assert.equal(bothRes.selectedDiscount.discount.id, expertSmall.id);
+  assert.equal(bothRes.selectedDiscount.discountAmountPaise, 10000);
 
-  const adminProduct = await service.createAdminDiscount({
-    name: 'Admin Product 5%', discountType: 'percentage', discountValue: 5, scope: 'product', applicableServices: [{ expertId: 'exp-1', consultationType: 'video' }], startDate, endDate,
+  // 2. Override enabled with smaller Expert discount (10% vs Admin 20%): Admin is suppressed
+  await service.updateAdminDiscount(adminDisabled.id, {
+    name: 'Admin Special 20%',
+    discountType: 'percentage',
+    discountValue: 20,
+    scope: 'overall',
+    startDate,
+    endDate,
+    allowExpertDiscountOverride: true,
   }, admin);
 
-  const res2 = await service.resolveBestDiscountForBooking({
+  const overriddenSmallRes = await service.resolveEligibleDiscountsForBooking({
     expert: experts[0],
     consultationType: 'video',
-    originalFeePaise: 300000,
+    originalFeePaise: 100000,
     seekerId: 'seeker-1',
   });
-  assert.equal(res2.discount.id, adminProduct.id);
+  assert.equal(overriddenSmallRes.availableDiscounts.length, 1);
+  assert.equal(overriddenSmallRes.availableDiscounts[0].discount.id, expertSmall.id);
+  assert.equal(overriddenSmallRes.suppressedAdminDiscounts.length, 1);
+  assert.equal(overriddenSmallRes.suppressedAdminDiscounts[0].discount.id, adminDisabled.id);
+
+  // Direct API submission of suppressed Admin discount is rejected
+  await assert.rejects(
+    () => service.resolveBestDiscountForBooking({
+      expert: experts[0],
+      consultationType: 'video',
+      originalFeePaise: 100000,
+      seekerId: 'seeker-1',
+      selectedDiscountId: adminDisabled.id,
+    }),
+    (err) => err instanceof DiscountError && err.code === 'DISCOUNT_OVERRIDDEN_BY_EXPERT',
+  );
+
+  // Multiple discount IDs submitted for one booking is rejected
+  await assert.rejects(
+    () => service.resolveEligibleDiscountsForBooking({
+      expert: experts[0],
+      consultationType: 'video',
+      originalFeePaise: 100000,
+      seekerId: 'seeker-1',
+      selectedDiscountIds: [adminDisabled.id, expertSmall.id],
+    }),
+    (err) => err instanceof DiscountError && err.code === 'MULTIPLE_DISCOUNTS_NOT_ALLOWED',
+  );
+
+  // 3. Multiple Admin discounts: one override=true (suppressed), one override=false (remains available)
+  const adminExpertSpecific = await service.createAdminDiscount({
+    name: 'Admin Expert 15%',
+    discountType: 'percentage',
+    discountValue: 15,
+    scope: 'expert',
+    applicableExpertIds: ['exp-1'],
+    startDate,
+    endDate,
+    allowExpertDiscountOverride: false,
+  }, admin);
+
+  // Multiple eligible Expert discounts (10% and 20% equal/larger)
+  const expertLarger = await service.createExpertDiscount(experts[0], {
+    name: 'Expert Video 20%',
+    discountType: 'percentage',
+    discountValue: 20,
+    scope: 'product',
+    applicableServices: [{ expertId: 'exp-1', consultationType: 'video' }],
+    startDate,
+    endDate,
+  });
+
+  const multiRes = await service.resolveEligibleDiscountsForBooking({
+    expert: experts[0],
+    consultationType: 'video',
+    originalFeePaise: 100000,
+    seekerId: 'seeker-1',
+  });
+  const availableIds = multiRes.availableDiscounts.map((d) => d.discount.id);
+  assert.ok(!availableIds.includes(adminDisabled.id), 'Overridden Admin overall discount must be excluded');
+  assert.ok(availableIds.includes(adminExpertSpecific.id), 'Non-overridden Admin discount must remain');
+  assert.ok(availableIds.includes(expertSmall.id), 'First Expert discount must remain');
+  assert.ok(availableIds.includes(expertLarger.id), 'Second Expert discount must remain');
+
+  // 4. When Expert discounts are disabled, Admin discount with override=true becomes available again
+  await service.toggleExpertDiscountStatus(experts[0], expertSmall.id, 'inactive');
+  await service.toggleExpertDiscountStatus(experts[0], expertLarger.id, 'inactive');
+
+  const noExpertRes = await service.resolveEligibleDiscountsForBooking({
+    expert: experts[0],
+    consultationType: 'video',
+    originalFeePaise: 100000,
+    seekerId: 'seeker-1',
+  });
+  const noExpertIds = noExpertRes.availableDiscounts.map((d) => d.discount.id);
+  assert.ok(noExpertIds.includes(adminDisabled.id), 'Admin discount must reappear when no eligible Expert discount exists');
+  assert.ok(noExpertIds.includes(adminExpertSpecific.id));
 });
 
 test('Inactive and operationally unsupported session types are rejected for discount creation', async () => {
