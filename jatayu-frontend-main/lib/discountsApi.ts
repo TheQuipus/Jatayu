@@ -41,6 +41,7 @@ export interface DiscountRecord {
   isScheduled: boolean;
   isCurrentlyActive: boolean;
   overriddenByAdmin: boolean;
+  allowExpertDiscountOverride?: boolean;
   label: string;
   createdAt?: string;
   updatedAt?: string;
