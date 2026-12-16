@@ -236,8 +236,9 @@ export default function CategoryManagement() {
     <section className={styles.dashboard}>
       <div className={`container ${styles.dashboardInner}`}>
         <FinancePageHeader
-          titleAccent="Category"
-          title="Management"
+          title="Professional Category"
+          titleAccent="Management"
+          accentPosition="end"
           subtitle="Create, edit, enable, disable, and manage platform consultation categories."
           actions={
             <button

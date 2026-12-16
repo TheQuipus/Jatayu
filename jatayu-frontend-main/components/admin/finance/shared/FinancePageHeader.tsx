@@ -15,6 +15,7 @@ interface FinancePageHeaderProps {
   breadcrumbs?: BreadcrumbItem[];
   title: string;
   titleAccent?: string;
+  accentPosition?: "start" | "end";
   subtitle?: string;
   badges?: ReactNode;
   actions?: ReactNode;
@@ -24,6 +25,7 @@ export default function FinancePageHeader({
   breadcrumbs,
   title,
   titleAccent,
+  accentPosition = "start",
   subtitle,
   badges,
   actions,
@@ -61,9 +63,15 @@ export default function FinancePageHeader({
           <div className={styles.titleLine}>
             <Typography as="h1" variant="pageTitle" className={styles.pageTitle}>
               {titleAccent ? (
-                <>
-                  <span className={styles.accentWord}>{titleAccent}</span> {title}
-                </>
+                accentPosition === "end" ? (
+                  <>
+                    {title} <span className={styles.accentWord}>{titleAccent}</span>
+                  </>
+                ) : (
+                  <>
+                    <span className={styles.accentWord}>{titleAccent}</span> {title}
+                  </>
+                )
               ) : (
                 title
               )}

@@ -17,6 +17,10 @@
   flex-wrap: wrap;
 }
 
+.controlsBarEnd {
+  justify-content: flex-end;
+}
+
 .searchWrap {
   flex: 1 1 280px;
   min-width: 0;
@@ -66,15 +70,20 @@
   min-width: 150px;
   padding: 0 12px;
   border: 1px solid var(--mercury);
+  border-radius: 0;
   background: var(--white);
   color: var(--ink);
   font-family: var(--font-body);
-  outline: none;
   cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.statusSelect:focus {
+.statusSelect:focus:not(:disabled),
+.statusSelect:focus-visible:not(:disabled):not([aria-disabled="true"]) {
+  outline: none;
+  outline-offset: 0;
   border-color: var(--pomegranate);
+  box-shadow: 0 0 0 2px rgba(229, 59, 23, 0.12);
 }
 
 /* Table Card — aligned with Seeker UserManagement */
@@ -266,7 +275,8 @@
 }
 
 /* Modal Form Controls */
-.formStack {
+.formStack,
+.formBody {
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -283,14 +293,17 @@
   min-height: 92px;
   padding: 10px 12px;
   border: 1px solid var(--mercury);
-  border-radius: 8px;
+  border-radius: 0;
   background: var(--white);
   color: var(--ink);
   resize: vertical;
-  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.textarea:focus {
+.textarea:focus:not(:disabled),
+.textarea:focus-visible:not(:disabled):not([aria-disabled="true"]) {
+  outline: none;
+  outline-offset: 0;
   border-color: var(--pomegranate);
   box-shadow: 0 0 0 2px rgba(229, 59, 23, 0.12);
 }
