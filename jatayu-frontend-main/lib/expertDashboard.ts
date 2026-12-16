@@ -379,6 +379,7 @@ export const MAIN_NAV: ExpertNavItem[] = [
   },
   { id: "requests", label: "Requests", href: "/expert/requests/" },
   { id: "earnings", label: "Earnings", href: "/expert/earnings/" },
+  { id: "discounts", label: "Discount Management", href: "/expert/discounts/" },
   { id: "reviews", label: "Reviews", href: "/expert/reviews/" },
   { id: "achievements", label: "Achievements", href: "/expert/achievements/" },
   { id: "notifications", label: "Notifications", href: "/expert/notifications/" },

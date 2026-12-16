@@ -7,6 +7,7 @@ export type ExpertProfileData = {
   tagLine: string;
   bio: string;
   category: string;
+  categoryId?: string;
   skills: string[];
   experienceLevel: ExperienceLevel | "";
   languages: string[];

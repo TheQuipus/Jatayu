@@ -315,14 +315,24 @@
 
 .priceRow {
   display: flex;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 8px;
+  gap: 12px;
   font-family: var(--font-body);
   font-size: 13px;
   color: var(--dove-gray);
 }
 
-.priceRow strong {
+.priceRow > span {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.priceRow > strong {
+  flex-shrink: 0;
+  white-space: nowrap;
+  text-align: right;
   color: var(--bunker);
   font-weight: 500;
 }

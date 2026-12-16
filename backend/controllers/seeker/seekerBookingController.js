@@ -6,9 +6,12 @@ import {
   getSeekerCancellationPreview,
   listSeekerBookings,
   pokeExpert,
+  previewBookingDiscount,
   serializeBooking,
   verifyBookingPayment,
 } from '../../services/seeker/bookingService.js';
+import { DiscountError } from '../../services/discount/discountService.js';
+import { CommissionError } from '../../services/admin/commissionService.js';
 import { getBookingPokeConfig } from '../../config/bookingPokes.js';
 import { sendNotification } from '../../services/notificationService.js';
 import {
@@ -42,6 +45,7 @@ const ERROR_RESPONSES = {
   MISSING_BOOKING_FIELDS: [400, 'expertId, idempotencyKey, subject, context, and scheduledStartAt are required'],
   INVALID_BOOKING_FIELDS: [422, 'Booking fields exceed their allowed length'],
   INVALID_CONSULTATION_TYPE: [422, 'Unsupported consultation type'],
+  SESSION_TYPE_UNAVAILABLE: [422, 'This session type is currently unavailable for booking'],
   INVALID_BOOKING_TIME: [422, 'scheduledStartAt must be a valid future ISO date'],
   BOOKING_TIME_PASSED: [422, 'The selected session start time has already passed. Please select a new slot.'],
   BOOKING_LEAD_TIME_NOT_MET: [422, 'The selected slot no longer meets the expert minimum notice period. Please select a new slot.'],
@@ -74,6 +78,13 @@ const ERROR_RESPONSES = {
 };
 
 function handleBookingError(error, res, operation) {
+  if (error instanceof DiscountError || error instanceof CommissionError) {
+    return res.status(error.status).json({
+      message: error.message,
+      code: error.code,
+      ...(error.details ? { details: error.details } : {}),
+    });
+  }
   const [status, defaultMessage] = ERROR_RESPONSES[error.message] || [500, `Unable to ${operation}`];
   const message = error.message === 'BOOKING_SESSION_ACTIVE'
     ? formatBookingSessionActiveMessage(error.joinBeforeMinutes ?? 15)
@@ -105,6 +116,15 @@ export async function getBookingOptions(req, res) {
     return res.status(200).json({ bookingOptions: options });
   } catch (error) {
     return handleBookingError(error, res, 'retrieve booking options');
+  }
+}
+
+export async function previewDiscount(req, res) {
+  try {
+    const preview = await previewBookingDiscount(req.user?.id || null, req.body);
+    return res.status(200).json({ preview });
+  } catch (error) {
+    return handleBookingError(error, res, 'preview discount');
   }
 }
 

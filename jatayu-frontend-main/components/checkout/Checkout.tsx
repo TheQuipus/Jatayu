@@ -107,6 +107,7 @@ import {
   verifyBookingPayment,
   type BookingOptions,
 } from "@/lib/seekerBookingApi";
+import { previewBookingDiscount, type DiscountPreviewResponse } from "@/lib/discountsApi";
 import styles from "./Checkout.module.css";
 
 export default function Checkout({ expert, seeker = false }: CheckoutProps) {
@@ -127,10 +128,13 @@ export default function Checkout({ expert, seeker = false }: CheckoutProps) {
     clearBlock: clearLoginBlock,
   } = useLoginOtpBlock();
   const [bookingOptions, setBookingOptions] = useState<BookingOptions | null>(null);
+  const [discountPreview, setDiscountPreview] = useState<DiscountPreviewResponse["preview"] | null>(null);
   const [bookingError, setBookingError] = useState("");
   const [confirmedBookingId, setConfirmedBookingId] = useState("");
   const initialRawFormat = String(
-    expert.formats && expert.formats.length > 0
+    expert.activeFormats && expert.activeFormats.length > 0
+      ? expert.activeFormats[0]
+      : expert.formats && expert.formats.length > 0
       ? expert.formats[0]
       : expert.formatPrices && Object.keys(expert.formatPrices).length > 0
       ? Object.keys(expert.formatPrices)[0]
@@ -459,8 +463,43 @@ export default function Checkout({ expert, seeker = false }: CheckoutProps) {
   const breakdown = calculateBookingTotal(
     consultationFee,
     MOCK_WALLET_BALANCE,
-    creditsActive
+    creditsActive,
+    discountPreview
+      ? {
+          originalConsultationFee: Math.round(discountPreview.originalConsultationFee / 100),
+          discountAmount: Math.round(discountPreview.discountAmount / 100),
+          discountName: discountPreview.appliedDiscount?.name ?? null,
+          discountLabel: discountPreview.appliedDiscount?.label ?? null,
+          discountedConsultationFee: Math.round(discountPreview.consultationFee / 100),
+          gst: Math.round(discountPreview.gst / 100),
+          taxName: discountPreview.taxName ?? null,
+          taxPercentage: discountPreview.taxPercentage ?? 0,
+          totalAmount: Math.round(discountPreview.totalAmount / 100),
+        }
+      : null,
   );
+
+  useEffect(() => {
+    const targetId = bookingOptions?.expertId || expertIdentifier;
+    if (!targetId || !consultationType || !selectedDurationMinutes) {
+      return;
+    }
+    let active = true;
+    previewBookingDiscount({
+      expertId: targetId,
+      consultationType,
+      durationMinutes: selectedDurationMinutes,
+    })
+      .then((res) => {
+        if (active) setDiscountPreview(res.preview);
+      })
+      .catch(() => {
+        if (active) setDiscountPreview(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [bookingOptions?.expertId, expertIdentifier, consultationType, selectedDurationMinutes]);
 
   const selectedDateLabel = getSlotDateById(selectedDate);
   const scheduleLabel =

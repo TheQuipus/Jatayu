@@ -1889,6 +1889,7 @@ export interface PublicExpertsQueryParams {
   page?: number;
   limit?: number;
   category?: string;
+  sessionType?: string;
   search?: string;
   topics?: string[];
   topic?: string;
@@ -1919,6 +1920,7 @@ export async function getSeekerDiscoverExperts(
   urlParams.set("limit", String(params.limit || 12));
 
   if (params.category) urlParams.set("category", params.category);
+  if (params.sessionType) urlParams.set("sessionType", params.sessionType);
   if (params.search) urlParams.set("search", params.search);
   if (params.topic) urlParams.set("topic", params.topic);
   if (params.topics && params.topics.length > 0) urlParams.set("topics", params.topics.join(","));
@@ -1997,6 +1999,7 @@ export async function getPublicExperts(
   urlParams.set("limit", String(params.limit || 12));
 
   if (params.category) urlParams.set("category", params.category);
+  if (params.sessionType) urlParams.set("sessionType", params.sessionType);
   if (params.search) urlParams.set("search", params.search);
   if (params.topic) {
     urlParams.set("topic", params.topic);

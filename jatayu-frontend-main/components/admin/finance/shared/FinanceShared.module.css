@@ -215,6 +215,7 @@
 
 .metricGridCols7 {
   grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
 }
 
 .metricGridCols6 {
@@ -237,10 +238,10 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 12px;
+  justify-content: flex-start;
+  gap: 16px;
   min-height: 128px;
-  padding: 14px 14px;
+  padding: 14px 12px;
   background: transparent;
   overflow: visible;
   text-align: left;
@@ -1066,10 +1067,101 @@
   resize: vertical;
 }
 
-.notesTextarea:focus {
+.notesTextarea:focus:not(:disabled),
+.notesTextarea:focus-visible:not(:disabled):not([aria-disabled="true"]) {
   outline: none;
+  outline-offset: 0;
   border-color: var(--pomegranate);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--pomegranate) 12%, transparent);
+}
+
+/* Shared Admin Modal Form Controls */
+.formStack,
+.formBody {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.formLabel {
+  display: block;
+  color: var(--scorpion);
+}
+
+.formInput,
+.inputControl,
+.formSelect,
+.selectControl,
+.formTextarea {
+  width: 100%;
+  border: 1px solid var(--mercury);
+  border-radius: 0;
+  background: var(--white);
+  color: var(--ink);
+  font-family: var(--font-body);
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.formInput,
+.inputControl,
+.formSelect,
+.selectControl {
+  min-height: 44px;
+  padding: 9px 12px;
+}
+
+.formSelect,
+.selectControl {
+  cursor: pointer;
+}
+
+.formTextarea {
+  min-height: 88px;
+  padding: 10px 12px;
+  resize: vertical;
+}
+
+.formInput::placeholder,
+.inputControl::placeholder,
+.formTextarea::placeholder {
+  color: var(--silver-chalice);
+}
+
+.formInput:focus:not(:disabled),
+.inputControl:focus:not(:disabled),
+.formSelect:focus:not(:disabled),
+.selectControl:focus:not(:disabled),
+.formTextarea:focus:not(:disabled),
+.formInput:focus-visible:not(:disabled):not([aria-disabled="true"]),
+.inputControl:focus-visible:not(:disabled):not([aria-disabled="true"]),
+.formSelect:focus-visible:not(:disabled):not([aria-disabled="true"]),
+.selectControl:focus-visible:not(:disabled):not([aria-disabled="true"]),
+.formTextarea:focus-visible:not(:disabled):not([aria-disabled="true"]) {
+  outline: none;
+  outline-offset: 0;
+  border-color: var(--pomegranate);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--pomegranate) 12%, transparent);
+}
+
+.formInput:disabled,
+.formInput[readonly],
+.inputControl:disabled,
+.inputControl[readonly],
+.formSelect:disabled,
+.selectControl:disabled,
+.formTextarea:disabled,
+.formTextarea[readonly] {
+  background: var(--seashell);
+  color: var(--dove-gray);
+  cursor: not-allowed;
+  opacity: 0.78;
 }
 
 /* Responsive Breakpoints */

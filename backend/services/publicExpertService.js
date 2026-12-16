@@ -1,6 +1,9 @@
 import { Op } from 'sequelize';
 import { Availability, Credential, Expert, ExpertSampleAnswer } from '../models/index.js';
 import { normalizeCategoryKey } from '../utils/expertCategory.js';
+import defaultCategoryService from './admin/categoryService.js';
+import defaultSessionTypeService from './admin/sessionTypeService.js';
+import defaultDiscountService from './discount/discountService.js';
 
 function parseJson(value, fallback) {
   if (value === null || value === undefined) return fallback;
@@ -105,9 +108,30 @@ function serializePublicSampleAnswers(items = []) {
 
 export function serializePublicExpert(
   expert,
-  { includeCredentials = true, includeSampleAnswers = false } = {},
+  {
+    includeCredentials = true,
+    includeSampleAnswers = false,
+    categoryLookup = null,
+    sessionTypeLookup = null,
+    discountInfo = null,
+  } = {},
 ) {
   const values = publicExpertValues(expert);
+  const matchedCategory = categoryLookup && expert.category
+    ? categoryLookup.findCategory(expert.category)
+    : null;
+  const resolvedCategory = matchedCategory ? matchedCategory.name : expert.category;
+  const serviceDiscounts = discountInfo?.serviceDiscounts || {};
+  const activeDiscount = discountInfo?.activeDiscount || null;
+  let discountedPrice = null;
+  if (values.price !== null && activeDiscount) {
+    const discountedCandidates = Object.values(serviceDiscounts)
+      .map((s) => s?.discountedPerMinutePrice)
+      .filter((p) => typeof p === 'number' && Number.isFinite(p));
+    if (discountedCandidates.length > 0) {
+      discountedPrice = Math.min(...discountedCandidates);
+    }
+  }
   return {
     id: expert.id,
     fullName: expert.fullName,
@@ -115,7 +139,8 @@ export function serializePublicExpert(
     tagLine: expert.tagLine,
     bio: expert.bio,
     profilePhotoSrc: expert.profilePhotoSrc,
-    category: expert.category,
+    categoryId: matchedCategory ? matchedCategory.id : undefined,
+    category: resolvedCategory,
     skills: values.skills,
     focusAreas: values.focusAreas,
     topics: uniqueStrings([...values.skills, ...values.focusAreas]),
@@ -124,9 +149,24 @@ export function serializePublicExpert(
     targetAudience: parseJson(expert.targetAudience, expert.targetAudience),
     timezone: expert.timezone,
     selectedFormats: asStringArray(expert.selectedFormats),
+    activeFormats: (() => {
+      const raw = asStringArray(expert.selectedFormats);
+      if (!sessionTypeLookup) return raw;
+      return uniqueStrings(
+        raw
+          .filter((fmt) => sessionTypeLookup.isBookable(fmt))
+          .map((fmt) => sessionTypeLookup.findSessionType(fmt)?.id || fmt),
+      );
+    })(),
+    sessionTypeLabels: sessionTypeLookup
+      ? Object.fromEntries(sessionTypeLookup.active.map((st) => [st.id, st.name]))
+      : undefined,
     selectedLengths: asStringArray(expert.selectedLengths),
     formatPrices: values.formatPrices,
     price: values.price,
+    discountedPrice,
+    activeDiscount,
+    serviceDiscounts,
     replyTime: values.replyTime,
     replyTimeMinutes: values.replyTimeMinutes,
     rating: expert.rating ?? null,
@@ -170,6 +210,10 @@ function matchesCategoryFilter(selectedCategories, expert) {
 
 export function matchesNonSearchFilters(expert, filters) {
   if (!matchesCategoryFilter(filters.categories, expert)) return false;
+  if (filters.sessionTypes && filters.sessionTypes.length > 0) {
+    const expertFormats = (expert.activeFormats || expert.selectedFormats || []).map(normalized);
+    if (!filters.sessionTypes.some((st) => expertFormats.includes(normalized(st)))) return false;
+  }
   if (!matchesAny(filters.languages, expert.languages)) return false;
   if (filters.ratings.length > 0 && !filters.ratings.some((minimumRating) => expert.rating >= minimumRating)) return false;
   if (filters.minPrice !== null && (expert.price === null || expert.price < filters.minPrice)) return false;
@@ -243,6 +287,7 @@ export function parsePublicExpertListQuery(query) {
   const maxPrice = query.maxPrice === undefined ? null : Number(query.maxPrice);
   const search = String(query.search || '').trim();
   const categories = queryValues(query.category);
+  const sessionTypes = queryValues(query.sessionType);
   const languages = queryValues(query.language);
   const availability = queryValues(query.availability).map(Number);
   const ratings = queryValues(query.ratings)
@@ -264,17 +309,44 @@ export function parsePublicExpertListQuery(query) {
     errors.push('ratings values must be between 1 and 5');
   }
   if (!allowedSorts.has(sort)) errors.push('sort is invalid');
-  return { page, limit, minPrice, maxPrice, search, categories, languages, availability, ratings, sort, errors };
+  return { page, limit, minPrice, maxPrice, search, categories, sessionTypes, languages, availability, ratings, sort, errors };
 }
 
 export async function findPublicExperts(filters) {
-  const experts = await Expert.findAll({
-    where: { status: 'approved' },
-    include: [{ model: Availability, as: 'availabilities', required: false }],
-    order: [['updatedAt', 'DESC']],
-  });
-  const all = experts.map((expert) => serializePublicExpert(expert, { includeCredentials: false }));
-  const search = normalized(filters.search);
+  const [expertsRaw, categoryLookup, sessionTypeLookup] = await Promise.all([
+    Expert.findAll({
+      where: { status: 'approved' },
+      include: [{ model: Availability, as: 'availabilities', required: false }],
+    }),
+    defaultCategoryService.buildCategoryLookup().catch(() => null),
+    defaultSessionTypeService.buildSessionTypeLookup().catch(() => null),
+  ]);
+  // Sort in memory to avoid MySQL ER_OUT_OF_SORTMEMORY when Expert rows contain large TEXT/JSON fields.
+  const experts = [...expertsRaw].sort(
+    (a, b) => new Date(b.updatedAt || 0).getTime() - new Date(a.updatedAt || 0).getTime(),
+  );
+  const discountMap = await defaultDiscountService.getPublicDiscountsForExperts(experts, categoryLookup).catch(() => new Map());
+  const all = experts.map((expert) => serializePublicExpert(expert, {
+    includeCredentials: false,
+    categoryLookup,
+    sessionTypeLookup,
+    discountInfo: discountMap.get(expert.id) || null,
+  }));
+  const activeSessionFilterValues = sessionTypeLookup && filters.sessionTypes?.length > 0
+    ? uniqueStrings(
+        filters.sessionTypes
+          .filter((st) => sessionTypeLookup.isBookable(st))
+          .flatMap((st) => sessionTypeLookup.expandFilterValues(st)),
+      )
+    : (filters.sessionTypes || []);
+  const effectiveFilters = {
+    ...filters,
+    categories: categoryLookup && filters.categories.length > 0
+      ? uniqueStrings(filters.categories.flatMap((cat) => categoryLookup.expandFilterValues(cat)))
+      : filters.categories,
+    sessionTypes: activeSessionFilterValues,
+  };
+  const search = normalized(effectiveFilters.search);
   const filtered = all.filter((expert) => {
     if (search) {
       const searchable = [
@@ -283,7 +355,7 @@ export async function findPublicExperts(filters) {
       ].map(normalized).join(' ');
       if (!searchable.includes(search)) return false;
     }
-    return matchesNonSearchFilters(expert, filters);
+    return matchesNonSearchFilters(expert, effectiveFilters);
   });
 
   filtered.sort((left, right) => {
@@ -321,8 +393,8 @@ export async function findPublicExperts(filters) {
     },
   };
 
-  if (search && filtered.length === 0 && filters.page === 1) {
-    response.suggestions = findFallbackSuggestions(all, filters);
+  if (search && filtered.length === 0 && effectiveFilters.page === 1) {
+    response.suggestions = findFallbackSuggestions(all, effectiveFilters);
   }
 
   return response;

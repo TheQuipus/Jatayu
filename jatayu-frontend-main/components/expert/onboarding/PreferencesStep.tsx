@@ -21,6 +21,7 @@ import {
   CONSULTATION_FORMATS,
   SESSION_LENGTHS,
 } from "./preferencesData";
+import { fetchActiveSessionTypes, type SessionTypeRecord } from "@/lib/sessionTypesApi";
 
 type PreferencesStepProps = {
   userName: string;
@@ -39,12 +40,14 @@ type PreferencesStepProps = {
   onJumpToStep?: (step: number) => void;
 };
 
-const FORMAT_ICONS = {
+const FORMAT_ICONS: Record<string, typeof Video> = {
   video: Video,
+  text: FileText,
   written: FileText,
   shoutout: Phone,
   group: MessageSquare,
-} as const;
+  live: MessageSquare,
+};
 
 export default function PreferencesStep({
   userName,
@@ -64,6 +67,21 @@ export default function PreferencesStep({
 }: PreferencesStepProps) {
   const formatPriceInputRefs = useRef<Record<string, HTMLInputElement | null>>({});
   const [hasAttemptedContinue, setHasAttemptedContinue] = useState(false);
+  const [activeSessionTypes, setActiveSessionTypes] = useState<SessionTypeRecord[] | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchActiveSessionTypes({ onlySupported: true })
+      .then((list) => {
+        if (active) setActiveSessionTypes(list);
+      })
+      .catch(() => {
+        if (active) setActiveSessionTypes([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const canContinue = areRequiredSessionPreferencesValid(selectedFormats, formatPrices);
   const showValidationError = selectedFormats.length > 0 && !canContinue;
@@ -72,10 +90,22 @@ export default function PreferencesStep({
     onStepCompleteChange?.(6, canContinue);
   }, [canContinue, onStepCompleteChange]);
 
-  const formats = CONSULTATION_FORMATS.map((format) => ({
-    ...format,
-    icon: FORMAT_ICONS[format.id],
-  }));
+  const formats = (activeSessionTypes ?? []).map((st) => {
+    // Preserve legacy key ('written' for 'text') if already stored on this expert
+    const existingAlias = st.aliases.find(
+      (a) => selectedFormats.includes(a) || formatPrices[a] !== undefined,
+    );
+    const formatKey = existingAlias || (st.id === "text" && selectedFormats.includes("written") ? "written" : st.id);
+    const fallbackDesc = CONSULTATION_FORMATS.find(
+      (f) => f.id === formatKey || f.id === st.id || st.aliases.includes(f.id),
+    )?.desc;
+    return {
+      id: formatKey,
+      title: st.name,
+      desc: st.description || fallbackDesc || "",
+      icon: FORMAT_ICONS[st.technicalKey || st.id] || MessageSquare,
+    };
+  });
 
   const lengths = SESSION_LENGTHS;
 

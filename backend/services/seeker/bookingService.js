@@ -37,6 +37,10 @@ import {
   DEFAULT_BOOKING_POKE_CONFIG,
   getBookingPokeConfig,
 } from '../../config/bookingPokes.js';
+import defaultDiscountService from '../discount/discountService.js';
+import defaultSessionTypeService from '../admin/sessionTypeService.js';
+import defaultTaxService from '../admin/taxService.js';
+import defaultCommissionService from '../admin/commissionService.js';
 
 const ACTIVE_BOOKING_STATUSES = ['payment_pending', 'payment_verified', 'awaiting_expert', 'confirmed'];
 const SLOT_DURATION_MINUTES = 30;
@@ -153,6 +157,9 @@ function serializeBooking(booking, pokeConfig = DEFAULT_BOOKING_POKE_CONFIG) {
       consultationFee: data.consultationFee,
       platformFee: data.platformFee,
       gst: data.gst,
+      taxAmount: data.taxAmount ?? data.gst,
+      taxName: data.taxName || null,
+      taxPercentage: data.taxPercentage !== null && data.taxPercentage !== undefined ? Number(data.taxPercentage) : null,
       creditAmount: data.creditAmount,
       total: data.totalAmount,
       payable: data.payableAmount,
@@ -244,6 +251,9 @@ export async function expirePendingBookings() {
       await refundBookingCredits(booking, transaction, 'payment_timeout');
       await booking.save({ transaction });
     });
+    if (candidate.discountId) {
+      await defaultDiscountService.releaseDiscountUsage(candidate.id).catch(() => null);
+    }
   }
 }
 
@@ -290,11 +300,14 @@ export async function getExpertBookingOptions(expertIdentifier, from, days = 28)
       prices[key] = val;
     }
   }
+  const sessionTypeLookup = await defaultSessionTypeService.buildSessionTypeLookup().catch(() => null);
   const formats = Array.from(new Set(
     (parseJson(expert.selectedFormats, []) || [])
       .map(normalizeType)
-      .filter((type) => SUPPORTED_TYPES.has(type)),
+      .filter((type) => SUPPORTED_TYPES.has(type) && (!sessionTypeLookup || sessionTypeLookup.isBookable(type))),
   ));
+  const discountMap = await defaultDiscountService.getPublicDiscountsForExperts([expert]).catch(() => new Map());
+  const discountInfo = discountMap.get(expert.id) || { activeDiscount: null, serviceDiscounts: {} };
   return {
     expertId: expert.id,
     timezone: expert.timezone || 'Asia/Kolkata',
@@ -305,6 +318,9 @@ export async function getExpertBookingOptions(expertIdentifier, from, days = 28)
     allowInstantBookings: preferences.allowInstantBookings,
     formats,
     formatPrices: prices,
+    sessionTypes: sessionTypeLookup ? sessionTypeLookup.supportedActive : undefined,
+    activeDiscount: discountInfo.activeDiscount,
+    serviceDiscounts: discountInfo.serviceDiscounts,
     availabilities: (expert.availabilities || []).map((item) => ({
       id: item.id,
       days: parseJson(item.days, []),
@@ -318,12 +334,80 @@ export async function getExpertBookingOptions(expertIdentifier, from, days = 28)
   };
 }
 
+export async function previewBookingDiscount(seekerId, input) {
+  const consultationType = normalizeType(input.consultationType);
+  const requestedDuration = input.durationMinutes === undefined
+    ? SLOT_DURATION_MINUTES
+    : Number(input.durationMinutes);
+  if (!SUPPORTED_TYPES.has(consultationType)) throw new Error('INVALID_CONSULTATION_TYPE');
+  const sessionTypeLookup = await defaultSessionTypeService.buildSessionTypeLookup().catch(() => null);
+  if (sessionTypeLookup && !sessionTypeLookup.isBookable(consultationType)) {
+    throw new Error('SESSION_TYPE_UNAVAILABLE');
+  }
+  if (!Number.isInteger(requestedDuration) || requestedDuration < 1 || requestedDuration > 360) {
+    throw new Error('INVALID_BOOKING_DURATION');
+  }
+  const expert = await resolveApprovedExpert(input.expertId);
+  if (!expert) throw new Error('EXPERT_NOT_FOUND');
+  const perMinutePaise = priceFor(expert, consultationType);
+  if (!perMinutePaise) throw new Error('FORMAT_NOT_OFFERED');
+
+  const originalConsultationFee = perMinutePaise * requestedDuration;
+  const resolvedDiscount = await defaultDiscountService.resolveBestDiscountForBooking({
+    expert,
+    consultationType,
+    originalFeePaise: originalConsultationFee,
+    seekerId: seekerId || null,
+    couponCode: input.couponCode || input.discountCode || null,
+  });
+
+  const discountAmount = resolvedDiscount ? resolvedDiscount.discountAmountPaise : 0;
+  const consultationFee = Math.max(0, originalConsultationFee - discountAmount);
+  const platformFee = Math.max(0, Number.parseInt(process.env.BOOKING_PLATFORM_FEE_PAISE || '0', 10) || 0);
+  const taxableAmount = consultationFee + platformFee;
+  const { sessionTypeId, tax } = await defaultTaxService
+    .resolveApplicableTaxForSessionType(consultationType)
+    .catch(() => ({ sessionTypeId: null, tax: null }));
+  const taxAmount = tax ? defaultTaxService.calculateTaxPaise(taxableAmount, tax.taxPercentage) : 0;
+  const gst = taxAmount;
+  const totalAmount = consultationFee + platformFee + gst;
+
+  return {
+    originalConsultationFee,
+    discountAmount,
+    consultationFee,
+    platformFee,
+    gst,
+    taxAmount,
+    taxName: tax ? tax.taxName : null,
+    taxPercentage: tax ? tax.taxPercentage : 0,
+    taxConfigId: tax ? tax.taxConfigId : null,
+    sessionTypeId,
+    taxableAmount,
+    totalAmount,
+    appliedDiscount: resolvedDiscount ? {
+      id: resolvedDiscount.discount.id,
+      name: resolvedDiscount.discount.name,
+      code: resolvedDiscount.discount.code || null,
+      source: resolvedDiscount.discount.createdByRole,
+      scope: resolvedDiscount.discount.scope,
+      discountType: resolvedDiscount.discount.discountType,
+      discountValue: Number(resolvedDiscount.discount.discountValue),
+      label: defaultDiscountService.formatDiscountBadgeLabel(resolvedDiscount.discount),
+    } : null,
+  };
+}
+
 export async function createBookingOrder(seekerId, input) {
   const consultationType = normalizeType(input.consultationType);
   const requestedDuration = input.durationMinutes === undefined
     ? SLOT_DURATION_MINUTES
     : Number(input.durationMinutes);
   if (!SUPPORTED_TYPES.has(consultationType)) throw new Error('INVALID_CONSULTATION_TYPE');
+  const sessionTypeLookup = await defaultSessionTypeService.buildSessionTypeLookup().catch(() => null);
+  if (sessionTypeLookup && !sessionTypeLookup.isBookable(consultationType)) {
+    throw new Error('SESSION_TYPE_UNAVAILABLE');
+  }
   if (!input.expertId || !input.idempotencyKey || !input.subject?.trim() || !input.context?.trim()) {
     throw new Error('MISSING_BOOKING_FIELDS');
   }
@@ -372,18 +456,57 @@ export async function createBookingOrder(seekerId, input) {
   if (!isWithinExpertAvailability(expert, startAt, requestedDuration)) throw new Error('EXPERT_UNAVAILABLE');
   const perMinutePaise = priceFor(expert, consultationType);
   if (!perMinutePaise) throw new Error('FORMAT_NOT_OFFERED');
-  const consultationFee = perMinutePaise * requestedDuration;
+  const originalConsultationFee = perMinutePaise * requestedDuration;
   await expirePendingBookings();
 
   const existing = await Booking.findOne({ where: { seekerId, idempotencyKey: input.idempotencyKey }, include: ['payments'] });
   if (existing) return { booking: existing, payment: existing.payments?.[0], reused: true };
 
-  const gstRate = Number(process.env.BOOKING_GST_PERCENT || 18);
+  const inputCouponCode = input.couponCode || input.discountCode || null;
+  const resolvedDiscount = await defaultDiscountService.resolveBestDiscountForBooking({
+    expert,
+    consultationType,
+    originalFeePaise: originalConsultationFee,
+    seekerId,
+    couponCode: inputCouponCode,
+  }).catch((err) => {
+    if (!inputCouponCode && (err?.original?.code === 'ER_NO_SUCH_TABLE' || err?.name === 'SequelizeAccessDeniedError')) {
+      return null;
+    }
+    throw err;
+  });
+  const discountAmount = resolvedDiscount ? resolvedDiscount.discountAmountPaise : 0;
+  const consultationFee = Math.max(0, originalConsultationFee - discountAmount);
+
   const platformFee = Math.max(0, Number.parseInt(process.env.BOOKING_PLATFORM_FEE_PAISE || '0', 10) || 0);
-  const gst = Math.round((consultationFee + platformFee) * gstRate / 100);
+  const taxableAmount = consultationFee + platformFee;
+  const { sessionTypeId, tax } = await defaultTaxService
+    .resolveApplicableTaxForSessionType(consultationType)
+    .catch(() => ({ sessionTypeId: null, tax: null }));
+  const taxAmount = tax ? defaultTaxService.calculateTaxPaise(taxableAmount, tax.taxPercentage) : 0;
+  const gst = taxAmount;
   const totalAmount = consultationFee + platformFee + gst;
+
+  const resolvedCommission = await defaultCommissionService.resolveApplicableCommission(expert.id);
+  const commissionAmount = defaultCommissionService.calculateCommissionPaise(
+    consultationFee,
+    resolvedCommission.percentage,
+  );
+
   const creditValue = Math.max(1, Number.parseInt(process.env.SEEKER_CREDIT_VALUE_PAISE || '100', 10) || 100);
   const bookingId = crypto.randomUUID();
+
+  if (resolvedDiscount) {
+    await defaultDiscountService.reserveAndRecordDiscountUsage({
+      discountId: resolvedDiscount.discount.id,
+      seekerId,
+      bookingId,
+      expertId: expert.id,
+      originalFeePaise: originalConsultationFee,
+      discountAmountPaise: discountAmount,
+      finalFeePaise: consultationFee,
+    });
+  }
 
   let booking;
   try {
@@ -415,6 +538,7 @@ export async function createBookingOrder(seekerId, input) {
         activeSlotKey: `${expert.id}|${startAt.toISOString()}`,
         idempotencyKey: input.idempotencyKey,
         consultationType,
+        sessionTypeId,
         subject: input.subject.trim(),
         context: input.context.trim(),
         scheduledStartAt: startAt,
@@ -424,8 +548,26 @@ export async function createBookingOrder(seekerId, input) {
         expertProfessionalTitle: expert.professionalTitle,
         expertProfilePhotoSrc: expert.profilePhotoSrc,
         consultationFee,
+        originalConsultationFee,
+        discountId: resolvedDiscount ? resolvedDiscount.discount.id : null,
+        discountName: resolvedDiscount ? resolvedDiscount.discount.name : null,
+        discountCode: resolvedDiscount ? (resolvedDiscount.discount.code || null) : null,
+        discountSource: resolvedDiscount ? resolvedDiscount.discount.createdByRole : null,
+        discountScope: resolvedDiscount ? resolvedDiscount.discount.scope : null,
+        discountType: resolvedDiscount ? resolvedDiscount.discount.discountType : null,
+        discountValue: resolvedDiscount ? Number(resolvedDiscount.discount.discountValue) : null,
+        discountAmount,
         platformFee,
         gst,
+        taxConfigId: tax ? tax.taxConfigId : null,
+        taxName: tax ? tax.taxName : null,
+        taxPercentage: tax ? tax.taxPercentage : 0,
+        taxableAmount,
+        taxAmount,
+        commissionConfigId: resolvedCommission.configId,
+        commissionType: resolvedCommission.commissionType,
+        commissionPercentage: resolvedCommission.percentage,
+        commissionAmount,
         creditsUsed,
         creditAmount,
         totalAmount,
@@ -455,6 +597,9 @@ export async function createBookingOrder(seekerId, input) {
       return created;
     });
   } catch (error) {
+    if (resolvedDiscount) {
+      await defaultDiscountService.releaseDiscountUsage(bookingId).catch(() => null);
+    }
     if (error instanceof UniqueConstraintError) {
       const duplicate = await Booking.findOne({ where: { seekerId, idempotencyKey: input.idempotencyKey }, include: ['payments'] });
       if (duplicate) return { booking: duplicate, payment: duplicate.payments?.[0], reused: true };

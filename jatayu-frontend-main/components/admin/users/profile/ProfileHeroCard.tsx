@@ -74,7 +74,11 @@ export default function ProfileHeroCard({
 
           <div className={styles.chipGroup}>
             {categoryName && <span className={styles.chip}>{categoryName}</span>}
-            {isExpert && expertUser?.subCategory && <span className={styles.chip}>{expertUser.subCategory}</span>}
+            {isExpert &&
+              expertUser?.subCategory &&
+              expertUser.subCategory.trim().toLowerCase() !== categoryName.trim().toLowerCase() && (
+                <span className={styles.chip}>{expertUser.subCategory}</span>
+              )}
             {!isExpert && seekerUser?.budgetTier && (
               <span className={styles.chip} style={{ background: "rgba(230, 81, 0, 0.08)", color: "var(--tango)", borderColor: "rgba(230, 81, 0, 0.2)" }}>
                 {seekerUser.budgetTier} Tier

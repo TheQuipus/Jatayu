@@ -118,6 +118,7 @@ import {
   selectExpertPrimarySkill,
   toggleExpertSecondarySkill,
 } from "@/lib/expertSkillCatalog";
+import { fetchActiveCategories } from "@/lib/categoriesApi";
 
 const categoryIcons = {
   software: Code,
@@ -137,7 +138,7 @@ type CategoryOption = {
   icon: LucideIcon;
 };
 
-const categories: CategoryOption[] = EXPERT_SKILL_CATEGORIES.map((category) => ({
+const defaultCategories: CategoryOption[] = EXPERT_SKILL_CATEGORIES.map((category) => ({
   ...category,
   icon: categoryIcons[category.id],
 }));
@@ -201,8 +202,10 @@ function ExpertOnboardingPageContent() {
   const [profilePhotoSrc, setProfilePhotoSrc] = useState(
     "/assets/img/manportrait.png",
   );
+  const [categories, setCategories] = useState<CategoryOption[]>([]);
+  const categoriesRef = useRef<CategoryOption[]>([]);
   const [customSkills, setCustomSkills] = useState<Record<string, string[]>>({});
-  const [customCategories, setCustomCategories] = useState<(typeof categories[number])[]>([]);
+  const [customCategories, setCustomCategories] = useState<CategoryOption[]>([]);
   const [registeredPhone, setRegisteredPhone] = useState("");
   const [registeredEmail, setRegisteredEmail] = useState("");
   const [registeredName, setRegisteredName] = useState("");
@@ -280,6 +283,41 @@ function ExpertOnboardingPageContent() {
     ));
   };
 
+  useEffect(() => {
+    let active = true;
+    fetchActiveCategories().then((activeCats) => {
+      if (!active) return;
+      const mapped = activeCats.map((cat) => ({
+        id: cat.id,
+        label: cat.name,
+        icon: categoryIcons[cat.id as keyof typeof categoryIcons] ?? Briefcase,
+      }));
+      categoriesRef.current = mapped;
+      setCategories(mapped);
+      setCustomCategories((prevCustom) =>
+        prevCustom.filter(
+          (custom) =>
+            !mapped.some(
+              (m) =>
+                m.id === custom.id.replace(/^custom-/, "")
+                || m.label.toLowerCase() === custom.label.toLowerCase(),
+            ),
+        ),
+      );
+      setSelectedCategory((prevSelected) => {
+        if (!prevSelected) return prevSelected;
+        const stripped = prevSelected.replace(/^custom-/, "").toLowerCase();
+        const matched = mapped.find(
+          (m) => m.id.toLowerCase() === stripped || m.label.toLowerCase() === stripped,
+        );
+        return matched ? matched.id : prevSelected;
+      });
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
   function hydrateFromProfile(profile: ExpertOnboardingProfile) {
     const user = {
       ...profile,
@@ -292,7 +330,7 @@ function ExpertOnboardingPageContent() {
 
     if (user.category) {
       const saved = user.category;
-      const known = categories.find(
+      const known = categoriesRef.current.find(
         (item) => item.id === saved || item.label.toLowerCase() === saved.toLowerCase(),
       );
       if (known) {
@@ -310,7 +348,7 @@ function ExpertOnboardingPageContent() {
     if (user.skills?.length) {
       setSelectedSkills(user.skills);
       const categoryId =
-        categories.find(
+        categoriesRef.current.find(
           (item) => item.id === user.category || item.label.toLowerCase() === String(user.category || "").toLowerCase(),
         )?.id || "";
       const knownSkills = new Set(skillsByCategory[categoryId] || []);

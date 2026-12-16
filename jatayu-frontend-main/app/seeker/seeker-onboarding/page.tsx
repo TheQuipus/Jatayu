@@ -11,6 +11,7 @@ import {
   Heart,
 } from "lucide-react";
 import { SEEKER_PREDEFINED_CATEGORIES } from "@/lib/seekerCategories";
+import { fetchActiveCategories } from "@/lib/categoriesApi";
 import styles from "./page.module.css";
 import WelcomeStep from "@/components/seeker/onboarding/WelcomeStep";
 import CategoryStep from "@/components/seeker/onboarding/CategoryStep";
@@ -69,7 +70,7 @@ const CATEGORY_ICONS: Record<string, typeof Briefcase> = {
   "finance-investment": Coins,
 };
 
-const categories = [
+const defaultCategories = [
   ...SEEKER_PREDEFINED_CATEGORIES.map((category) => ({
     id: category.id,
     label: category.label,
@@ -286,7 +287,31 @@ function SeekerOnboardingPageContent() {
   const [location, setLocation] = useState("");
   const [additionalContext, setAdditionalContext] = useState("");
   const [customTopics, setCustomTopics] = useState<Record<string, string[]>>({});
-  const [customCategories, setCustomCategories] = useState<(typeof categories[number])[]>([]);
+  const [categories, setCategories] = useState<typeof defaultCategories>([
+    { id: "other-not-sure", label: "Other", icon: Lightbulb },
+  ]);
+  const categoriesRef = useRef(categories);
+  const [customCategories, setCustomCategories] = useState<typeof defaultCategories>([]);
+
+  useEffect(() => {
+    let active = true;
+    fetchActiveCategories().then((activeCats) => {
+      if (!active) return;
+      const mapped = [
+        ...activeCats.map((cat) => ({
+          id: cat.id,
+          label: cat.name,
+          icon: CATEGORY_ICONS[cat.id] ?? Briefcase,
+        })),
+        { id: "other-not-sure", label: "Other", icon: Lightbulb },
+      ];
+      categoriesRef.current = mapped;
+      setCategories(mapped);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
   const [registeredPhone, setRegisteredPhone] = useState("");
   const [registeredEmail, setRegisteredEmail] = useState("");
   const [registeredName, setRegisteredName] = useState("");
@@ -338,7 +363,7 @@ function SeekerOnboardingPageContent() {
 
     const savedCategory = data.selectedCategory ?? data.category;
     if (typeof savedCategory === "string" && savedCategory) {
-      const knownCat = categories.find(
+      const knownCat = categoriesRef.current.find(
         (c) => c.id === savedCategory || c.label.toLowerCase() === savedCategory.toLowerCase(),
       );
       if (knownCat) {

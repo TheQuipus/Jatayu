@@ -35,6 +35,9 @@ export type StepPaymentProps = {
   paymentDetails: PaymentDetailsState;
   onUpdatePaymentDetails: (updater: (prev: PaymentDetailsState) => PaymentDetailsState) => void;
   onContinue?: () => void;
+  onApplyCouponCode?: (code: string) => Promise<void> | void;
+  couponError?: string | null;
+  couponAppliedLabel?: string | null;
 };
 
 export default function StepPayment({
@@ -44,7 +47,9 @@ export default function StepPayment({
   onSelectPaymentMethod,
   paymentDetails,
   onUpdatePaymentDetails,
-  onContinue,
+  onApplyCouponCode,
+  couponError,
+  couponAppliedLabel,
 }: StepPaymentProps) {
   const [promoCode, setPromoCode] = useState("");
   const [promoApplied, setPromoApplied] = useState(false);
@@ -79,8 +84,12 @@ export default function StepPayment({
     onSelectPaymentMethod("card");
   };
 
-  const handleApplyPromo = () => {
-    if (promoCode.trim()) {
+  const handleApplyPromo = async () => {
+    const trimmed = promoCode.trim();
+    if (!trimmed) return;
+    if (onApplyCouponCode) {
+      await onApplyCouponCode(trimmed);
+    } else {
       setPromoApplied(true);
     }
   };
@@ -159,9 +168,14 @@ export default function StepPayment({
                 className={styles.applyBtn}
               />
             </div>
-            {promoApplied ? (
+            {(couponAppliedLabel || promoApplied) ? (
               <span className={styles.codeSuccess}>
-                <Check size={14} /> Code Applied!
+                <Check size={14} /> {couponAppliedLabel ? `Applied: ${couponAppliedLabel}` : "Code Applied!"}
+              </span>
+            ) : null}
+            {couponError ? (
+              <span className={styles.codeError} role="alert" style={{ color: "#dc2626", fontSize: "0.8125rem", marginTop: 4, display: "block" }}>
+                {couponError}
               </span>
             ) : null}
           </div>

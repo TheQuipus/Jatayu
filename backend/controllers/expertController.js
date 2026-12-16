@@ -14,13 +14,15 @@ import {
 import { triggerNotification } from '../utils/templateNotificationService.js';
 import { sendNotification } from '../services/notificationService.js';
 import { appendSectionAuditEvent } from '../utils/applicationAuditLog.js';
+import defaultCategoryService, { CategoryError } from '../services/admin/categoryService.js';
+import defaultSessionTypeService, { SessionTypeError } from '../services/admin/sessionTypeService.js';
 import { recordExpertLifecycleEvent } from '../services/expert/expertTimelineService.js';
 import {
   getExpertSampleAnswersSummary,
   isExpertEligibleForSampleAnswers,
 } from '../services/expertSampleAnswerService.js';
 
-function publicExpert(expert) {
+function publicExpert(expert, categoryLookup = null) {
   const data = expert?.toJSON ? expert.toJSON() : { ...expert };
   delete data.password;
   if (data.onboardingMetadata) {
@@ -32,6 +34,13 @@ function publicExpert(expert) {
     if (data.onboardingMetadata && typeof data.onboardingMetadata === 'object') {
       const { pendingOtp, ...safeMetadata } = data.onboardingMetadata;
       data.onboardingMetadata = safeMetadata;
+    }
+  }
+  if (categoryLookup && data.category) {
+    const matched = categoryLookup.findCategory(data.category);
+    if (matched) {
+      data.categoryId = matched.id;
+      data.category = matched.name;
     }
   }
   return data;
@@ -55,10 +64,13 @@ export const getProfile = async (req, res) => {
       return res.status(404).json({ message: 'Expert not found' });
     }
 
-    const sampleAnswersSummary = await getExpertSampleAnswersSummary(expert);
+    const [sampleAnswersSummary, categoryLookup] = await Promise.all([
+      getExpertSampleAnswersSummary(expert),
+      defaultCategoryService.buildCategoryLookup().catch(() => null),
+    ]);
 
     return res.status(200).json({
-      ...publicExpert(expert),
+      ...publicExpert(expert, categoryLookup),
       onboardingComplete: isExpertEligibleForSampleAnswers(expert) || expert.onboardingStep === 'success',
       sampleAnswersSummary,
     });
@@ -251,7 +263,22 @@ export const updateProfile = async (req, res) => {
       }
 
       if (!isSectionApproved('category')) {
-        if (category !== undefined) expert.category = category;
+        if (category !== undefined) {
+          const nextCat = String(category ?? '').trim();
+          const currentCat = String(expert.category ?? '').trim();
+          let assignedCategory = category;
+          if (nextCat && nextCat !== currentCat) {
+            try {
+              const validation = await defaultCategoryService.validateAssignableCategory(nextCat);
+              if (validation?.category?.id) {
+                assignedCategory = validation.category.id;
+              }
+            } catch (catErr) {
+              if (catErr instanceof CategoryError) throw catErr;
+            }
+          }
+          expert.category = assignedCategory;
+        }
         if (skills !== undefined) expert.skills = skills;
         if (experienceLevel !== undefined) expert.experienceLevel = experienceLevel;
       }
@@ -270,7 +297,23 @@ export const updateProfile = async (req, res) => {
       }
 
       if (!isSectionApproved('preferences')) {
-        if (selectedFormats !== undefined) expert.selectedFormats = selectedFormats;
+        if (selectedFormats !== undefined) {
+          const nextFormats = Array.isArray(selectedFormats) ? selectedFormats : [];
+          const existingFormats = Array.isArray(expert.selectedFormats)
+            ? expert.selectedFormats
+            : (parseJsonField(expert.selectedFormats) || []);
+          const stLookup = await defaultSessionTypeService.buildSessionTypeLookup({ includeInactive: true }).catch(() => null);
+          const existingCanonicalIds = new Set(
+            existingFormats.map((f) => stLookup?.findSessionType(f)?.id || String(f || '').trim().toLowerCase()),
+          );
+          for (const fmt of nextFormats) {
+            const canonicalId = stLookup?.findSessionType(fmt)?.id || String(fmt || '').trim().toLowerCase();
+            if (canonicalId && !existingCanonicalIds.has(canonicalId)) {
+              await defaultSessionTypeService.validateAssignableSessionType(fmt);
+            }
+          }
+          expert.selectedFormats = selectedFormats;
+        }
         if (selectedLengths !== undefined) expert.selectedLengths = selectedLengths;
         if (formatPrices !== undefined) expert.formatPrices = formatPrices;
       }
@@ -471,9 +514,10 @@ export const updateProfile = async (req, res) => {
       }
     }
 
+    const categoryLookup = await defaultCategoryService.buildCategoryLookup().catch(() => null);
     return res.status(200).json({
       message: 'Profile updated successfully',
-      expert: publicExpert(updatedProfile)
+      expert: publicExpert(updatedProfile, categoryLookup)
     });
   } catch (error) {
     // Do not log the complete Sequelize error: it may contain the full SQL payload.
@@ -482,6 +526,9 @@ export const updateProfile = async (req, res) => {
       message: error.message,
       code: error.parent?.code || error.code,
     });
+    if (error instanceof CategoryError || error instanceof SessionTypeError) {
+      return res.status(error.status).json({ message: error.message, code: error.code });
+    }
     if (error.statusCode) {
       return res.status(error.statusCode).json({ message: error.message });
     }
@@ -534,9 +581,10 @@ export const submitOnboarding = async (req, res) => {
       title: 'New expert application', body: `${expert.fullName} submitted an application for review.`,
       href: `/admin/review/${expert.applicationNumber}/`, data: { expertId: expert.id, applicationNumber: expert.applicationNumber } })));
 
+    const categoryLookup = await defaultCategoryService.buildCategoryLookup().catch(() => null);
     return res.status(200).json({
       message: 'Onboarding completed and submitted for review successfully',
-      expert: publicExpert(expert)
+      expert: publicExpert(expert, categoryLookup)
     });
   } catch (error) {
     console.error('Submit Onboarding Error:', error);
@@ -667,8 +715,14 @@ export const recommendOnboardingSkills = async (req, res) => {
       expert = await Expert.findByPk(expertId);
     }
 
+    const rawCategory = body.category || expert?.category;
+    const categoryLookup = await defaultCategoryService.buildCategoryLookup().catch(() => null);
+    const resolvedCategoryForSkills = categoryLookup && rawCategory
+      ? (categoryLookup.findCategory(rawCategory)?.id || rawCategory)
+      : rawCategory;
+
     const skillsResult = await recommendExpertSkills({
-      category: body.category || expert?.category,
+      category: resolvedCategoryForSkills,
       professionalTitle: body.professionalTitle || expert?.professionalTitle,
       experienceLevel: body.experienceLevel || expert?.experienceLevel,
       skills: body.skills || body.existingSkills || expert?.skills,

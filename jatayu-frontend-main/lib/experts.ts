@@ -49,6 +49,34 @@ export type Expert = {
   email?: string;
   phone?: string;
   formats?: string[];
+  activeFormats?: string[];
+  sessionTypeLabels?: Record<string, string>;
+  discountedPrice?: number | null;
+  activeDiscount?: {
+    id: string;
+    name: string;
+    discountType: "percentage" | "fixed";
+    discountValue: number;
+    scope: string;
+    source: string;
+    label: string;
+    hasPerUserLimit?: boolean;
+  } | null;
+  serviceDiscounts?: Record<
+    string,
+    {
+      id: string;
+      name: string;
+      discountType: "percentage" | "fixed";
+      discountValue: number;
+      scope: string;
+      source: string;
+      label: string;
+      hasPerUserLimit?: boolean;
+      originalPerMinutePrice: number | null;
+      discountedPerMinutePrice: number | null;
+    }
+  >;
   formatPrices?: Record<string, string | number>;
   availabilities?: ExpertAvailability[];
   timezone?: string;
@@ -765,26 +793,28 @@ export function normalizeExpert(rawData: Record<string, unknown>): Expert {
     : [];
 
   const topics = topicsRaw.map(String) as ExpertiseTag[];
-  const resolvedTopics: ExpertiseTag[] =
-    topics.length > 0
-      ? topics
-      : data.category || meta.category
-      ? ([String(data.category || meta.category)] as ExpertiseTag[])
-      : [];
-
   const category =
-    typeof data.categoryLabel === "string" && data.categoryLabel.trim()
+    typeof data.category === "string" && data.category.trim()
+      ? data.category.trim()
+      : typeof data.categoryLabel === "string" && data.categoryLabel.trim()
       ? data.categoryLabel.trim()
       : typeof meta.categoryLabel === "string" && meta.categoryLabel.trim()
       ? meta.categoryLabel.trim()
-      : typeof data.category === "string" && data.category.trim()
-      ? data.category.trim()
       : typeof meta.category === "string" && meta.category.trim()
       ? meta.category.trim()
-      : resolvedTopics[0] || "Consultation";
+      : topics[0] || "Consultation";
 
-  const fallbackBio = role
-    ? `Expert in ${role}${resolvedTopics.length > 0 ? ` specializing in ${resolvedTopics.join(", ")}` : ""}.`
+  const resolvedTopics: ExpertiseTag[] =
+    topics.length > 0
+      ? topics
+      : category && category !== "Consultation"
+      ? ([category] as ExpertiseTag[])
+      : [];
+
+  const resolvedRole = role || category;
+
+  const fallbackBio = resolvedRole
+    ? `Expert in ${resolvedRole}${resolvedTopics.length > 0 ? ` specializing in ${resolvedTopics.join(", ")}` : ""}.`
     : category
     ? `Expert in ${category}.`
     : "Verified Jatayu Expert available for 1:1 consultation sessions.";
@@ -930,6 +960,41 @@ export function normalizeExpert(rawData: Record<string, unknown>): Expert {
     )
   );
 
+  const activeFormatsRaw = Array.isArray(data.activeFormats)
+    ? data.activeFormats.map(String)
+    : undefined;
+  const activeFormats = activeFormatsRaw
+    ? Array.from(
+        new Set(
+          activeFormatsRaw.flatMap((f) => {
+            if (f === "written") return ["written", "text"];
+            if (f === "text") return ["text", "written"];
+            if (f === "group") return ["group", "live"];
+            if (f === "live") return ["live", "group"];
+            return [f];
+          }),
+        ),
+      )
+    : undefined;
+
+  const sessionTypeLabels =
+    data.sessionTypeLabels && typeof data.sessionTypeLabels === "object"
+      ? (data.sessionTypeLabels as Record<string, string>)
+      : undefined;
+
+  const discountedPrice =
+    typeof data.discountedPrice === "number" && Number.isFinite(data.discountedPrice)
+      ? data.discountedPrice
+      : null;
+  const activeDiscount =
+    data.activeDiscount && typeof data.activeDiscount === "object"
+      ? (data.activeDiscount as Expert["activeDiscount"])
+      : null;
+  const serviceDiscounts =
+    data.serviceDiscounts && typeof data.serviceDiscounts === "object"
+      ? (data.serviceDiscounts as Expert["serviceDiscounts"])
+      : undefined;
+
   const availabilitiesRaw = Array.isArray(data.availabilities)
     ? data.availabilities
     : Array.isArray(meta.availabilities)
@@ -943,7 +1008,7 @@ export function normalizeExpert(rawData: Record<string, unknown>): Expert {
   return {
     id: typeof data.id === "string" ? data.id : undefined,
     name,
-    role,
+    role: resolvedRole,
     desc,
     bio,
     image,
@@ -958,6 +1023,11 @@ export function normalizeExpert(rawData: Record<string, unknown>): Expert {
     experienceLevel,
     location,
     formats,
+    activeFormats,
+    sessionTypeLabels,
+    discountedPrice,
+    activeDiscount,
+    serviceDiscounts,
     formatPrices,
     availabilities,
     timezone: typeof data.timezone === "string" ? data.timezone : undefined,

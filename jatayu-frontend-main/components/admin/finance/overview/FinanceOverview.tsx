@@ -171,8 +171,8 @@ export default function FinanceOverview() {
     },
     {
       id: "pending_payouts",
-      label: "Pending Payouts",
-      value: String(overviewSnapshot.pendingPayoutCount),
+      label: `Pending Payouts (${overviewSnapshot.pendingPayoutCount})`,
+      value: formatCompactInrFromPaise(overviewSnapshot.pendingPayoutAmountPaise),
       subtext: "Awaiting approval",
       icon: Hourglass,
       badgeText: "Batches",
@@ -280,9 +280,9 @@ export default function FinanceOverview() {
       <div className="container">
         <div className={styles.pageInner}>
           <FinancePageHeader
-            breadcrumbs={[{ label: "Finance & Payouts" }]}
-            titleAccent="Finance"
-            title="& Payouts"
+            title="Finance &"
+            titleAccent="Payouts"
+            accentPosition="end"
             badges={<FinanceStatusBadge label="LIVE DATA" tone="success" showDot />}
             actions={
               <>

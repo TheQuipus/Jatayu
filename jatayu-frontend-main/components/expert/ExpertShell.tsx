@@ -18,6 +18,7 @@ import {
   Menu,
   PanelLeftClose,
   PanelLeftOpen,
+  Percent,
   Settings,
   Star,
   User,
@@ -61,6 +62,7 @@ const NAV_ICONS = {
   notifications: Bell,
   support: Headphones,
   earnings: DollarSign,
+  discounts: Percent,
   reviews: Star,
   achievements: Award,
   settings: Settings,
@@ -77,6 +79,7 @@ function isNavItemActive(id: string, pathname: string, href: string, currentHash
   if (id === "notifications") return pathname.startsWith("/expert/notifications/");
   if (id === "support") return pathname.startsWith("/expert/support/");
   if (id === "profile") return pathname.startsWith(EXPERT_PROFILE_HREF);
+  if (id === "discounts") return pathname.startsWith("/expert/discounts/");
   if (id === "achievements") return pathname.startsWith("/expert/achievements/");
   if (id === "settings") return pathname.startsWith("/expert/settings/");
 
@@ -509,7 +512,7 @@ export default function ExpertShell({ children }: ExpertShellProps) {
       const saved = getExpertProfile();
       setProfile({
         name: saved.name || EXPERT_PROFILE.name,
-        role: saved.role || EXPERT_PROFILE.role,
+        role: saved.role || saved.category || EXPERT_PROFILE.role,
         avatar: saved.avatar || EXPERT_PROFILE.avatar,
       });
     };
@@ -518,7 +521,7 @@ export default function ExpertShell({ children }: ExpertShellProps) {
       .then((saved) => {
         setProfile({
           name: saved.name || EXPERT_PROFILE.name,
-          role: saved.role || EXPERT_PROFILE.role,
+          role: saved.role || saved.category || EXPERT_PROFILE.role,
           avatar: saved.avatar || EXPERT_PROFILE.avatar,
         });
       })

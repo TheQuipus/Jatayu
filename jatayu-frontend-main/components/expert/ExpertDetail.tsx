@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { fetchActiveSessionTypes, type SessionTypeRecord } from "@/lib/sessionTypesApi";
 import {
   Bookmark,
   BadgeCheck,
@@ -18,6 +19,7 @@ import {
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { useSeekerBreadcrumbs } from "@/components/seeker/SeekerShellContext";
 import cardStyles from "@/components/ui/ExpertCard.module.css";
+import ExpertDiscountSummary from "@/components/ui/ExpertDiscountSummary";
 import ChamferCardBorder from "@/components/ui/ChamferCardBorder";
 import ContactActionButton from "@/components/ui/ContactActionButton";
 import { getExpertCheckoutHref, getRelatedExperts, type Expert } from "@/lib/experts";
@@ -44,7 +46,24 @@ export default function ExpertDetail({ expert, seeker = false }: ExpertDetailPro
     [expert.sampleAnswers],
   );
 
+  const [activeSessionTypes, setActiveSessionTypes] = useState<SessionTypeRecord[] | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchActiveSessionTypes({ onlySupported: true })
+      .then((list) => {
+        if (active) setActiveSessionTypes(list);
+      })
+      .catch(() => null);
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const availableFormats = useMemo(() => {
+    if (Array.isArray(expert.activeFormats)) {
+      return expert.activeFormats;
+    }
     if (expert.formats && expert.formats.length > 0) {
       return expert.formats;
     }
@@ -52,13 +71,25 @@ export default function ExpertDetail({ expert, seeker = false }: ExpertDetailPro
       return Object.keys(expert.formatPrices);
     }
     return ["text", "video", "live"];
-  }, [expert.formats, expert.formatPrices]);
+  }, [expert.activeFormats, expert.formats, expert.formatPrices]);
 
-  const allBookingOptions = useMemo(
-    () => [
+  const allBookingOptions = useMemo(() => {
+    const labelFor = (canonicalId: string, fallback: string) => {
+      const fromMaster = activeSessionTypes?.find((st) => st.id === canonicalId)?.name;
+      if (fromMaster) return fromMaster;
+      if (expert.sessionTypeLabels?.[canonicalId]) return expert.sessionTypeLabels[canonicalId];
+      return fallback;
+    };
+    const isEnabledInMaster = (canonicalId: string) => {
+      if (!activeSessionTypes) return true;
+      return activeSessionTypes.some((st) => st.id === canonicalId);
+    };
+
+    const options = [
       {
         id: "text",
-        title: "Text Answer",
+        canonicalId: "text",
+        title: labelFor("text", "Text Answer"),
         icon: MessageSquare,
         desc: "Ask a detailed question. Get a comprehensive text/voice response.",
         sla: "24 Hours",
@@ -66,7 +97,8 @@ export default function ExpertDetail({ expert, seeker = false }: ExpertDetailPro
       },
       {
         id: "video",
-        title: "Video Call",
+        canonicalId: "video",
+        title: labelFor("video", "Video Call"),
         icon: Video,
         desc: "Ask a detailed question. Get a comprehensive text/voice response.",
         sla: "24 Hours",
@@ -74,7 +106,8 @@ export default function ExpertDetail({ expert, seeker = false }: ExpertDetailPro
       },
       {
         id: "live",
-        title: "Live Video Call",
+        canonicalId: "group",
+        title: labelFor("group", "Live Video Call"),
         icon: Phone,
         desc: "Ask a detailed question. Get a comprehensive text/voice response.",
         sla: "24 Hours",
@@ -82,15 +115,16 @@ export default function ExpertDetail({ expert, seeker = false }: ExpertDetailPro
       },
       {
         id: "shoutout",
-        title: "Video Shoutout",
+        canonicalId: "shoutout",
+        title: labelFor("shoutout", "Video Shoutout"),
         icon: Star,
         desc: "Get a personalized video response to your question.",
         sla: "24 Hours",
         followUp: "No Follow-up",
       },
-    ],
-    []
-  );
+    ];
+    return options.filter((opt) => isEnabledInMaster(opt.canonicalId));
+  }, [activeSessionTypes, expert.sessionTypeLabels]);
 
   const bookingOptions = useMemo(
     () => allBookingOptions.filter((opt) => availableFormats.includes(opt.id)),
@@ -100,6 +134,10 @@ export default function ExpertDetail({ expert, seeker = false }: ExpertDetailPro
   const [selectedOption, setSelectedOption] = useState<string>(
     () => bookingOptions[0]?.id || "video"
   );
+
+  const effectiveSelectedOption = bookingOptions.some((opt) => opt.id === selectedOption)
+    ? selectedOption
+    : (bookingOptions[0]?.id || "");
   const { bookmarkedExperts, toggleBookmark } = useBookmarks();
   const isBookmarked = bookmarkedExperts.has(expert.name);
   const relatedExperts = getRelatedExperts(expert);
@@ -186,6 +224,16 @@ export default function ExpertDetail({ expert, seeker = false }: ExpertDetailPro
                         />
                       </span>
                     </div>
+
+                    {expert.activeDiscount &&
+                    typeof expert.discountedPrice === "number" &&
+                    expert.discountedPrice < expert.price && (
+                      <ExpertDiscountSummary
+                        originalPrice={expert.price}
+                        discountedPrice={expert.discountedPrice}
+                        label={expert.activeDiscount.label}
+                      />
+                    )}
 
                     <div className={cardStyles.bottomInteractiveArea}>
                       <p className={cardStyles.expertDesc}>{expert.desc}</p>
@@ -279,7 +327,7 @@ export default function ExpertDetail({ expert, seeker = false }: ExpertDetailPro
 
                   <div className={styles.bookingOptions} role="radiogroup" aria-label="Session type">
                     {bookingOptions.map((opt) => {
-                      const isSelected = selectedOption === opt.id;
+                      const isSelected = effectiveSelectedOption === opt.id;
                       const IconComponent = opt.icon;
 
                       return (
@@ -308,15 +356,38 @@ export default function ExpertDetail({ expert, seeker = false }: ExpertDetailPro
                               <span className={styles.optionTitle}>{opt.title}</span>
                             </div>
                             <span className={styles.optionPrice}>
-                              ₹{(() => {
-                                if (expert.formatPrices && expert.formatPrices[opt.id]) {
-                                  const p = Number(expert.formatPrices[opt.id]);
-                                  if (!isNaN(p) && p > 0) return p.toLocaleString("en-IN");
+                              {(() => {
+                                const baseRate = (() => {
+                                  if (expert.formatPrices && expert.formatPrices[opt.id]) {
+                                    const p = Number(expert.formatPrices[opt.id]);
+                                    if (!isNaN(p) && p > 0) return p;
+                                  }
+                                  if (opt.id === "video") return Math.round(expert.price * 1.5);
+                                  if (opt.id === "live") return Math.round(expert.price * 2.5);
+                                  return expert.price;
+                                })();
+                                const svcDiscount = expert.serviceDiscounts?.[opt.canonicalId];
+                                if (
+                                  svcDiscount &&
+                                  typeof svcDiscount.discountedPerMinutePrice === "number" &&
+                                  svcDiscount.discountedPerMinutePrice < baseRate
+                                ) {
+                                  return (
+                                    <>
+                                      <del className={styles.optionPriceOriginal}>
+                                        ₹{baseRate.toLocaleString("en-IN")}
+                                      </del>
+                                      <span className={styles.optionPriceNow}>
+                                        ₹{svcDiscount.discountedPerMinutePrice.toLocaleString("en-IN")}/min
+                                      </span>
+                                      <span className={styles.optionDiscountLabel}>
+                                        · {svcDiscount.label}
+                                      </span>
+                                    </>
+                                  );
                                 }
-                                if (opt.id === "video") return Math.round(expert.price * 1.5).toLocaleString("en-IN");
-                                if (opt.id === "live") return Math.round(expert.price * 2.5).toLocaleString("en-IN");
-                                return expert.price.toLocaleString("en-IN");
-                              })()}/min
+                                return `₹${baseRate.toLocaleString("en-IN")}/min`;
+                              })()}
                             </span>
                           </div>
 
@@ -346,7 +417,7 @@ export default function ExpertDetail({ expert, seeker = false }: ExpertDetailPro
                   label="BOOK NOW"
                   avatarSrc={expert.image}
                   avatarAlt={expert.name}
-                  href={getExpertCheckoutHref(expert, selectedOption, { seeker })}
+                  href={getExpertCheckoutHref(expert, effectiveSelectedOption || "video", { seeker })}
                   variant="dark"
                   wrapperClassName={styles.ctaButtonRow}
                   className={styles.bookNowButton}

@@ -109,17 +109,33 @@ export default function CheckoutSidebar({
       <div className={styles.priceList}>
         <div className={styles.priceRow}>
           <span>
-            Consultation Fee
+            Original Price
             {perMinuteRate && durationMinutes
               ? ` (${formatCurrency(perMinuteRate)}/min × ${durationMinutes}m)`
               : ""}
           </span>
           <strong>
-            {consultationFee > 0 ? formatCurrency(breakdown.consultationFee) : "—"}
+            {consultationFee > 0
+              ? formatCurrency(breakdown.originalConsultationFee ?? breakdown.consultationFee)
+              : "—"}
           </strong>
         </div>
+        {breakdown.discountAmount && breakdown.discountAmount > 0 ? (
+          <div className={`${styles.priceRow} ${styles.creditsRow}`}>
+            <span>
+              Discount Applied
+              {breakdown.discountName ? ` (${breakdown.discountName})` : ""}
+              {breakdown.discountLabel ? ` · ${breakdown.discountLabel}` : ""}
+            </span>
+            <strong>− {formatCurrency(breakdown.discountAmount)}</strong>
+          </div>
+        ) : null}
         <div className={styles.priceRow}>
-          <span>GST (18%)</span>
+          <span>
+            {breakdown.taxName && breakdown.taxPercentage
+              ? `${breakdown.taxName} (${breakdown.taxPercentage}%)`
+              : "Tax"}
+          </span>
           <strong>{consultationFee > 0 ? formatCurrency(breakdown.gst) : "—"}</strong>
         </div>
         <div className={`${styles.priceRow} ${styles.creditsRow}`}>
@@ -129,6 +145,10 @@ export default function CheckoutSidebar({
               ? `− ${formatCurrency(breakdown.walletApplied)}`
               : "—"}
           </strong>
+        </div>
+        <div className={styles.priceRow}>
+          <span><strong>Final Payable Amount</strong></span>
+          <strong>{consultationFee > 0 ? formatCurrency(breakdown.total) : "—"}</strong>
         </div>
       </div>
     </>

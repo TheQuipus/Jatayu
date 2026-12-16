@@ -210,6 +210,7 @@ export default function TopNavbar() {
     const expertPortalRoutes = [
       "/expert/dashboard",
       "/expert/availability",
+      "/expert/discounts",
       "/expert/earnings",
       "/expert/notifications",
       "/expert/profile",

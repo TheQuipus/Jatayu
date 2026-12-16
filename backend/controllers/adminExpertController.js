@@ -9,6 +9,7 @@ import {
 } from '../models/index.js';
 import { revokeAndExpelExpertSessions } from '../services/expertSessionService.js';
 import { getExpertFullTimeline, recordExpertLifecycleEvent } from '../services/expert/expertTimelineService.js';
+import defaultCategoryService from '../services/admin/categoryService.js';
 
 const MANAGED_EXPERT_STATUSES = ['approved', 'active', 'on_hold', 'suspended'];
 
@@ -74,8 +75,11 @@ function formatDate(date) {
   return new Date(date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
-function serializeExpertUser(expert, stats = {}) {
+function serializeExpertUser(expert, stats = {}, categoryLookup = null) {
   const data = expert.toJSON ? expert.toJSON() : expert;
+  const resolvedCategory = data.category && categoryLookup
+    ? categoryLookup.resolveName(data.category)
+    : data.category;
   const metadata = data.onboardingMetadata && typeof data.onboardingMetadata === 'object'
     ? data.onboardingMetadata
     : {};
@@ -102,7 +106,7 @@ function serializeExpertUser(expert, stats = {}) {
     data.professionalTitle ||
     (Array.isArray(data.skills) && data.skills[0]) ||
     (Array.isArray(data.focusAreas) && data.focusAreas[0]) ||
-    data.category ||
+    resolvedCategory ||
     'Specialist';
 
   const hourlyRate =
@@ -120,7 +124,7 @@ function serializeExpertUser(expert, stats = {}) {
     email: data.email,
     phone: data.phone || '',
     avatar: data.profilePhotoSrc || '/assets/img/manportrait.png',
-    category: data.category || 'General Consulting',
+    category: resolvedCategory || 'General Consulting',
     subCategory,
     rating: Number(stats.avgRating || 5.0),
     reviewCount: Number(stats.reviewCount || 0),
@@ -259,8 +263,9 @@ export async function listAdminExperts(req, res) {
     }
   });
 
+  const categoryLookup = await defaultCategoryService.buildCategoryLookup().catch(() => null);
   return res.json({
-    items: rows.map((item) => serializeExpertUser(item, statsByExpert.get(item.id))),
+    items: rows.map((item) => serializeExpertUser(item, statsByExpert.get(item.id), categoryLookup)),
     counts,
     pagination: {
       page,
@@ -314,8 +319,9 @@ export async function getAdminExpert(req, res) {
 
   const timeline = await getExpertFullTimeline(expert, { preloadedBookings: bookings });
 
+  const categoryLookup = await defaultCategoryService.buildCategoryLookup().catch(() => null);
   return res.json({
-    expert: serializeExpertUser(expert, stats),
+    expert: serializeExpertUser(expert, stats, categoryLookup),
     bookings: bookings.map((item) => ({
       id: item.id,
       seekerId: item.seekerId,
@@ -465,8 +471,9 @@ export async function updateAdminExpertStatus(req, res) {
     }
   }
 
+  const categoryLookup = await defaultCategoryService.buildCategoryLookup().catch(() => null);
   return res.json({
     message: 'Expert status updated successfully',
-    expert: serializeExpertUser(expert),
+    expert: serializeExpertUser(expert, {}, categoryLookup),
   });
 }
