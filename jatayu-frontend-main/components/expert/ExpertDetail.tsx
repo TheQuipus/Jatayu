@@ -6,7 +6,6 @@ import { fetchActiveSessionTypes, type SessionTypeRecord } from "@/lib/sessionTy
 import {
   Bookmark,
   BadgeCheck,
-  BadgePercent,
   Star,
   Briefcase,
   Languages,
@@ -20,6 +19,7 @@ import {
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { useSeekerBreadcrumbs } from "@/components/seeker/SeekerShellContext";
 import cardStyles from "@/components/ui/ExpertCard.module.css";
+import ExpertDiscountSummary from "@/components/ui/ExpertDiscountSummary";
 import ChamferCardBorder from "@/components/ui/ChamferCardBorder";
 import ContactActionButton from "@/components/ui/ContactActionButton";
 import { getExpertCheckoutHref, getRelatedExperts, type Expert } from "@/lib/experts";
@@ -223,20 +223,17 @@ export default function ExpertDetail({ expert, seeker = false }: ExpertDetailPro
                           aria-hidden="true"
                         />
                       </span>
-                      {expert.activeDiscount && (
-                        <span
-                          className={cardStyles.discountIndicator}
-                          title={`Discount available: ${expert.activeDiscount.label}`}
-                          aria-label={`Discount available: ${expert.activeDiscount.label}`}
-                        >
-                          <BadgePercent
-                            size={18}
-                            className={cardStyles.discountBadge}
-                            aria-hidden="true"
-                          />
-                        </span>
-                      )}
                     </div>
+
+                    {expert.activeDiscount &&
+                    typeof expert.discountedPrice === "number" &&
+                    expert.discountedPrice < expert.price && (
+                      <ExpertDiscountSummary
+                        originalPrice={expert.price}
+                        discountedPrice={expert.discountedPrice}
+                        label={expert.activeDiscount.label}
+                      />
+                    )}
 
                     <div className={cardStyles.bottomInteractiveArea}>
                       <p className={cardStyles.expertDesc}>{expert.desc}</p>

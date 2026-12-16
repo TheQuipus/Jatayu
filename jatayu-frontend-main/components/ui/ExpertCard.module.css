@@ -234,8 +234,6 @@
 .expertNameRow {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
 }
 
 .expertName {
@@ -251,29 +249,54 @@
   line-height: 1.7;
 }
 
-.discountIndicator {
+.discountBlock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 4px 0 12px;
+}
+
+.discountTag {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  margin-left: auto;
+  width: fit-content;
+  padding: 3px 8px;
+  border-radius: 2px;
+  background: var(--pomegranate);
+  color: var(--white);
+  font-family: var(--font-mono);
+  font-size: var(--type-mono-size);
+  font-weight: 600;
+  line-height: var(--type-mono-lh);
+  letter-spacing: var(--type-mono-ls);
+  text-transform: uppercase;
+  white-space: nowrap;
 }
 
-.discountBadge {
-  flex-shrink: 0;
-  margin-top: -2px;
+.discountPriceRow {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
 }
 
-.discountBadge path:first-of-type {
-  fill: var(--orange);
-  stroke: var(--orange);
+.discountOriginalPrice {
+  font-family: var(--font-body);
+  font-size: var(--type-body-sm-size);
+  font-weight: 400;
+  line-height: var(--type-body-sm-lh);
+  color: var(--silver-chalice);
+  text-decoration: line-through;
 }
 
-.discountBadge path:not(:first-of-type) {
-  fill: none;
-  stroke: var(--white);
-  stroke-width: 2.4px;
-  stroke-linecap: round;
+.discountFinalPrice {
+  font-family: var(--font-body);
+  font-size: var(--type-body-lg-size);
+  font-weight: 600;
+  line-height: var(--type-body-lh);
+  color: var(--white);
 }
 
 .verificationBadge {
@@ -298,16 +321,6 @@
   font-size: 14px;
   color: var(--silver-chalice);
   letter-spacing: -0.01em;
-}
-
-.expertStatsOriginalLine {
-  display: block;
-  line-height: 1.35;
-}
-
-.expertStatsDiscountLine {
-  display: block;
-  line-height: 1.4;
 }
 
 .divider {

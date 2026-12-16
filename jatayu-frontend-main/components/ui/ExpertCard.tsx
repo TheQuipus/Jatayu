@@ -3,8 +3,9 @@
 import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { BadgeCheck, BadgePercent, Bookmark as BookmarkIcon } from "lucide-react";
+import { BadgeCheck, Bookmark as BookmarkIcon } from "lucide-react";
 import { getExpertDetailHref, type Expert } from "@/lib/experts";
+import ExpertDiscountSummary from "./ExpertDiscountSummary";
 import buttonStyles from "./PrimaryButton.module.css";
 import styles from "./ExpertCard.module.css";
 
@@ -151,43 +152,23 @@ export default function ExpertCard({
                 aria-hidden="true"
               />
             </span>
-            {expert.activeDiscount && (
-              <span
-                className={styles.discountIndicator}
-                title={`Discount available: ${expert.activeDiscount.label}`}
-                aria-label={`Discount available: ${expert.activeDiscount.label}`}
-              >
-                <BadgePercent
-                  size={18}
-                  className={styles.discountBadge}
-                  aria-hidden="true"
-                />
-              </span>
-            )}
           </div>
 
           {statsText !== "" && (
-            <p className={styles.expertStats}>
-              {statsText ?? (
-                <>
-                  {expert.activeDiscount &&
-                  typeof expert.discountedPrice === "number" &&
-                  expert.discountedPrice < expert.price ? (
-                    <>
-                      <span className={styles.expertStatsOriginalLine}>
-                        From <del>₹{expert.price}</del>
-                      </span>
-                      <span className={styles.expertStatsDiscountLine}>
-                        <strong>₹{expert.discountedPrice}</strong> ({expert.activeDiscount.label})
-                        {` / Rating ${expert.rating} / Reply ${formattedReplyTime}`}
-                      </span>
-                    </>
-                  ) : (
-                    `From ₹${expert.price} / Rating ${expert.rating} / Reply ${formattedReplyTime}`
-                  )}
-                </>
-              )}
-            </p>
+            expert.activeDiscount &&
+            typeof expert.discountedPrice === "number" &&
+            expert.discountedPrice < expert.price &&
+            !statsText ? (
+              <ExpertDiscountSummary
+                originalPrice={expert.price}
+                discountedPrice={expert.discountedPrice}
+                label={expert.activeDiscount.label}
+              />
+            ) : (
+              <p className={styles.expertStats}>
+                {statsText ?? `From ₹${expert.price} / Rating ${expert.rating} / Reply ${formattedReplyTime}`}
+              </p>
+            )
           )}
 
           <div className={styles.divider} />
