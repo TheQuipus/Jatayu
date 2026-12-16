@@ -88,6 +88,11 @@ function serializeBookingListItem(booking, expertMap) {
     scheduledEndAt: data.scheduledEndAt,
     timezone: data.timezone,
     durationMinutes,
+    originalConsultationFee: data.originalConsultationFee ?? data.consultationFee,
+    discountId: data.discountId || null,
+    discountName: data.discountName || null,
+    discountCode: data.discountCode || null,
+    discountAmount: data.discountAmount || 0,
     consultationFee: data.consultationFee,
     platformFee: data.platformFee,
     gst: data.gst,
@@ -580,6 +585,11 @@ export async function getAdminBookingDetail(bookingId) {
         ? CANCELLATION_REASON_LABELS[bookingData.cancellationReasonCode] || bookingData.cancellationReasonCode
         : null,
       amounts: {
+        originalConsultationFee: bookingData.originalConsultationFee ?? bookingData.consultationFee,
+        discountId: bookingData.discountId || null,
+        discountName: bookingData.discountName || null,
+        discountCode: bookingData.discountCode || null,
+        discountAmount: bookingData.discountAmount || 0,
         consultationFee: bookingData.consultationFee,
         platformFee: bookingData.platformFee,
         gst: bookingData.gst,

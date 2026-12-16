@@ -33,8 +33,16 @@ import SupportTicket from './SupportTicket.js';
 import SupportReply from './SupportReply.js';
 import Category from './Category.js';
 import CategoryAuditLog from './CategoryAuditLog.js';
+import Discount from './Discount.js';
+import DiscountUsage from './DiscountUsage.js';
+import DiscountAuditLog from './DiscountAuditLog.js';
 import SessionType from './SessionType.js';
 import SessionTypeAuditLog from './SessionTypeAuditLog.js';
+import CommissionConfig from './CommissionConfig.js';
+import CommissionAuditLog from './CommissionAuditLog.js';
+import TaxConfig from './TaxConfig.js';
+import TaxCategoryMapping from './TaxCategoryMapping.js';
+import TaxAuditLog from './TaxAuditLog.js';
 
 // Expert-module relationships (same database connection)
 Expert.hasMany(Credential, { foreignKey: 'expertId', as: 'credentials', onDelete: 'CASCADE' });
@@ -116,6 +124,14 @@ Admin.hasMany(AdminSession, { foreignKey: 'adminId', as: 'sessions', onDelete: '
 AdminSession.belongsTo(Admin, { foreignKey: 'adminId', as: 'admin' });
 SupportTicket.hasMany(SupportReply, { foreignKey: 'ticketId', as: 'replies', onDelete: 'CASCADE' });
 SupportReply.belongsTo(SupportTicket, { foreignKey: 'ticketId', as: 'ticket' });
+Discount.hasMany(DiscountUsage, { foreignKey: 'discountId', as: 'usages', onDelete: 'CASCADE' });
+DiscountUsage.belongsTo(Discount, { foreignKey: 'discountId', as: 'discount' });
+Discount.hasMany(DiscountAuditLog, { foreignKey: 'discountId', as: 'auditLogs', onDelete: 'CASCADE' });
+DiscountAuditLog.belongsTo(Discount, { foreignKey: 'discountId', as: 'discount' });
+TaxConfig.hasMany(TaxCategoryMapping, { foreignKey: 'taxConfigId', as: 'categoryMappings', onDelete: 'CASCADE' });
+TaxCategoryMapping.belongsTo(TaxConfig, { foreignKey: 'taxConfigId', as: 'taxConfig' });
+TaxConfig.hasMany(TaxAuditLog, { foreignKey: 'taxConfigId', as: 'auditLogs', onDelete: 'CASCADE' });
+TaxAuditLog.belongsTo(TaxConfig, { foreignKey: 'taxConfigId', as: 'taxConfig' });
 
 export {
   expertDb,
@@ -156,6 +172,14 @@ export {
   SupportReply,
   Category,
   CategoryAuditLog,
+  Discount,
+  DiscountUsage,
+  DiscountAuditLog,
   SessionType,
   SessionTypeAuditLog,
+  CommissionConfig,
+  CommissionAuditLog,
+  TaxConfig,
+  TaxCategoryMapping,
+  TaxAuditLog,
 };

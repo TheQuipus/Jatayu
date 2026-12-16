@@ -25,7 +25,9 @@
     "migrate:seeker-columns": "node scripts/migrateSeekerColumns.js",
     "migrate:booking-disputes": "node scripts/migrateBookingDisputes.js",
     "migrate:expert-payouts": "node scripts/migrateExpertPayouts.js",
-    "migrate:session-types": "node scripts/migrateSessionTypes.js"
+    "migrate:discounts": "node scripts/migrateDiscounts.js",
+    "migrate:session-types": "node scripts/migrateSessionTypes.js",
+    "migrate:commission-tax": "node scripts/migrateCommissionAndTax.js"
   },
   "dependencies": {
     "@getbrevo/brevo": "^6.0.2",

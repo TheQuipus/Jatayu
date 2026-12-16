@@ -10,6 +10,8 @@ import {
   seekerDb,
 } from '../../models/index.js';
 import { getRazorpayClient } from '../../config/razorpay.js';
+import defaultTaxService from '../admin/taxService.js';
+import defaultCommissionService from '../admin/commissionService.js';
 import { createBookingOrder, getExpertBookingOptions } from './bookingService.js';
 import { createOrder } from '../../controllers/seeker/seekerBookingController.js';
 
@@ -176,6 +178,15 @@ function setupOrderPricingMocks(t, { expert, seekerCredits = 0 }) {
 
   t.mock.method(Expert, 'findOne', async () => expert);
   t.mock.method(Setting, 'findByPk', async () => ({ value: '30' }));
+  t.mock.method(defaultTaxService, 'resolveApplicableTaxForSessionType', async (type) => ({
+    sessionTypeId: type,
+    tax: { taxConfigId: 'tax-gst-18', taxName: 'GST', taxPercentage: 18 },
+  }));
+  t.mock.method(defaultCommissionService, 'resolveApplicableCommission', async () => ({
+    configId: 'comm-default-15',
+    commissionType: 'default',
+    percentage: 15,
+  }));
   t.mock.method(Booking, 'findAll', async () => []);
   t.mock.method(Booking, 'findOne', async () => null);
   t.mock.method(Seeker, 'findByPk', async () => ({
@@ -315,6 +326,15 @@ test('getExpertBookingOptions normalizes written/live aliases to text/group', as
   const expert = makeAllDayExpert({ written: '350', live: '700' }, ['written', 'live']);
   t.mock.method(Expert, 'findOne', async () => expert);
   t.mock.method(Setting, 'findByPk', async () => ({ value: '30' }));
+  t.mock.method(defaultTaxService, 'resolveApplicableTaxForSessionType', async (type) => ({
+    sessionTypeId: type,
+    tax: { taxConfigId: 'tax-gst-18', taxName: 'GST', taxPercentage: 18 },
+  }));
+  t.mock.method(defaultCommissionService, 'resolveApplicableCommission', async () => ({
+    configId: 'comm-default-15',
+    commissionType: 'default',
+    percentage: 15,
+  }));
   t.mock.method(Booking, 'findAll', async () => []);
 
   const options = await getExpertBookingOptions(expert.id);

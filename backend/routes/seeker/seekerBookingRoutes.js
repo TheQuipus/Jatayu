@@ -9,6 +9,7 @@ import {
   getCancellationPreview,
   listBookings,
   pokeBookingExpert,
+  previewDiscount,
   verifyPayment,
 } from '../../controllers/seeker/seekerBookingController.js';
 import { completeSeekerAgoraSession, getSeekerAgoraSession } from '../../controllers/agoraSessionController.js';
@@ -32,6 +33,7 @@ router.get('/bookings/:bookingId/review', reviewAction(getBookingReview));
 router.post('/bookings/:bookingId/review', reviewAction(submitReview));
 router.get('/experts/:expertId/booking-options', getBookingOptions);
 router.get('/bookings', listBookings);
+router.post('/bookings/discount-preview', previewDiscount);
 router.post('/bookings/orders', createOrder);
 router.get('/bookings/:bookingId', getBooking);
 router.get('/bookings/:bookingId/cancellation-preview', getCancellationPreview);

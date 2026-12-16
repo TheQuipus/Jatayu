@@ -120,9 +120,15 @@ export function getConsultationLabel(type: ConsultationType): string {
 }
 
 export type BookingBreakdown = {
+  originalConsultationFee?: number;
+  discountAmount?: number;
+  discountName?: string | null;
+  discountLabel?: string | null;
   consultationFee: number;
   platformFee: number;
   gst: number;
+  taxName?: string | null;
+  taxPercentage?: number;
   walletApplied: number;
   total: number;
 };
@@ -132,16 +138,44 @@ export const PLATFORM_FEE = 0;
 export function calculateBookingTotal(
   consultationFee: number,
   walletBalance: number,
-  useWallet: boolean
+  useWallet: boolean,
+  discount?: {
+    originalConsultationFee?: number;
+    discountAmount?: number;
+    discountName?: string | null;
+    discountLabel?: string | null;
+    discountedConsultationFee?: number;
+    gst?: number;
+    taxName?: string | null;
+    taxPercentage?: number;
+    totalAmount?: number;
+  } | null,
 ): BookingBreakdown {
+  const originalConsultationFee = discount?.originalConsultationFee ?? consultationFee;
+  const discountAmount = Math.max(0, Math.min(originalConsultationFee, discount?.discountAmount ?? 0));
+  const effectiveConsultationFee =
+    discount?.discountedConsultationFee !== undefined
+      ? discount.discountedConsultationFee
+      : Math.max(0, originalConsultationFee - discountAmount);
   const platformFee = 0;
-  const subtotal = consultationFee;
-  const gst = Math.round(subtotal * 0.18);
-  const gross = consultationFee + gst;
+  const gst = discount?.gst !== undefined ? discount.gst : 0;
+  const gross = discount?.totalAmount !== undefined ? discount.totalAmount : effectiveConsultationFee + gst;
   const walletApplied = useWallet ? Math.min(walletBalance, gross) : 0;
-  const total = gross - walletApplied;
+  const total = Math.max(0, gross - walletApplied);
 
-  return { consultationFee, platformFee, gst, walletApplied, total };
+  return {
+    originalConsultationFee,
+    discountAmount,
+    discountName: discount?.discountName ?? null,
+    discountLabel: discount?.discountLabel ?? null,
+    consultationFee: effectiveConsultationFee,
+    platformFee,
+    gst,
+    taxName: discount?.taxName ?? null,
+    taxPercentage: discount?.taxPercentage ?? 0,
+    walletApplied,
+    total,
+  };
 }
 
 export const MOCK_WALLET_BALANCE = 450;

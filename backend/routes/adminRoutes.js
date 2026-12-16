@@ -52,6 +52,16 @@ import {
   updateAdminCategory,
 } from '../controllers/adminCategoryController.js';
 import {
+  createAdminDiscount,
+  deleteAdminDiscount,
+  getAdminDiscountById,
+  getAdminDiscountFormOptions,
+  listAdminDiscounts,
+  listDiscountAuditLogs,
+  toggleAdminDiscountStatus,
+  updateAdminDiscount,
+} from '../controllers/adminDiscountController.js';
+import {
   createAdminSessionType,
   deleteAdminSessionType,
   listAdminSessionTypes,
@@ -59,6 +69,23 @@ import {
   toggleAdminSessionTypeStatus,
   updateAdminSessionType,
 } from '../controllers/adminSessionTypeController.js';
+import {
+  getAdminCommissionDefault,
+  listAdminCommissionAuditLogs,
+  listAdminExpertCommissions,
+  resetAdminExpertCommission,
+  upsertAdminCommissionDefault,
+  upsertAdminExpertCommission,
+} from '../controllers/adminCommissionController.js';
+import {
+  createAdminTax,
+  deleteAdminTax,
+  listAdminTaxAuditLogs,
+  listAdminTaxCategories,
+  listAdminTaxes,
+  toggleAdminTaxStatus,
+  updateAdminTax,
+} from '../controllers/adminTaxController.js';
 
 const router = express.Router();
 
@@ -136,5 +163,32 @@ router.post('/session-types', protectAdmin, createAdminSessionType);
 router.patch('/session-types/:sessionTypeId', protectAdmin, updateAdminSessionType);
 router.patch('/session-types/:sessionTypeId/status', protectAdmin, toggleAdminSessionTypeStatus);
 router.delete('/session-types/:sessionTypeId', protectAdmin, deleteAdminSessionType);
+
+// Admin Discount Management
+router.get('/discounts', protectAdmin, listAdminDiscounts);
+router.get('/discounts/options', protectAdmin, getAdminDiscountFormOptions);
+router.get('/discounts/audit-logs', protectAdmin, listDiscountAuditLogs);
+router.get('/discounts/:discountId', protectAdmin, getAdminDiscountById);
+router.post('/discounts', protectAdmin, createAdminDiscount);
+router.patch('/discounts/:discountId', protectAdmin, updateAdminDiscount);
+router.patch('/discounts/:discountId/status', protectAdmin, toggleAdminDiscountStatus);
+router.delete('/discounts/:discountId', protectAdmin, deleteAdminDiscount);
+
+// Admin Commission Management
+router.get('/commissions/default', protectAdmin, getAdminCommissionDefault);
+router.put('/commissions/default', protectAdmin, upsertAdminCommissionDefault);
+router.get('/commissions/experts', protectAdmin, listAdminExpertCommissions);
+router.put('/commissions/experts/:expertId', protectAdmin, upsertAdminExpertCommission);
+router.post('/commissions/experts/:expertId/reset', protectAdmin, resetAdminExpertCommission);
+router.get('/commissions/audit-logs', protectAdmin, listAdminCommissionAuditLogs);
+
+// Admin Tax Management
+router.get('/taxes', protectAdmin, listAdminTaxes);
+router.get('/taxes/categories', protectAdmin, listAdminTaxCategories);
+router.get('/taxes/audit-logs', protectAdmin, listAdminTaxAuditLogs);
+router.post('/taxes', protectAdmin, createAdminTax);
+router.patch('/taxes/:id', protectAdmin, updateAdminTax);
+router.patch('/taxes/:id/status', protectAdmin, toggleAdminTaxStatus);
+router.delete('/taxes/:id', protectAdmin, deleteAdminTax);
 
 export default router;
