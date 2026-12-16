@@ -10,6 +10,7 @@ import { ensureBookingDisputesSchema } from '../../scripts/migrateBookingDispute
 import { ensureDiscountsSchema } from '../../scripts/migrateDiscounts.js';
 import { ensureSessionTypesSchema } from '../../scripts/migrateSessionTypes.js';
 import { ensureCommissionAndTaxSchema } from '../../scripts/migrateCommissionAndTax.js';
+import { ensureGmvFinancialsSchema } from '../../scripts/migrateGmvFinancials.js';
 
 export { expertDb, seekerDb, adminDb };
 
@@ -42,6 +43,7 @@ export async function syncAllDatabases(syncOptions = {}) {
   await migrateBookingReviews(seekerDb);
   await ensureSeekerColumns(seekerDb);
   await ensureBookingDisputesSchema(seekerDb);
+  await ensureGmvFinancialsSchema(seekerDb);
   console.log('Seeker database tables synchronized.');
 
   await adminDb.sync(syncOptions);

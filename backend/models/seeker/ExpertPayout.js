@@ -12,6 +12,10 @@ const ExpertPayout = seekerDb.define('ExpertPayout', {
     allowNull: false,
     unique: true,
   },
+  snapshotId: {
+    type: DataTypes.UUID,
+    allowNull: true,
+  },
   expertId: {
     type: DataTypes.UUID,
     allowNull: false,
@@ -27,6 +31,11 @@ const ExpertPayout = seekerDb.define('ExpertPayout', {
   },
   platformCommissionPaise: {
     type: DataTypes.INTEGER.UNSIGNED,
+    allowNull: false,
+    defaultValue: 0,
+  },
+  commissionGstPaise: {
+    type: DataTypes.BIGINT.UNSIGNED,
     allowNull: false,
     defaultValue: 0,
   },
@@ -47,6 +56,11 @@ const ExpertPayout = seekerDb.define('ExpertPayout', {
     allowNull: false,
     defaultValue: 0,
   },
+  refundAdjustmentPaise: {
+    type: DataTypes.BIGINT,
+    allowNull: false,
+    defaultValue: 0,
+  },
   netAmountPaise: {
     type: DataTypes.INTEGER.UNSIGNED,
     allowNull: false,
@@ -55,6 +69,11 @@ const ExpertPayout = seekerDb.define('ExpertPayout', {
     type: DataTypes.STRING(3),
     allowNull: false,
     defaultValue: 'INR',
+  },
+  payoutEligibilityStatus: {
+    type: DataTypes.STRING(30),
+    allowNull: false,
+    defaultValue: 'pending',
   },
   status: {
     type: DataTypes.ENUM('queued', 'on_hold', 'processing', 'paid', 'failed', 'cancelled'),
@@ -89,6 +108,14 @@ const ExpertPayout = seekerDb.define('ExpertPayout', {
   },
   paidAt: {
     type: DataTypes.DATE,
+    allowNull: true,
+  },
+  failedAt: {
+    type: DataTypes.DATE,
+    allowNull: true,
+  },
+  failureReason: {
+    type: DataTypes.TEXT,
     allowNull: true,
   },
   processedByAdminId: {
