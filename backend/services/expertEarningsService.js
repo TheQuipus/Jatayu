@@ -66,7 +66,12 @@ export async function getExpertEarnings(expertId) {
   const normalized = bookings.map((instance) => {
     const booking = instance.toJSON();
     const extensionFee = booking.extension?.status === 'paid' ? money(booking.extension.consultationFee) : 0;
-    return { ...booking, expertEarning: money(booking.consultationFee) + extensionFee };
+    const grossFee = money(booking.consultationFee) + extensionFee;
+    const commissionSnapshot =
+      booking.commissionAmount !== null && booking.commissionAmount !== undefined
+        ? money(booking.commissionAmount)
+        : 0;
+    return { ...booking, expertEarning: Math.max(0, grossFee - commissionSnapshot) };
   });
   const completed = normalized.filter((booking) => booking.status === 'completed');
   const now = new Date();

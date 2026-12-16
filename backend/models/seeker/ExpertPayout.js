@@ -30,6 +30,18 @@ const ExpertPayout = seekerDb.define('ExpertPayout', {
     allowNull: false,
     defaultValue: 0,
   },
+  commissionConfigId: {
+    type: DataTypes.UUID,
+    allowNull: true,
+  },
+  commissionType: {
+    type: DataTypes.STRING(20),
+    allowNull: true,
+  },
+  commissionPercentage: {
+    type: DataTypes.DECIMAL(5, 2),
+    allowNull: true,
+  },
   tdsPaise: {
     type: DataTypes.INTEGER.UNSIGNED,
     allowNull: false,

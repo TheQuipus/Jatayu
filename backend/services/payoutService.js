@@ -10,6 +10,7 @@ import {
 import { getDatabaseSetting } from '../utils/settingsHelper.js';
 import { completeEndedBookings } from './seeker/bookingService.js';
 import { sendNotification } from './notificationService.js';
+import defaultCommissionService from './admin/commissionService.js';
 
 export class PayoutServiceError extends Error {
   constructor(code, message, statusCode = 400) {
@@ -71,7 +72,16 @@ export async function syncQueuedPayouts({ expertId = null } = {}) {
         attributes: ['id', 'bookingId', 'status', 'extensionFeePaise', 'holdReason'],
       },
     ],
-    attributes: ['id', 'expertId', 'consultationFee', 'scheduledEndAt'],
+    attributes: [
+      'id',
+      'expertId',
+      'consultationFee',
+      'scheduledEndAt',
+      'commissionConfigId',
+      'commissionType',
+      'commissionPercentage',
+      'commissionAmount',
+    ],
     subQuery: false,
   });
 
@@ -110,7 +120,31 @@ export async function syncQueuedPayouts({ expertId = null } = {}) {
   for (const booking of bookings) {
     const extensionFee =
       booking.extension?.status === 'paid' ? Number(booking.extension.consultationFee || 0) : 0;
-    const amounts = computeNetPaise(booking.consultationFee, extensionFee, commissionBps);
+
+    // Prefer historical booking commission snapshot; only resolve dynamically for legacy bookings without a snapshot
+    let effectiveCommissionBps = commissionBps;
+    let commissionConfigId = booking.commissionConfigId || null;
+    let commissionType = booking.commissionType || null;
+    let commissionPercentage =
+      booking.commissionPercentage !== null && booking.commissionPercentage !== undefined
+        ? Number(booking.commissionPercentage)
+        : null;
+
+    if (commissionPercentage !== null && Number.isFinite(commissionPercentage)) {
+      effectiveCommissionBps = Math.round(commissionPercentage * 100);
+    } else {
+      const resolved = await defaultCommissionService
+        .resolveApplicableCommission(booking.expertId)
+        .catch(() => null);
+      if (resolved) {
+        commissionConfigId = resolved.configId;
+        commissionType = resolved.commissionType;
+        commissionPercentage = resolved.percentage;
+        effectiveCommissionBps = Math.round(resolved.percentage * 100);
+      }
+    }
+
+    const amounts = computeNetPaise(booking.consultationFee, extensionFee, effectiveCommissionBps);
 
     const hasDispute = disputedBookingIds.has(booking.id);
     const expert = expertById.get(booking.expertId);
@@ -129,6 +163,9 @@ export async function syncQueuedPayouts({ expertId = null } = {}) {
           bookingId: booking.id,
           expertId: booking.expertId,
           ...amounts,
+          commissionConfigId,
+          commissionType,
+          commissionPercentage,
           status: desiredHoldReason ? 'on_hold' : 'queued',
           holdReason: desiredHoldReason,
           queuedAt: booking.scheduledEndAt || new Date(),
