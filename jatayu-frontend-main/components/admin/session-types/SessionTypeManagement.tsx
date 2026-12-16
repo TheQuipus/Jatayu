@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Edit2, Plus, Search, Trash2 } from "lucide-react";
+import { Edit2, Plus } from "lucide-react";
 import Typography from "@/components/ui/Typography";
 import FinancePageHeader from "@/components/admin/finance/shared/FinancePageHeader";
 import { FinanceModal } from "@/components/admin/finance/shared/FinanceModal";
@@ -10,7 +10,6 @@ import sharedStyles from "@/components/admin/finance/shared/FinanceShared.module
 import { ApiError } from "@/lib/api";
 import {
   createAdminSessionType,
-  deleteAdminSessionType,
   getAdminSessionTypes,
   toggleAdminSessionTypeStatus,
   updateAdminSessionType,
@@ -37,8 +36,6 @@ export default function SessionTypeManagement() {
   const [total, setTotal] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
   const [page, setPage] = useState(1);
-  const [searchInput, setSearchInput] = useState("");
-  const [appliedSearch, setAppliedSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | SessionTypeStatus>("all");
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -53,17 +50,11 @@ export default function SessionTypeManagement() {
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
-  // Delete modal state
-  const [deletingSessionType, setDeletingSessionType] = useState<SessionTypeRecord | null>(null);
-  const [deleteError, setDeleteError] = useState<string | null>(null);
-  const [deleting, setDeleting] = useState(false);
-
   const loadSessionTypes = useCallback(async () => {
     setLoading(true);
     setLoadError(null);
     try {
       const res = await getAdminSessionTypes({
-        search: appliedSearch,
         status: statusFilter,
         page,
         limit: PAGE_LIMIT,
@@ -77,7 +68,7 @@ export default function SessionTypeManagement() {
     } finally {
       setLoading(false);
     }
-  }, [appliedSearch, statusFilter, page]);
+  }, [statusFilter, page]);
 
   useEffect(() => {
     let active = true;
@@ -92,15 +83,8 @@ export default function SessionTypeManagement() {
     };
   }, [loadSessionTypes]);
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setAppliedSearch(searchInput);
-      setPage(1);
-    }, 250);
-    return () => clearTimeout(timer);
-  }, [searchInput]);
-
-  const openAddModal = () => {
+  // Temporarily disabled while Add Session Type creation is restricted in UI
+  const _openAddModal = () => {
     setEditingSessionType(null);
     setNameInput("");
     setDescriptionInput("");
@@ -108,6 +92,7 @@ export default function SessionTypeManagement() {
     setFormError(null);
     setFormOpen(true);
   };
+  void _openAddModal;
 
   const openEditModal = (item: SessionTypeRecord) => {
     setEditingSessionType(item);
@@ -169,37 +154,21 @@ export default function SessionTypeManagement() {
     }
   };
 
-  const handleConfirmDelete = async () => {
-    if (!deletingSessionType) return;
-    setDeleting(true);
-    setDeleteError(null);
-    try {
-      await deleteAdminSessionType(deletingSessionType.id);
-      setDeletingSessionType(null);
-      await loadSessionTypes();
-    } catch (err) {
-      if (err instanceof ApiError) {
-        setDeleteError(err.message);
-      } else {
-        setDeleteError(err instanceof Error ? err.message : "Unable to delete session type.");
-      }
-    } finally {
-      setDeleting(false);
-    }
-  };
-
   return (
     <section className={styles.dashboard}>
       <div className={`container ${styles.dashboardInner}`}>
         <FinancePageHeader
-          titleAccent="Session Type"
-          title="Management"
-          subtitle="Create, edit, enable, disable, and manage platform consultation session types."
+          title="Session Type"
+          titleAccent="Management"
+          accentPosition="end"
+          subtitle="View, edit, enable, and disable platform consultation session types."
           actions={
             <button
               type="button"
               className={`${sharedStyles.btnPrimary} type-button`}
-              onClick={openAddModal}
+              disabled
+              aria-disabled="true"
+              title="Adding new session types is temporarily disabled"
             >
               <Plus size={16} aria-hidden="true" />
               Add Session Type
@@ -207,19 +176,7 @@ export default function SessionTypeManagement() {
           }
         />
 
-        <div className={styles.controlsBar} role="search" aria-label="Filter session types">
-          <div className={styles.searchWrap}>
-            <Search size={16} className={styles.searchIcon} aria-hidden="true" />
-            <input
-              type="search"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Search by session type name or description..."
-              className={`${styles.searchInput} type-body`}
-              aria-label="Search session types"
-            />
-          </div>
-
+        <div className={`${styles.controlsBar} ${styles.controlsBarEnd}`} aria-label="Filter session types">
           <select
             value={statusFilter}
             onChange={(e) => {
@@ -272,9 +229,9 @@ export default function SessionTypeManagement() {
                         No session types found.
                       </Typography>
                       <Typography as="p" variant="bodySm">
-                        {appliedSearch || statusFilter !== "all"
-                          ? "Try adjusting your search or status filter."
-                          : "Click Add Session Type to create your first session type."}
+                        {statusFilter !== "all"
+                          ? "Try adjusting your status filter."
+                          : "No session types are currently configured."}
                       </Typography>
                     </td>
                   </tr>
@@ -324,17 +281,6 @@ export default function SessionTypeManagement() {
                               aria-label={`Edit ${item.name}`}
                             >
                               <Edit2 size={14} aria-hidden="true" />
-                            </button>
-                            <button
-                              type="button"
-                              className={`${styles.actionBtn} ${styles.actionBtnDanger}`}
-                              onClick={() => {
-                                setDeleteError(null);
-                                setDeletingSessionType(item);
-                              }}
-                              aria-label={`Delete ${item.name}`}
-                            >
-                              <Trash2 size={14} aria-hidden="true" />
                             </button>
                           </div>
                         </td>
@@ -445,48 +391,6 @@ export default function SessionTypeManagement() {
             </select>
           </div>
         </form>
-      </FinanceModal>
-
-      {/* Delete Confirmation Modal */}
-      <FinanceModal
-        isOpen={Boolean(deletingSessionType)}
-        onClose={() => !deleting && setDeletingSessionType(null)}
-        title="Delete Session Type"
-        subtitle="Remove an unused session type from the platform."
-        size="sm"
-        footer={
-          <>
-            <button
-              type="button"
-              className={`${sharedStyles.btnSecondary} type-button`}
-              onClick={() => setDeletingSessionType(null)}
-              disabled={deleting}
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              className={`${sharedStyles.btnDanger} type-button`}
-              onClick={() => void handleConfirmDelete()}
-              disabled={deleting}
-            >
-              {deleting ? "Deleting…" : "Delete Session Type"}
-            </button>
-          </>
-        }
-      >
-        <div className={styles.formBody}>
-          {deleteError && (
-            <div className={styles.errorBanner} role="alert">
-              <Typography as="p" variant="error" className={styles.errorText}>
-                {deleteError}
-              </Typography>
-            </div>
-          )}
-          <Typography as="p" variant="bodySm">
-            Are you sure you want to delete <strong>{deletingSessionType?.name}</strong>? Session types linked to expert services, bookings, or discounts cannot be deleted.
-          </Typography>
-        </div>
       </FinanceModal>
     </section>
   );
