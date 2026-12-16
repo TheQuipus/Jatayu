@@ -438,7 +438,7 @@
 }
 
 .categoryItemWrapper:hover,
-.categoryItemWrapper:has(.categoryItemSelected) {
+.categoryItemWrapper:focus-within {
   z-index: 100;
 }
 
