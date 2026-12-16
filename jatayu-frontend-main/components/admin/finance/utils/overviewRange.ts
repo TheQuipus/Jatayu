@@ -127,6 +127,7 @@ export interface OverviewRangeSnapshot {
   refundsPaise: number;
   inEscrowPaise: number; // Point-in-time reserve balance
   pendingPayoutCount: number;
+  pendingPayoutAmountPaise: number;
   openRefundCount: number;
   granularity: TrendGranularity;
   trendSubtitle: string;
@@ -158,7 +159,12 @@ export function computeOverviewSnapshotForRange(range: DateRangeValue): Overview
   const { granularity, points } = aggregateDaysToTrend(matchingDays, days);
   const rangeLabel = formatDateRangeLabel(range);
 
-  const pendingPayoutCount = PAYOUT_BATCHES.filter((batch) => batch.status === "pending").length;
+  const pendingPayoutBatches = PAYOUT_BATCHES.filter((batch) => batch.status === "pending");
+  const pendingPayoutCount = pendingPayoutBatches.length;
+  const pendingPayoutAmountPaise = pendingPayoutBatches.reduce(
+    (sum, batch) => sum + Number(batch.totalAmountPaise || 0),
+    0,
+  );
   const openRefundCount = REFUND_CASES.filter(
     (c) => (c.status === "pending" || c.status === "escalated") && isIsoWithinRange(c.requestedDateIso, range),
   ).length;
@@ -179,6 +185,7 @@ export function computeOverviewSnapshotForRange(range: DateRangeValue): Overview
     refundsPaise: Math.round(OVERVIEW_SUMMARY_KPIS.refundsPaise * gmvScale),
     inEscrowPaise: OVERVIEW_SUMMARY_KPIS.inEscrowPaise,
     pendingPayoutCount,
+    pendingPayoutAmountPaise,
     openRefundCount,
     granularity,
     trendSubtitle: `${granularity} breakdown — ${rangeLabel}`,

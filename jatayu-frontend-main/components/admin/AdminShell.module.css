@@ -10,7 +10,7 @@
   top: 0;
   z-index: 40;
   align-self: flex-start;
-  width: 260px;
+  width: 272px;
   height: 100vh;
   max-height: 100vh;
   flex-shrink: 0;
@@ -210,19 +210,20 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  margin: 2px 0 4px 22px;
-  padding-left: 12px;
+  margin: 2px 0 4px 16px;
+  padding-left: 10px;
   border-left: 1px solid var(--mercury);
 }
 
 .navSubLink {
   display: block;
-  padding: 8px 12px;
+  padding: 8px 10px;
   border-radius: 8px;
   font-family: var(--font-body);
   font-size: var(--type-navigation-size);
   font-weight: 500;
   line-height: 1.3;
+  white-space: nowrap;
   color: var(--scorpion);
   transition: background 0.2s ease, color 0.2s ease;
 }
@@ -540,7 +541,7 @@
     position: sticky;
     top: 0;
     align-self: flex-start;
-    width: clamp(200px, 26vw, 260px);
+    width: 272px;
     height: 100vh;
     height: 100dvh;
     max-height: 100dvh;
@@ -739,7 +740,7 @@
       top: 0;
       left: 0;
       z-index: 1100;
-      width: min(260px, 85vw);
+      width: min(272px, 85vw);
       height: 100vh;
       height: 100dvh;
       max-height: 100dvh;
@@ -858,8 +859,8 @@
   }
 
   .shell .navSubList {
-    margin: 2px 0 4px var(--admin-space-md);
-    padding-left: var(--admin-space-sm);
+    margin: 2px 0 4px var(--admin-space-sm);
+    padding-left: var(--admin-space-xs);
   }
 
   .shell .sidebarCollapsed .navSubList {
@@ -869,7 +870,8 @@
 
   .shell .navSubLink {
     font-size: var(--admin-text-base);
-    padding: var(--admin-space-xs) var(--admin-space-sm);
+    padding: var(--admin-space-xs) var(--admin-space-xs);
+    white-space: nowrap;
   }
 
   .shell .sidebarCollapsed .navSubLink {
@@ -925,7 +927,7 @@
 
 @media (min-width: 1024px) {
   .shell {
-    --admin-sidebar-w: clamp(238px, 18.06vw, 350px);
+    --admin-sidebar-w: clamp(256px, 19.5vw, 360px);
   }
 
   .shell .navLink {

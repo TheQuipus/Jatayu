@@ -36,8 +36,11 @@ import {
   ADMIN_DASHBOARD_HREF,
   ADMIN_EXPERT_PATH_PREFIXES,
   ADMIN_FINANCE_HREF,
+  ADMIN_FINANCE_COMMISSIONS_HREF,
+  ADMIN_FINANCE_DISCOUNTS_HREF,
   ADMIN_FINANCE_PAYOUTS_HREF,
   ADMIN_FINANCE_REFUNDS_HREF,
+  ADMIN_FINANCE_TAXES_HREF,
   ADMIN_FINANCE_TRANSACTIONS_HREF,
   ADMIN_NAV,
   ADMIN_SESSION_TYPES_HREF,
@@ -200,7 +203,7 @@ function UserManagementNavGroup({
           />
         )}
       </button>
-      {expanded ? (
+      {!isCollapsed && expanded ? (
         <div
           id="admin-users-subnav"
           className={styles.navSubList}
@@ -210,18 +213,16 @@ function UserManagementNavGroup({
           <Link
             href="/admin/users/experts"
             className={`${styles.navSubLink} ${isExpertActive ? styles.navSubLinkActive : ""}`}
-            title={isCollapsed ? "Expert" : undefined}
             onClick={onNavigate}
           >
-            {isCollapsed ? "Exp" : "Expert"}
+            Expert
           </Link>
           <Link
             href="/admin/users/seekers"
             className={`${styles.navSubLink} ${isSeekerActive ? styles.navSubLinkActive : ""}`}
-            title={isCollapsed ? "Seeker" : undefined}
             onClick={onNavigate}
           >
-            {isCollapsed ? "Skr" : "Seeker"}
+            Seeker
           </Link>
         </div>
       ) : null}
@@ -273,7 +274,7 @@ function CategoryManagementNavGroup({
           />
         )}
       </button>
-      {expanded ? (
+      {!isCollapsed && expanded ? (
         <div
           id="admin-categories-subnav"
           className={styles.navSubList}
@@ -284,19 +285,17 @@ function CategoryManagementNavGroup({
             href={ADMIN_CATEGORIES_HREF}
             className={`${styles.navSubLink} ${categoriesActive ? styles.navSubLinkActive : ""}`}
             aria-current={categoriesActive ? "page" : undefined}
-            title={isCollapsed ? "Professional Categories" : undefined}
             onClick={onNavigate}
           >
-            {isCollapsed ? "Cat" : "Professional Categories"}
+            Professional Categories
           </Link>
           <Link
             href={ADMIN_SESSION_TYPES_HREF}
             className={`${styles.navSubLink} ${sessionTypesActive ? styles.navSubLinkActive : ""}`}
             aria-current={sessionTypesActive ? "page" : undefined}
-            title={isCollapsed ? "Session Types" : undefined}
             onClick={onNavigate}
           >
-            {isCollapsed ? "Ses" : "Session Types"}
+            Session Types
           </Link>
         </div>
       ) : null}
@@ -308,6 +307,9 @@ const FINANCE_SUB_ITEMS = [
   { href: ADMIN_FINANCE_REFUNDS_HREF, label: "Refund Management", shortLabel: "Ref" },
   { href: ADMIN_FINANCE_TRANSACTIONS_HREF, label: "Payment Transactions", shortLabel: "Txn" },
   { href: ADMIN_FINANCE_PAYOUTS_HREF, label: "Payout Management", shortLabel: "Pay" },
+  { href: ADMIN_FINANCE_DISCOUNTS_HREF, label: "Discount Management", shortLabel: "Disc" },
+  { href: ADMIN_FINANCE_COMMISSIONS_HREF, label: "Commission Management", shortLabel: "Comm" },
+  { href: ADMIN_FINANCE_TAXES_HREF, label: "Tax Management", shortLabel: "Tax" },
 ] as const;
 
 function FinanceNavGroup({
@@ -451,7 +453,7 @@ function SettingsNavGroup({
           />
         )}
       </button>
-      {expanded ? (
+      {!isCollapsed && expanded ? (
         <div
           id="admin-settings-subnav"
           className={styles.navSubList}
@@ -468,10 +470,9 @@ function SettingsNavGroup({
                 href={href}
                 className={`${styles.navSubLink} ${subActive ? styles.navSubLinkActive : ""}`}
                 aria-current={subActive ? "page" : undefined}
-                title={isCollapsed ? section.label : undefined}
                 onClick={onNavigate}
               >
-                {isCollapsed ? section.label.slice(0, 3) : section.label}
+                {section.label}
               </Link>
             );
           })}
@@ -491,7 +492,7 @@ export default function AdminShell({ children }: AdminShellProps) {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [openPathname, setOpenPathname] = useState<string | null>(null);
   const isMobileOpen = openPathname === pathname;
-  const [isTabletHidden, setIsTabletHidden] = useState(false);
+  const [isTabletHidden, setIsTabletHidden] = useState(true);
   const [isMobileViewport, setIsMobileViewport] = useState(false);
   const [isCompactViewport, setIsCompactViewport] = useState(false);
   const isTabletViewport = isCompactViewport && !isMobileViewport;
