@@ -129,6 +129,10 @@ export default function Checkout({ expert, seeker = false }: CheckoutProps) {
   } = useLoginOtpBlock();
   const [bookingOptions, setBookingOptions] = useState<BookingOptions | null>(null);
   const [discountPreview, setDiscountPreview] = useState<DiscountPreviewResponse["preview"] | null>(null);
+  const [selectedDiscountId, setSelectedDiscountId] = useState<string | null>(null);
+  const [couponCodeInput, setCouponCodeInput] = useState("");
+  const [appliedCouponCode, setAppliedCouponCode] = useState<string | null>(null);
+  const [discountNotice, setDiscountNotice] = useState<string | null>(null);
   const [bookingError, setBookingError] = useState("");
   const [confirmedBookingId, setConfirmedBookingId] = useState("");
   const initialRawFormat = String(
@@ -489,17 +493,39 @@ export default function Checkout({ expert, seeker = false }: CheckoutProps) {
       expertId: targetId,
       consultationType,
       durationMinutes: selectedDurationMinutes,
+      selectedDiscountId,
+      couponCode: appliedCouponCode,
     })
       .then((res) => {
-        if (active) setDiscountPreview(res.preview);
+        if (!active) return;
+        setDiscountPreview(res.preview);
+        if (res.preview.invalidSelectedDiscount) {
+          setSelectedDiscountId(null);
+          setDiscountNotice(
+            res.preview.invalidSelectedDiscount.reason === "DISCOUNT_OVERRIDDEN_BY_EXPERT"
+              ? "Your previously selected Admin discount was overridden by an active Expert discount. Please choose an available offer or continue without a discount."
+              : "Your previously selected discount is no longer eligible. Please choose an available offer or continue without a discount.",
+          );
+        } else {
+          setDiscountNotice(null);
+          if (!selectedDiscountId && res.preview.appliedDiscount?.id && appliedCouponCode) {
+            setSelectedDiscountId(res.preview.appliedDiscount.id);
+          }
+        }
       })
-      .catch(() => {
-        if (active) setDiscountPreview(null);
+      .catch((err) => {
+        if (!active) return;
+        if (appliedCouponCode) {
+          setAppliedCouponCode(null);
+          setDiscountNotice(err instanceof Error ? err.message : "Invalid or ineligible promo code.");
+        } else {
+          setDiscountPreview(null);
+        }
       });
     return () => {
       active = false;
     };
-  }, [bookingOptions?.expertId, expertIdentifier, consultationType, selectedDurationMinutes]);
+  }, [bookingOptions?.expertId, expertIdentifier, consultationType, selectedDurationMinutes, selectedDiscountId, appliedCouponCode]);
 
   const selectedDateLabel = getSlotDateById(selectedDate);
   const scheduleLabel =
@@ -1086,6 +1112,8 @@ export default function Checkout({ expert, seeker = false }: CheckoutProps) {
         durationMinutes,
         useCredits,
         idempotencyKey,
+        selectedDiscountId,
+        couponCode: appliedCouponCode,
       });
       if (created.booking.status === "confirmed") {
         setConfirmedBookingId(created.booking.id);
@@ -1264,6 +1292,21 @@ export default function Checkout({ expert, seeker = false }: CheckoutProps) {
                   onRegisterPhoneChange={(value) => setRegisterPhone(normalizeSeekerPhone(value).slice(0, 10))}
                   invoiceId={invoiceId}
                   breakdown={breakdown}
+                  availableDiscounts={discountPreview?.availableDiscounts ?? []}
+                  selectedDiscountId={selectedDiscountId}
+                  onSelectDiscount={(nextId) => {
+                    setDiscountNotice(null);
+                    setSelectedDiscountId(nextId);
+                  }}
+                  couponCodeInput={couponCodeInput}
+                  onCouponCodeInputChange={setCouponCodeInput}
+                  onApplyCoupon={() => {
+                    const trimmed = couponCodeInput.trim().toUpperCase();
+                    setDiscountNotice(null);
+                    setSelectedDiscountId(null);
+                    setAppliedCouponCode(trimmed || null);
+                  }}
+                  discountNotice={discountNotice}
                 />
               )}
 

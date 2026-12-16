@@ -329,7 +329,7 @@ export async function fetchBookingOptions(expertId: string): Promise<BookingOpti
 export function createBookingOrder(input: {
   expertId: string; consultationType: string; subject: string; context: string;
   scheduledStartAt: string; durationMinutes: number; useCredits: boolean; idempotencyKey: string;
-  couponCode?: string | null;
+  couponCode?: string | null; selectedDiscountId?: string | null;
 }): Promise<CreateBookingResponse> {
   return bookingFetch<CreateBookingResponse>("/api/seeker/bookings/orders", {
     method: "POST", body: JSON.stringify(input),
