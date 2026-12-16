@@ -577,6 +577,7 @@ export function createSessionTypeService(deps = {}) {
       active,
       supportedActive: active.filter((item) => item.isOperationallySupported),
       findSessionType,
+      resolveRecord: findSessionType,
       isActive,
       isBookable,
       resolveName,
