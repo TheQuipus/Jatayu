@@ -38,6 +38,7 @@ import {
   ADMIN_FINANCE_HREF,
   ADMIN_FINANCE_COMMISSIONS_HREF,
   ADMIN_FINANCE_DISCOUNTS_HREF,
+  ADMIN_FINANCE_GMV_HREF,
   ADMIN_FINANCE_PAYOUTS_HREF,
   ADMIN_FINANCE_REFUNDS_HREF,
   ADMIN_FINANCE_TAXES_HREF,
@@ -304,6 +305,7 @@ function CategoryManagementNavGroup({
 }
 
 const FINANCE_SUB_ITEMS = [
+  { href: ADMIN_FINANCE_GMV_HREF, label: "GMV & Financial Reports", shortLabel: "GMV" },
   { href: ADMIN_FINANCE_REFUNDS_HREF, label: "Refund Management", shortLabel: "Ref" },
   { href: ADMIN_FINANCE_TRANSACTIONS_HREF, label: "Payment Transactions", shortLabel: "Txn" },
   { href: ADMIN_FINANCE_PAYOUTS_HREF, label: "Payout Management", shortLabel: "Pay" },
