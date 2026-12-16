@@ -51,6 +51,32 @@ export type Expert = {
   formats?: string[];
   activeFormats?: string[];
   sessionTypeLabels?: Record<string, string>;
+  discountedPrice?: number | null;
+  activeDiscount?: {
+    id: string;
+    name: string;
+    discountType: "percentage" | "fixed";
+    discountValue: number;
+    scope: string;
+    source: string;
+    label: string;
+    hasPerUserLimit?: boolean;
+  } | null;
+  serviceDiscounts?: Record<
+    string,
+    {
+      id: string;
+      name: string;
+      discountType: "percentage" | "fixed";
+      discountValue: number;
+      scope: string;
+      source: string;
+      label: string;
+      hasPerUserLimit?: boolean;
+      originalPerMinutePrice: number | null;
+      discountedPerMinutePrice: number | null;
+    }
+  >;
   formatPrices?: Record<string, string | number>;
   availabilities?: ExpertAvailability[];
   timezone?: string;
@@ -956,6 +982,19 @@ export function normalizeExpert(rawData: Record<string, unknown>): Expert {
       ? (data.sessionTypeLabels as Record<string, string>)
       : undefined;
 
+  const discountedPrice =
+    typeof data.discountedPrice === "number" && Number.isFinite(data.discountedPrice)
+      ? data.discountedPrice
+      : null;
+  const activeDiscount =
+    data.activeDiscount && typeof data.activeDiscount === "object"
+      ? (data.activeDiscount as Expert["activeDiscount"])
+      : null;
+  const serviceDiscounts =
+    data.serviceDiscounts && typeof data.serviceDiscounts === "object"
+      ? (data.serviceDiscounts as Expert["serviceDiscounts"])
+      : undefined;
+
   const availabilitiesRaw = Array.isArray(data.availabilities)
     ? data.availabilities
     : Array.isArray(meta.availabilities)
@@ -986,6 +1025,9 @@ export function normalizeExpert(rawData: Record<string, unknown>): Expert {
     formats,
     activeFormats,
     sessionTypeLabels,
+    discountedPrice,
+    activeDiscount,
+    serviceDiscounts,
     formatPrices,
     availabilities,
     timezone: typeof data.timezone === "string" ? data.timezone : undefined,

@@ -1,4 +1,7 @@
 import { Expert } from '../../models/index.js';
+import defaultCategoryService from '../admin/categoryService.js';
+import defaultSessionTypeService from '../admin/sessionTypeService.js';
+import defaultDiscountService from '../discount/discountService.js';
 import { matchesNonSearchFilters, parsePublicExpertListQuery, serializePublicExpert } from '../publicExpertService.js';
 import {
   comparePriorityEvaluations,
@@ -54,6 +57,12 @@ function serializeMatch(expert, evaluation, rank) {
     formatPrices: parseJson(expert.formatPrices, {}),
     languages: asStringArray(expert.languages),
     price: expert.price ?? null,
+    discountedPrice: expert.discountedPrice ?? null,
+    activeDiscount: expert.activeDiscount ?? null,
+    serviceDiscounts: expert.serviceDiscounts ?? {},
+    activeFormats: expert.activeFormats,
+    sessionTypeLabels: expert.sessionTypeLabels,
+    categoryId: expert.categoryId,
     rating: expert.rating ?? null,
     rank,
     matchTier: evaluation.matchTier,
@@ -217,11 +226,27 @@ export async function findFeaturedMatches(seeker = {}, limit = DEFAULT_LIMIT, ra
     return [];
   }
 
+  const [categoryLookup, sessionTypeLookup] = await Promise.all([
+    defaultCategoryService.buildCategoryLookup().catch(() => null),
+    defaultSessionTypeService.buildSessionTypeLookup().catch(() => null),
+  ]);
+  const discountMap = await defaultDiscountService
+    .getPublicDiscountsForExperts(experts, categoryLookup, new Date(), {
+      seekerId: seeker?.id || null,
+      sessionTypeLookup,
+    })
+    .catch(() => new Map());
+
   const eligiblePublicExperts = [];
   const rawExpertById = new Map();
 
   for (const expert of experts) {
-    const publicExpert = serializePublicExpert(expert, { includeCredentials: false });
+    const publicExpert = serializePublicExpert(expert, {
+      includeCredentials: false,
+      categoryLookup,
+      sessionTypeLookup,
+      discountInfo: discountMap.get(expert.id) || null,
+    });
     if (!matchesDiscoverQuery(publicExpert, filters)) continue;
     eligiblePublicExperts.push({
       ...publicExpert,

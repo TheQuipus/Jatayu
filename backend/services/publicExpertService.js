@@ -3,6 +3,7 @@ import { Availability, Credential, Expert, ExpertSampleAnswer } from '../models/
 import { normalizeCategoryKey } from '../utils/expertCategory.js';
 import defaultCategoryService from './admin/categoryService.js';
 import defaultSessionTypeService from './admin/sessionTypeService.js';
+import defaultDiscountService from './discount/discountService.js';
 
 function parseJson(value, fallback) {
   if (value === null || value === undefined) return fallback;
@@ -107,13 +108,30 @@ function serializePublicSampleAnswers(items = []) {
 
 export function serializePublicExpert(
   expert,
-  { includeCredentials = true, includeSampleAnswers = false, categoryLookup = null, sessionTypeLookup = null } = {},
+  {
+    includeCredentials = true,
+    includeSampleAnswers = false,
+    categoryLookup = null,
+    sessionTypeLookup = null,
+    discountInfo = null,
+  } = {},
 ) {
   const values = publicExpertValues(expert);
   const matchedCategory = categoryLookup && expert.category
     ? categoryLookup.findCategory(expert.category)
     : null;
   const resolvedCategory = matchedCategory ? matchedCategory.name : expert.category;
+  const serviceDiscounts = discountInfo?.serviceDiscounts || {};
+  const activeDiscount = discountInfo?.activeDiscount || null;
+  let discountedPrice = null;
+  if (values.price !== null && activeDiscount) {
+    const discountedCandidates = Object.values(serviceDiscounts)
+      .map((s) => s?.discountedPerMinutePrice)
+      .filter((p) => typeof p === 'number' && Number.isFinite(p));
+    if (discountedCandidates.length > 0) {
+      discountedPrice = Math.min(...discountedCandidates);
+    }
+  }
   return {
     id: expert.id,
     fullName: expert.fullName,
@@ -146,6 +164,9 @@ export function serializePublicExpert(
     selectedLengths: asStringArray(expert.selectedLengths),
     formatPrices: values.formatPrices,
     price: values.price,
+    discountedPrice,
+    activeDiscount,
+    serviceDiscounts,
     replyTime: values.replyTime,
     replyTimeMinutes: values.replyTimeMinutes,
     rating: expert.rating ?? null,
@@ -292,19 +313,24 @@ export function parsePublicExpertListQuery(query) {
 }
 
 export async function findPublicExperts(filters) {
-  const [experts, categoryLookup, sessionTypeLookup] = await Promise.all([
+  const [expertsRaw, categoryLookup, sessionTypeLookup] = await Promise.all([
     Expert.findAll({
       where: { status: 'approved' },
       include: [{ model: Availability, as: 'availabilities', required: false }],
-      order: [['updatedAt', 'DESC']],
     }),
     defaultCategoryService.buildCategoryLookup().catch(() => null),
     defaultSessionTypeService.buildSessionTypeLookup().catch(() => null),
   ]);
+  // Sort in memory to avoid MySQL ER_OUT_OF_SORTMEMORY when Expert rows contain large TEXT/JSON fields.
+  const experts = [...expertsRaw].sort(
+    (a, b) => new Date(b.updatedAt || 0).getTime() - new Date(a.updatedAt || 0).getTime(),
+  );
+  const discountMap = await defaultDiscountService.getPublicDiscountsForExperts(experts, categoryLookup).catch(() => new Map());
   const all = experts.map((expert) => serializePublicExpert(expert, {
     includeCredentials: false,
     categoryLookup,
     sessionTypeLookup,
+    discountInfo: discountMap.get(expert.id) || null,
   }));
   const activeSessionFilterValues = sessionTypeLookup && filters.sessionTypes?.length > 0
     ? uniqueStrings(

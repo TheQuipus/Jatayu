@@ -6,6 +6,7 @@ import { fetchActiveSessionTypes, type SessionTypeRecord } from "@/lib/sessionTy
 import {
   Bookmark,
   BadgeCheck,
+  BadgePercent,
   Star,
   Briefcase,
   Languages,
@@ -222,6 +223,19 @@ export default function ExpertDetail({ expert, seeker = false }: ExpertDetailPro
                           aria-hidden="true"
                         />
                       </span>
+                      {expert.activeDiscount && (
+                        <span
+                          className={cardStyles.discountIndicator}
+                          title={`Discount available: ${expert.activeDiscount.label}`}
+                          aria-label={`Discount available: ${expert.activeDiscount.label}`}
+                        >
+                          <BadgePercent
+                            size={18}
+                            className={cardStyles.discountBadge}
+                            aria-hidden="true"
+                          />
+                        </span>
+                      )}
                     </div>
 
                     <div className={cardStyles.bottomInteractiveArea}>
@@ -345,15 +359,38 @@ export default function ExpertDetail({ expert, seeker = false }: ExpertDetailPro
                               <span className={styles.optionTitle}>{opt.title}</span>
                             </div>
                             <span className={styles.optionPrice}>
-                              ₹{(() => {
-                                if (expert.formatPrices && expert.formatPrices[opt.id]) {
-                                  const p = Number(expert.formatPrices[opt.id]);
-                                  if (!isNaN(p) && p > 0) return p.toLocaleString("en-IN");
+                              {(() => {
+                                const baseRate = (() => {
+                                  if (expert.formatPrices && expert.formatPrices[opt.id]) {
+                                    const p = Number(expert.formatPrices[opt.id]);
+                                    if (!isNaN(p) && p > 0) return p;
+                                  }
+                                  if (opt.id === "video") return Math.round(expert.price * 1.5);
+                                  if (opt.id === "live") return Math.round(expert.price * 2.5);
+                                  return expert.price;
+                                })();
+                                const svcDiscount = expert.serviceDiscounts?.[opt.canonicalId];
+                                if (
+                                  svcDiscount &&
+                                  typeof svcDiscount.discountedPerMinutePrice === "number" &&
+                                  svcDiscount.discountedPerMinutePrice < baseRate
+                                ) {
+                                  return (
+                                    <>
+                                      <del className={styles.optionPriceOriginal}>
+                                        ₹{baseRate.toLocaleString("en-IN")}
+                                      </del>
+                                      <span className={styles.optionPriceNow}>
+                                        ₹{svcDiscount.discountedPerMinutePrice.toLocaleString("en-IN")}/min
+                                      </span>
+                                      <span className={styles.optionDiscountLabel}>
+                                        · {svcDiscount.label}
+                                      </span>
+                                    </>
+                                  );
                                 }
-                                if (opt.id === "video") return Math.round(expert.price * 1.5).toLocaleString("en-IN");
-                                if (opt.id === "live") return Math.round(expert.price * 2.5).toLocaleString("en-IN");
-                                return expert.price.toLocaleString("en-IN");
-                              })()}/min
+                                return `₹${baseRate.toLocaleString("en-IN")}/min`;
+                              })()}
                             </span>
                           </div>
 
