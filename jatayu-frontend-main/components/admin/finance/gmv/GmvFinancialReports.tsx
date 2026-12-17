@@ -463,12 +463,14 @@ export default function GmvFinancialReports() {
   if (unauthorized) {
     return (
       <div className={sharedStyles.page}>
-        <div className={sharedStyles.pageInner}>
-          <FinanceAlertBanner
-            variant="danger"
-            title="Unauthorized"
-            description="You do not have permission to view GMV & Financial Reports."
-          />
+        <div className="container">
+          <div className={sharedStyles.pageInner}>
+            <FinanceAlertBanner
+              variant="danger"
+              title="Unauthorized"
+              description="You do not have permission to view GMV & Financial Reports."
+            />
+          </div>
         </div>
       </div>
     );
@@ -476,7 +478,8 @@ export default function GmvFinancialReports() {
 
   return (
     <div className={sharedStyles.page}>
-      <div className={sharedStyles.pageInner}>
+      <div className="container">
+        <div className={sharedStyles.pageInner}>
         <FinancePageHeader
           breadcrumbs={[
             { label: "Finance & Payouts", href: ADMIN_FINANCE_HREF },
@@ -1131,6 +1134,7 @@ export default function GmvFinancialReports() {
             )}
           </FinanceModal>
         )}
+        </div>
       </div>
     </div>
   );
