@@ -161,6 +161,15 @@ function NavLink({
     );
   }
 
+  const formattedBadge =
+    typeof item.badge === "number"
+      ? item.badge > 99
+        ? "99+"
+        : item.badge > 0
+          ? String(item.badge)
+          : null
+      : item.badge || null;
+
   return (
     <Link
       href={item.href}
@@ -169,18 +178,28 @@ function NavLink({
       title={isCollapsed ? item.label : undefined}
       onClick={onNavigate}
     >
-      <Icon size={16} aria-hidden="true" />
+      <span className={styles.navIconWrap}>
+        <Icon size={16} aria-hidden="true" />
+        {isCollapsed && formattedBadge ? (
+          <span
+            className={`${styles.navBadge} ${styles.navBadgeDot}`}
+            title={`${formattedBadge} unread`}
+            aria-label={`${formattedBadge} unread`}
+          >
+            {formattedBadge}
+          </span>
+        ) : null}
+      </span>
       {!isCollapsed && <span>{item.label}</span>}
-      {item.badge ? (
+      {!isCollapsed && formattedBadge ? (
         <span
           className={`${styles.navBadge} ${
             (item as ExpertNavItem & { badgeVariant?: "red" }).badgeVariant === "red"
               ? styles.navBadgeRed
               : ""
-          } ${isCollapsed ? styles.navBadgeDot : ""}`}
-          title={isCollapsed ? `${item.badge} unread` : undefined}
+          }`}
         >
-          {isCollapsed ? "" : item.badge}
+          {formattedBadge}
         </span>
       ) : null}
     </Link>

@@ -43,6 +43,12 @@ import CommissionAuditLog from './CommissionAuditLog.js';
 import TaxConfig from './TaxConfig.js';
 import TaxCategoryMapping from './TaxCategoryMapping.js';
 import TaxAuditLog from './TaxAuditLog.js';
+import BookingFinancialSnapshot from './seeker/BookingFinancialSnapshot.js';
+import BookingPaymentStage from './seeker/BookingPaymentStage.js';
+import BookingRefund from './seeker/BookingRefund.js';
+import FinancialAuditLog from './seeker/FinancialAuditLog.js';
+import FinancialAdjustment from './seeker/FinancialAdjustment.js';
+import ReconciliationException from './seeker/ReconciliationException.js';
 
 // Expert-module relationships (same database connection)
 Expert.hasMany(Credential, { foreignKey: 'expertId', as: 'credentials', onDelete: 'CASCADE' });
@@ -118,6 +124,20 @@ Booking.hasOne(ExpertPayout, { foreignKey: 'bookingId', as: 'payout', onDelete: 
 ExpertPayout.belongsTo(Booking, { foreignKey: 'bookingId', as: 'booking' });
 Booking.hasMany(BookingAuditLog, { foreignKey: 'bookingId', as: 'auditLogs', onDelete: 'CASCADE' });
 BookingAuditLog.belongsTo(Booking, { foreignKey: 'bookingId', as: 'booking' });
+Booking.hasOne(BookingFinancialSnapshot, { foreignKey: 'bookingId', as: 'financialSnapshot', onDelete: 'CASCADE' });
+BookingFinancialSnapshot.belongsTo(Booking, { foreignKey: 'bookingId', as: 'booking' });
+Booking.hasMany(BookingPaymentStage, { foreignKey: 'bookingId', as: 'paymentStages', onDelete: 'CASCADE' });
+BookingPaymentStage.belongsTo(Booking, { foreignKey: 'bookingId', as: 'booking' });
+BookingFinancialSnapshot.hasMany(BookingPaymentStage, { foreignKey: 'snapshotId', as: 'paymentStages', onDelete: 'CASCADE' });
+BookingPaymentStage.belongsTo(BookingFinancialSnapshot, { foreignKey: 'snapshotId', as: 'snapshot' });
+BookingPaymentStage.hasMany(BookingPayment, { foreignKey: 'stageId', as: 'payments' });
+BookingPayment.belongsTo(BookingPaymentStage, { foreignKey: 'stageId', as: 'stage' });
+Booking.hasMany(BookingRefund, { foreignKey: 'bookingId', as: 'refunds', onDelete: 'CASCADE' });
+BookingRefund.belongsTo(Booking, { foreignKey: 'bookingId', as: 'booking' });
+BookingPayment.hasMany(BookingRefund, { foreignKey: 'paymentId', as: 'refunds' });
+BookingRefund.belongsTo(BookingPayment, { foreignKey: 'paymentId', as: 'payment' });
+Booking.hasMany(FinancialAdjustment, { foreignKey: 'bookingId', as: 'financialAdjustments', onDelete: 'CASCADE' });
+FinancialAdjustment.belongsTo(Booking, { foreignKey: 'bookingId', as: 'booking' });
 
 // Admin-module relationships (same database connection)
 Admin.hasMany(AdminSession, { foreignKey: 'adminId', as: 'sessions', onDelete: 'CASCADE' });
@@ -182,4 +202,10 @@ export {
   TaxConfig,
   TaxCategoryMapping,
   TaxAuditLog,
+  BookingFinancialSnapshot,
+  BookingPaymentStage,
+  BookingRefund,
+  FinancialAuditLog,
+  FinancialAdjustment,
+  ReconciliationException,
 };

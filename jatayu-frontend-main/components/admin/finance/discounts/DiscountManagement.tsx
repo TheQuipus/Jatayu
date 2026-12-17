@@ -130,6 +130,7 @@ export default function DiscountManagement() {
   const [usageLimitInput, setUsageLimitInput] = useState("");
   const [perUserLimitInput, setPerUserLimitInput] = useState("");
   const [statusInput, setStatusInput] = useState<DiscountStatus>("active");
+  const [allowExpertOverrideInput, setAllowExpertOverrideInput] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -245,6 +246,7 @@ export default function DiscountManagement() {
     setUsageLimitInput("");
     setPerUserLimitInput("");
     setStatusInput("active");
+    setAllowExpertOverrideInput(false);
     setFormError(null);
     setFormOpen(true);
   };
@@ -266,6 +268,9 @@ export default function DiscountManagement() {
     setUsageLimitInput(discount.usageLimit !== null ? String(discount.usageLimit) : "");
     setPerUserLimitInput(discount.perUserLimit !== null ? String(discount.perUserLimit) : "");
     setStatusInput(discount.status);
+    setAllowExpertOverrideInput(
+      discount.createdByRole === "admin" ? Boolean(discount.allowExpertDiscountOverride) : false,
+    );
     setFormError(null);
     setFormOpen(true);
   };
@@ -343,6 +348,9 @@ export default function DiscountManagement() {
       usageLimit: usageLimitInput.trim() ? Number(usageLimitInput) : null,
       perUserLimit: perUserLimitInput.trim() ? Number(perUserLimitInput) : null,
       status: statusInput,
+      ...(editingDiscount?.createdByRole === "expert"
+        ? {}
+        : { allowExpertDiscountOverride: allowExpertOverrideInput }),
     };
 
     setSubmitting(true);
@@ -796,6 +804,27 @@ export default function DiscountManagement() {
             </select>
           </div>
 
+          {(!editingDiscount || editingDiscount.createdByRole === "admin") && (
+            <div className={`${sharedStyles.formGroup} ${styles.formGroupFull}`}>
+              <label className={styles.checkboxRow} htmlFor="disc-allow-expert-override">
+                <input
+                  id="disc-allow-expert-override"
+                  type="checkbox"
+                  checked={allowExpertOverrideInput}
+                  onChange={(e) => setAllowExpertOverrideInput(e.target.checked)}
+                />
+                <span>
+                  <Typography variant="bodySm" as="span" style={{ fontWeight: 600 }}>
+                    Allow Expert Discount Override
+                  </Typography>
+                  <Typography variant="helper" as="span" style={{ display: "block", marginTop: 2 }}>
+                    When enabled, an eligible Expert-created discount will override this Admin discount, regardless of the discount amount.
+                  </Typography>
+                </span>
+              </label>
+            </div>
+          )}
+
           {scopeInput === "category" && (
             <div className={`${sharedStyles.formGroup} ${styles.formGroupFull}`}>
               <span className={`${sharedStyles.formLabel} type-label`}>
@@ -1031,6 +1060,16 @@ export default function DiscountManagement() {
                 <Typography variant="caption" as="span" className={styles.subMeta}>Valid Until</Typography>
                 <Typography variant="bodySm" as="span">{formatDateTime(viewingDiscount.endDate)}</Typography>
               </div>
+              {viewingDiscount.createdByRole === "admin" && (
+                <div className={styles.detailItem}>
+                  <Typography variant="caption" as="span" className={styles.subMeta}>
+                    Expert Discount Override
+                  </Typography>
+                  <Typography variant="bodySm" as="span">
+                    {viewingDiscount.allowExpertDiscountOverride ? "Enabled" : "Disabled"}
+                  </Typography>
+                </div>
+              )}
             </div>
 
             {viewingDiscount.description && (

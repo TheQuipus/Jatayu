@@ -41,6 +41,7 @@ export interface DiscountRecord {
   isScheduled: boolean;
   isCurrentlyActive: boolean;
   overriddenByAdmin: boolean;
+  allowExpertDiscountOverride?: boolean;
   label: string;
   createdAt?: string;
   updatedAt?: string;
@@ -98,10 +99,27 @@ export interface PublicDiscountSummary {
   discountedPerMinutePrice: number | null;
 }
 
+export interface AvailableDiscountOption {
+  id: string;
+  name: string;
+  code: string | null;
+  source: DiscountCreatorRole;
+  scope: DiscountScope;
+  discountType: DiscountCalculationType;
+  discountValue: number;
+  discountAmountPaise: number;
+  finalFeePaise: number;
+  startDate?: string;
+  endDate?: string;
+  label: string;
+}
+
 export interface DiscountPreviewResponse {
   preview: {
     originalConsultationFee: number;
     discountAmount: number;
+    quipusDiscountAmount?: number;
+    expertDiscountAmount?: number;
     consultationFee: number;
     platformFee: number;
     gst: number;
@@ -109,6 +127,8 @@ export interface DiscountPreviewResponse {
     taxName?: string | null;
     taxPercentage?: number;
     totalAmount: number;
+    availableDiscounts?: AvailableDiscountOption[];
+    invalidSelectedDiscount?: { discountId: string; reason: string } | null;
     appliedDiscount: {
       id: string;
       name: string;
@@ -117,6 +137,7 @@ export interface DiscountPreviewResponse {
       scope: DiscountScope;
       discountType: DiscountCalculationType;
       discountValue: number;
+      discountAmountPaise?: number;
       label: string;
     } | null;
   };
@@ -331,6 +352,7 @@ export function previewBookingDiscount(input: {
   consultationType: string;
   durationMinutes: number;
   couponCode?: string | null;
+  selectedDiscountId?: string | null;
 }): Promise<DiscountPreviewResponse> {
   const seekerToken = getSeekerToken();
   if (seekerToken) {

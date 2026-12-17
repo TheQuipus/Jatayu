@@ -98,6 +98,11 @@ const Discount = adminDb.define('Discount', {
     allowNull: false,
     defaultValue: false,
   },
+  allowExpertDiscountOverride: {
+    type: DataTypes.BOOLEAN,
+    allowNull: false,
+    defaultValue: false,
+  },
   isDeleted: {
     type: DataTypes.BOOLEAN,
     allowNull: false,

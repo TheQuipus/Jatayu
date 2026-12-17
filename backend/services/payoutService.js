@@ -3,6 +3,7 @@ import {
   Booking,
   BookingDispute,
   BookingExtension,
+  BookingFinancialSnapshot,
   Expert,
   ExpertPayout,
   seekerDb,
@@ -92,7 +93,7 @@ export async function syncQueuedPayouts({ expertId = null } = {}) {
   const bookingIds = bookings.map((b) => b.id);
   const expertIds = [...new Set(bookings.map((b) => b.expertId))];
 
-  const [existingPayouts, activeDisputes, experts] = await Promise.all([
+  const [existingPayouts, activeDisputes, experts, snapshots] = await Promise.all([
     ExpertPayout.findAll({ where: { bookingId: { [Op.in]: bookingIds } } }),
     BookingDispute.findAll({
       where: {
@@ -108,11 +109,15 @@ export async function syncQueuedPayouts({ expertId = null } = {}) {
       where: { id: { [Op.in]: expertIds } },
       attributes: ['id', 'status', 'isBlacklisted'],
     }).catch(() => []),
+    BookingFinancialSnapshot.findAll({
+      where: { bookingId: { [Op.in]: bookingIds } },
+    }).catch(() => []),
   ]);
 
   const payoutByBookingId = new Map(existingPayouts.map((p) => [p.bookingId, p]));
   const disputedBookingIds = new Set(activeDisputes.map((d) => d.bookingId));
   const expertById = new Map(experts.map((e) => [e.id, e]));
+  const snapshotByBookingId = new Map(snapshots.map((s) => [s.bookingId, s]));
 
   let created = 0;
   let updated = 0;
@@ -121,14 +126,17 @@ export async function syncQueuedPayouts({ expertId = null } = {}) {
     const extensionFee =
       booking.extension?.status === 'paid' ? Number(booking.extension.consultationFee || 0) : 0;
 
-    // Prefer historical booking commission snapshot; only resolve dynamically for legacy bookings without a snapshot
+    const snapshot = snapshotByBookingId.get(booking.id);
+
+    // Prefer immutable BookingFinancialSnapshot; fallback to booking snapshot or commission service for legacy rows
     let effectiveCommissionBps = commissionBps;
-    let commissionConfigId = booking.commissionConfigId || null;
-    let commissionType = booking.commissionType || null;
-    let commissionPercentage =
-      booking.commissionPercentage !== null && booking.commissionPercentage !== undefined
+    let commissionConfigId = snapshot?.commissionConfigId || booking.commissionConfigId || null;
+    let commissionType = snapshot?.commissionType || booking.commissionType || null;
+    let commissionPercentage = snapshot
+      ? Number(snapshot.commissionRate)
+      : (booking.commissionPercentage !== null && booking.commissionPercentage !== undefined
         ? Number(booking.commissionPercentage)
-        : null;
+        : null);
 
     if (commissionPercentage !== null && Number.isFinite(commissionPercentage)) {
       effectiveCommissionBps = Math.round(commissionPercentage * 100);
@@ -144,7 +152,21 @@ export async function syncQueuedPayouts({ expertId = null } = {}) {
       }
     }
 
-    const amounts = computeNetPaise(booking.consultationFee, extensionFee, effectiveCommissionBps);
+    let amounts;
+    let commissionGstPaise = 0;
+    if (snapshot) {
+      const extCommission = extensionFee > 0 ? Math.round((extensionFee * effectiveCommissionBps) / 10000) : 0;
+      const extNet = Math.max(0, extensionFee - extCommission);
+      amounts = {
+        grossConsultationFeePaise: Number(snapshot.netBookingValuePaise),
+        extensionFeePaise: extensionFee,
+        platformCommissionPaise: Number(snapshot.platformCommissionPaise) + extCommission,
+        netAmountPaise: Math.max(0, Number(snapshot.expertPayablePaise) + extNet - Number(snapshot.refundedServiceValuePaise || 0)),
+      };
+      commissionGstPaise = Number(snapshot.commissionGstPaise || 0);
+    } else {
+      amounts = computeNetPaise(booking.consultationFee, extensionFee, effectiveCommissionBps);
+    }
 
     const hasDispute = disputedBookingIds.has(booking.id);
     const expert = expertById.get(booking.expertId);
@@ -161,11 +183,14 @@ export async function syncQueuedPayouts({ expertId = null } = {}) {
       try {
         await ExpertPayout.create({
           bookingId: booking.id,
+          snapshotId: snapshot?.id || null,
           expertId: booking.expertId,
           ...amounts,
+          commissionGstPaise,
           commissionConfigId,
           commissionType,
           commissionPercentage,
+          payoutEligibilityStatus: desiredHoldReason ? 'on_hold' : 'eligible',
           status: desiredHoldReason ? 'on_hold' : 'queued',
           holdReason: desiredHoldReason,
           queuedAt: booking.scheduledEndAt || new Date(),

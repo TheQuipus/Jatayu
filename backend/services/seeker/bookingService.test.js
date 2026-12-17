@@ -2,8 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   Booking,
+  BookingFinancialSnapshot,
   BookingPayment,
   Expert,
+  FinancialAuditLog,
   Seeker,
   SeekerCreditTransaction,
   Setting,
@@ -197,6 +199,9 @@ function setupOrderPricingMocks(t, { expert, seekerCredits = 0 }) {
     },
   }));
   t.mock.method(seekerDb, 'transaction', async (fn) => fn({ LOCK: { UPDATE: 'UPDATE' } }));
+  t.mock.method(BookingFinancialSnapshot, 'findOne', async () => null);
+  t.mock.method(BookingFinancialSnapshot, 'create', async (payload) => ({ id: 'snap-1', ...payload }));
+  t.mock.method(FinancialAuditLog, 'create', async (payload) => ({ id: 'fal-1', ...payload }));
   t.mock.method(Booking, 'create', async (payload) => {
     const record = { ...payload };
     createdBookings.push(record);

@@ -184,19 +184,38 @@
   color: var(--white);
 }
 
+.navIconWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
 .navBadgeDot {
   position: absolute;
-  top: 8px;
-  right: 12px;
-  min-width: 7px;
-  height: 7px;
-  padding: 0;
-  border-radius: 50%;
+  top: -6px;
+  right: -8px;
+  margin-left: 0;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
   background: var(--pomegranate);
+  color: var(--white);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 14px;
+  border: 1.5px solid var(--white);
+  box-sizing: border-box;
+  pointer-events: none;
+  z-index: 2;
 }
 
 .navLinkActive .navBadgeDot {
-  background: var(--white);
+  background: var(--pomegranate);
+  color: var(--white);
+  border-color: var(--bunker);
 }
 
 /* Unapproved Expert Restricted Nav Item (Disabled Button without blur) */
@@ -785,6 +804,14 @@
     height: clamp(18px, 1.389vw, 26px);
     line-height: clamp(18px, 1.389vw, 26px);
     font-size: var(--seeker-text-xs);
+  }
+
+  .shell .navBadge.navBadgeDot {
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    line-height: 13px;
+    font-size: 10px;
   }
 
   .shell .userCard {

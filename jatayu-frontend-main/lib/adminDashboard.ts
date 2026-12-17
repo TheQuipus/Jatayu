@@ -33,6 +33,7 @@ export const ADMIN_USERS_EXPERTS_HREF = "/admin/users/experts";
 export const ADMIN_USERS_SEEKERS_HREF = "/admin/users/seekers";
 export const ADMIN_SESSIONS_HREF = "/admin/sessions";
 export const ADMIN_FINANCE_HREF = "/admin/finance";
+export const ADMIN_FINANCE_GMV_HREF = "/admin/finance/gmv";
 export const ADMIN_FINANCE_REFUNDS_HREF = "/admin/finance/refunds";
 export const ADMIN_FINANCE_TRANSACTIONS_HREF = "/admin/finance/transactions";
 export const ADMIN_FINANCE_PAYOUTS_HREF = "/admin/finance/payouts";

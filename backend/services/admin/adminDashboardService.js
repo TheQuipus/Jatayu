@@ -3,6 +3,7 @@ import {
   Booking,
   BookingDispute,
   BookingExtension,
+  BookingFinancialSnapshot,
   BookingPayment,
   Expert,
   ExpertPayout,
@@ -123,6 +124,7 @@ async function computeOverviewUncached(rangeKey) {
     recentDisputes,
     recentPayouts,
     recentTickets,
+    recognisedSnapshots,
   ] = await Promise.all([
     safeQuery(
       () =>
@@ -326,6 +328,20 @@ async function computeOverviewUncached(rangeKey) {
       degradedSections,
       'recentTickets',
     ),
+    safeQuery(
+      () =>
+        BookingFinancialSnapshot.findAll({
+          where: {
+            gmvStatus: { [Op.ne]: 'not_recognised' },
+            gmvRecognisedAt: { [Op.gte]: gmvWindowStart },
+          },
+          attributes: ['bookingId', 'grossGmvPaise', 'gmvRecognisedAt'],
+          raw: true,
+        }),
+      [],
+      degradedSections,
+      'gmvSnapshots',
+    ),
   ]);
 
   // 1. GMV calculations & daily trend
@@ -337,8 +353,15 @@ async function computeOverviewUncached(rangeKey) {
 
   let currentMonthPaise = 0;
   let previousMonthPaise = 0;
+  const snapshotByBookingId = new Map((recognisedSnapshots || []).map((s) => [s.bookingId, s]));
   const gmvEntries = [
-    ...paidBookings.map((b) => ({ amount: Number(b.totalAmount || 0), at: b.createdAt })),
+    ...paidBookings.map((b) => {
+      const snap = snapshotByBookingId.get(b.id);
+      return {
+        amount: snap ? Number(snap.grossGmvPaise || 0) : Number(b.totalAmount || 0),
+        at: snap?.gmvRecognisedAt || b.createdAt,
+      };
+    }),
     ...paidExtensions.map((e) => ({ amount: Number(e.totalAmount || 0), at: e.paidAt })),
   ];
 

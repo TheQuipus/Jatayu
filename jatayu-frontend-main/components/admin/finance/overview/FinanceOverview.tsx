@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
   CheckCircle2,
@@ -11,11 +11,9 @@ import {
   Hourglass,
   IndianRupee,
   Lock,
-  PauseCircle,
   Percent,
   RefreshCw,
   Send,
-  ShieldAlert,
 } from "lucide-react";
 import DateRangeCalendar, {
   formatDateRangeLabel,
@@ -27,28 +25,22 @@ import {
   ADMIN_FINANCE_REFUNDS_HREF,
   ADMIN_FINANCE_TRANSACTIONS_HREF,
 } from "@/lib/adminDashboard";
+import { ApiError } from "@/lib/api";
 import {
-  OVERVIEW_EXPERT_PAYOUTS,
-  PAYMENT_TRANSACTIONS,
-  REFUND_CASES,
-  SETTLEMENT_SUMMARY_CARDS,
-} from "../data/mockFinanceData";
-import type { PayoutBatchRecord, PayoutBatchStatus } from "../types/finance";
+  downloadGmvExport,
+  fetchFinanceOverview,
+} from "@/lib/adminGmvApi";
 import {
-  exportFinanceCsv,
   formatCompactInrFromPaise,
   formatExactInrFromPaise,
 } from "../utils/formatters";
-import {
-  computeOverviewSnapshotForRange,
-  DEFAULT_OVERVIEW_RANGE,
-  isIsoWithinRange,
-} from "../utils/overviewRange";
+import { isIsoWithinRange } from "../utils/overviewRange";
 import {
   CommissionCategoryChart,
   GmvCommissionTrendChart,
 } from "../shared/FinanceCharts";
 import CategoryBreakdownModal from "./CategoryBreakdownModal";
+import FinanceAlertBanner from "../shared/FinanceAlertBanner";
 import FinanceFilterBar from "../shared/FinanceFilterBar";
 import FinanceMetricGrid, { type FinanceMetricItem } from "../shared/FinanceMetricGrid";
 import { FinanceConfirmationModal, FinanceModal } from "../shared/FinanceModal";
@@ -60,6 +52,9 @@ import styles from "../shared/FinanceShared.module.css";
 
 type ActivityTabId = "payout_batches" | "transactions" | "refunds" | "settlement";
 
+type LiveOverviewData = Awaited<ReturnType<typeof fetchFinanceOverview>>["overview"];
+type LivePayoutRow = LiveOverviewData["payouts"][number];
+
 const STATUS_OPTIONS = [
   { value: "all", label: "All Status" },
   { value: "pending", label: "Pending" },
@@ -69,43 +64,52 @@ const STATUS_OPTIONS = [
   { value: "failed", label: "Failed" },
 ] as const;
 
-const CATEGORY_OPTIONS = [
-  { value: "all", label: "All Categories" },
-  { value: "Legal", label: "Legal" },
-  { value: "Tech", label: "Tech" },
-  { value: "Wellness", label: "Wellness" },
-  { value: "Finance", label: "Finance" },
-  { value: "Career", label: "Career" },
-  { value: "Business", label: "Business" },
-] as const;
-
 const METHOD_OPTIONS = [
   { value: "all", label: "All Methods" },
-  { value: "UPI", label: "UPI" },
   { value: "Bank Transfer", label: "Bank Transfer" },
+  { value: "Razorpay Payout", label: "Razorpay Payout" },
 ] as const;
 
 const PAGE_SIZE = 5;
 
-function getPayoutStatusMeta(status: PayoutBatchStatus): { label: string; tone: FinanceBadgeTone } {
+function getCurrentDefaultRange(): DateRangeValue {
+  const end = new Date();
+  const start = new Date(end.getTime() - 29 * 86_400_000);
+  const toKey = (d: Date) => {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  };
+  return { start: toKey(start), end: toKey(end) };
+}
+
+function formatDeltaBadge(pct: number | null | undefined): string | undefined {
+  if (pct === null || pct === undefined || !Number.isFinite(pct)) return undefined;
+  return `${pct >= 0 ? "+" : ""}${pct}%`;
+}
+
+function getPayoutStatusMeta(status: string): { label: string; tone: FinanceBadgeTone } {
   switch (status) {
     case "processed":
+    case "paid":
       return { label: "Completed", tone: "success" };
     case "pending":
+    case "queued":
       return { label: "Pending", tone: "warning" };
     case "on_hold":
       return { label: "Flagged", tone: "danger" };
     case "processing":
       return { label: "Processing", tone: "info" };
-    case "failed":
-    case "partial_fail":
+    default:
       return { label: "Failed", tone: "danger" };
   }
 }
 
 export default function FinanceOverview() {
-  const [overviewRange, setOverviewRange] = useState<DateRangeValue>(DEFAULT_OVERVIEW_RANGE);
-  const [tableRange, setTableRange] = useState<DateRangeValue>(DEFAULT_OVERVIEW_RANGE);
+  const defaultRange = useMemo(() => getCurrentDefaultRange(), []);
+  const [overviewRange, setOverviewRange] = useState<DateRangeValue>(defaultRange);
+  const [tableRange, setTableRange] = useState<DateRangeValue>(defaultRange);
   const [activeTab, setActiveTab] = useState<ActivityTabId>("payout_batches");
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -113,7 +117,12 @@ export default function FinanceOverview() {
   const [methodFilter, setMethodFilter] = useState("all");
   const [page, setPage] = useState(1);
 
-  const [selectedPayout, setSelectedPayout] = useState<PayoutBatchRecord | null>(null);
+  const [overview, setOverview] = useState<LiveOverviewData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [exporting, setExporting] = useState(false);
+
+  const [selectedPayout, setSelectedPayout] = useState<LivePayoutRow | null>(null);
   const [categoryModalOpen, setCategoryModalOpen] = useState(false);
   const [confirmAction, setConfirmAction] = useState<{
     title: string;
@@ -121,113 +130,169 @@ export default function FinanceOverview() {
     confirmLabel: string;
     tone: "primary" | "danger" | "dark";
   } | null>(null);
-  const [previewNotice, setPreviewNotice] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
-  const overviewSnapshot = useMemo(
-    () => computeOverviewSnapshotForRange(overviewRange),
-    [overviewRange],
-  );
+  const loadOverview = useCallback(async () => {
+    await Promise.resolve();
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetchFinanceOverview({
+        startDate: overviewRange.start,
+        endDate: overviewRange.end,
+      });
+      setOverview(res.overview);
+    } catch (err) {
+      setOverview(null);
+      setError(
+        err instanceof ApiError || err instanceof Error
+          ? err.message
+          : "Unable to load live finance overview.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, [overviewRange.start, overviewRange.end]);
+
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      void loadOverview();
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, [loadOverview]);
+
   const overviewRangeLabel = useMemo(
     () => formatDateRangeLabel(overviewRange),
     [overviewRange],
   );
 
+  const kpis = overview?.kpis;
+
   const metrics: FinanceMetricItem[] = [
     {
       id: "gmv",
       label: "Total GMV",
-      value: formatCompactInrFromPaise(overviewSnapshot.totalGmvPaise),
+      value: kpis ? formatCompactInrFromPaise(kpis.totalGmvPaise) : "—",
       subtext: overviewRangeLabel,
       icon: IndianRupee,
-      badgeText: "+18.4%",
-      badgeTone: "success",
+      badgeText: formatDeltaBadge(kpis?.gmvGrowthPct),
+      badgeTone: (kpis?.gmvGrowthPct ?? 0) >= 0 ? "success" : "danger",
     },
     {
       id: "commission",
       label: "Commission",
-      value: formatCompactInrFromPaise(overviewSnapshot.commissionPaise),
-      subtext: "15% avg rate",
+      value: kpis ? formatCompactInrFromPaise(kpis.commissionPaise) : "—",
+      subtext:
+        kpis?.avgCommissionRatePct !== null && kpis?.avgCommissionRatePct !== undefined
+          ? `${kpis.avgCommissionRatePct}% avg rate`
+          : "Rate unavailable",
       icon: Percent,
-      badgeText: "+12.1%",
+      badgeText: formatDeltaBadge(kpis?.commissionGrowthPct),
       badgeTone: "purple",
     },
     {
       id: "settled",
       label: "Settled",
-      value: formatCompactInrFromPaise(overviewSnapshot.settledPaise),
-      subtext: "Expert payouts",
+      value: kpis ? formatCompactInrFromPaise(kpis.settledPaise) : "—",
+      subtext: "Completed expert payouts",
       icon: CheckCircle2,
-      badgeText: "+8.3%",
+      badgeText: formatDeltaBadge(kpis?.settledGrowthPct),
       badgeTone: "success",
     },
     {
       id: "pending",
       label: "Pending",
-      value: formatCompactInrFromPaise(overviewSnapshot.pendingPaise),
-      subtext: "Pending amount",
+      value: kpis ? formatCompactInrFromPaise(kpis.pendingPaise) : "—",
+      subtext: "Unpaid customer balance",
       icon: Clock,
-      badgeText: "Amount",
+      badgeText: "Receivable",
       badgeTone: "warning",
     },
     {
       id: "pending_payouts",
-      label: `Pending Payouts (${overviewSnapshot.pendingPayoutCount})`,
-      value: formatCompactInrFromPaise(overviewSnapshot.pendingPayoutAmountPaise),
-      subtext: "Awaiting approval",
+      label: `Pending Payouts (${kpis?.pendingPayoutCount ?? 0})`,
+      value: kpis ? formatCompactInrFromPaise(kpis.pendingPayoutAmountPaise) : "—",
+      subtext: "Awaiting expert settlement",
       icon: Hourglass,
-      badgeText: "Batches",
+      badgeText: "Records",
       badgeTone: "warning",
     },
     {
       id: "refunds",
       label: "Refunds",
-      value: formatCompactInrFromPaise(overviewSnapshot.refundsPaise),
-      subtext: "1.1% refund rate",
+      value: kpis ? formatCompactInrFromPaise(kpis.refundsPaise) : "—",
+      subtext:
+        kpis?.refundRatePct !== null && kpis?.refundRatePct !== undefined
+          ? `${kpis.refundRatePct}% refund rate`
+          : "0% refund rate",
       icon: RefreshCw,
-      badgeText: `${overviewSnapshot.openRefundCount} Open`,
+      badgeText: `${kpis?.openRefundCount ?? 0} Open`,
       badgeTone: "danger",
     },
     {
       id: "escrow",
       label: "In Escrow",
-      value: formatCompactInrFromPaise(overviewSnapshot.inEscrowPaise),
-      subtext: "Current dispute reserve",
+      value: kpis
+        ? kpis.escrowAvailable
+          ? formatCompactInrFromPaise(kpis.inEscrowPaise)
+          : "Unavailable"
+        : "—",
+      subtext: `${kpis?.inEscrowCount ?? 0} held / dispute reserve`,
       icon: Lock,
       badgeText: "Held",
       badgeTone: "info",
     },
   ];
 
+  const categoryOptions = useMemo(() => {
+    const names = new Set<string>();
+    for (const p of overview?.payouts ?? []) {
+      if (p.expertCategory) names.add(p.expertCategory);
+    }
+    return [
+      { value: "all", label: "All Categories" },
+      ...[...names].sort().map((name) => ({ value: name, label: name })),
+    ];
+  }, [overview?.payouts]);
+
   const filteredPayouts = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return OVERVIEW_EXPERT_PAYOUTS.filter((row) => {
-      if (!isIsoWithinRange(row.scheduledDateIso, tableRange)) return false;
+    return (overview?.payouts ?? []).filter((row) => {
+      if (row.scheduledDateIso && !isIsoWithinRange(row.scheduledDateIso, tableRange)) return false;
       if (statusFilter !== "all" && row.status !== statusFilter) return false;
       if (categoryFilter !== "all" && row.expertCategory !== categoryFilter) return false;
       if (methodFilter !== "all" && row.method !== methodFilter) return false;
       if (q) {
-        const hay = `${row.id} ${row.expertName ?? ""} ${row.expertCategory ?? ""} ${row.methodDetail ?? ""}`.toLowerCase();
+        const hay = `${row.id} ${row.bookingId} ${row.expertName} ${row.expertCategory} ${row.methodDetail}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [search, statusFilter, categoryFilter, methodFilter, tableRange]);
+  }, [overview?.payouts, search, statusFilter, categoryFilter, methodFilter, tableRange]);
 
   const filteredTransactions = useMemo(
-    () => PAYMENT_TRANSACTIONS.filter((txn) => isIsoWithinRange(txn.dateKey, tableRange)),
-    [tableRange],
+    () =>
+      (overview?.transactions ?? []).filter(
+        (txn) => !txn.dateKey || isIsoWithinRange(txn.dateKey, tableRange),
+      ),
+    [overview?.transactions, tableRange],
   );
 
   const filteredRefunds = useMemo(
-    () => REFUND_CASES.filter((rc) => isIsoWithinRange(rc.requestedDateIso, tableRange)),
-    [tableRange],
+    () =>
+      (overview?.refunds ?? []).filter(
+        (rc) => !rc.requestedDateIso || isIsoWithinRange(rc.requestedDateIso, tableRange),
+      ),
+    [overview?.refunds, tableRange],
   );
+
+  const settlementCards = overview?.settlementCards ?? [];
 
   const tabs: FinanceTabItem<ActivityTabId>[] = [
     { id: "payout_batches", label: "Payout Batches", count: filteredPayouts.length },
     { id: "transactions", label: "Transactions", count: filteredTransactions.length },
     { id: "refunds", label: "Refunds", count: filteredRefunds.length },
-    { id: "settlement", label: "Settlement Status", count: SETTLEMENT_SUMMARY_CARDS.length },
+    { id: "settlement", label: "Settlement Status", count: settlementCards.length },
   ];
 
   const totalPages = Math.max(1, Math.ceil(filteredPayouts.length / PAGE_SIZE));
@@ -235,8 +300,11 @@ export default function FinanceOverview() {
   const paginatedPayouts = filteredPayouts.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   const openRefundCases = useMemo(
-    () => REFUND_CASES.filter((c) => c.status === "pending" || c.status === "escalated"),
-    [],
+    () =>
+      (overview?.refunds ?? []).filter((c) =>
+        ["requested", "approved", "processing"].includes(c.status),
+      ),
+    [overview?.refunds],
   );
 
   const hasActiveFilters =
@@ -244,36 +312,40 @@ export default function FinanceOverview() {
     statusFilter !== "all" ||
     categoryFilter !== "all" ||
     methodFilter !== "all" ||
-    tableRange.start !== DEFAULT_OVERVIEW_RANGE.start ||
-    tableRange.end !== DEFAULT_OVERVIEW_RANGE.end;
+    tableRange.start !== defaultRange.start ||
+    tableRange.end !== defaultRange.end;
 
   const resetFilters = () => {
     setSearch("");
     setStatusFilter("all");
     setCategoryFilter("all");
     setMethodFilter("all");
-    setTableRange(DEFAULT_OVERVIEW_RANGE);
+    setTableRange(defaultRange);
     setPage(1);
   };
 
-  const handleExportReport = () => {
-    exportFinanceCsv(
-      `jatayu-finance-overview-${overviewRange.start}-to-${overviewRange.end}.csv`,
-      ["Reporting Period", "Batch ID", "Expert", "Category", "Method", "Net Amount (INR)", "Commission (INR)", "Schedule", "Status"],
-      filteredPayouts.map((row) => [
-        overviewRangeLabel,
-        row.id,
-        row.expertName ?? row.title,
-        row.expertCategory ?? "Mixed",
-        row.method,
-        formatExactInrFromPaise(row.totalAmountPaise),
-        formatExactInrFromPaise(row.commissionPaise),
-        row.scheduledDate,
-        getPayoutStatusMeta(row.status).label,
-      ]),
-    );
-    setPreviewNotice(`Downloaded finance overview CSV report (${overviewRangeLabel}).`);
+  const handleExportReport = async () => {
+    setExporting(true);
+    try {
+      await downloadGmvExport(
+        { startDate: overviewRange.start, endDate: overviewRange.end },
+        "csv",
+      );
+      setNotice(`Downloaded GMV financial report (${overviewRangeLabel}).`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to download financial report.");
+    } finally {
+      setExporting(false);
+    }
   };
+
+  const liveBadge = loading ? (
+    <FinanceStatusBadge label="LOADING" tone="warning" showDot />
+  ) : error || !overview ? (
+    <FinanceStatusBadge label="UNAVAILABLE" tone="danger" />
+  ) : (
+    <FinanceStatusBadge label="LIVE DATA" tone="success" showDot />
+  );
 
   return (
     <div className={styles.page}>
@@ -283,69 +355,82 @@ export default function FinanceOverview() {
             title="Finance &"
             titleAccent="Payouts"
             accentPosition="end"
-            badges={<FinanceStatusBadge label="LIVE DATA" tone="success" showDot />}
+            badges={liveBadge}
             actions={
               <>
                 <DateRangeCalendar
                   value={overviewRange}
-                  defaultValue={DEFAULT_OVERVIEW_RANGE}
-                  onChange={setOverviewRange}
+                  defaultValue={defaultRange}
+                  onChange={(next) => {
+                    setOverviewRange(next);
+                    setTableRange(next);
+                    setPage(1);
+                  }}
                   align="right"
                   ariaLabel="Select financial reporting period"
                 />
                 <button
                   type="button"
                   className={`${styles.btnSecondary} type-button`}
-                  onClick={handleExportReport}
+                  onClick={() => void handleExportReport()}
+                  disabled={exporting || loading}
                   aria-label="Download financial report"
                   title="Download Report"
                 >
                   <Download size={15} aria-hidden="true" />
-                  <span>Download Report</span>
+                  <span>{exporting ? "Downloading..." : "Download Report"}</span>
                 </button>
-                <button
-                  type="button"
+                <Link
+                  href={ADMIN_FINANCE_PAYOUTS_HREF}
                   className={`${styles.btnDark} type-button`}
-                  onClick={() =>
-                    setConfirmAction({
-                      title: "Approve Pending Payout Batch",
-                      message:
-                        "Reviewing 3 pending payout batches. Confirm to proceed with batch approval.",
-                      confirmLabel: "Approve Batch",
-                      tone: "dark",
-                    })
-                  }
                 >
                   <Send size={15} aria-hidden="true" />
-                  <span>Approve Batch</span>
-                </button>
+                  <span>Manage Payouts</span>
+                </Link>
               </>
             }
           />
 
-          {previewNotice && (
+          {error && (
+            <FinanceAlertBanner
+              variant="danger"
+              title="Unable to load financial data"
+              description={error}
+              action={
+                <button
+                  type="button"
+                  className={`${styles.btnSecondary} type-button`}
+                  onClick={() => void loadOverview()}
+                >
+                  Retry
+                </button>
+              }
+            />
+          )}
+
+          {notice && (
             <div className={styles.mockNoticeBar} role="status">
               <Typography as="span" variant="bodySm">
-                {previewNotice}
+                {notice}
               </Typography>
             </div>
           )}
 
           <FinanceMetricGrid items={metrics} columns={7} />
 
-          <div className={styles.chartsRow}>
+          <section className={styles.chartsRow} aria-label="Financial analytics charts">
             <GmvCommissionTrendChart
-              data={overviewSnapshot.trendPoints}
-              subtitle={overviewSnapshot.trendSubtitle}
+              data={overview?.trendSeries ?? []}
+              subtitle={`Daily breakdown · ${overviewRangeLabel}`}
             />
             <CommissionCategoryChart
-              categories={overviewSnapshot.categories}
+              categories={overview?.categories ?? []}
               onViewAllCategories={() => setCategoryModalOpen(true)}
             />
-          </div>
+          </section>
 
-          <section className={styles.panel} aria-label="Finance Activity">
-            <div className={styles.panelHeader}>
+          <section aria-label="Financial activity workspace" className={styles.pageInner}>
+            <div className={styles.headerRow}>
               <FinanceTabs
                 tabs={tabs}
                 activeTab={activeTab}
@@ -365,8 +450,8 @@ export default function FinanceOverview() {
                     setSearch(v);
                     setPage(1);
                   }}
-                  searchPlaceholder="Search expert, batch ID, UPI..."
-                  searchAriaLabel="Search payout batches"
+                  searchPlaceholder="Search expert, booking ID, reference..."
+                  searchAriaLabel="Search payout records"
                   dropdowns={[
                     {
                       id: "overview-status",
@@ -383,7 +468,7 @@ export default function FinanceOverview() {
                       id: "overview-category",
                       ariaLabel: "Filter by category",
                       placeholder: "All Categories",
-                      options: CATEGORY_OPTIONS,
+                      options: categoryOptions,
                       value: categoryFilter,
                       onChange: (v) => {
                         setCategoryFilter(v);
@@ -405,7 +490,7 @@ export default function FinanceOverview() {
                   trailingControl={
                     <DateRangeCalendar
                       value={tableRange}
-                      defaultValue={DEFAULT_OVERVIEW_RANGE}
+                      defaultValue={defaultRange}
                       onChange={(next) => {
                         setTableRange(next);
                         setPage(1);
@@ -424,7 +509,7 @@ export default function FinanceOverview() {
                     <table className={styles.table}>
                       <thead>
                         <tr>
-                          <th className="type-label">Batch / Expert</th>
+                          <th className="type-label">Expert / Booking</th>
                           <th className="type-label">Payout Method</th>
                           <th className="type-label">Amount</th>
                           <th className="type-label">Commission</th>
@@ -441,20 +526,22 @@ export default function FinanceOverview() {
                                 <Typography as="p" variant="body">
                                   No payout records match the selected filters.
                                 </Typography>
-                                <button
-                                  type="button"
-                                  className={`${styles.btnSecondary} type-button`}
-                                  onClick={resetFilters}
-                                >
-                                  Reset Filters
-                                </button>
+                                {hasActiveFilters && (
+                                  <button
+                                    type="button"
+                                    className={`${styles.btnSecondary} type-button`}
+                                    onClick={resetFilters}
+                                  >
+                                    Reset Filters
+                                  </button>
+                                )}
                               </div>
                             </td>
                           </tr>
                         ) : (
                           paginatedPayouts.map((row) => {
                             const statusMeta = getPayoutStatusMeta(row.status);
-                            const initials = (row.expertName ?? row.title)
+                            const initials = row.expertName
                               .split(" ")
                               .map((part) => part[0])
                               .slice(0, 2)
@@ -465,51 +552,39 @@ export default function FinanceOverview() {
                                 <td>
                                   <div className={styles.personCell}>
                                     <span className={`${styles.avatarCircle} type-caption`} aria-hidden="true">
-                                      {initials}
+                                      {initials || "EX"}
                                     </span>
                                     <div className={styles.cellStack}>
                                       <div className={styles.cellInline}>
                                         <Typography as="span" variant="button">
-                                          {row.expertName ?? row.title}
+                                          {row.expertName}
                                         </Typography>
-                                        {row.kycVerified ? (
-                                          <FinanceStatusBadge label="KYC" tone="success" />
-                                        ) : (
-                                          <FinanceStatusBadge label="Risk" tone="danger" />
-                                        )}
+                                        <FinanceStatusBadge
+                                          label={row.kycVerified ? "KYC" : "Pending KYC"}
+                                          tone={row.kycVerified ? "success" : "warning"}
+                                        />
                                       </div>
                                       <Typography as="span" variant="bodySm" className={styles.mutedText}>
-                                        {row.expertCategory} · {row.createdLabel}
+                                        {row.expertCategory}
                                       </Typography>
                                       <Typography as="span" variant="mono" className={styles.mutedText}>
-                                        {row.id}
+                                        {row.bookingId.slice(0, 8)}…
                                       </Typography>
                                     </div>
                                   </div>
                                 </td>
                                 <td>
                                   <div className={styles.cellStack}>
-                                    <Typography as="span" variant="body">
-                                      {row.method}
-                                    </Typography>
+                                    <Typography as="span" variant="body">{row.method}</Typography>
                                     <Typography as="span" variant="mono" className={styles.mutedText}>
                                       {row.methodDetail}
                                     </Typography>
                                   </div>
                                 </td>
                                 <td>
-                                  <div className={styles.cellStack}>
-                                    <Typography as="span" variant="numeric">
-                                      {formatExactInrFromPaise(row.totalAmountPaise)}
-                                    </Typography>
-                                    <Typography
-                                      as="span"
-                                      variant="caption"
-                                      className={row.status === "on_hold" || row.status === "failed" ? styles.dangerText : styles.mutedText}
-                                    >
-                                      {row.amountSubLabel}
-                                    </Typography>
-                                  </div>
+                                  <Typography as="span" variant="numeric">
+                                    {formatExactInrFromPaise(row.totalAmountPaise)}
+                                  </Typography>
                                 </td>
                                 <td>
                                   <div className={styles.cellStack}>
@@ -517,85 +592,18 @@ export default function FinanceOverview() {
                                       {formatExactInrFromPaise(row.commissionPaise)}
                                     </Typography>
                                     <Typography as="span" variant="caption" className={styles.mutedText}>
-                                      15% platform fee
+                                      {row.commissionRate}% platform fee
                                     </Typography>
                                   </div>
                                 </td>
                                 <td>
-                                  <div className={styles.cellStack}>
-                                    <Typography as="span" variant="body">
-                                      {row.scheduledDate}
-                                    </Typography>
-                                    <Typography as="span" variant="caption" className={styles.mutedText}>
-                                      {row.scheduleLabel}
-                                    </Typography>
-                                  </div>
+                                  <Typography as="span" variant="body">{row.scheduledDate}</Typography>
                                 </td>
                                 <td>
                                   <FinanceStatusBadge label={statusMeta.label} tone={statusMeta.tone} showDot />
                                 </td>
                                 <td>
                                   <div className={styles.actionsCell}>
-                                    {row.status === "pending" && (
-                                      <>
-                                        <button
-                                          type="button"
-                                          className={`${styles.btnSuccess} ${styles.btnCompact} type-button`}
-                                          onClick={() =>
-                                            setConfirmAction({
-                                              title: `Approve ${row.id}`,
-                                              message: `Confirm payout approval for ${row.expertName ?? row.title} (${formatExactInrFromPaise(row.totalAmountPaise)}).`,
-                                              confirmLabel: "Confirm Approval",
-                                              tone: "primary",
-                                            })
-                                          }
-                                        >
-                                          Approve
-                                        </button>
-                                        <button
-                                          type="button"
-                                          className={`${styles.btnSecondary} ${styles.btnCompact} type-button`}
-                                          onClick={() =>
-                                            setConfirmAction({
-                                              title: `Place ${row.id} on Hold`,
-                                              message: `Confirm placing ${row.id} on compliance hold in this preview.`,
-                                              confirmLabel: "Hold Batch",
-                                              tone: "danger",
-                                            })
-                                          }
-                                        >
-                                          <PauseCircle size={13} aria-hidden="true" />
-                                          <span>Hold</span>
-                                        </button>
-                                      </>
-                                    )}
-                                    {row.status === "on_hold" && (
-                                      <button
-                                        type="button"
-                                        className={`${styles.btnSecondary} ${styles.btnCompact} type-button`}
-                                        onClick={() => setSelectedPayout(row)}
-                                      >
-                                        <ShieldAlert size={13} aria-hidden="true" />
-                                        <span>Review</span>
-                                      </button>
-                                    )}
-                                    {row.status === "failed" && (
-                                      <button
-                                        type="button"
-                                        className={`${styles.btnDanger} ${styles.btnCompact} type-button`}
-                                        onClick={() =>
-                                          setConfirmAction({
-                                            title: `Retry ${row.id}`,
-                                            message: `Queue retry preview for ${row.expertName ?? row.title}. No live gateway call is made.`,
-                                            confirmLabel: "Queue Retry",
-                                            tone: "danger",
-                                          })
-                                        }
-                                      >
-                                        <RefreshCw size={13} aria-hidden="true" />
-                                        <span>Retry</span>
-                                      </button>
-                                    )}
                                     <button
                                       type="button"
                                       className={styles.btnIconOnly}
@@ -618,7 +626,7 @@ export default function FinanceOverview() {
                     totalPages={totalPages}
                     totalItems={filteredPayouts.length}
                     shownCount={paginatedPayouts.length}
-                    itemLabel="payout batches"
+                    itemLabel="payout records"
                     onPageChange={setPage}
                   />
                 </div>
@@ -627,12 +635,16 @@ export default function FinanceOverview() {
 
             {activeTab === "transactions" && (
               <div className={styles.pageInner}>
-                <div className={styles.headerRow}>
+                <div className={styles.headerRow} style={{ alignItems: "center" }}>
                   <Typography as="p" variant="bodySm" className={styles.mutedText}>
                     Showing recent gateway transactions. Open Payment Transactions for full reconciliation controls.
                   </Typography>
-                  <Link href={ADMIN_FINANCE_TRANSACTIONS_HREF} className="type-action-link">
-                    Open Payment Transactions <ArrowRight size={14} aria-hidden="true" />
+                  <Link
+                    href={ADMIN_FINANCE_TRANSACTIONS_HREF}
+                    className={`type-action-link ${styles.viewAllActionBtn}`}
+                  >
+                    <span>Open Payment Transactions</span>
+                    <ArrowRight size={14} aria-hidden="true" />
                   </Link>
                 </div>
                 <div className={styles.tablePanel}>
@@ -661,38 +673,39 @@ export default function FinanceOverview() {
                           </tr>
                         ) : (
                           filteredTransactions.map((txn) => (
-                          <tr key={txn.id}>
-                            <td>
-                              <div className={styles.cellStack}>
-                                <Typography as="span" variant="mono">{txn.id}</Typography>
-                                <Typography as="span" variant="bodySm">{txn.bookingTitle}</Typography>
-                              </div>
-                            </td>
-                            <td>
-                              <Typography as="span" variant="body">{txn.userName}</Typography>
-                            </td>
-                            <td>
-                              <Typography as="span" variant="numeric">
-                                {formatExactInrFromPaise(txn.amountPaise)}
-                              </Typography>
-                            </td>
-                            <td>
-                              <Typography as="span" variant="body">{txn.gateway}</Typography>
-                            </td>
-                            <td>
-                              <FinanceStatusBadge
-                                label={txn.settlementStatus.replace("_", " ")}
-                                tone={txn.settlementStatus === "settled" ? "success" : txn.settlementStatus === "in_escrow" ? "warning" : "neutral"}
-                              />
-                            </td>
-                            <td>
-                              <FinanceStatusBadge
-                                label={txn.status.toUpperCase()}
-                                tone={txn.status === "success" ? "success" : txn.status === "failed" ? "danger" : txn.status === "pending" ? "warning" : "info"}
-                              />
-                            </td>
-                          </tr>
-                        )))}
+                            <tr key={txn.id}>
+                              <td>
+                                <div className={styles.cellStack}>
+                                  <Typography as="span" variant="mono">{txn.id}</Typography>
+                                  <Typography as="span" variant="bodySm">{txn.bookingTitle}</Typography>
+                                </div>
+                              </td>
+                              <td>
+                                <Typography as="span" variant="body">{txn.userName}</Typography>
+                              </td>
+                              <td>
+                                <Typography as="span" variant="numeric">
+                                  {formatExactInrFromPaise(txn.amountPaise)}
+                                </Typography>
+                              </td>
+                              <td>
+                                <Typography as="span" variant="body">{txn.gateway}</Typography>
+                              </td>
+                              <td>
+                                <FinanceStatusBadge
+                                  label={txn.settlementStatus.replace("_", " ")}
+                                  tone={txn.settlementStatus === "settled" ? "success" : "warning"}
+                                />
+                              </td>
+                              <td>
+                                <FinanceStatusBadge
+                                  label={txn.status.toUpperCase()}
+                                  tone={txn.status === "success" ? "success" : txn.status === "failed" ? "danger" : "warning"}
+                                />
+                              </td>
+                            </tr>
+                          ))
+                        )}
                       </tbody>
                     </table>
                   </div>
@@ -702,12 +715,16 @@ export default function FinanceOverview() {
 
             {activeTab === "refunds" && (
               <div className={styles.pageInner}>
-                <div className={styles.headerRow}>
+                <div className={styles.headerRow} style={{ alignItems: "center" }}>
                   <Typography as="p" variant="bodySm" className={styles.mutedText}>
-                    Showing recent refund requests. Open Refund Management to review SLA deadlines and outcomes.
+                    Showing recent refund records. Open Refund Management to review outcomes.
                   </Typography>
-                  <Link href={ADMIN_FINANCE_REFUNDS_HREF} className="type-action-link">
-                    Open Refund Management <ArrowRight size={14} aria-hidden="true" />
+                  <Link
+                    href={ADMIN_FINANCE_REFUNDS_HREF}
+                    className={`type-action-link ${styles.viewAllActionBtn}`}
+                  >
+                    <span>Open Refund Management</span>
+                    <ArrowRight size={14} aria-hidden="true" />
                   </Link>
                 </div>
                 <div className={styles.tablePanel}>
@@ -715,7 +732,7 @@ export default function FinanceOverview() {
                     <table className={styles.table}>
                       <thead>
                         <tr>
-                          <th className="type-label">Case ID</th>
+                          <th className="type-label">Refund ID</th>
                           <th className="type-label">User / Expert</th>
                           <th className="type-label">Amount</th>
                           <th className="type-label">Reason</th>
@@ -728,39 +745,40 @@ export default function FinanceOverview() {
                             <td colSpan={5}>
                               <div className={styles.emptyState}>
                                 <Typography as="p" variant="body">
-                                  No refund cases recorded in the selected date range.
+                                  No refund records in the selected date range.
                                 </Typography>
                               </div>
                             </td>
                           </tr>
                         ) : (
                           filteredRefunds.map((rc) => (
-                          <tr key={rc.id}>
-                            <td>
-                              <div className={styles.cellStack}>
-                                <Typography as="span" variant="mono">{rc.id}</Typography>
-                                <Typography as="span" variant="bodySm">{rc.bookingTitle}</Typography>
-                              </div>
-                            </td>
-                            <td>
-                              <Typography as="span" variant="body">{rc.userName} → {rc.expertName}</Typography>
-                            </td>
-                            <td>
-                              <Typography as="span" variant="numeric">
-                                {formatExactInrFromPaise(rc.amountPaise)}
-                              </Typography>
-                            </td>
-                            <td>
-                              <Typography as="span" variant="bodySm">{rc.reason}</Typography>
-                            </td>
-                            <td>
-                              <FinanceStatusBadge
-                                label={rc.status.toUpperCase()}
-                                tone={rc.status === "approved" ? "success" : rc.status === "pending" ? "warning" : rc.status === "escalated" ? "info" : "danger"}
-                              />
-                            </td>
-                          </tr>
-                        )))}
+                            <tr key={rc.id}>
+                              <td>
+                                <div className={styles.cellStack}>
+                                  <Typography as="span" variant="mono">{rc.id}</Typography>
+                                  <Typography as="span" variant="bodySm">{rc.bookingTitle}</Typography>
+                                </div>
+                              </td>
+                              <td>
+                                <Typography as="span" variant="body">{rc.userName} → {rc.expertName}</Typography>
+                              </td>
+                              <td>
+                                <Typography as="span" variant="numeric">
+                                  {formatExactInrFromPaise(rc.amountPaise)}
+                                </Typography>
+                              </td>
+                              <td>
+                                <Typography as="span" variant="bodySm">{rc.reason}</Typography>
+                              </td>
+                              <td>
+                                <FinanceStatusBadge
+                                  label={rc.status.toUpperCase()}
+                                  tone={rc.status === "success" ? "success" : rc.status === "failed" ? "danger" : "warning"}
+                                />
+                              </td>
+                            </tr>
+                          ))
+                        )}
                       </tbody>
                     </table>
                   </div>
@@ -770,16 +788,20 @@ export default function FinanceOverview() {
 
             {activeTab === "settlement" && (
               <div className={styles.pageInner}>
-                <div className={styles.headerRow}>
+                <div className={styles.headerRow} style={{ alignItems: "center" }}>
                   <Typography as="p" variant="bodySm" className={styles.mutedText}>
-                    Current cycle settlement distribution across gateway and escrow accounts.
+                    Current settlement distribution across captured collections and expert payouts.
                   </Typography>
-                  <Link href={ADMIN_FINANCE_PAYOUTS_HREF} className="type-action-link">
-                    Open Payout Management <ArrowRight size={14} aria-hidden="true" />
+                  <Link
+                    href={ADMIN_FINANCE_PAYOUTS_HREF}
+                    className={`type-action-link ${styles.viewAllActionBtn}`}
+                  >
+                    <span>Open Payout Management</span>
+                    <ArrowRight size={14} aria-hidden="true" />
                   </Link>
                 </div>
                 <div className={`${styles.metricGrid} ${styles.metricGridCols4}`}>
-                  {SETTLEMENT_SUMMARY_CARDS.map((card) => (
+                  {settlementCards.map((card) => (
                     <div key={card.id} className={styles.detailItem}>
                       <div className={styles.metricCardHeader}>
                         <Typography as="span" variant="label">{card.label}</Typography>
@@ -789,7 +811,7 @@ export default function FinanceOverview() {
                         {formatCompactInrFromPaise(card.amountPaise)}
                       </Typography>
                       <Typography as="span" variant="bodySm" className={styles.mutedText}>
-                        {card.count} transactions
+                        {card.count} records
                       </Typography>
                     </div>
                   ))}
@@ -805,7 +827,7 @@ export default function FinanceOverview() {
                   Open Refund Cases
                 </Typography>
                 <Typography as="p" variant="bodySm" className={styles.panelSubtitle}>
-                  {openRefundCases.length} active cases requiring review or escalation
+                  {openRefundCases.length} active refund(s) requiring review or processing
                 </Typography>
               </div>
               <Link href={ADMIN_FINANCE_REFUNDS_HREF} className={`${styles.btnDark} type-button`}>
@@ -819,69 +841,68 @@ export default function FinanceOverview() {
                 <table className={styles.table}>
                   <thead>
                     <tr>
-                      <th className="type-label">Case</th>
-                      <th className="type-label">Priority</th>
+                      <th className="type-label">Refund ID</th>
                       <th className="type-label">User / Expert</th>
                       <th className="type-label">Amount</th>
-                      <th className="type-label">Time Pending</th>
+                      <th className="type-label">Reason</th>
                       <th className="type-label">Status</th>
                       <th className="type-label">Action</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {openRefundCases.map((rc) => (
-                      <tr key={rc.id}>
-                        <td>
-                          <div className={styles.cellStack}>
-                            <Typography as="span" variant="mono">{rc.id}</Typography>
-                            <Typography as="span" variant="bodySm">{rc.bookingTitle}</Typography>
-                          </div>
-                        </td>
-                        <td>
-                          <FinanceStatusBadge
-                            label={rc.priority.toUpperCase()}
-                            tone={rc.priority === "critical" ? "danger" : rc.priority === "high" ? "warning" : "neutral"}
-                          />
-                        </td>
-                        <td>
-                          <div className={styles.cellStack}>
-                            <Typography as="span" variant="body">{rc.userName}</Typography>
-                            <Typography as="span" variant="bodySm" className={styles.mutedText}>
-                              Expert: {rc.expertName}
+                    {openRefundCases.length === 0 ? (
+                      <tr>
+                        <td colSpan={6}>
+                          <div className={styles.emptyState}>
+                            <Typography as="p" variant="body">
+                              No open refund cases at this time.
                             </Typography>
                           </div>
                         </td>
-                        <td>
-                          <Typography as="span" variant="numeric">
-                            {formatExactInrFromPaise(rc.amountPaise)}
-                          </Typography>
-                        </td>
-                        <td>
-                          <Typography
-                            as="span"
-                            variant="bodySm"
-                            className={rc.slaBreached ? styles.dangerText : styles.mutedText}
-                          >
-                            {rc.slaText}
-                          </Typography>
-                        </td>
-                        <td>
-                          <FinanceStatusBadge
-                            label={rc.status.toUpperCase()}
-                            tone={rc.status === "escalated" ? "info" : "warning"}
-                            showDot
-                          />
-                        </td>
-                        <td>
-                          <Link
-                            href={ADMIN_FINANCE_REFUNDS_HREF}
-                            className={`${styles.btnSecondary} ${styles.btnCompact} type-button`}
-                          >
-                            Review
-                          </Link>
-                        </td>
                       </tr>
-                    ))}
+                    ) : (
+                      openRefundCases.map((rc) => (
+                        <tr key={rc.id}>
+                          <td>
+                            <div className={styles.cellStack}>
+                              <Typography as="span" variant="mono">{rc.id}</Typography>
+                              <Typography as="span" variant="bodySm">{rc.bookingTitle}</Typography>
+                            </div>
+                          </td>
+                          <td>
+                            <div className={styles.cellStack}>
+                              <Typography as="span" variant="body">{rc.userName}</Typography>
+                              <Typography as="span" variant="bodySm" className={styles.mutedText}>
+                                Expert: {rc.expertName}
+                              </Typography>
+                            </div>
+                          </td>
+                          <td>
+                            <Typography as="span" variant="numeric">
+                              {formatExactInrFromPaise(rc.amountPaise)}
+                            </Typography>
+                          </td>
+                          <td>
+                            <Typography as="span" variant="bodySm">{rc.reason}</Typography>
+                          </td>
+                          <td>
+                            <FinanceStatusBadge
+                              label={rc.status.toUpperCase()}
+                              tone="warning"
+                              showDot
+                            />
+                          </td>
+                          <td>
+                            <Link
+                              href={ADMIN_FINANCE_REFUNDS_HREF}
+                              className={`${styles.btnSecondary} ${styles.btnCompact} type-button`}
+                            >
+                              Review
+                            </Link>
+                          </td>
+                        </tr>
+                      ))
+                    )}
                   </tbody>
                 </table>
               </div>
@@ -891,7 +912,7 @@ export default function FinanceOverview() {
           <FinanceModal
             isOpen={Boolean(selectedPayout)}
             onClose={() => setSelectedPayout(null)}
-            title={selectedPayout ? `Payout Details — ${selectedPayout.id}` : "Payout Details"}
+            title={selectedPayout ? `Payout Details — ${selectedPayout.id.slice(0, 8)}…` : "Payout Details"}
             subtitle="Payout schedule, method, and commission breakdown"
             footer={
               <button
@@ -906,8 +927,8 @@ export default function FinanceOverview() {
             {selectedPayout && (
               <div className={styles.detailGrid}>
                 <div className={styles.detailItem}>
-                  <Typography as="span" variant="label">Expert / Batch</Typography>
-                  <Typography as="span" variant="body">{selectedPayout.expertName ?? selectedPayout.title}</Typography>
+                  <Typography as="span" variant="label">Expert</Typography>
+                  <Typography as="span" variant="body">{selectedPayout.expertName}</Typography>
                 </div>
                 <div className={styles.detailItem}>
                   <Typography as="span" variant="label">Payout Method</Typography>
@@ -939,7 +960,7 @@ export default function FinanceOverview() {
           <CategoryBreakdownModal
             isOpen={categoryModalOpen}
             onClose={() => setCategoryModalOpen(false)}
-            categories={overviewSnapshot.categories}
+            categories={overview?.categories ?? []}
           />
 
           <FinanceConfirmationModal
@@ -947,7 +968,7 @@ export default function FinanceOverview() {
             onClose={() => setConfirmAction(null)}
             onConfirm={() => {
               if (confirmAction) {
-                setPreviewNotice(`Action "${confirmAction.title}" recorded.`);
+                setNotice(`Action "${confirmAction.title}" recorded.`);
               }
             }}
             title={confirmAction?.title ?? ""}

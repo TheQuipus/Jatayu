@@ -27,7 +27,8 @@
     "migrate:expert-payouts": "node scripts/migrateExpertPayouts.js",
     "migrate:discounts": "node scripts/migrateDiscounts.js",
     "migrate:session-types": "node scripts/migrateSessionTypes.js",
-    "migrate:commission-tax": "node scripts/migrateCommissionAndTax.js"
+    "migrate:commission-tax": "node scripts/migrateCommissionAndTax.js",
+    "migrate:gmv": "node scripts/migrateGmvFinancials.js"
   },
   "dependencies": {
     "@getbrevo/brevo": "^6.0.2",
