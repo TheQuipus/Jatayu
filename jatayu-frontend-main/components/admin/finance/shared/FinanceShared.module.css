@@ -940,6 +940,9 @@
   color: var(--pomegranate);
   cursor: pointer;
   text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  margin-left: auto;
 }
 
 .viewAllActionBtn:hover {

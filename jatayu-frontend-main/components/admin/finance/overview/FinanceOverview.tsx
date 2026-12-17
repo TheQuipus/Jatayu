@@ -635,12 +635,16 @@ export default function FinanceOverview() {
 
             {activeTab === "transactions" && (
               <div className={styles.pageInner}>
-                <div className={styles.headerRow}>
+                <div className={styles.headerRow} style={{ alignItems: "center" }}>
                   <Typography as="p" variant="bodySm" className={styles.mutedText}>
                     Showing recent gateway transactions. Open Payment Transactions for full reconciliation controls.
                   </Typography>
-                  <Link href={ADMIN_FINANCE_TRANSACTIONS_HREF} className="type-action-link">
-                    Open Payment Transactions <ArrowRight size={14} aria-hidden="true" />
+                  <Link
+                    href={ADMIN_FINANCE_TRANSACTIONS_HREF}
+                    className={`type-action-link ${styles.viewAllActionBtn}`}
+                  >
+                    <span>Open Payment Transactions</span>
+                    <ArrowRight size={14} aria-hidden="true" />
                   </Link>
                 </div>
                 <div className={styles.tablePanel}>
@@ -711,12 +715,16 @@ export default function FinanceOverview() {
 
             {activeTab === "refunds" && (
               <div className={styles.pageInner}>
-                <div className={styles.headerRow}>
+                <div className={styles.headerRow} style={{ alignItems: "center" }}>
                   <Typography as="p" variant="bodySm" className={styles.mutedText}>
                     Showing recent refund records. Open Refund Management to review outcomes.
                   </Typography>
-                  <Link href={ADMIN_FINANCE_REFUNDS_HREF} className="type-action-link">
-                    Open Refund Management <ArrowRight size={14} aria-hidden="true" />
+                  <Link
+                    href={ADMIN_FINANCE_REFUNDS_HREF}
+                    className={`type-action-link ${styles.viewAllActionBtn}`}
+                  >
+                    <span>Open Refund Management</span>
+                    <ArrowRight size={14} aria-hidden="true" />
                   </Link>
                 </div>
                 <div className={styles.tablePanel}>
@@ -780,12 +788,16 @@ export default function FinanceOverview() {
 
             {activeTab === "settlement" && (
               <div className={styles.pageInner}>
-                <div className={styles.headerRow}>
+                <div className={styles.headerRow} style={{ alignItems: "center" }}>
                   <Typography as="p" variant="bodySm" className={styles.mutedText}>
                     Current settlement distribution across captured collections and expert payouts.
                   </Typography>
-                  <Link href={ADMIN_FINANCE_PAYOUTS_HREF} className="type-action-link">
-                    Open Payout Management <ArrowRight size={14} aria-hidden="true" />
+                  <Link
+                    href={ADMIN_FINANCE_PAYOUTS_HREF}
+                    className={`type-action-link ${styles.viewAllActionBtn}`}
+                  >
+                    <span>Open Payout Management</span>
+                    <ArrowRight size={14} aria-hidden="true" />
                   </Link>
                 </div>
                 <div className={`${styles.metricGrid} ${styles.metricGridCols4}`}>
