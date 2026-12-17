@@ -2,6 +2,7 @@ import {
   exportGmvTransactions,
   getBookingFinancialDetails,
   getGmvBreakdown,
+  getGmvOverview,
   getGmvSummary,
   listGmvTransactions,
 } from '../services/financial/gmvReportingService.js';
@@ -32,6 +33,19 @@ function extractFilters(query = {}) {
     page: query.page || 1,
     limit: query.limit || 20,
   };
+}
+
+export async function getAdminGmvOverview(req, res) {
+  try {
+    const overview = await getGmvOverview({
+      startDate: req.query.startDate || undefined,
+      endDate: req.query.endDate || undefined,
+    });
+    return res.status(200).json({ overview });
+  } catch (error) {
+    console.error('Admin GMV overview error:', error);
+    return res.status(500).json({ message: 'Unable to fetch finance overview.' });
+  }
 }
 
 export async function getAdminGmvSummary(req, res) {

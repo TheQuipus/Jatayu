@@ -90,6 +90,7 @@ import {
   exportAdminGmvTransactions,
   getAdminFinancialAuditLogs,
   getAdminGmvBreakdown,
+  getAdminGmvOverview,
   getAdminGmvSummary,
   getAdminReconciliationExceptions,
   listAdminGmvTransactions,
@@ -203,6 +204,7 @@ router.patch('/taxes/:id/status', protectAdmin, toggleAdminTaxStatus);
 router.delete('/taxes/:id', protectAdmin, deleteAdminTax);
 
 // Admin GMV & Financial Reporting
+router.get('/gmv/overview', protectAdmin, getAdminGmvOverview);
 router.get('/gmv/summary', protectAdmin, getAdminGmvSummary);
 router.get('/gmv/transactions', protectAdmin, listAdminGmvTransactions);
 router.get('/gmv/breakdown', protectAdmin, getAdminGmvBreakdown);

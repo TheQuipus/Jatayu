@@ -495,7 +495,338 @@ export async function getBookingFinancialDetails(bookingId) {
   };
 }
 
+const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const CATEGORY_COLORS = ['#E53B17', '#3B82F6', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#14B8A6'];
+
+function toIstDateKey(dateInput) {
+  const ms = new Date(dateInput).getTime();
+  if (Number.isNaN(ms)) return null;
+  return new Date(ms + IST_OFFSET_MS).toISOString().slice(0, 10);
+}
+
+function parseIsoDayUtcRange(startDay, endDay) {
+  const todayIst = toIstDateKey(Date.now());
+  const defaultEnd = todayIst || new Date().toISOString().slice(0, 10);
+  const endMs = new Date(`${endDay || defaultEnd}T00:00:00Z`).getTime();
+  const safeEndKey = Number.isNaN(endMs) ? defaultEnd : (endDay || defaultEnd);
+  const defaultStart = new Date(new Date(`${safeEndKey}T00:00:00Z`).getTime() - 29 * DAY_MS).toISOString().slice(0, 10);
+  const safeStartKey = startDay && !Number.isNaN(new Date(`${startDay}T00:00:00Z`).getTime())
+    ? startDay
+    : defaultStart;
+
+  const startUtc = new Date(new Date(`${safeStartKey}T00:00:00Z`).getTime() - IST_OFFSET_MS);
+  const endUtc = new Date(new Date(`${safeEndKey}T23:59:59.999Z`).getTime() - IST_OFFSET_MS);
+  const spanDays = Math.max(1, Math.round((endUtc.getTime() - startUtc.getTime()) / DAY_MS));
+  const prevEndUtc = new Date(startUtc.getTime() - 1);
+  const prevStartUtc = new Date(startUtc.getTime() - spanDays * DAY_MS);
+
+  return { safeStartKey, safeEndKey, startUtc, endUtc, prevStartUtc, prevEndUtc, spanDays };
+}
+
+function computeGrowthPct(current, previous) {
+  if (!previous || previous <= 0) return null;
+  return Number((((current - previous) / previous) * 100).toFixed(1));
+}
+
+export async function getGmvOverview({ startDate, endDate } = {}) {
+  const {
+    safeStartKey,
+    safeEndKey,
+    startUtc,
+    endUtc,
+    prevStartUtc,
+    prevEndUtc,
+    spanDays,
+  } = parseIsoDayUtcRange(startDate, endDate);
+
+  const [
+    allSnapshots,
+    allPayouts,
+    allRefunds,
+    allPayments,
+    allBookings,
+    allExperts,
+    allSeekers,
+  ] = await Promise.all([
+    BookingFinancialSnapshot.findAll({ order: [['finalizedAt', 'DESC']] }),
+    ExpertPayout.findAll({ order: [['queuedAt', 'DESC']] }),
+    BookingRefund.findAll({ order: [['createdAt', 'DESC']] }),
+    BookingPayment.findAll({ order: [['createdAt', 'DESC']] }),
+    Booking.findAll({ attributes: ['id', 'seekerId', 'expertId', 'status', 'paymentStatus', 'subject', 'consultationType', 'createdAt'] }),
+    Expert.findAll({ attributes: ['id', 'fullName', 'email', 'category', 'digilockerStatus'] }),
+    Seeker.findAll({ attributes: ['id', 'fullName', 'email'] }),
+  ]);
+
+  const bookingMap = new Map(allBookings.map((b) => [b.id, b]));
+  const expertMap = new Map(allExperts.map((e) => [e.id, e]));
+  const seekerMap = new Map(allSeekers.map((s) => [s.id, s]));
+  const snapshotByBookingId = new Map(allSnapshots.map((s) => [s.bookingId, s]));
+
+  const inRange = (dateVal, from, to) => {
+    if (!dateVal) return false;
+    const t = new Date(dateVal).getTime();
+    return !Number.isNaN(t) && t >= from.getTime() && t <= to.getTime();
+  };
+
+  // Current & previous period recognised snapshots
+  let totalGmvPaise = 0;
+  let prevGmvPaise = 0;
+  let commissionPaise = 0;
+  let prevCommissionPaise = 0;
+  let commissionBasePaise = 0;
+  let totalCollectedInRangePaise = 0;
+  let pendingPaise = 0;
+
+  const categoryAgg = new Map();
+  const dailyMap = new Map();
+  for (let i = 0; i < spanDays; i += 1) {
+    const key = new Date(new Date(`${safeStartKey}T00:00:00Z`).getTime() + i * DAY_MS).toISOString().slice(0, 10);
+    const d = new Date(`${key}T00:00:00Z`);
+    dailyMap.set(key, {
+      key,
+      label: d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: 'UTC' }),
+      tooltipLabel: d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }),
+      gmvPaise: 0,
+      settledPaise: 0,
+      commissionPaise: 0,
+    });
+  }
+
+  for (const snap of allSnapshots) {
+    const booking = bookingMap.get(snap.bookingId);
+    const isRecognised = snap.gmvStatus !== 'not_recognised';
+    const eventDate = snap.gmvRecognisedAt || snap.finalizedAt;
+
+    if (!['cancelled', 'declined', 'payment_failed', 'expired'].includes(booking?.status || '')) {
+      const payable = Number(snap.totalCustomerPayablePaise || 0);
+      const collected = Number(snap.totalCollectedPaise || 0);
+      if (payable > collected) {
+        pendingPaise += (payable - collected);
+      }
+    }
+
+    if (!isRecognised) continue;
+
+    if (inRange(eventDate, startUtc, endUtc)) {
+      const gmv = Number(snap.grossGmvPaise || 0);
+      const comm = Number(snap.platformCommissionPaise || 0);
+      const commBase = Number(snap.commissionBasePaise || 0);
+      totalGmvPaise += gmv;
+      commissionPaise += comm;
+      commissionBasePaise += commBase;
+      totalCollectedInRangePaise += Number(snap.totalCollectedPaise || 0);
+
+      const dayKey = toIstDateKey(eventDate);
+      if (dayKey && dailyMap.has(dayKey)) {
+        const pt = dailyMap.get(dayKey);
+        pt.gmvPaise += gmv;
+        pt.commissionPaise += comm;
+      }
+
+      const expert = expertMap.get(snap.expertId);
+      const catName = snap.categoryName || expert?.category || 'Uncategorized';
+      const existingCat = categoryAgg.get(catName) || { category: catName, commissionPaise: 0, gmvPaise: 0, bookings: 0 };
+      existingCat.commissionPaise += comm;
+      existingCat.gmvPaise += gmv;
+      existingCat.bookings += 1;
+      categoryAgg.set(catName, existingCat);
+    } else if (inRange(eventDate, prevStartUtc, prevEndUtc)) {
+      prevGmvPaise += Number(snap.grossGmvPaise || 0);
+      prevCommissionPaise += Number(snap.platformCommissionPaise || 0);
+    }
+  }
+
+  let settledPaise = 0;
+  let prevSettledPaise = 0;
+  let pendingPayoutAmountPaise = 0;
+  let pendingPayoutCount = 0;
+  let inEscrowPaise = 0;
+  let inEscrowCount = 0;
+
+  for (const payout of allPayouts) {
+    const net = Number(payout.netAmountPaise || 0);
+    if (payout.status === 'paid') {
+      if (inRange(payout.paidAt, startUtc, endUtc)) {
+        settledPaise += net;
+        const dayKey = toIstDateKey(payout.paidAt);
+        if (dayKey && dailyMap.has(dayKey)) {
+          dailyMap.get(dayKey).settledPaise += net;
+        }
+      } else if (inRange(payout.paidAt, prevStartUtc, prevEndUtc)) {
+        prevSettledPaise += net;
+      }
+    } else if (['queued', 'on_hold', 'processing', 'failed'].includes(payout.status)) {
+      pendingPayoutAmountPaise += net;
+      pendingPayoutCount += 1;
+      if (payout.status === 'on_hold') {
+        inEscrowPaise += net;
+        inEscrowCount += 1;
+      }
+    }
+  }
+
+  let refundsPaise = 0;
+  let openRefundCount = 0;
+  for (const rf of allRefunds) {
+    if (rf.status === 'success' && inRange(rf.completedAt || rf.updatedAt, startUtc, endUtc)) {
+      refundsPaise += Number(rf.totalRefundPaise || 0);
+    } else if (['requested', 'approved', 'processing'].includes(rf.status)) {
+      openRefundCount += 1;
+    }
+  }
+
+  const avgCommissionRatePct = commissionBasePaise > 0
+    ? Number(((commissionPaise / commissionBasePaise) * 100).toFixed(2))
+    : null;
+  const refundRatePct = totalCollectedInRangePaise > 0
+    ? Number(((refundsPaise / totalCollectedInRangePaise) * 100).toFixed(2))
+    : null;
+
+  const totalCategoryCommission = [...categoryAgg.values()].reduce((s, c) => s + c.commissionPaise, 0);
+  const categories = [...categoryAgg.values()]
+    .sort((a, b) => b.commissionPaise - a.commissionPaise)
+    .map((c, idx) => ({
+      ...c,
+      sharePercent: totalCategoryCommission > 0
+        ? Number(((c.commissionPaise / totalCategoryCommission) * 100).toFixed(1))
+        : 0,
+      color: CATEGORY_COLORS[idx % CATEGORY_COLORS.length],
+    }));
+
+  const payouts = allPayouts.map((p) => {
+    const expert = expertMap.get(p.expertId);
+    const snap = snapshotByBookingId.get(p.bookingId);
+    const schedDate = p.queuedAt || p.createdAt;
+    return {
+      id: p.id,
+      bookingId: p.bookingId,
+      expertId: p.expertId,
+      expertName: expert?.fullName || 'Expert',
+      expertCategory: snap?.categoryName || expert?.category || 'Uncategorized',
+      kycVerified: expert?.digilockerStatus === 'verified',
+      method: p.transferReference ? 'Bank Transfer' : 'Razorpay Payout',
+      methodDetail: p.transferReference || p.batchRef || p.bookingId.slice(0, 8),
+      totalAmountPaise: Number(p.netAmountPaise || 0),
+      commissionPaise: Number(p.platformCommissionPaise || snap?.platformCommissionPaise || 0),
+      commissionRate: Number(p.commissionPercentage ?? snap?.commissionRate ?? 0),
+      scheduledDate: schedDate ? new Date(schedDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—',
+      scheduledDateIso: schedDate ? toIstDateKey(schedDate) : null,
+      status: p.status === 'paid' ? 'processed' : p.status === 'queued' ? 'pending' : p.status,
+      holdReason: p.holdReason || null,
+    };
+  });
+
+  const transactions = allPayments.slice(0, 50).map((pay) => {
+    const booking = bookingMap.get(pay.bookingId);
+    const seeker = booking ? seekerMap.get(booking.seekerId) : null;
+    const snap = snapshotByBookingId.get(pay.bookingId);
+    const dateVal = pay.paidAt || pay.createdAt;
+    return {
+      id: pay.razorpayPaymentId || pay.razorpayOrderId || pay.id,
+      bookingId: pay.bookingId,
+      bookingTitle: booking?.subject || 'Consultation',
+      userName: seeker?.fullName || 'Seeker',
+      amountPaise: Number(pay.amount || 0),
+      gstPaise: Number(snap?.customerTaxPaise || 0),
+      gateway: pay.provider === 'razorpay' ? 'Razorpay' : (pay.provider || 'Razorpay'),
+      settlementStatus: pay.status === 'paid' ? 'settled' : pay.status === 'failed' ? 'not_settled' : 'awaiting',
+      status: pay.status === 'paid' ? 'success' : pay.status,
+      dateKey: dateVal ? toIstDateKey(dateVal) : null,
+    };
+  });
+
+  const refunds = allRefunds.slice(0, 50).map((rf) => {
+    const booking = bookingMap.get(rf.bookingId);
+    const seeker = booking ? seekerMap.get(booking.seekerId) : null;
+    const expert = booking ? expertMap.get(booking.expertId) : null;
+    const dateVal = rf.completedAt || rf.createdAt;
+    return {
+      id: rf.gatewayRefundId || rf.id,
+      bookingId: rf.bookingId,
+      bookingTitle: booking?.subject || 'Consultation',
+      userName: seeker?.fullName || 'Seeker',
+      expertName: expert?.fullName || 'Expert',
+      amountPaise: Number(rf.totalRefundPaise || 0),
+      refundedServiceValuePaise: Number(rf.refundedServiceValuePaise || 0),
+      refundedCustomerTaxPaise: Number(rf.refundedCustomerTaxPaise || 0),
+      reason: rf.reason || 'Booking cancellation / refund',
+      status: rf.status,
+      requestedDateIso: dateVal ? toIstDateKey(dateVal) : null,
+    };
+  });
+
+  const paidCollections = allPayments.filter((p) => p.status === 'paid');
+  const paidPayouts = allPayouts.filter((p) => p.status === 'paid');
+  const queuedPayouts = allPayouts.filter((p) => ['queued', 'processing'].includes(p.status));
+  const heldPayouts = allPayouts.filter((p) => p.status === 'on_hold');
+
+  const settlementCards = [
+    {
+      id: 'captured_collections',
+      label: 'Captured Collections',
+      statusLabel: 'SETTLED',
+      tone: 'success',
+      amountPaise: paidCollections.reduce((s, p) => s + Number(p.amount || 0), 0),
+      count: paidCollections.length,
+    },
+    {
+      id: 'completed_payouts',
+      label: 'Completed Payouts',
+      statusLabel: 'PAID',
+      tone: 'success',
+      amountPaise: paidPayouts.reduce((s, p) => s + Number(p.netAmountPaise || 0), 0),
+      count: paidPayouts.length,
+    },
+    {
+      id: 'pending_payouts',
+      label: 'Queued / Processing',
+      statusLabel: 'QUEUED',
+      tone: 'warning',
+      amountPaise: queuedPayouts.reduce((s, p) => s + Number(p.netAmountPaise || 0), 0),
+      count: queuedPayouts.length,
+    },
+    {
+      id: 'held_escrow',
+      label: 'On Hold / Dispute Reserve',
+      statusLabel: 'HELD',
+      tone: 'info',
+      amountPaise: heldPayouts.reduce((s, p) => s + Number(p.netAmountPaise || 0), 0),
+      count: heldPayouts.length,
+    },
+  ];
+
+  return {
+    range: { start: safeStartKey, end: safeEndKey },
+    kpis: {
+      totalGmvPaise,
+      gmvGrowthPct: computeGrowthPct(totalGmvPaise, prevGmvPaise),
+      commissionPaise,
+      avgCommissionRatePct,
+      commissionGrowthPct: computeGrowthPct(commissionPaise, prevCommissionPaise),
+      settledPaise,
+      settledGrowthPct: computeGrowthPct(settledPaise, prevSettledPaise),
+      pendingPaise,
+      pendingPayoutAmountPaise,
+      pendingPayoutCount,
+      refundsPaise,
+      openRefundCount,
+      refundRatePct,
+      inEscrowPaise,
+      inEscrowCount,
+      escrowAvailable: true,
+    },
+    trendSeries: [...dailyMap.values()],
+    categories,
+    payouts,
+    transactions,
+    refunds,
+    settlementCards,
+  };
+}
+
 export default {
+  getGmvOverview,
   getGmvSummary,
   listGmvTransactions,
   getGmvBreakdown,
