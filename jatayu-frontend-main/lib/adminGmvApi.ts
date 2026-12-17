@@ -192,6 +192,98 @@ async function adminFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   return body as T;
 }
 
+export function fetchFinanceOverview(params: { startDate?: string; endDate?: string } = {}) {
+  return adminFetch<{
+    overview: {
+      range: { start: string; end: string };
+      kpis: {
+        totalGmvPaise: number;
+        gmvGrowthPct: number | null;
+        commissionPaise: number;
+        avgCommissionRatePct: number | null;
+        commissionGrowthPct: number | null;
+        settledPaise: number;
+        settledGrowthPct: number | null;
+        pendingPaise: number;
+        pendingPayoutAmountPaise: number;
+        pendingPayoutCount: number;
+        refundsPaise: number;
+        openRefundCount: number;
+        refundRatePct: number | null;
+        inEscrowPaise: number;
+        inEscrowCount: number;
+        escrowAvailable: boolean;
+      };
+      trendSeries: Array<{
+        key: string;
+        label: string;
+        tooltipLabel: string;
+        gmvPaise: number;
+        settledPaise: number;
+        commissionPaise: number;
+      }>;
+      categories: Array<{
+        category: string;
+        commissionPaise: number;
+        sharePercent: number;
+        gmvPaise: number;
+        bookings: number;
+        color: string;
+      }>;
+      payouts: Array<{
+        id: string;
+        bookingId: string;
+        expertId: string;
+        expertName: string;
+        expertCategory: string;
+        kycVerified: boolean;
+        method: string;
+        methodDetail: string;
+        totalAmountPaise: number;
+        commissionPaise: number;
+        commissionRate: number;
+        scheduledDate: string;
+        scheduledDateIso: string | null;
+        status: string;
+        holdReason: string | null;
+      }>;
+      transactions: Array<{
+        id: string;
+        bookingId: string;
+        bookingTitle: string;
+        userName: string;
+        amountPaise: number;
+        gstPaise: number;
+        gateway: string;
+        settlementStatus: string;
+        status: string;
+        dateKey: string | null;
+      }>;
+      refunds: Array<{
+        id: string;
+        bookingId: string;
+        bookingTitle: string;
+        userName: string;
+        expertName: string;
+        amountPaise: number;
+        refundedServiceValuePaise: number;
+        refundedCustomerTaxPaise: number;
+        reason: string;
+        status: string;
+        requestedDateIso: string | null;
+      }>;
+      settlementCards: Array<{
+        id: string;
+        label: string;
+        statusLabel: string;
+        tone: "success" | "warning" | "danger" | "info" | "purple" | "neutral";
+        amountPaise: number;
+        count: number;
+      }>;
+    };
+  }>(`/api/admin/gmv/overview${buildQuery(params)}`);
+}
+
 export function fetchGmvSummary(params: GmvFilterParams = {}) {
   return adminFetch<{ summary: GmvSummary }>(`/api/admin/gmv/summary${buildQuery(params)}`);
 }
