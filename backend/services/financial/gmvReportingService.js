@@ -5,6 +5,7 @@ import {
   BookingPayment,
   BookingPaymentStage,
   BookingRefund,
+  DigilockerVerification,
   Expert,
   ExpertPayout,
   FinancialAuditLog,
@@ -548,19 +549,22 @@ export async function getGmvOverview({ startDate, endDate } = {}) {
     allBookings,
     allExperts,
     allSeekers,
+    allVerifications,
   ] = await Promise.all([
     BookingFinancialSnapshot.findAll({ order: [['finalizedAt', 'DESC']] }),
     ExpertPayout.findAll({ order: [['queuedAt', 'DESC']] }),
     BookingRefund.findAll({ order: [['createdAt', 'DESC']] }),
     BookingPayment.findAll({ order: [['createdAt', 'DESC']] }),
     Booking.findAll({ attributes: ['id', 'seekerId', 'expertId', 'status', 'paymentStatus', 'subject', 'consultationType', 'createdAt'] }),
-    Expert.findAll({ attributes: ['id', 'fullName', 'email', 'category', 'digilockerStatus'] }),
+    Expert.findAll({ attributes: ['id', 'fullName', 'email', 'category'] }),
     Seeker.findAll({ attributes: ['id', 'fullName', 'email'] }),
+    DigilockerVerification.findAll({ attributes: ['expertId', 'status'] }).catch(() => []),
   ]);
 
   const bookingMap = new Map(allBookings.map((b) => [b.id, b]));
   const expertMap = new Map(allExperts.map((e) => [e.id, e]));
   const seekerMap = new Map(allSeekers.map((s) => [s.id, s]));
+  const verificationMap = new Map(allVerifications.map((v) => [v.expertId, v.status]));
   const snapshotByBookingId = new Map(allSnapshots.map((s) => [s.bookingId, s]));
 
   const inRange = (dateVal, from, to) => {
@@ -704,7 +708,7 @@ export async function getGmvOverview({ startDate, endDate } = {}) {
       expertId: p.expertId,
       expertName: expert?.fullName || 'Expert',
       expertCategory: snap?.categoryName || expert?.category || 'Uncategorized',
-      kycVerified: expert?.digilockerStatus === 'verified',
+      kycVerified: verificationMap.get(p.expertId) === 'verified',
       method: p.transferReference ? 'Bank Transfer' : 'Razorpay Payout',
       methodDetail: p.transferReference || p.batchRef || p.bookingId.slice(0, 8),
       totalAmountPaise: Number(p.netAmountPaise || 0),
