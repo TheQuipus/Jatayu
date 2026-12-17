@@ -801,12 +801,15 @@ export async function verifyBookingPayment(seekerId, bookingId, input) {
     || Number(providerPayment.amount) !== payment.amount
     || providerPayment.currency !== payment.currency) throw new Error('PAYMENT_MISMATCH');
   payment.razorpayPaymentId = providerPayment.id;
-  payment.status = providerPayment.status === 'captured' ? 'paid' : 'verified';
+  payment.status = 'verified';
   payment.verifiedAt = new Date();
   payment.paidAt = providerPayment.status === 'captured' ? new Date() : null;
   payment.providerPayload = { payment: providerPayment };
   await payment.save();
-  if (providerPayment.status === 'captured') await confirmBookingPayment(booking.id, providerPayment.id);
+  if (providerPayment.status === 'captured') await confirmBookingPayment(booking.id, providerPayment.id, {
+    orderId: payment.razorpayOrderId,
+    paymentMethod: providerPayment.method || null,
+  });
   else {
     booking.status = 'payment_verified';
     booking.paymentStatus = providerPayment.status;
@@ -829,8 +832,8 @@ export async function confirmBookingPayment(bookingId, paymentId, options = {}) 
     const payment = await BookingPayment.findOne({ where: paymentWhere, transaction, lock: transaction.LOCK.UPDATE });
     if (!payment) return null;
 
-    // Idempotency: if this payment was already marked paid, never double-recognise GMV or collection
-    if (payment.status === 'paid') {
+    // Idempotency: if both payment and booking were already finalized, never double-recognise GMV or collection
+    if (payment.status === 'paid' && ['awaiting_expert', 'confirmed'].includes(booking.status)) {
       return booking;
     }
 
