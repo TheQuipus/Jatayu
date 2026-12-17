@@ -1,11 +1,26 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { Download, RefreshCw, Search, ShieldCheck } from "lucide-react";
-import sharedStyles from "@/components/admin/finance/shared/FinanceShared.module.css";
-import FinanceStatusBadge, { type FinanceBadgeTone } from "@/components/admin/finance/shared/FinanceStatusBadge";
-import { FinanceModal } from "@/components/admin/finance/shared/FinanceModal";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  ArrowDownLeft,
+  BadgePercent,
+  Calendar,
+  CheckCircle2,
+  Clock,
+  Download,
+  Eye,
+  FileText,
+  IndianRupee,
+  Landmark,
+  Receipt,
+  RefreshCw,
+  Scale,
+  ShieldCheck,
+  TrendingUp,
+  Wallet,
+} from "lucide-react";
 import Typography from "@/components/ui/Typography";
+import { ADMIN_FINANCE_HREF } from "@/lib/adminDashboard";
 import { ApiError } from "@/lib/api";
 import {
   downloadGmvExport,
@@ -24,20 +39,81 @@ import {
   type GmvTransactionRow,
   type ReconciliationExceptionRow,
 } from "@/lib/adminGmvApi";
+import FinanceAlertBanner from "../shared/FinanceAlertBanner";
+import FinanceFilterBar from "../shared/FinanceFilterBar";
+import FinanceMetricGrid, { type FinanceMetricItem } from "../shared/FinanceMetricGrid";
+import { FinanceModal } from "../shared/FinanceModal";
+import FinancePageHeader from "../shared/FinancePageHeader";
+import FinancePagination from "../shared/FinancePagination";
+import FinanceStatusBadge, { type FinanceBadgeTone } from "../shared/FinanceStatusBadge";
+import FinanceTabs, { type FinanceTabItem } from "../shared/FinanceTabs";
+import { formatExactInrFromPaise } from "../utils/formatters";
+import sharedStyles from "../shared/FinanceShared.module.css";
 import styles from "./GmvFinancialReports.module.css";
 
 type ActiveTab = "transactions" | "reconciliation" | "audit";
 
-function formatInr(paise: number, currency = "INR"): string {
+const PAYMENT_MODEL_OPTIONS = [
+  { value: "all", label: "All Payment Models" },
+  { value: "single", label: "Single Payment" },
+  { value: "multi_stage", label: "Multi-Stage" },
+] as const;
+
+const PAYMENT_STATUS_OPTIONS = [
+  { value: "all", label: "All Payment Statuses" },
+  { value: "paid", label: "Paid" },
+  { value: "paid_with_credits", label: "Paid with Credits" },
+  { value: "pending", label: "Pending" },
+  { value: "failed", label: "Failed" },
+  { value: "refunded", label: "Refunded" },
+  { value: "partially_refunded", label: "Partially Refunded" },
+] as const;
+
+const REFUND_STATUS_OPTIONS = [
+  { value: "all", label: "All Refund Statuses" },
+  { value: "none", label: "No Refund" },
+  { value: "success", label: "Refunded" },
+  { value: "processing", label: "Processing" },
+  { value: "failed", label: "Failed" },
+] as const;
+
+const PAYOUT_STATUS_OPTIONS = [
+  { value: "all", label: "All Payout Statuses" },
+  { value: "queued", label: "Queued" },
+  { value: "on_hold", label: "On Hold" },
+  { value: "processing", label: "Processing" },
+  { value: "paid", label: "Paid" },
+  { value: "failed", label: "Failed" },
+] as const;
+
+const SORT_OPTIONS = [
+  { value: "finalizedAt:desc", label: "Newest First" },
+  { value: "finalizedAt:asc", label: "Oldest First" },
+  { value: "grossGmvPaise:desc", label: "Gross GMV: High–Low" },
+  { value: "netGmvPaise:desc", label: "Net GMV: High–Low" },
+  { value: "totalCollectedPaise:desc", label: "Collected: High–Low" },
+] as const;
+
+const RECON_STATUS_OPTIONS = [
+  { value: "open", label: "Open Exceptions" },
+  { value: "resolved", label: "Resolved" },
+  { value: "ignored", label: "Ignored" },
+  { value: "all", label: "All Exceptions" },
+] as const;
+
+function formatMoney(paise: number, currency = "INR"): string {
+  if (!currency || currency === "INR") {
+    return formatExactInrFromPaise(paise);
+  }
   const amount = Number(paise || 0) / 100;
   try {
     return new Intl.NumberFormat("en-IN", {
       style: "currency",
-      currency: currency || "INR",
+      currency,
       maximumFractionDigits: 2,
     }).format(amount);
   } catch {
-    return `₹${amount.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
+    return formatExactInrFromPaise(paise);
   }
 }
 
@@ -69,15 +145,13 @@ export default function GmvFinancialReports() {
 
   // Filters
   const [search, setSearch] = useState("");
-  const [appliedSearch, setAppliedSearch] = useState("");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
   const [paymentModel, setPaymentModel] = useState("all");
   const [paymentStatus, setPaymentStatus] = useState("all");
   const [refundStatus, setRefundStatus] = useState("all");
   const [payoutStatus, setPayoutStatus] = useState("all");
-  const [sortBy, setSortBy] = useState("finalizedAt");
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+  const [sortValue, setSortValue] = useState("finalizedAt:desc");
   const [page, setPage] = useState(1);
 
   // Data states
@@ -98,25 +172,37 @@ export default function GmvFinancialReports() {
 
   // Reconciliation & Audit
   const [exceptions, setExceptions] = useState<ReconciliationExceptionRow[]>([]);
+  const [exceptionsTotal, setExceptionsTotal] = useState(0);
   const [reconStatusFilter, setReconStatusFilter] = useState("open");
+  const [reconSearch, setReconSearch] = useState("");
+  const [reconPage, setReconPage] = useState(1);
+  const [reconTotalPages, setReconTotalPages] = useState(1);
   const [reconLoading, setReconLoading] = useState(false);
   const [reconFeedback, setReconFeedback] = useState<string | null>(null);
+
   const [auditLogs, setAuditLogs] = useState<FinancialAuditLogRow[]>([]);
+  const [auditTotal, setAuditTotal] = useState(0);
+  const [auditSearch, setAuditSearch] = useState("");
+  const [auditPage, setAuditPage] = useState(1);
+  const [auditTotalPages, setAuditTotalPages] = useState(1);
   const [auditLoading, setAuditLoading] = useState(false);
 
-  const buildFilterParams = useCallback((): GmvFilterParams => ({
-    search: appliedSearch || undefined,
-    startDate: startDate || undefined,
-    endDate: endDate || undefined,
-    paymentModel,
-    paymentStatus,
-    refundStatus,
-    payoutStatus,
-    sortBy,
-    sortOrder,
-    page,
-    limit: 20,
-  }), [appliedSearch, startDate, endDate, paymentModel, paymentStatus, refundStatus, payoutStatus, sortBy, sortOrder, page]);
+  const buildFilterParams = useCallback((): GmvFilterParams => {
+    const [sortBy, sortOrder] = sortValue.split(":");
+    return {
+      search: search.trim() || undefined,
+      startDate: startDate || undefined,
+      endDate: endDate || undefined,
+      paymentModel,
+      paymentStatus,
+      refundStatus,
+      payoutStatus,
+      sortBy: sortBy || "finalizedAt",
+      sortOrder: (sortOrder as "asc" | "desc") || "desc",
+      page,
+      limit: 20,
+    };
+  }, [search, startDate, endDate, paymentModel, paymentStatus, refundStatus, payoutStatus, sortValue, page]);
 
   const loadGmvData = useCallback(async () => {
     await Promise.resolve();
@@ -157,25 +243,29 @@ export default function GmvFinancialReports() {
     await Promise.resolve();
     setReconLoading(true);
     try {
-      const res = await fetchReconciliationExceptions(reconStatusFilter, 1);
+      const res = await fetchReconciliationExceptions(reconStatusFilter, reconPage);
       setExceptions(res.exceptions);
+      setExceptionsTotal(res.total);
+      setReconTotalPages(res.totalPages);
     } catch (err) {
       setReconFeedback(err instanceof Error ? err.message : "Failed to load reconciliation exceptions.");
     } finally {
       setReconLoading(false);
     }
-  }, [reconStatusFilter]);
+  }, [reconStatusFilter, reconPage]);
 
   const loadAuditLogs = useCallback(async () => {
     await Promise.resolve();
     setAuditLoading(true);
     try {
-      const res = await fetchFinancialAuditLogs(1, "all");
+      const res = await fetchFinancialAuditLogs(auditPage, "all");
       setAuditLogs(res.logs);
+      setAuditTotal(res.total);
+      setAuditTotalPages(res.totalPages);
     } finally {
       setAuditLoading(false);
     }
-  }, []);
+  }, [auditPage]);
 
   useEffect(() => {
     const id = window.setTimeout(() => {
@@ -232,604 +322,816 @@ export default function GmvFinancialReports() {
     await loadReconciliation();
   };
 
+  const resetTransactionFilters = () => {
+    setSearch("");
+    setStartDate("");
+    setEndDate("");
+    setPaymentModel("all");
+    setPaymentStatus("all");
+    setRefundStatus("all");
+    setPayoutStatus("all");
+    setSortValue("finalizedAt:desc");
+    setPage(1);
+  };
+
+  const hasActiveTxnFilters = Boolean(
+    search.trim()
+    || startDate
+    || endDate
+    || paymentModel !== "all"
+    || paymentStatus !== "all"
+    || refundStatus !== "all"
+    || payoutStatus !== "all"
+    || sortValue !== "finalizedAt:desc",
+  );
+
+  const kpiItems: FinanceMetricItem[] = useMemo(() => {
+    const c = summary?.currency || "INR";
+    return [
+      {
+        id: "gross-gmv",
+        label: "Gross GMV",
+        value: summary ? formatMoney(summary.grossGmvPaise, c) : "—",
+        subtext: `${summary?.recognisedCount ?? 0} recognised bookings`,
+        icon: TrendingUp,
+      },
+      {
+        id: "net-gmv",
+        label: "Net GMV",
+        value: summary ? formatMoney(summary.netGmvPaise, c) : "—",
+        subtext: "After discounts & service refunds",
+        icon: Scale,
+      },
+      {
+        id: "total-collection",
+        label: "Total Collection",
+        value: summary ? formatMoney(summary.totalCollectionPaise, c) : "—",
+        subtext: `Net collected ${summary ? formatMoney(summary.netCollectionPaise, c) : "—"}`,
+        icon: IndianRupee,
+      },
+      {
+        id: "discounts",
+        label: "Discounts",
+        value: summary ? formatMoney(summary.totalDiscountsPaise, c) : "—",
+        subtext: summary
+          ? `Quipus ${formatMoney(summary.quipusDiscountsPaise, c)} · Expert ${formatMoney(summary.expertDiscountsPaise, c)}`
+          : "Quipus & Expert split",
+        icon: BadgePercent,
+      },
+      {
+        id: "customer-tax",
+        label: "Customer Tax",
+        value: summary ? formatMoney(summary.customerTaxPaise, c) : "—",
+        subtext: "Collected GST / customer tax",
+        icon: Receipt,
+      },
+      {
+        id: "platform-commission",
+        label: "Platform Commission",
+        value: summary ? formatMoney(summary.platformCommissionPaise, c) : "—",
+        subtext: "Earned platform commission",
+        icon: Landmark,
+      },
+      {
+        id: "commission-gst",
+        label: "Commission GST",
+        value: summary ? formatMoney(summary.commissionGstPaise, c) : "—",
+        subtext: "Tracked separately from revenue",
+        icon: FileText,
+      },
+      {
+        id: "expert-payable",
+        label: "Expert Payable",
+        value: summary ? formatMoney(summary.expertPayablePaise, c) : "—",
+        subtext: "Contractual expert allocation",
+        icon: Wallet,
+      },
+      {
+        id: "refunds",
+        label: "Refunds",
+        value: summary ? formatMoney(summary.refundsPaise, c) : "—",
+        subtext: summary
+          ? `Service ${formatMoney(summary.refundedServiceValuePaise, c)} · Tax ${formatMoney(summary.refundedCustomerTaxPaise, c)}`
+          : "Processed customer refunds",
+        icon: ArrowDownLeft,
+      },
+      {
+        id: "pending-payouts",
+        label: "Pending Payouts",
+        value: summary ? formatMoney(summary.pendingPayoutsPaise, c) : "—",
+        subtext: "Queued, held, or processing",
+        icon: Clock,
+      },
+      {
+        id: "completed-payouts",
+        label: "Completed Payouts",
+        value: summary ? formatMoney(summary.completedPayoutsPaise, c) : "—",
+        subtext: "Settled expert transfers",
+        icon: CheckCircle2,
+      },
+    ];
+  }, [summary]);
+
+  const tabs: FinanceTabItem<ActiveTab>[] = [
+    { id: "transactions", label: "Transactions & Breakdown", count: totalTxns },
+    { id: "reconciliation", label: "Reconciliation Exceptions", count: exceptionsTotal },
+    { id: "audit", label: "Financial Audit Logs", count: auditTotal },
+  ];
+
+  const filteredExceptions = useMemo(() => {
+    const q = reconSearch.trim().toLowerCase();
+    if (!q) return exceptions;
+    return exceptions.filter((ex) =>
+      [ex.exceptionType, ex.bookingId || "", ex.description, ex.status, ex.severity]
+        .join(" ")
+        .toLowerCase()
+        .includes(q),
+    );
+  }, [exceptions, reconSearch]);
+
+  const filteredAuditLogs = useMemo(() => {
+    const q = auditSearch.trim().toLowerCase();
+    if (!q) return auditLogs;
+    return auditLogs.filter((log) =>
+      [log.entityType, log.eventType, log.actorRole, log.bookingId || "", log.reason || "", log.transactionReference || ""]
+        .join(" ")
+        .toLowerCase()
+        .includes(q),
+    );
+  }, [auditLogs, auditSearch]);
+
   if (unauthorized) {
     return (
-      <div className={sharedStyles.emptyState}>
-        <Typography variant="sectionTitle" as="h2">Unauthorized</Typography>
-        <Typography variant="body" as="p">
-          You do not have permission to view GMV &amp; Financial Reports.
-        </Typography>
+      <div className={sharedStyles.page}>
+        <div className={sharedStyles.pageInner}>
+          <FinanceAlertBanner
+            variant="danger"
+            title="Unauthorized"
+            description="You do not have permission to view GMV & Financial Reports."
+          />
+        </div>
       </div>
     );
   }
 
   return (
-    <div className={sharedStyles.pageContainer}>
-      <div className={sharedStyles.pageHeader}>
-        <div>
-          <Typography variant="pageTitle" as="h1">GMV &amp; Financial Reports</Typography>
-        </div>
-        <div className={sharedStyles.headerActions}>
-          <button
-            type="button"
-            className={sharedStyles.btnSecondary}
-            onClick={() => void handleExport("csv")}
-            disabled={exporting !== null}
-          >
-            <Download size={15} />
-            {exporting === "csv" ? "Exporting..." : "Export CSV"}
-          </button>
-          <button
-            type="button"
-            className={sharedStyles.btnPrimary}
-            onClick={() => void handleExport("excel")}
-            disabled={exporting !== null}
-          >
-            <Download size={15} />
-            {exporting === "excel" ? "Exporting..." : "Export Excel"}
-          </button>
-        </div>
-      </div>
-
-      {error && (
-        <div className={sharedStyles.errorBanner} role="alert">
-          <Typography variant="bodySm" as="span">{error}</Typography>
-          <button type="button" className={sharedStyles.btnSecondary} onClick={() => void loadGmvData()}>
-            Retry
-          </button>
-        </div>
-      )}
-
-      {/* 11 Primary KPI Cards */}
-      <div className={styles.kpiGrid11}>
-        <div className={sharedStyles.kpiCard}>
-          <Typography variant="label" as="span" className={sharedStyles.kpiLabel}>Gross GMV</Typography>
-          <Typography variant="metric" as="div" className={sharedStyles.kpiValue}>
-            {summary ? formatInr(summary.grossGmvPaise, summary.currency) : "—"}
-          </Typography>
-        </div>
-        <div className={sharedStyles.kpiCard}>
-          <Typography variant="label" as="span" className={sharedStyles.kpiLabel}>Net GMV</Typography>
-          <Typography variant="metric" as="div" className={sharedStyles.kpiValue}>
-            {summary ? formatInr(summary.netGmvPaise, summary.currency) : "—"}
-          </Typography>
-        </div>
-        <div className={sharedStyles.kpiCard}>
-          <Typography variant="label" as="span" className={sharedStyles.kpiLabel}>Total Collection</Typography>
-          <Typography variant="metric" as="div" className={sharedStyles.kpiValue}>
-            {summary ? formatInr(summary.totalCollectionPaise, summary.currency) : "—"}
-          </Typography>
-        </div>
-        <div className={sharedStyles.kpiCard}>
-          <Typography variant="label" as="span" className={sharedStyles.kpiLabel}>Discounts</Typography>
-          <Typography variant="metric" as="div" className={sharedStyles.kpiValue}>
-            {summary ? formatInr(summary.totalDiscountsPaise, summary.currency) : "—"}
-          </Typography>
-          {summary && (
-            <div className={styles.kpiSubSplit}>
-              <span>Quipus: {formatInr(summary.quipusDiscountsPaise, summary.currency)}</span>
-              <span>Expert: {formatInr(summary.expertDiscountsPaise, summary.currency)}</span>
-            </div>
-          )}
-        </div>
-        <div className={sharedStyles.kpiCard}>
-          <Typography variant="label" as="span" className={sharedStyles.kpiLabel}>Customer Tax</Typography>
-          <Typography variant="metric" as="div" className={sharedStyles.kpiValue}>
-            {summary ? formatInr(summary.customerTaxPaise, summary.currency) : "—"}
-          </Typography>
-        </div>
-        <div className={sharedStyles.kpiCard}>
-          <Typography variant="label" as="span" className={sharedStyles.kpiLabel}>Platform Commission</Typography>
-          <Typography variant="metric" as="div" className={sharedStyles.kpiValue}>
-            {summary ? formatInr(summary.platformCommissionPaise, summary.currency) : "—"}
-          </Typography>
-        </div>
-        <div className={sharedStyles.kpiCard}>
-          <Typography variant="label" as="span" className={sharedStyles.kpiLabel}>Commission GST</Typography>
-          <Typography variant="metric" as="div" className={sharedStyles.kpiValue}>
-            {summary ? formatInr(summary.commissionGstPaise, summary.currency) : "—"}
-          </Typography>
-        </div>
-        <div className={sharedStyles.kpiCard}>
-          <Typography variant="label" as="span" className={sharedStyles.kpiLabel}>Expert Payable</Typography>
-          <Typography variant="metric" as="div" className={sharedStyles.kpiValue}>
-            {summary ? formatInr(summary.expertPayablePaise, summary.currency) : "—"}
-          </Typography>
-        </div>
-        <div className={sharedStyles.kpiCard}>
-          <Typography variant="label" as="span" className={sharedStyles.kpiLabel}>Refunds</Typography>
-          <Typography variant="metric" as="div" className={sharedStyles.kpiValue}>
-            {summary ? formatInr(summary.refundsPaise, summary.currency) : "—"}
-          </Typography>
-        </div>
-        <div className={sharedStyles.kpiCard}>
-          <Typography variant="label" as="span" className={sharedStyles.kpiLabel}>Pending Payouts</Typography>
-          <Typography variant="metric" as="div" className={sharedStyles.kpiValue}>
-            {summary ? formatInr(summary.pendingPayoutsPaise, summary.currency) : "—"}
-          </Typography>
-        </div>
-        <div className={sharedStyles.kpiCard}>
-          <Typography variant="label" as="span" className={sharedStyles.kpiLabel}>Completed Payouts</Typography>
-          <Typography variant="metric" as="div" className={sharedStyles.kpiValue}>
-            {summary ? formatInr(summary.completedPayoutsPaise, summary.currency) : "—"}
-          </Typography>
-        </div>
-      </div>
-
-      {/* Tabs */}
-      <div className={styles.tabBar}>
-        <button
-          type="button"
-          className={`${styles.tabBtn} ${activeTab === "transactions" ? styles.tabBtnActive : ""}`}
-          onClick={() => setActiveTab("transactions")}
-        >
-          Transactions &amp; Breakdown ({totalTxns})
-        </button>
-        <button
-          type="button"
-          className={`${styles.tabBtn} ${activeTab === "reconciliation" ? styles.tabBtnActive : ""}`}
-          onClick={() => setActiveTab("reconciliation")}
-        >
-          Reconciliation Exceptions
-        </button>
-        <button
-          type="button"
-          className={`${styles.tabBtn} ${activeTab === "audit" ? styles.tabBtnActive : ""}`}
-          onClick={() => setActiveTab("audit")}
-        >
-          Financial Audit Logs
-        </button>
-      </div>
-
-      {activeTab === "transactions" && (
-        <>
-          <div className={styles.filterBar}>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                setPage(1);
-                setAppliedSearch(search.trim());
-              }}
-              style={{ display: "flex", gap: 6, gridColumn: "span 2" }}
-            >
-              <input
-                type="text"
-                className={`${sharedStyles.formInput} type-input`}
-                placeholder="Search booking ID, seeker, expert, discount..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-              <button type="submit" className={sharedStyles.btnSecondary} aria-label="Search">
-                <Search size={15} />
+    <div className={sharedStyles.page}>
+      <div className={sharedStyles.pageInner}>
+        <FinancePageHeader
+          breadcrumbs={[
+            { label: "Finance & Payouts", href: ADMIN_FINANCE_HREF },
+            { label: "GMV & Financial Reports" },
+          ]}
+          title="GMV &"
+          titleAccent="Financial Reports"
+          accentPosition="end"
+          actions={
+            <>
+              <button
+                type="button"
+                className={`${sharedStyles.btnSecondary} type-button`}
+                onClick={() => void handleExport("csv")}
+                disabled={exporting !== null}
+              >
+                <Download size={15} aria-hidden="true" />
+                <span>{exporting === "csv" ? "Downloading..." : "Download CSV"}</span>
               </button>
-            </form>
-            <input
-              type="date"
-              aria-label="Start date"
-              className={`${sharedStyles.formInput} type-input`}
-              value={startDate}
-              onChange={(e) => { setStartDate(e.target.value); setPage(1); }}
-            />
-            <input
-              type="date"
-              aria-label="End date"
-              className={`${sharedStyles.formInput} type-input`}
-              value={endDate}
-              onChange={(e) => { setEndDate(e.target.value); setPage(1); }}
-            />
-            <select
-              aria-label="Payment model"
-              className={`${sharedStyles.formSelect} type-input`}
-              value={paymentModel}
-              onChange={(e) => { setPaymentModel(e.target.value); setPage(1); }}
-            >
-              <option value="all">All Payment Models</option>
-              <option value="single">Single Payment</option>
-              <option value="multi_stage">Multi-Stage</option>
-            </select>
-            <select
-              aria-label="Payment status"
-              className={`${sharedStyles.formSelect} type-input`}
-              value={paymentStatus}
-              onChange={(e) => { setPaymentStatus(e.target.value); setPage(1); }}
-            >
-              <option value="all">All Payment Statuses</option>
-              <option value="paid">Paid</option>
-              <option value="paid_with_credits">Paid with Credits</option>
-              <option value="pending">Pending</option>
-              <option value="failed">Failed</option>
-              <option value="refunded">Refunded</option>
-              <option value="partially_refunded">Partially Refunded</option>
-            </select>
-            <select
-              aria-label="Refund status"
-              className={`${sharedStyles.formSelect} type-input`}
-              value={refundStatus}
-              onChange={(e) => { setRefundStatus(e.target.value); setPage(1); }}
-            >
-              <option value="all">All Refund Statuses</option>
-              <option value="none">No Refund</option>
-              <option value="success">Refunded</option>
-              <option value="processing">Processing</option>
-              <option value="failed">Failed</option>
-            </select>
-            <select
-              aria-label="Payout status"
-              className={`${sharedStyles.formSelect} type-input`}
-              value={payoutStatus}
-              onChange={(e) => { setPayoutStatus(e.target.value); setPage(1); }}
-            >
-              <option value="all">All Payout Statuses</option>
-              <option value="queued">Queued</option>
-              <option value="on_hold">On Hold</option>
-              <option value="processing">Processing</option>
-              <option value="paid">Paid</option>
-              <option value="failed">Failed</option>
-            </select>
-            <select
-              aria-label="Sort by"
-              className={`${sharedStyles.formSelect} type-input`}
-              value={`${sortBy}:${sortOrder}`}
-              onChange={(e) => {
-                const [field, order] = e.target.value.split(":");
-                setSortBy(field || "finalizedAt");
-                setSortOrder((order as "asc" | "desc") || "desc");
+              <button
+                type="button"
+                className={`${sharedStyles.btnPrimary} type-button`}
+                onClick={() => void handleExport("excel")}
+                disabled={exporting !== null}
+              >
+                <Download size={15} aria-hidden="true" />
+                <span>{exporting === "excel" ? "Downloading..." : "Download Excel"}</span>
+              </button>
+            </>
+          }
+        />
+
+        {error && (
+          <FinanceAlertBanner
+            variant="danger"
+            title="Unable to load GMV reports"
+            description={error}
+            action={
+              <button
+                type="button"
+                className={`${sharedStyles.btnSecondary} type-button`}
+                onClick={() => void loadGmvData()}
+              >
+                Retry
+              </button>
+            }
+          />
+        )}
+
+        {summary?.multiCurrencyWarning && (
+          <FinanceAlertBanner
+            variant="warning"
+            title="Multiple currencies detected"
+            description={`Records include ${summary.currenciesDetected.join(", ")}. Totals are not FX-converted.`}
+          />
+        )}
+
+        {loading && !summary ? (
+          <section aria-label="Loading financial metrics" className={`${sharedStyles.metricGrid} ${sharedStyles.metricGridCols6}`}>
+            {Array.from({ length: 11 }).map((_, idx) => (
+              <div key={idx} className={styles.skeletonCard} />
+            ))}
+          </section>
+        ) : (
+          <FinanceMetricGrid items={kpiItems} columns={6} />
+        )}
+
+        <FinanceTabs
+          tabs={tabs}
+          activeTab={activeTab}
+          onChange={setActiveTab}
+          ariaLabel="GMV reporting sections"
+        />
+
+        {activeTab === "transactions" && (
+          <>
+            <FinanceFilterBar
+              searchValue={search}
+              onSearchChange={(val) => {
+                setSearch(val);
                 setPage(1);
               }}
-            >
-              <option value="finalizedAt:desc">Newest First</option>
-              <option value="finalizedAt:asc">Oldest First</option>
-              <option value="grossGmvPaise:desc">Gross GMV (High–Low)</option>
-              <option value="netGmvPaise:desc">Net GMV (High–Low)</option>
-              <option value="totalCollectedPaise:desc">Collected (High–Low)</option>
-            </select>
-          </div>
+              searchPlaceholder="Search booking ID, seeker, expert, discount..."
+              searchAriaLabel="Search GMV transactions"
+              dropdowns={[
+                {
+                  id: "gmv-payment-model",
+                  ariaLabel: "Payment model",
+                  placeholder: "Payment Model",
+                  options: PAYMENT_MODEL_OPTIONS,
+                  value: paymentModel,
+                  onChange: (val) => { setPaymentModel(val); setPage(1); },
+                },
+                {
+                  id: "gmv-payment-status",
+                  ariaLabel: "Payment status",
+                  placeholder: "Payment Status",
+                  options: PAYMENT_STATUS_OPTIONS,
+                  value: paymentStatus,
+                  onChange: (val) => { setPaymentStatus(val); setPage(1); },
+                },
+                {
+                  id: "gmv-refund-status",
+                  ariaLabel: "Refund status",
+                  placeholder: "Refund Status",
+                  options: REFUND_STATUS_OPTIONS,
+                  value: refundStatus,
+                  onChange: (val) => { setRefundStatus(val); setPage(1); },
+                },
+                {
+                  id: "gmv-payout-status",
+                  ariaLabel: "Payout status",
+                  placeholder: "Payout Status",
+                  options: PAYOUT_STATUS_OPTIONS,
+                  value: payoutStatus,
+                  onChange: (val) => { setPayoutStatus(val); setPage(1); },
+                },
+                {
+                  id: "gmv-sort",
+                  ariaLabel: "Sort transactions",
+                  placeholder: "Sort",
+                  options: SORT_OPTIONS,
+                  value: sortValue,
+                  onChange: (val) => { setSortValue(val); setPage(1); },
+                },
+              ]}
+              trailingControl={
+                <div className={styles.dateRangeWrap} aria-label="Date range filter">
+                  <Calendar size={14} aria-hidden="true" />
+                  <input
+                    type="date"
+                    aria-label="Start date"
+                    className={styles.dateInput}
+                    value={startDate}
+                    onChange={(e) => { setStartDate(e.target.value); setPage(1); }}
+                  />
+                  <span className={styles.dateSep}>–</span>
+                  <input
+                    type="date"
+                    aria-label="End date"
+                    className={styles.dateInput}
+                    value={endDate}
+                    onChange={(e) => { setEndDate(e.target.value); setPage(1); }}
+                  />
+                </div>
+              }
+              onReset={resetTransactionFilters}
+              hasActiveFilters={hasActiveTxnFilters}
+            />
 
-          <div className={sharedStyles.tableContainer}>
-            {loading ? (
-              <div className={sharedStyles.emptyState}>
-                <Typography variant="body" as="p">Loading GMV financial transactions...</Typography>
-              </div>
-            ) : transactions.length === 0 ? (
-              <div className={sharedStyles.emptyState}>
-                <Typography variant="body" as="p">No matching financial transactions found.</Typography>
-              </div>
-            ) : (
+            <div className={sharedStyles.tablePanel}>
               <div className={sharedStyles.tableScroll}>
                 <table className={sharedStyles.table}>
                   <thead>
                     <tr>
-                      <th>Booking ID</th>
-                      <th>Seeker</th>
-                      <th>Expert</th>
-                      <th>Category</th>
-                      <th>Session Type</th>
-                      <th className={styles.numCell}>Original Value</th>
-                      <th>Discount</th>
-                      <th className={styles.numCell}>Quipus Disc.</th>
-                      <th className={styles.numCell}>Expert Disc.</th>
-                      <th className={styles.numCell}>Total Disc.</th>
-                      <th className={styles.numCell}>Taxable</th>
-                      <th className={styles.numCell}>Cust. Tax</th>
-                      <th className={styles.numCell}>Paid</th>
-                      <th className={styles.numCell}>Commission</th>
-                      <th className={styles.numCell}>Comm. GST</th>
-                      <th className={styles.numCell}>Expert Payable</th>
-                      <th className={styles.numCell}>Refund</th>
-                      <th className={styles.numCell}>Net GMV</th>
-                      <th>Payment</th>
-                      <th>Refund</th>
-                      <th>Payout</th>
-                      <th>Finalized</th>
+                      <th className="type-label">Booking ID</th>
+                      <th className="type-label">Seeker</th>
+                      <th className="type-label">Expert</th>
+                      <th className="type-label">Category</th>
+                      <th className="type-label">Session Type</th>
+                      <th className={`type-label ${styles.numCell}`}>Original Value</th>
+                      <th className="type-label">Discount</th>
+                      <th className={`type-label ${styles.numCell}`}>Quipus Disc.</th>
+                      <th className={`type-label ${styles.numCell}`}>Expert Disc.</th>
+                      <th className={`type-label ${styles.numCell}`}>Total Disc.</th>
+                      <th className={`type-label ${styles.numCell}`}>Taxable</th>
+                      <th className={`type-label ${styles.numCell}`}>Cust. Tax</th>
+                      <th className={`type-label ${styles.numCell}`}>Paid</th>
+                      <th className={`type-label ${styles.numCell}`}>Commission</th>
+                      <th className={`type-label ${styles.numCell}`}>Comm. GST</th>
+                      <th className={`type-label ${styles.numCell}`}>Expert Payable</th>
+                      <th className={`type-label ${styles.numCell}`}>Refund</th>
+                      <th className={`type-label ${styles.numCell}`}>Net GMV</th>
+                      <th className="type-label">Payment</th>
+                      <th className="type-label">Refund</th>
+                      <th className="type-label">Payout</th>
+                      <th className="type-label">Finalized</th>
+                      <th className="type-label">Details</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {transactions.map((row) => (
-                      <tr
-                        key={row.snapshotId}
-                        onClick={() => void openTransactionDetail(row.bookingId)}
-                        style={{ cursor: "pointer" }}
-                      >
-                        <td className="type-mono">{row.bookingId.slice(0, 8)}…</td>
-                        <td>{row.seekerName}</td>
-                        <td>{row.expertName}</td>
-                        <td>{row.categoryName}</td>
-                        <td>{row.sessionTypeName}</td>
-                        <td className={styles.numCell}>{formatInr(row.grossGmvPaise, row.currency)}</td>
-                        <td>{row.selectedDiscountName || "—"}</td>
-                        <td className={styles.numCell}>{formatInr(row.quipusDiscountPaise, row.currency)}</td>
-                        <td className={styles.numCell}>{formatInr(row.expertDiscountPaise, row.currency)}</td>
-                        <td className={styles.numCell}>{formatInr(row.totalDiscountPaise, row.currency)}</td>
-                        <td className={styles.numCell}>{formatInr(row.taxableAmountPaise, row.currency)}</td>
-                        <td className={styles.numCell}>{formatInr(row.customerTaxPaise, row.currency)}</td>
-                        <td className={styles.numCell}>{formatInr(row.totalCollectedPaise, row.currency)}</td>
-                        <td className={styles.numCell}>{formatInr(row.platformCommissionPaise, row.currency)}</td>
-                        <td className={styles.numCell}>{formatInr(row.commissionGstPaise, row.currency)}</td>
-                        <td className={styles.numCell}>{formatInr(row.expertPayablePaise, row.currency)}</td>
-                        <td className={styles.numCell}>{formatInr(row.totalRefundedPaise, row.currency)}</td>
-                        <td className={styles.numCell}><strong>{formatInr(row.netGmvPaise, row.currency)}</strong></td>
-                        <td>
-                          <FinanceStatusBadge label={row.paymentStatus} tone={getStatusTone(row.paymentStatus)} />
+                    {loading ? (
+                      <tr>
+                        <td colSpan={23}>
+                          <div className={sharedStyles.emptyState}>
+                            <Typography as="p" variant="body">Loading GMV financial transactions...</Typography>
+                          </div>
                         </td>
-                        <td>
-                          <FinanceStatusBadge label={row.refundStatus} tone={getStatusTone(row.refundStatus)} />
-                        </td>
-                        <td>
-                          <FinanceStatusBadge label={row.payoutStatus} tone={getStatusTone(row.payoutStatus)} />
-                        </td>
-                        <td>{formatDate(row.finalizedAt)}</td>
                       </tr>
-                    ))}
+                    ) : transactions.length === 0 ? (
+                      <tr>
+                        <td colSpan={23}>
+                          <div className={sharedStyles.emptyState}>
+                            <Typography as="p" variant="body">
+                              No matching financial transactions found.
+                            </Typography>
+                            {hasActiveTxnFilters && (
+                              <button
+                                type="button"
+                                className={`${sharedStyles.btnSecondary} type-button`}
+                                onClick={resetTransactionFilters}
+                              >
+                                Clear Filters
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ) : (
+                      transactions.map((row) => (
+                        <tr key={row.snapshotId}>
+                          <td>
+                            <Typography as="span" variant="mono">{row.bookingId.slice(0, 8)}…</Typography>
+                          </td>
+                          <td>
+                            <Typography as="span" variant="body">{row.seekerName}</Typography>
+                          </td>
+                          <td>
+                            <Typography as="span" variant="body">{row.expertName}</Typography>
+                          </td>
+                          <td>
+                            <Typography as="span" variant="bodySm">{row.categoryName}</Typography>
+                          </td>
+                          <td>
+                            <Typography as="span" variant="bodySm">{row.sessionTypeName}</Typography>
+                          </td>
+                          <td className={styles.numCell}>
+                            <Typography as="span" variant="numeric">{formatMoney(row.grossGmvPaise, row.currency)}</Typography>
+                          </td>
+                          <td>
+                            <Typography as="span" variant="bodySm">{row.selectedDiscountName || "—"}</Typography>
+                          </td>
+                          <td className={styles.numCell}>
+                            <Typography as="span" variant="numeric">{formatMoney(row.quipusDiscountPaise, row.currency)}</Typography>
+                          </td>
+                          <td className={styles.numCell}>
+                            <Typography as="span" variant="numeric">{formatMoney(row.expertDiscountPaise, row.currency)}</Typography>
+                          </td>
+                          <td className={styles.numCell}>
+                            <Typography as="span" variant="numeric">{formatMoney(row.totalDiscountPaise, row.currency)}</Typography>
+                          </td>
+                          <td className={styles.numCell}>
+                            <Typography as="span" variant="numeric">{formatMoney(row.taxableAmountPaise, row.currency)}</Typography>
+                          </td>
+                          <td className={styles.numCell}>
+                            <Typography as="span" variant="numeric">{formatMoney(row.customerTaxPaise, row.currency)}</Typography>
+                          </td>
+                          <td className={styles.numCell}>
+                            <Typography as="span" variant="numeric">{formatMoney(row.totalCollectedPaise, row.currency)}</Typography>
+                          </td>
+                          <td className={styles.numCell}>
+                            <Typography as="span" variant="numeric">{formatMoney(row.platformCommissionPaise, row.currency)}</Typography>
+                          </td>
+                          <td className={styles.numCell}>
+                            <Typography as="span" variant="numeric">{formatMoney(row.commissionGstPaise, row.currency)}</Typography>
+                          </td>
+                          <td className={styles.numCell}>
+                            <Typography as="span" variant="numeric">{formatMoney(row.expertPayablePaise, row.currency)}</Typography>
+                          </td>
+                          <td className={styles.numCell}>
+                            <Typography as="span" variant="numeric">{formatMoney(row.totalRefundedPaise, row.currency)}</Typography>
+                          </td>
+                          <td className={styles.numCell}>
+                            <Typography as="span" variant="numeric"><strong>{formatMoney(row.netGmvPaise, row.currency)}</strong></Typography>
+                          </td>
+                          <td>
+                            <FinanceStatusBadge label={row.paymentStatus} tone={getStatusTone(row.paymentStatus)} showDot />
+                          </td>
+                          <td>
+                            <FinanceStatusBadge label={row.refundStatus} tone={getStatusTone(row.refundStatus)} />
+                          </td>
+                          <td>
+                            <FinanceStatusBadge label={row.payoutStatus} tone={getStatusTone(row.payoutStatus)} />
+                          </td>
+                          <td>
+                            <Typography as="span" variant="caption" className={sharedStyles.mutedText}>
+                              {formatDate(row.finalizedAt)}
+                            </Typography>
+                          </td>
+                          <td>
+                            <button
+                              type="button"
+                              className={sharedStyles.btnIconOnly}
+                              onClick={() => void openTransactionDetail(row.bookingId)}
+                              aria-label={`View financial breakdown for ${row.bookingId}`}
+                            >
+                              <Eye size={15} aria-hidden="true" />
+                            </button>
+                          </td>
+                        </tr>
+                      ))
+                    )}
                   </tbody>
                 </table>
               </div>
+
+              <FinancePagination
+                page={page}
+                totalPages={totalPages}
+                totalItems={totalTxns}
+                shownCount={transactions.length}
+                itemLabel="transactions"
+                onPageChange={setPage}
+              />
+            </div>
+
+            {breakdown && (
+              <div className={sharedStyles.chartsRow}>
+                <section className={sharedStyles.panel}>
+                  <div className={sharedStyles.panelHeader}>
+                    <div>
+                      <Typography as="h2" variant="cardTitle" className={sharedStyles.panelTitle}>
+                        GMV by Category
+                      </Typography>
+                      <Typography as="p" variant="caption" className={sharedStyles.panelSubtitle}>
+                        Net GMV grouped by professional category
+                      </Typography>
+                    </div>
+                  </div>
+                  <div className={styles.breakdownList}>
+                    {breakdown.byCategory.length === 0 ? (
+                      <Typography as="p" variant="bodySm" className={sharedStyles.mutedText}>
+                        No category data for selected filters.
+                      </Typography>
+                    ) : (
+                      breakdown.byCategory.map((item) => (
+                        <div key={item.key} className={styles.breakdownRow}>
+                          <div className={sharedStyles.cellStack}>
+                            <Typography as="span" variant="button">{item.label}</Typography>
+                            <Typography as="span" variant="caption" className={sharedStyles.mutedText}>
+                              {item.bookings.toLocaleString("en-IN")} booking(s)
+                            </Typography>
+                          </div>
+                          <Typography as="span" variant="numeric">
+                            {formatExactInrFromPaise(item.netGmvPaise)}
+                          </Typography>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </section>
+
+                <section className={sharedStyles.panel}>
+                  <div className={sharedStyles.panelHeader}>
+                    <div>
+                      <Typography as="h2" variant="cardTitle" className={sharedStyles.panelTitle}>
+                        GMV by Session Type
+                      </Typography>
+                      <Typography as="p" variant="caption" className={sharedStyles.panelSubtitle}>
+                        Net GMV grouped by consultation format
+                      </Typography>
+                    </div>
+                  </div>
+                  <div className={styles.breakdownList}>
+                    {breakdown.bySessionType.length === 0 ? (
+                      <Typography as="p" variant="bodySm" className={sharedStyles.mutedText}>
+                        No session type data for selected filters.
+                      </Typography>
+                    ) : (
+                      breakdown.bySessionType.map((item) => (
+                        <div key={item.key} className={styles.breakdownRow}>
+                          <div className={sharedStyles.cellStack}>
+                            <Typography as="span" variant="button">{item.label}</Typography>
+                            <Typography as="span" variant="caption" className={sharedStyles.mutedText}>
+                              {item.bookings.toLocaleString("en-IN")} booking(s)
+                            </Typography>
+                          </div>
+                          <Typography as="span" variant="numeric">
+                            {formatExactInrFromPaise(item.netGmvPaise)}
+                          </Typography>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </section>
+              </div>
+            )}
+          </>
+        )}
+
+        {activeTab === "reconciliation" && (
+          <>
+            {reconFeedback && (
+              <FinanceAlertBanner
+                variant="warning"
+                title="Reconciliation Status"
+                description={reconFeedback}
+                onDismiss={() => setReconFeedback(null)}
+              />
             )}
 
-            {totalPages > 1 && (
-              <div className={sharedStyles.paginationRow}>
+            <FinanceFilterBar
+              searchValue={reconSearch}
+              onSearchChange={setReconSearch}
+              searchPlaceholder="Search exception type, booking ID, description..."
+              searchAriaLabel="Search reconciliation exceptions"
+              dropdowns={[
+                {
+                  id: "recon-status-filter",
+                  ariaLabel: "Reconciliation status",
+                  placeholder: "Status",
+                  options: RECON_STATUS_OPTIONS,
+                  value: reconStatusFilter,
+                  onChange: (val) => { setReconStatusFilter(val); setReconPage(1); },
+                },
+              ]}
+              trailingControl={
                 <button
                   type="button"
-                  className={sharedStyles.btnSecondary}
-                  disabled={page <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className={`${sharedStyles.btnPrimary} type-button`}
+                  onClick={() => void handleRunReconciliation()}
+                  disabled={reconLoading}
                 >
-                  Previous
+                  <RefreshCw size={15} aria-hidden="true" />
+                  <span>Run Reconciliation Check</span>
                 </button>
-                <Typography variant="bodySm" as="span">
-                  Page {page} of {totalPages}
-                </Typography>
-                <button
-                  type="button"
-                  className={sharedStyles.btnSecondary}
-                  disabled={page >= totalPages}
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                >
-                  Next
-                </button>
-              </div>
-            )}
-          </div>
+              }
+            />
 
-          {breakdown && (
-            <div className={styles.breakdownGrid}>
-              <div className={styles.breakdownCard}>
-                <Typography variant="cardTitle" as="h3" style={{ marginBottom: 10 }}>
-                  GMV by Category
-                </Typography>
-                {breakdown.byCategory.length === 0 ? (
-                  <Typography variant="bodySm" as="p" className={styles.subMeta}>No category data.</Typography>
-                ) : (
-                  breakdown.byCategory.map((item) => (
-                    <div key={item.key} className={styles.breakdownRow}>
-                      <span>
-                        <Typography variant="bodySm" as="span" style={{ fontWeight: 600 }}>{item.label}</Typography>
-                        <Typography variant="caption" as="span" className={styles.subMeta} style={{ display: "block" }}>
-                          {item.bookings} booking(s)
-                        </Typography>
-                      </span>
-                      <Typography variant="numeric" as="span">{formatInr(item.netGmvPaise)}</Typography>
-                    </div>
-                  ))
-                )}
-              </div>
-
-              <div className={styles.breakdownCard}>
-                <Typography variant="cardTitle" as="h3" style={{ marginBottom: 10 }}>
-                  GMV by Session Type
-                </Typography>
-                {breakdown.bySessionType.length === 0 ? (
-                  <Typography variant="bodySm" as="p" className={styles.subMeta}>No session type data.</Typography>
-                ) : (
-                  breakdown.bySessionType.map((item) => (
-                    <div key={item.key} className={styles.breakdownRow}>
-                      <span>
-                        <Typography variant="bodySm" as="span" style={{ fontWeight: 600 }}>{item.label}</Typography>
-                        <Typography variant="caption" as="span" className={styles.subMeta} style={{ display: "block" }}>
-                          {item.bookings} booking(s)
-                        </Typography>
-                      </span>
-                      <Typography variant="numeric" as="span">{formatInr(item.netGmvPaise)}</Typography>
-                    </div>
-                  ))
-                )}
-              </div>
-            </div>
-          )}
-        </>
-      )}
-
-      {activeTab === "reconciliation" && (
-        <div>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12, gap: 12, flexWrap: "wrap" }}>
-            <select
-              aria-label="Reconciliation status"
-              className={`${sharedStyles.formSelect} type-input`}
-              style={{ maxWidth: 200 }}
-              value={reconStatusFilter}
-              onChange={(e) => setReconStatusFilter(e.target.value)}
-            >
-              <option value="open">Open Exceptions</option>
-              <option value="resolved">Resolved</option>
-              <option value="ignored">Ignored</option>
-              <option value="all">All</option>
-            </select>
-            <button
-              type="button"
-              className={sharedStyles.btnPrimary}
-              onClick={() => void handleRunReconciliation()}
-              disabled={reconLoading}
-            >
-              <RefreshCw size={15} />
-              Run Reconciliation Check
-            </button>
-          </div>
-          {reconFeedback && (
-            <div className={sharedStyles.infoBanner} style={{ marginBottom: 12 }}>
-              <Typography variant="bodySm" as="span">{reconFeedback}</Typography>
-            </div>
-          )}
-          <div className={sharedStyles.tableContainer}>
-            {reconLoading ? (
-              <div className={sharedStyles.emptyState}>Loading reconciliation exceptions...</div>
-            ) : exceptions.length === 0 ? (
-              <div className={sharedStyles.emptyState}>
-                <ShieldCheck size={20} style={{ marginBottom: 6 }} />
-                <Typography variant="body" as="p">No reconciliation exceptions found.</Typography>
-              </div>
-            ) : (
+            <div className={sharedStyles.tablePanel}>
               <div className={sharedStyles.tableScroll}>
                 <table className={sharedStyles.table}>
                   <thead>
                     <tr>
-                      <th>Type</th>
-                      <th>Severity</th>
-                      <th>Booking</th>
-                      <th>Description</th>
-                      <th className={styles.numCell}>Expected</th>
-                      <th className={styles.numCell}>Actual</th>
-                      <th>Status</th>
-                      <th>Actions</th>
+                      <th className="type-label">Type</th>
+                      <th className="type-label">Severity</th>
+                      <th className="type-label">Booking</th>
+                      <th className="type-label">Description</th>
+                      <th className={`type-label ${styles.numCell}`}>Expected</th>
+                      <th className={`type-label ${styles.numCell}`}>Actual</th>
+                      <th className="type-label">Status</th>
+                      <th className="type-label">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {exceptions.map((ex) => (
-                      <tr key={ex.id}>
-                        <td className="type-mono">{ex.exceptionType}</td>
-                        <td><FinanceStatusBadge label={ex.severity} tone={getStatusTone(ex.severity)} /></td>
-                        <td className="type-mono">{ex.bookingId ? `${ex.bookingId.slice(0, 8)}…` : "—"}</td>
-                        <td>{ex.description}</td>
-                        <td className={styles.numCell}>{ex.expectedAmountPaise !== null ? formatInr(ex.expectedAmountPaise) : "—"}</td>
-                        <td className={styles.numCell}>{ex.actualAmountPaise !== null ? formatInr(ex.actualAmountPaise) : "—"}</td>
-                        <td><FinanceStatusBadge label={ex.status} tone={getStatusTone(ex.status)} /></td>
-                        <td>
-                          {ex.status === "open" && (
-                            <div style={{ display: "flex", gap: 6 }}>
-                              <button
-                                type="button"
-                                className={sharedStyles.btnSecondary}
-                                onClick={() => void handleResolveException(ex.id, "resolved")}
-                              >
-                                Resolve
-                              </button>
-                              <button
-                                type="button"
-                                className={sharedStyles.btnSecondary}
-                                onClick={() => void handleResolveException(ex.id, "ignored")}
-                              >
-                                Ignore
-                              </button>
-                            </div>
-                          )}
+                    {reconLoading ? (
+                      <tr>
+                        <td colSpan={8}>
+                          <div className={sharedStyles.emptyState}>
+                            <Typography as="p" variant="body">Loading reconciliation exceptions...</Typography>
+                          </div>
                         </td>
                       </tr>
-                    ))}
+                    ) : filteredExceptions.length === 0 ? (
+                      <tr>
+                        <td colSpan={8}>
+                          <div className={sharedStyles.emptyState}>
+                            <ShieldCheck size={22} aria-hidden="true" />
+                            <Typography as="p" variant="body">No reconciliation exceptions found.</Typography>
+                          </div>
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredExceptions.map((ex) => (
+                        <tr key={ex.id}>
+                          <td><Typography as="span" variant="mono">{ex.exceptionType}</Typography></td>
+                          <td><FinanceStatusBadge label={ex.severity} tone={getStatusTone(ex.severity)} /></td>
+                          <td><Typography as="span" variant="mono">{ex.bookingId ? `${ex.bookingId.slice(0, 8)}…` : "—"}</Typography></td>
+                          <td><Typography as="span" variant="bodySm">{ex.description}</Typography></td>
+                          <td className={styles.numCell}>
+                            <Typography as="span" variant="numeric">
+                              {ex.expectedAmountPaise !== null ? formatExactInrFromPaise(ex.expectedAmountPaise) : "—"}
+                            </Typography>
+                          </td>
+                          <td className={styles.numCell}>
+                            <Typography as="span" variant="numeric">
+                              {ex.actualAmountPaise !== null ? formatExactInrFromPaise(ex.actualAmountPaise) : "—"}
+                            </Typography>
+                          </td>
+                          <td><FinanceStatusBadge label={ex.status} tone={getStatusTone(ex.status)} /></td>
+                          <td>
+                            {ex.status === "open" ? (
+                              <div className={styles.actionGroup}>
+                                <button
+                                  type="button"
+                                  className={`${sharedStyles.btnSecondary} ${sharedStyles.btnCompact} type-button`}
+                                  onClick={() => void handleResolveException(ex.id, "resolved")}
+                                >
+                                  Resolve
+                                </button>
+                                <button
+                                  type="button"
+                                  className={`${sharedStyles.btnSecondary} ${sharedStyles.btnCompact} type-button`}
+                                  onClick={() => void handleResolveException(ex.id, "ignored")}
+                                >
+                                  Ignore
+                                </button>
+                              </div>
+                            ) : (
+                              <Typography as="span" variant="caption" className={sharedStyles.mutedText}>
+                                {ex.resolutionNotes || "—"}
+                              </Typography>
+                            )}
+                          </td>
+                        </tr>
+                      ))
+                    )}
                   </tbody>
                 </table>
               </div>
-            )}
-          </div>
-        </div>
-      )}
 
-      {activeTab === "audit" && (
-        <div className={sharedStyles.tableContainer}>
-          {auditLoading ? (
-            <div className={sharedStyles.emptyState}>Loading financial audit logs...</div>
-          ) : auditLogs.length === 0 ? (
-            <div className={sharedStyles.emptyState}>No financial audit logs recorded yet.</div>
-          ) : (
-            <div className={sharedStyles.tableScroll}>
-              <table className={sharedStyles.table}>
-                <thead>
-                  <tr>
-                    <th>Timestamp</th>
-                    <th>Entity</th>
-                    <th>Event</th>
-                    <th>Actor</th>
-                    <th>Booking</th>
-                    <th>Reason</th>
-                    <th>Ref</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {auditLogs.map((log) => (
-                    <tr key={log.id}>
-                      <td>{formatDate(log.occurredAt)}</td>
-                      <td className="type-mono">{log.entityType}</td>
-                      <td><strong>{log.eventType}</strong></td>
-                      <td>{log.actorRole}</td>
-                      <td className="type-mono">{log.bookingId ? `${log.bookingId.slice(0, 8)}…` : "—"}</td>
-                      <td>{log.reason || "—"}</td>
-                      <td className="type-mono">{log.transactionReference || "—"}</td>
+              <FinancePagination
+                page={reconPage}
+                totalPages={reconTotalPages}
+                totalItems={exceptionsTotal}
+                shownCount={filteredExceptions.length}
+                itemLabel="exceptions"
+                onPageChange={setReconPage}
+              />
+            </div>
+          </>
+        )}
+
+        {activeTab === "audit" && (
+          <>
+            <FinanceFilterBar
+              searchValue={auditSearch}
+              onSearchChange={setAuditSearch}
+              searchPlaceholder="Search event, entity, booking ID, actor, reference..."
+              searchAriaLabel="Search financial audit logs"
+            />
+
+            <div className={sharedStyles.tablePanel}>
+              <div className={sharedStyles.tableScroll}>
+                <table className={sharedStyles.table}>
+                  <thead>
+                    <tr>
+                      <th className="type-label">Timestamp</th>
+                      <th className="type-label">Entity</th>
+                      <th className="type-label">Event</th>
+                      <th className="type-label">Actor</th>
+                      <th className="type-label">Booking</th>
+                      <th className="type-label">Reason</th>
+                      <th className="type-label">Reference</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
-      )}
-
-      {selectedBookingId && (
-        <FinanceModal
-          isOpen={Boolean(selectedBookingId)}
-          onClose={() => setSelectedBookingId(null)}
-          title="Booking Financial Breakdown"
-        >
-          {detailLoading ? (
-            <Typography variant="bodySm" as="p">Loading financial snapshot...</Typography>
-          ) : !detailData?.snapshot ? (
-            <Typography variant="bodySm" as="p">No immutable snapshot recorded for this booking.</Typography>
-          ) : (
-            <div>
-              <div className={styles.detailGrid}>
-                <div className={styles.detailItem}>
-                  <Typography variant="caption" as="span" className={styles.subMeta}>Booking ID</Typography>
-                  <Typography variant="mono" as="span">{detailData.bookingId}</Typography>
-                </div>
-                <div className={styles.detailItem}>
-                  <Typography variant="caption" as="span" className={styles.subMeta}>Gross GMV</Typography>
-                  <Typography variant="numeric" as="span">{formatInr(detailData.snapshot.grossGmvPaise, detailData.snapshot.currency)}</Typography>
-                </div>
-                <div className={styles.detailItem}>
-                  <Typography variant="caption" as="span" className={styles.subMeta}>Net GMV</Typography>
-                  <Typography variant="numeric" as="span">{formatInr(detailData.snapshot.netGmvPaise, detailData.snapshot.currency)}</Typography>
-                </div>
-                <div className={styles.detailItem}>
-                  <Typography variant="caption" as="span" className={styles.subMeta}>Rule / Calc Version</Typography>
-                  <Typography variant="mono" as="span">
-                    {detailData.snapshot.calculationVersion} / {detailData.snapshot.commercialRuleVersion}
-                  </Typography>
-                </div>
+                  </thead>
+                  <tbody>
+                    {auditLoading ? (
+                      <tr>
+                        <td colSpan={7}>
+                          <div className={sharedStyles.emptyState}>
+                            <Typography as="p" variant="body">Loading financial audit logs...</Typography>
+                          </div>
+                        </td>
+                      </tr>
+                    ) : filteredAuditLogs.length === 0 ? (
+                      <tr>
+                        <td colSpan={7}>
+                          <div className={sharedStyles.emptyState}>
+                            <Typography as="p" variant="body">No financial audit logs recorded yet.</Typography>
+                          </div>
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredAuditLogs.map((log) => (
+                        <tr key={log.id}>
+                          <td>
+                            <Typography as="span" variant="caption" className={sharedStyles.mutedText}>
+                              {formatDate(log.occurredAt)}
+                            </Typography>
+                          </td>
+                          <td><Typography as="span" variant="mono">{log.entityType}</Typography></td>
+                          <td><FinanceStatusBadge label={log.eventType} tone="info" /></td>
+                          <td><Typography as="span" variant="bodySm">{log.actorRole}</Typography></td>
+                          <td><Typography as="span" variant="mono">{log.bookingId ? `${log.bookingId.slice(0, 8)}…` : "—"}</Typography></td>
+                          <td><Typography as="span" variant="bodySm">{log.reason || "—"}</Typography></td>
+                          <td><Typography as="span" variant="mono">{log.transactionReference || "—"}</Typography></td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
               </div>
-              {detailData.stages.length > 0 && (
-                <div style={{ marginBottom: 14 }}>
-                  <Typography variant="label" as="h4" style={{ marginBottom: 6 }}>Payment Stages</Typography>
-                  {detailData.stages.map((st) => (
-                    <div key={st.id} className={styles.breakdownRow}>
-                      <span>Stage {st.stageNumber}: {st.stageLabel || "Installment"}</span>
-                      <span>{formatInr(st.amountPaise)} ({st.status})</span>
-                    </div>
-                  ))}
-                </div>
-              )}
-              {detailData.refunds.length > 0 && (
-                <div style={{ marginBottom: 14 }}>
-                  <Typography variant="label" as="h4" style={{ marginBottom: 6 }}>Refunds</Typography>
-                  {detailData.refunds.map((rf) => (
-                    <div key={rf.id} className={styles.breakdownRow}>
-                      <span>{rf.refundType} ({rf.status})</span>
-                      <span>
-                        Service: {formatInr(rf.refundedServiceValuePaise)} | Tax: {formatInr(rf.refundedCustomerTaxPaise)}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              )}
+
+              <FinancePagination
+                page={auditPage}
+                totalPages={auditTotalPages}
+                totalItems={auditTotal}
+                shownCount={filteredAuditLogs.length}
+                itemLabel="audit logs"
+                onPageChange={setAuditPage}
+              />
             </div>
-          )}
-        </FinanceModal>
-      )}
+          </>
+        )}
+
+        {selectedBookingId && (
+          <FinanceModal
+            isOpen={Boolean(selectedBookingId)}
+            onClose={() => setSelectedBookingId(null)}
+            title="Booking Financial Breakdown"
+          >
+            {detailLoading ? (
+              <Typography variant="bodySm" as="p">Loading financial snapshot...</Typography>
+            ) : !detailData?.snapshot ? (
+              <Typography variant="bodySm" as="p">No immutable snapshot recorded for this booking.</Typography>
+            ) : (
+              <div>
+                <div className={styles.detailGrid}>
+                  <div className={styles.detailItem}>
+                    <Typography variant="caption" as="span" className={sharedStyles.mutedText}>Booking ID</Typography>
+                    <Typography variant="mono" as="span">{detailData.bookingId}</Typography>
+                  </div>
+                  <div className={styles.detailItem}>
+                    <Typography variant="caption" as="span" className={sharedStyles.mutedText}>Gross GMV</Typography>
+                    <Typography variant="numeric" as="span">
+                      {formatMoney(detailData.snapshot.grossGmvPaise, detailData.snapshot.currency)}
+                    </Typography>
+                  </div>
+                  <div className={styles.detailItem}>
+                    <Typography variant="caption" as="span" className={sharedStyles.mutedText}>Net GMV</Typography>
+                    <Typography variant="numeric" as="span">
+                      {formatMoney(detailData.snapshot.netGmvPaise, detailData.snapshot.currency)}
+                    </Typography>
+                  </div>
+                  <div className={styles.detailItem}>
+                    <Typography variant="caption" as="span" className={sharedStyles.mutedText}>Rule / Calc Version</Typography>
+                    <Typography variant="mono" as="span">
+                      {detailData.snapshot.calculationVersion} / {detailData.snapshot.commercialRuleVersion}
+                    </Typography>
+                  </div>
+                </div>
+                {detailData.stages.length > 0 && (
+                  <div style={{ marginBottom: 14 }}>
+                    <Typography variant="label" as="h4" style={{ marginBottom: 6 }}>Payment Stages</Typography>
+                    {detailData.stages.map((st) => (
+                      <div key={st.id} className={styles.breakdownRow}>
+                        <Typography as="span" variant="bodySm">
+                          Stage {st.stageNumber}: {st.stageLabel || "Installment"}
+                        </Typography>
+                        <Typography as="span" variant="numeric">
+                          {formatExactInrFromPaise(st.amountPaise)} ({st.status})
+                        </Typography>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {detailData.refunds.length > 0 && (
+                  <div>
+                    <Typography variant="label" as="h4" style={{ marginBottom: 6 }}>Refunds</Typography>
+                    {detailData.refunds.map((rf) => (
+                      <div key={rf.id} className={styles.breakdownRow}>
+                        <Typography as="span" variant="bodySm">{rf.refundType} ({rf.status})</Typography>
+                        <Typography as="span" variant="numeric">
+                          Service: {formatExactInrFromPaise(rf.refundedServiceValuePaise)} | Tax: {formatExactInrFromPaise(rf.refundedCustomerTaxPaise)}
+                        </Typography>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </FinanceModal>
+        )}
+      </div>
     </div>
   );
 }
